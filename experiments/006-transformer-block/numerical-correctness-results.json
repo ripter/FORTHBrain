@@ -1,0 +1,66 @@
+{
+  "primitives": [
+    {
+      "op": "f>f16",
+      "cases": 175,
+      "bit_exact": true,
+      "passed": true
+    },
+    {
+      "op": "quantize-f32>q8_0_and_q8_1",
+      "bit_exact_vs_arm64_ggml_neon": true,
+      "bit_exact_vs_python_even_ref": true,
+      "tie_byte_diffs_vs_scalar_roundf_ref": 4,
+      "passed": true
+    },
+    {
+      "op": "gemv-q4_1-q8_1 (real blk.0.ffn_down)",
+      "max_abs": 0.0,
+      "rms_abs": 0.0,
+      "rel_to_max": 0.0,
+      "rel_rms": 0.0,
+      "passed": true
+    },
+    {
+      "op": "rms-norm-f32",
+      "max_abs": 0.0,
+      "rms_abs": 0.0,
+      "rel_to_max": 0.0,
+      "rel_rms": 0.0,
+      "passed": true
+    },
+    {
+      "op": "rope-norm-f32",
+      "max_abs": 0.0,
+      "rms_abs": 0.0,
+      "rel_to_max": 0.0,
+      "rel_rms": 0.0,
+      "passed": true
+    },
+    {
+      "op": "softmax-f32 (large logits)",
+      "max_abs": 2.9802322387695312e-08,
+      "rms_abs": 1.2166747166629524e-08,
+      "rel_to_max": 5.697528469125378e-08,
+      "rel_rms": 4.773861876843965e-08,
+      "passed": true
+    },
+    {
+      "op": "silu-mul-f32",
+      "max_abs": 0.0,
+      "rms_abs": 0.0,
+      "rel_to_max": 0.0,
+      "rel_rms": 0.0,
+      "passed": true
+    },
+    {
+      "op": "causal-gqa-attn-f32 (seq=5 + causal proof)",
+      "max_abs": 5.960464477539063e-08,
+      "rms_abs": 1.2518674605056227e-08,
+      "rel_to_max": 3.686199172566244e-08,
+      "rel_rms": 3.721749303656591e-08,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

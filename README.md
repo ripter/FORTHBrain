@@ -1,10 +1,22 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), and 005 (pure-Forth GGUF loading and real tensor execution) are archived. This is not a complete inference engine.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), and 006 (complete real transformer block execution on `SmolLM2-135M-Instruct-Q4_0.gguf`) are archived. This is not a complete inference engine.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 006 — Real Transformer Block Execution
+
+Ensure `build/models/SmolLM2-135M-Instruct-Q4_0.gguf`, native Forth GEMV libraries, and the independent pinned `llama.cpp` capture binary (`build/llama-capture-block`, compiled from `reference/llama-capture-block.c` against `build/pinned-llama-build/bin/libllama.dylib`) are built, then run from the repository root:
+
+```sh
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/block-repl-demo.fs
+python3 -m unittest tests/test_transformer_block.py -v
+python3 bench/run-block-bench.py --samples 15
+```
+
+See [architecture](experiments/006-transformer-block/architecture.md), [operation contracts](experiments/006-transformer-block/operation-contracts.md), [reference methodology](experiments/006-transformer-block/reference-methodology.md), [REPL transcript](experiments/006-transformer-block/repl-transcript.txt), and [report](experiments/006-transformer-block/REPORT.md).
 
 ### Experiment 005 — GGUF Loading and Real Tensor Execution
 

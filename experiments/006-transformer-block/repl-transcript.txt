@@ -1,0 +1,28 @@
+=== 1. Open SmolLM2-135M Brain & allocate reusable block scratch (max_seq=8) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=245 meta_us=969 tdir_us=236)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  scratch_bytes=315104  d_model=576  d_ff=1536  heads=9 /3 
+=== 2. Extract real token embeddings for 4 tokens [1, 450, 338, 263] ===
+  embd[t=0, 0..3]     = [ -0.0238037109375 -0.015869140625 -0.0396728515625 0.015869140625 ]
+  embd[t=3, 0..3]     = [ -0.0419902801513672 0.0155963897705078 -0.0131969451904297 0.119972229003906 ]
+=== 3. Execute complete transformer block blk.0 (pos0=0, seq=4) ===
+  attn_norm[t=3,0..3] = [ -0.00647669052705169 0.0040969206020236 0.00287996558472514 -0.0400803312659264 ]
+  q_rope[t=3,0..3]    = [ 0.735240519046783 -0.143768474459648 0.559652268886566 0.527882993221283 ]
+  ffn_mid[t=3,0..3]   = [ -0.00673300167545676 0.0158955883234739 0.0142068797722459 -0.0135257141664624 ]
+  block_out[t=3,0..3] = [ 2.23765468597412 0.509810924530029 2.54245281219482 3.43124055862427 ]
+=== 4. Install user-defined replacement for op-silu-mul (scale FFN mid by 0.5) ===
+  op-silu-mul -> scaled-silu-mul
+  ffn_mid[t=3,0..3]   = [ -0.00336650083772838 0.00794779416173697 0.00710343988612294 -0.00676285708323121 ]
+  block_out[t=3,0..3] = [ 1.11317694187164 0.261651933193207 1.27794635295868 1.78070199489594 ]
+=== 5. Restore original op-silu-mul & confirm exact reproduction ===
+  op-silu-mul -> silu-mul-f32
+  ffn_mid[t=3,0..3]   = [ -0.00673300167545676 0.0158955883234739 0.0142068797722459 -0.0135257141664624 ]
+  block_out[t=3,0..3] = [ 2.23765468597412 0.509810924530029 2.54245281219482 3.43124055862427 ]
+=== 6. Also execute middle block blk.15 and final block blk.29 ===
+  blk.15 out[t=3,0..3]= [ 4.89091157913208 -19.9555339813232 7.08143758773804 -13.8815698623657 ]
+  blk.29 out[t=3,0..3]= [ -8.78225517272949 6.25129127502441 -10.0616226196289 -2.72235012054443 ]
+=== 7. Clean shutdown ===
+  brain-open?=0  tb-ready=0 
