@@ -1,0 +1,95 @@
+{
+  "baseline_revision": "9cb4dae651fda8be677de042225a64575cc7c98e",
+  "working_tree_before": "?? experiments/001a-validation/",
+  "original_archive_sha256": {
+    "raw-results.csv": "7e77b50262c49cfdfec893e3224583cc1f16373c8e1ef3ebd80a6f55cadbb882",
+    "REPORT.md": "a54f09d3d0230d1b3b6c6af732e748cee9e845b8a8dc1ce79892452846307813",
+    "investigation-log.md": "ed5d252be23428074ee9c998c4f2d910fe092bf3e8d952144a94e1e3e60c3b8d",
+    "methodology.md": "fd79635936e40ec5efd4d701e870554503d23641ef25882482cbe4adb79323fa",
+    "summary-results.csv": "b4de131b4e92dffb72e2ce4f29716a59ad80706189132c8b3a9dc236dd3f6af7",
+    "native-code-disassembly.txt": "777c8cf8f3534412762a91694935076850a24e787e5f2c48a7182999f650ee9f",
+    "next-experiment.md": "e60d83b91f1a35ac7ba87e04a6ca636c570af13d1a7432afe87a57ed17747139",
+    "environment.json": "b5c8bdaf27ad3bb2d19a461176ab44fa97ad1e6d271d63414e8dd6366ee925b7",
+    "correctness-results.json": "c4cc6667491a0fcb6eb25d53ea93c18caca4a77f704ffaead84fabd813a1de7a"
+  },
+  "before": {
+    "timestamp": "2026-11-30T14:08:28-05:00",
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23330915)\t100%; charged; 0:00 remaining present: true",
+    "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+    "memory": "The system has 137438953472 (8388608 pages with a page size of 16384).\n\nStats: \nPages free: 4780174 \nPages purgeable: 57789 \nPages purged: 11393885 \n\nSwap I/O:\nSwapins: 7466559 \nSwapouts: 11666104 \n\nPage Q counts:\nPages active: 1175570 \nPages inactive: 2037966 \nPages speculative: 24085 \nPages throttled: 0 \nPages wired down: 246230 \n\nCompressor Stats:\nPages used by compressor: 48318 \nPages decompressed: 29417634 \nPages compressed: 38530790 \n\nFile I/O:\nPageins: 27041456 \nPageouts: 81937 \n\nSystem-wide memory free percentage: 96%",
+    "active_inference": [],
+    "top_cpu_processes": [
+      "69177  2180  26.7  35280 /opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+      "  413     1  22.1 163552 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+      "34620     1  11.7 1087408 /opt/homebrew/Cellar/opencode-v2/2.4.3/bin/opencode",
+      "  793     1   5.8 293872 [redacted unrelated desktop process]",
+      "66336 66281   5.8 344752 opencode",
+      " 1242     1   5.2 150400 [redacted unrelated desktop process]",
+      " 1087     1   1.5 109648 [redacted unrelated desktop process]",
+      "  555     1   0.8  46080 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN",
+      "  382     1   0.6  15040 /usr/libexec/opendirectoryd",
+      "  774     1   0.5  89712 [redacted unrelated desktop process]",
+      "  340     1   0.3  57696 /usr/libexec/logd",
+      "    1     0   0.2  24992 /sbin/launchd",
+      "  436     1   0.2   2288 /usr/libexec/clocksyncd",
+      "  646     1   0.2  43872 /System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter",
+      " 1054     1   0.2   8080 /System/Library/PrivateFrameworks/SkyLight.framework//Versions/A/Resources/AquaAppearanceHelper.app/Contents/MacOS/AquaAppearanceHelper",
+      "  345     1   0.1   9488 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
+    ],
+    "luallm_mcp": [],
+    "note": "No precise core affinity, frequency, cache state, or thermal telemetry established"
+  },
+  "benchmark": {
+    "samples": 15,
+    "min_ms": 15,
+    "sizes": [
+      32,
+      128,
+      512,
+      1024,
+      2048,
+      4096,
+      8192,
+      16384,
+      65536,
+      1048576,
+      16777216
+    ],
+    "native_conditions": [
+      "warm",
+      "rotating"
+    ],
+    "interface_condition": "warm",
+    "original_implementation": "bench/run.py",
+    "python": "3.14.8 (main, Sep 30 2026, 17:55:09) [Clang 21.0.0 (clang-2100.3.34.2)]"
+  },
+  "after": {
+    "timestamp": "2026-11-30T14:08:56-05:00",
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=23330915)\t100%; charged; 0:00 remaining present: true",
+    "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+    "memory": "The system has 137438953472 (8388608 pages with a page size of 16384).\n\nStats: \nPages free: 4694754 \nPages purgeable: 57709 \nPages purged: 11394704 \n\nSwap I/O:\nSwapins: 7466567 \nSwapouts: 11666104 \n\nPage Q counts:\nPages active: 1261398 \nPages inactive: 2037381 \nPages speculative: 24096 \nPages throttled: 0 \nPages wired down: 246389 \n\nCompressor Stats:\nPages used by compressor: 48325 \nPages decompressed: 29417639 \nPages compressed: 38530790 \n\nFile I/O:\nPageins: 27042337 \nPageouts: 81937 \n\nSystem-wide memory free percentage: 96%",
+    "active_inference": [],
+    "top_cpu_processes": [
+      "  413     1  26.1 163568 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+      "  793     1  20.7 314592 [redacted unrelated desktop process]",
+      "69177  2180   7.2 1338560 /opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+      "  650     1   1.7 225184 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder",
+      " 1242     1   1.7 150384 [redacted unrelated desktop process]",
+      "  774     1   1.3  89712 [redacted unrelated desktop process]",
+      "  555     1   1.2  46080 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN",
+      "66336 66281   1.2 344640 opencode",
+      "  457     1   0.5  21888 /usr/libexec/airportd",
+      " 1155     1   0.4 355088 [redacted unrelated desktop process]",
+      "  385     1   0.2   9984 /System/Library/CoreServices/launchservicesd",
+      "  436     1   0.2   2288 /usr/libexec/clocksyncd",
+      " 1154  1109   0.2 1278256 [redacted unrelated desktop process]",
+      "  406     1   0.1  22256 /usr/sbin/bluetoothd",
+      "  625     1   0.1  15152 /System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent",
+      "  646     1   0.1  43872 /System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
+    ],
+    "luallm_mcp": [],
+    "note": "No precise core affinity, frequency, cache state, or thermal telemetry established"
+  },
+  "working_tree_after": "?? experiments/001a-validation/",
+  "original_archive_unchanged": true
+}
