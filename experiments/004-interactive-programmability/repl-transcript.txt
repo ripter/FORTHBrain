@@ -1,0 +1,33 @@
+=== 1. Define a caller compiled BEFORE any replacement or user op exists ===
+=== 2. Prepare deterministic Q4_0 matrix (8 x 64) and Q8_0 vector (64) ===
+=== 3. Execute default optimized implementation via pre-compiled run-layer ===
+matvec-q4-q8 -> gemv-q4-q8-forth-fused4 (saved-depth=0)
+pool-active=0 nw=1 spin=0 busy=0 kernel=gemv-q4-q8-forth-fused4
+  y = [ 24. 96. 168. 240. 312. 384. 456. -624. ]
+=== 4. Switch interactively to portable scalar Forth (no restart, no recompile) ===
+matvec-q4-q8 -> gemv-q4-q8-scalar (saved-depth=1)
+pool-active=0 nw=1 spin=0 busy=0 kernel=gemv-q4-q8-forth-fused4
+  y = [ 24. 96. 168. 240. 312. 384. 456. -624. ]
+=== 5. Switch to ordinary Forth orchestration & native single-row & parallel ===
+matvec-q4-q8 -> gemv-q4-q8-forth-orch (saved-depth=2)
+pool-active=0 nw=1 spin=0 busy=0 kernel=gemv-q4-q8-forth-fused4
+  y = [ 24. 96. 168. 240. 312. 384. 456. -624. ]
+matvec-q4-q8 -> pool-gemv (saved-depth=3)
+pool-active=1 nw=4 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  y = [ 24. 96. 168. 240. 312. 384. 456. -624. ]
+=== 6. Define a NEW user numerical operation at runtime & install it ===
+matvec-q4-q8 -> user-scaled-biased-gemv (saved-depth=1)
+pool-active=0 nw=1 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  y = [ 49.5 97.5 169.5 241.5 313.5 385.5 457.5 -622.5 ]
+=== 7. Compose instrumentation wrappers (stats + finite-check) around user op ===
+matvec-q4-q8 -> wrap-stats (saved-depth=3)
+pool-active=0 nw=1 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  stats: calls=2 total_us=0 min_us=0 max_us=0 
+  nonfinite_detected=0 
+  y = [ 49.5 97.5 169.5 241.5 313.5 385.5 457.5 -622.5 ]
+=== 8. Demonstrate automatic restoration on failing experimental wrapper ===
+  caught exception=-2077 ; restored binding -> wrap-stats
+=== 9. Disable wrappers and restore original default behavior ===
+matvec-q4-q8 -> gemv-q4-q8-forth-fused4 (saved-depth=0)
+pool-active=0 nw=1 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  y = [ 24. 96. 168. 240. 312. 384. 456. -624. ]

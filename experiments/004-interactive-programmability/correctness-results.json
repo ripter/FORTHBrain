@@ -1,0 +1,130 @@
+{
+  "tests": [
+    {
+      "test": "single_session_replacement_user_op_wrappers_and_parallel",
+      "steps": [
+        {
+          "step": "default_fused4",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        },
+        {
+          "step": "portable_scalar",
+          "rows_checked": 65,
+          "max_abs_error": 1.7844140529632568e-06,
+          "passed": true
+        },
+        {
+          "step": "opt_scalar",
+          "rows_checked": 65,
+          "max_abs_error": 1.7844140529632568e-06,
+          "passed": true
+        },
+        {
+          "step": "forth_orch",
+          "rows_checked": 65,
+          "max_abs_error": 2.7976930141448975e-06,
+          "passed": true
+        },
+        {
+          "step": "native_rowloop",
+          "rows_checked": 65,
+          "max_abs_error": 2.7976930141448975e-06,
+          "passed": true
+        },
+        {
+          "step": "native_fused2",
+          "rows_checked": 65,
+          "max_abs_error": 2.212822437286377e-06,
+          "passed": true
+        },
+        {
+          "step": "parallel_4t_fused4",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        },
+        {
+          "step": "parallel_8t_rowloop",
+          "rows_checked": 65,
+          "max_abs_error": 2.7976930141448975e-06,
+          "passed": true
+        },
+        {
+          "step": "parallel_8t_fused2",
+          "rows_checked": 65,
+          "max_abs_error": 2.212822437286377e-06,
+          "passed": true
+        },
+        {
+          "step": "parallel_8t_fused4",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        },
+        {
+          "step": "user_affine_clamp",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        },
+        {
+          "step": "composed_wrappers_clean",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        },
+        {
+          "step": "after_fault_recovery",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        },
+        {
+          "step": "restored_default",
+          "rows_checked": 65,
+          "max_abs_error": 2.2202730178833008e-06,
+          "passed": true
+        }
+      ],
+      "bit_identical_wrapper_and_restore": true,
+      "nan_detection_verified": true,
+      "fault_recovery_verified": true,
+      "sentinels_and_immutability_verified": true,
+      "passed": true
+    },
+    {
+      "test": "quiescent_boundary_and_invalid_xt_rejection",
+      "passed": true
+    },
+    {
+      "test": "repl_demo_script_verified_against_oracle",
+      "y_vectors_checked": 7,
+      "rows_checked": 56,
+      "expected_base": [
+        24.0,
+        96.0,
+        168.0,
+        240.0,
+        312.0,
+        384.0,
+        456.0,
+        -624.0
+      ],
+      "expected_user": [
+        49.5,
+        97.5,
+        169.5,
+        241.5,
+        313.5,
+        385.5,
+        457.5,
+        -622.5
+      ],
+      "passed": true
+    }
+  ],
+  "total_output_row_checks": 966,
+  "all_passed": true
+}
