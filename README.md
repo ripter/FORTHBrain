@@ -1,10 +1,26 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Only Experiment 001 (FP32-input dot product) exists. This is not an inference engine.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product) and 002 (Q4_0 × Q8_0 quantized dot product) are archived. This is not an inference engine.
 
 ## Reproduce on ARM64 macOS
 
-Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed for this experiment. The locally built GGML CPU library is optional; set `GGML_CPU_LIB` to its path. Run from the repository root:
+Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 002 — Q4_0 × Q8_0 Quantized Dot Product
+
+Run from the repository root:
+
+```sh
+sh bench/build-q4_0-q8_0.sh
+python3 -m unittest tests/test_q4_0_q8_0.py -v
+python3 bench/run-q4_0-q8_0.py --samples 15 --min-ms 15
+```
+
+See [block format](experiments/002-quantized-dot-product/block-format.md), [methodology](experiments/002-quantized-dot-product/methodology.md), and [report](experiments/002-quantized-dot-product/REPORT.md).
+
+### Experiment 001 — FP32 Dot Product
+
+Set `GGML_CPU_LIB` if referencing an external GGML CPU build. Run from the repository root:
 
 ```sh
 sh bench/build.sh
