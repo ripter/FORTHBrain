@@ -1,0 +1,34 @@
+{
+  "tests": [
+    {
+      "test": "forth_non_reentrancy_and_programmability",
+      "passed": true
+    },
+    {
+      "test": "forth_persistent_and_temp_workers_all_cases",
+      "configs": 42,
+      "runs": 377,
+      "rows_checked": 19987,
+      "max_err_over_bound_f32": 0.0035698748336591606,
+      "sentinels_and_immutability_verified": true,
+      "passed": true
+    },
+    {
+      "test": "forth_concurrency_stress_200_dispatches",
+      "dispatches": 200,
+      "pool_cycles": 8,
+      "rows_checked": 13820,
+      "stale_state_overwrite_verified": true,
+      "passed": true
+    },
+    {
+      "test": "c_pool_ggml_mt_and_tsan_race_check",
+      "rows_checked": 22050,
+      "tsan_c_pool_zero_races": true,
+      "tsan_note": "TSan verified zero data races in C pool Dekker synchronization and parallel GEMV; prebuilt Gforth binary lacks TSan instrumentation.",
+      "passed": true
+    }
+  ],
+  "total_output_row_checks": 55857,
+  "all_passed": true
+}
