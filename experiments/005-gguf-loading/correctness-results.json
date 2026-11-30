@@ -1,0 +1,190 @@
+{
+  "synthetic_valid": [
+    {
+      "fixture": "minimal_empty",
+      "n_kv": 0,
+      "n_tensors": 0,
+      "alignment": 32,
+      "passed": true
+    },
+    {
+      "fixture": "empty_metadata_with_q4_0",
+      "n_kv": 0,
+      "n_tensors": 1,
+      "alignment": 32,
+      "passed": true
+    },
+    {
+      "fixture": "all_scalar_kv_types",
+      "n_kv": 13,
+      "n_tensors": 0,
+      "alignment": 32,
+      "passed": true
+    },
+    {
+      "fixture": "metadata_arrays",
+      "n_kv": 4,
+      "n_tensors": 0,
+      "alignment": 32,
+      "passed": true
+    },
+    {
+      "fixture": "explicit_align_64_multi_types",
+      "n_kv": 2,
+      "n_tensors": 6,
+      "alignment": 64,
+      "passed": true
+    },
+    {
+      "fixture": "explicit_align_128_4d_tensor",
+      "n_kv": 1,
+      "n_tensors": 2,
+      "alignment": 128,
+      "passed": true
+    }
+  ],
+  "real_models": [
+    {
+      "file": "SmolLM2-135M-Instruct-Q4_0.gguf",
+      "file_size_bytes": 91893088,
+      "version": 3,
+      "alignment": 32,
+      "data_offset": 1785952,
+      "architecture": "llama",
+      "n_kv": 37,
+      "n_tensors": 272,
+      "executable_q4_0_2d_tensors": 207,
+      "tensor_byte_checksums_verified": [
+        {
+          "tensor": "blk.0.attn_norm.weight",
+          "nbytes": 2304,
+          "sha256": "2469079d969a361823be8145fa36e15e4c1b933b5261d669357b3deead825cba",
+          "match": true
+        },
+        {
+          "tensor": "blk.0.ffn_down.weight",
+          "nbytes": 552960,
+          "sha256": "6172c10f82eaa71683ccb068928aa3de55935d093e11d4bcd4fac20b56253036",
+          "match": true
+        },
+        {
+          "tensor": "blk.0.ffn_gate.weight",
+          "nbytes": 497664,
+          "sha256": "b52182b60c08a907e47eff0de6f4548e08bc173d821cccb69818706f30ad7d97",
+          "match": true
+        }
+      ],
+      "matches_python_and_ggml": true
+    },
+    {
+      "file": "local-sample-q6_k.gguf",
+      "file_size_bytes": 28514152896,
+      "version": 3,
+      "alignment": 32,
+      "data_offset": 10989504,
+      "architecture": "qwen35moe",
+      "n_kv": 49,
+      "n_tensors": 733,
+      "executable_q4_0_2d_tensors": 0,
+      "tensor_byte_checksums_verified": [
+        {
+          "tensor": "output_norm.weight",
+          "nbytes": 8192,
+          "sha256": "19f7f87ea054c19dee992e4d1ce5a2d3468b067b9f300fc031e58048f1d750a0",
+          "match": true
+        },
+        {
+          "tensor": "blk.0.attn_norm.weight",
+          "nbytes": 8192,
+          "sha256": "8498f6e9b01b52cea00ec119357f1c8d1e89832a4d322a96e28a0f637b447bfa",
+          "match": true
+        },
+        {
+          "tensor": "blk.0.ffn_down_shexp.weight",
+          "nbytes": 860160,
+          "sha256": "db4ed40efac4bb4eee2284ccdd7f767ba672425924977e0e0e2122e0c9acd00b",
+          "match": true
+        }
+      ],
+      "matches_python_and_ggml": true
+    },
+    {
+      "file": "local-sample-q8_0.gguf",
+      "file_size_bytes": 29047085280,
+      "version": 3,
+      "alignment": 32,
+      "data_offset": 10995936,
+      "architecture": "qwen35",
+      "n_kv": 53,
+      "n_tensors": 866,
+      "executable_q4_0_2d_tensors": 0,
+      "tensor_byte_checksums_verified": [
+        {
+          "tensor": "output_norm.weight",
+          "nbytes": 20480,
+          "sha256": "b3ba4f3231a21b1559f52115d3bffc7c28dcd03e4be22df269ef97a3f5d4bfbf",
+          "match": true
+        },
+        {
+          "tensor": "blk.0.attn_norm.weight",
+          "nbytes": 20480,
+          "sha256": "ba6e15470f040f5b46b0533ee632b3db609cee947fe1f2b59a8b3f8d3ca9488c",
+          "match": true
+        },
+        {
+          "tensor": "blk.0.post_attention_norm.weight",
+          "nbytes": 20480,
+          "sha256": "cc40f47463c1f60841802c9dbbf1283e60827edfe4af79125d20963cba949638",
+          "match": true
+        }
+      ],
+      "matches_python_and_ggml": true
+    },
+    {
+      "file": "Qwen3.8-27B-mmproj-BF16.gguf",
+      "file_size_bytes": 931146432,
+      "version": 3,
+      "alignment": 32,
+      "data_offset": 20224,
+      "architecture": "clip",
+      "n_kv": 35,
+      "n_tensors": 334,
+      "executable_q4_0_2d_tensors": 0,
+      "tensor_byte_checksums_verified": [
+        {
+          "tensor": "v.blk.0.attn_out.bias",
+          "nbytes": 4608,
+          "sha256": "ea9264ae519e8a02625b2395d4a10b243459399b258242f9130794eaacb75c80",
+          "match": true
+        },
+        {
+          "tensor": "v.blk.0.attn_qkv.bias",
+          "nbytes": 13824,
+          "sha256": "904bebb6433b33d458a4df5760f46b594acd4fd8f154d020d7c7482f41e72ddf",
+          "match": true
+        },
+        {
+          "tensor": "v.blk.0.ffn_up.bias",
+          "nbytes": 17216,
+          "sha256": "27f449f54314d3cdf9cd845ea9ef546abf4d01512811b1188d03df8a70e55581",
+          "match": true
+        }
+      ],
+      "matches_python_and_ggml": true
+    },
+    {
+      "file": "ggml-vocab-qwen2.gguf",
+      "file_size_bytes": 5928681,
+      "version": 3,
+      "alignment": 32,
+      "data_offset": 5928681,
+      "architecture": "qwen2",
+      "n_kv": 20,
+      "n_tensors": 0,
+      "executable_q4_0_2d_tensors": 0,
+      "tensor_byte_checksums_verified": [],
+      "matches_python_and_ggml": true
+    }
+  ],
+  "all_passed": true
+}

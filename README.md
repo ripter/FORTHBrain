@@ -1,10 +1,22 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), and 004 (interactive numerical programmability) are archived. This is not an inference engine.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), and 005 (pure-Forth GGUF loading and real tensor execution) are archived. This is not a complete inference engine.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 005 — GGUF Loading and Real Tensor Execution
+
+Model weights are kept out of Git (`build/` is ignored). To reproduce real-model tests, download Apache-2.0 `SmolLM2-135M-Instruct-Q4_0.gguf` (`87.6 MiB`, SHA256 `bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03`) into `build/models/SmolLM2-135M-Instruct-Q4_0.gguf`, ensure native libraries are built (`sh bench/build-q4_0-q8_0.sh && sh bench/build-gemv-q4_0-q8_0.sh && sh bench/build-parallel-gemv.sh`), then run:
+
+```sh
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/brain-repl-demo.fs
+python3 -m unittest tests/test_gguf_loader.py -v
+python3 bench/run-gguf-bench.py --samples 15
+```
+
+See [GGUF format](experiments/005-gguf-loading/gguf-format.md), [Brain interface](experiments/005-gguf-loading/brain-interface.md), [memory mapping](experiments/005-gguf-loading/memory-mapping.md), [REPL transcript](experiments/005-gguf-loading/repl-transcript.txt), and [report](experiments/005-gguf-loading/REPORT.md).
 
 ### Experiment 004 — Interactive Numerical Programmability
 

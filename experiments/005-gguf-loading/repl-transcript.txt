@@ -1,0 +1,37 @@
+=== 1. Open real GGUF Brain (read-only mmap, zero weight copy) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=255 meta_us=914 tdir_us=245)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+=== 2. Inspect representative metadata & real tensors ===
+  llama.block_count = 30 
+  llama.embedding_length = 576 
+  llama.feed_forward_length = 1536 
+  vocab_size = 49152  tok[0]=<|endoftext|>
+tensor[3] blk.0.ffn_gate.weight type=q4_0 dims=[576,1536] nbytes=497664 file_off=32422240 exec=yes
+tensor[2] blk.0.ffn_down.weight type=q4_1 dims=[1536,576] nbytes=552960 file_off=31869280 exec=no
+=== 3. Prepare deterministic Q8_0 activation vector (K = 576 = 18 blocks) ===
+=== 4. Execute default optimized GEMV (fused4) directly on mapped model bytes ===
+matvec-q4-q8 -> gemv-q4-q8-forth-fused4 (saved-depth=0)
+pool-active=0 nw=1 spin=0 busy=0 kernel=gemv-q4-q8-forth-fused4
+  y[0..4] = [ 0.862472534179688 0.699275970458984 0.834678649902344 -0.838510513305664 -1.9663257598877 ]  y[M-1] = 2.51927375793457 
+=== 5. Switch interactively to portable scalar Forth & parallel 4T pool ===
+matvec-q4-q8 -> gemv-q4-q8-scalar (saved-depth=1)
+pool-active=0 nw=1 spin=0 busy=0 kernel=gemv-q4-q8-forth-fused4
+  y[0..4] = [ 0.862472534179688 0.699275970458984 0.834678649902344 -0.838510513305664 -1.9663257598877 ]  y[M-1] = 2.51927375793457 
+matvec-q4-q8 -> pool-gemv (saved-depth=2)
+pool-active=1 nw=4 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  y[0..4] = [ 0.862472534179688 0.699275970458984 0.834678649902344 -0.838510513305664 -1.9663257598877 ]  y[M-1] = 2.51927375793457 
+=== 6. Define a NEW user intervention at runtime & apply it to real weights ===
+matvec-q4-q8 -> wrap-stats (saved-depth=3)
+pool-active=0 nw=1 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  stats: calls=1 total_us=29 min_us=29 max_us=29 
+  nonfinite_detected=0 
+  y[0..4] = [ 3.22494506835938 2.19927597045898 2.33467864990234 0.661489486694336 -0.466325759887695 ]  y[M-1] = 4.01927375793457 
+=== 7. Restore default implementation & re-run on real weights ===
+matvec-q4-q8 -> gemv-q4-q8-forth-fused4 (saved-depth=0)
+pool-active=0 nw=1 spin=5000 busy=0 kernel=gemv-q4-q8-forth-rowloop
+  y[0..4] = [ 0.862472534179688 0.699275970458984 0.834678649902344 -0.838510513305664 -1.9663257598877 ]  y[M-1] = 2.51927375793457 
+=== 8. Safely close Brain and free activation/output buffers ===
+  brain-open? = 0 
