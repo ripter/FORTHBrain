@@ -1,10 +1,23 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), and 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass from token IDs to validated vocabulary logits) are archived. This is not a complete inference engine.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), and 007A (Forth-authored ARM64 NEON+SDOT `Q8_0 × Q8_0`, `Q4_1 × Q8_1`, and `FP32 → Q8_0/Q8_1` optimization delivering `14.5×` single-token speedup to `3.155 ms`) are archived. This is not yet a complete autoregressive inference engine.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 007A — Complete-Model Numerical Optimization
+
+Build the Forth-authored Experiment 007A ARM64 NEON+SDOT libraries (`libforth_q8_0.dylib`, `libforth_q4_1.dylib`, `libforth_quantize.dylib`) and independent C/GGML competitors once, then run from the repository root:
+
+```sh
+sh bench/build-opt-007a.sh
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/model-opt-repl-demo.fs
+python3 -m unittest tests/test_opt_007a.py -v
+python3 bench/run-opt-007a-bench.py --samples 15
+```
+
+See [methodology](experiments/007a-model-optimization/methodology.md), [Q8_0 contract](experiments/007a-model-optimization/q8_0-kernel-contract.md), [Q4_1 contract](experiments/007a-model-optimization/q4_1-kernel-contract.md), [quantization contract](experiments/007a-model-optimization/quantization-contract.md), [REPL transcript](experiments/007a-model-optimization/repl-transcript.txt), and [report](experiments/007a-model-optimization/REPORT.md).
 
 ### Experiment 007 — First Complete Model Forward Pass (`SmolLM2-135M`)
 

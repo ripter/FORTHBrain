@@ -1,0 +1,48 @@
+=== 1. Open SmolLM2-135M & inspect Experiment 007A native operation bindings ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=241 meta_us=912 tdir_us=212)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  n_layer=30 vocab=49152 tied_output=yes scratch_bytes=371012
+  matvec-q4-q8   -> gemv-q4-q8-forth-fused4
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-forth-fused2
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-forth-fused2
+  op-quant-q8_0  -> quantize-f32>q8_0-forth-neon
+  op-quant-q8_1  -> quantize-f32>q8_1-forth-neon
+=== 2. Optimized native 30-layer forward pass (seq=5, last_pos) ===
+  elapsed_us=17304
+  Native baseline top-5 candidates (raw GGUF pieces):
+  rank  1: id=  260 logit=18.0289039611816  raw_piece=[Ġthe]
+  rank  2: id= 7042 logit=17.3216075897217  raw_piece=[ĠParis]
+  rank  3: id= 3807 logit=14.5231504440308  raw_piece=[Ġlocated]
+  rank  4: id= 2250 logit=14.2104263305664  raw_piece=[ĠLe]
+  rank  5: id=  253 logit=14.1484775543213  raw_piece=[Ġa]
+=== 3. Install localized single-block intervention on blk.15 (0.5x blk.15 output) ===
+  op-transformer-block -> damp-blk15-block
+  Intervened top-5 candidates (blk.15 output scaled by 0.5x):
+  rank  1: id=  260 logit=19.9027328491211  raw_piece=[Ġthe]
+  rank  2: id= 7042 logit=17.6897811889648  raw_piece=[ĠParis]
+  rank  3: id= 3807 logit=17.6741905212402  raw_piece=[Ġlocated]
+  rank  4: id=  418 logit=17.3155727386475  raw_piece=[Ġat]
+  rank  5: id= 1343 logit=17.1864242553711  raw_piece=[Ġknown]
+  Logit delta vs native baseline: max_abs=10.4099183082581  rms=2.87006023382066 
+=== 4. Restore original op-transformer-block & verify bit-exact reproduction ===
+  op-transformer-block -> transformer-block-forward
+  Restored vs native baseline: max_abs=0.  rms=0. 
+=== 5. Live switch to portable reference paths (`model-use-portable`) ===
+  matvec-q4-q8   -> gemv-q4-q8-scalar
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-scalar
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-scalar
+  op-quant-q8_0  -> quantize-f32>q8_0-scalar
+  op-quant-q8_1  -> quantize-f32>q8_1-scalar
+  portable elapsed_us=1146624
+  Portable top-5 candidates:
+  rank  1: id=  260 logit=17.8924694061279  raw_piece=[Ġthe]
+  rank  2: id= 7042 logit=17.200403213501  raw_piece=[ĠParis]
+  rank  3: id= 3807 logit=14.5798215866089  raw_piece=[Ġlocated]
+  rank  4: id= 2250 logit=14.1912441253662  raw_piece=[ĠLe]
+  rank  5: id=  253 logit=13.9389657974243  raw_piece=[Ġa]
+  Portable vs native logits: max_abs=0.488749980926514  rms=0.101943618892269 
+=== 6. Restore native defaults & clean shutdown ===
+  brain-open?=0 m-ready=0 

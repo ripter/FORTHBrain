@@ -308,6 +308,25 @@ Defer pool-partitioner
   pool-dispatch-and-wait
   pool-release ;
 
+\ Format-parameterized GEMV submission reusing the exact same persistent worker pool.
+\ Stack effect: ( W x y M K blk-bytes kernel-xt -- )
+: pool-gemv-ex ( W x y M K blk-bytes kernel-xt -- )
+  pool-acquire
+  { W x y M K bsz kxt }
+  M 0= if pool-release exit then
+  job-kernel-xt @ { saved-xt }
+  W job-W !
+  x job-x !
+  y job-y !
+  M job-M !
+  K job-K !
+  K 5 rshift bsz * job-row-bytes !
+  kxt job-kernel-xt !
+  0 job-empty-mode !
+  pool-dispatch-and-wait
+  saved-xt job-kernel-xt !
+  pool-release ;
+
 \ Public empty-task dispatch for measuring pure synchronization overhead.
 : pool-dispatch-empty ( -- )
   pool-acquire

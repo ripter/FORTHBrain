@@ -19,6 +19,7 @@
 \   model-token-piece  ( tok-id -- c-addr u )
 
 require transformer-block.fs
+require model-native.fs
 
 Variable m-ready          0 m-ready !
 Variable m-busy           0 m-busy !

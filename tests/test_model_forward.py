@@ -163,10 +163,11 @@ class TestModelForward(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        (OUT_DIR / "correctness-results.json").write_text(json.dumps(cls.corr_report, indent=2) + "\n")
-        (OUT_DIR / "layer-divergence-results.json").write_text(json.dumps(cls.div_report, indent=2) + "\n")
-        (OUT_DIR / "logits-results.json").write_text(json.dumps(cls.logits_report, indent=2) + "\n")
-        (OUT_DIR / "prediction-results.json").write_text(json.dumps(cls.pred_report, indent=2) + "\n")
+        if os.environ.get("FORTHBRAIN_UPDATE_007") == "1":
+            (OUT_DIR / "correctness-results.json").write_text(json.dumps(cls.corr_report, indent=2) + "\n")
+            (OUT_DIR / "layer-divergence-results.json").write_text(json.dumps(cls.div_report, indent=2) + "\n")
+            (OUT_DIR / "logits-results.json").write_text(json.dumps(cls.logits_report, indent=2) + "\n")
+            (OUT_DIR / "prediction-results.json").write_text(json.dumps(cls.pred_report, indent=2) + "\n")
 
     def test_01_isolated_q8_0_lm_head_embedding_and_final_norm(self):
         """Independently verify Q8_0 x Q8_0 LM head (vs Python & pinned GGML), embedding, and final RMSNorm."""
@@ -283,7 +284,7 @@ eb free throw lb free throw xb free throw model-free brain-close bye
             # Mode B: Chained full-model execution in FORTHBrain for BOTH default fused4 AND portable FP64 scalar
             tok_init = " ".join(f"{t} ," for t in toks)
             mb_dirs = {}
-            for tag, setup in [("fused4", ""), ("scalar_fp64", "' gemv-q4-q8-scalar matvec-use")]:
+            for tag, setup in [("fused4", ""), ("scalar_fp64", "model-use-portable")]:
                 d_out = td_p / f"mode_b_{tag}"; d_out.mkdir()
                 mb_dirs[tag] = d_out
                 sc_b = f"""include {ROOT / 'src/model-forward.fs'}
@@ -496,7 +497,7 @@ la {seq * vocab * 4} s" {td_p/'causal_a.bin'}" sv
 lb {seq * vocab * 4} s" {td_p/'causal_b.bin'}" sv
 
 \ 2. Nonzero pos0=5 test with portable FP64 scalar GEMV (for bit-exact oracle match!)
-' gemv-q4-q8-scalar matvec-use
+model-use-portable
 ta lguard 5 4 model-forward-last
 graw {g_bytes} s" {td_p/'pos5_guard.bin'}" sv
 
@@ -512,7 +513,7 @@ action-of op-transformer-block to orig-blk
 ta lguard 0 5 model-forward-last  graw {g_bytes} s" {td_p/'int_mod_sc.bin'}" sv
 orig-blk is op-transformer-block
 ta lguard 0 5 model-forward-last  graw {g_bytes} s" {td_p/'int_rest_sc.bin'}" sv
-matvec-reset
+model-use-native
 
 \ 4. Default fused4 1T vs 4T parallel consistency
 ta lguard 0 5 model-forward-last  graw {g_bytes} s" {td_p/'f4_1t.bin'}" sv
