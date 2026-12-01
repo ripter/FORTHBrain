@@ -183,17 +183,25 @@ class TestPublicEngineCLI009B(unittest.TestCase):
 
     def test_15_forth_sampling_setters_update_cli_settings(self):
         rc, out = run_cli(
-            "/forth\n64 max-tokens!\nmax-tokens .\n0.2e temperature!\n"
-            "temperature f.\n8 top-k!\ntop-k .\nsampling\n"
+            "/forth\n64 max-tokens!\nmax-tokens .\n"
+            "0.2e sampling-temperature!\nsampling-temperature f.\n"
+            "8 sampling-top-k!\nsampling-top-k .\n"
+            "0.9e sampling-top-p!\nsampling-top-p f.\n"
+            "77 sampling-seed!\nsampling-seed .\n"
+            "0.3e temperature!\ntemperature f.\nsampling-settings\n"
             "chat-resume\n/quit\n"
         )
         self.assertEqual(rc, 0, out[-3000:])
         self.assertIn(" 64  ok", out)
         self.assertIn("0.2  ok", out)
         self.assertIn(" 8  ok", out)
+        self.assertIn("0.9  ok", out)
+        self.assertIn(" 77  ok", out)
         self.assertIn("max_tokens=64", out)
-        self.assertIn("temperature=0.2", out)
+        self.assertIn("temperature=0.3", out)
         self.assertIn("top-k=8", out)
+        self.assertIn("top-p=0.9", out)
+        self.assertIn("seed=77", out)
 
 
 if __name__ == "__main__":

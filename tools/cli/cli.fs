@@ -162,19 +162,28 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."  seed=" cli-seed @ .
   ."  max_tokens=" cli-max-tokens @ . cr ;
 \ Live-Forth sampling settings. The slash commands write these same values.
+\ max-tokens is a generation limit, not a sampler parameter, so it stays unprefixed.
 : max-tokens ( -- n ) cli-max-tokens @ ;
 : max-tokens! ( n -- )
   dup 0<= if drop s" max-tokens must be > 0" exception throw then
   cli-max-tokens ! ;
-: temperature ( -- ) ( F: -- r ) cli-temp f@ ;
-: temperature! ( -- ) ( F: r -- ) cli-temp f! cli-apply-sampler ;
-: top-k ( -- n ) cli-topk @ ;
-: top-k! ( n -- ) cli-topk ! cli-apply-sampler ;
-: top-p ( -- ) ( F: -- r ) cli-topp f@ ;
-: top-p! ( -- ) ( F: r -- ) cli-topp f! cli-apply-sampler ;
+: sampling-temperature ( -- ) ( F: -- r ) cli-temp f@ ;
+: sampling-temperature! ( -- ) ( F: r -- ) cli-temp f! cli-apply-sampler ;
+: sampling-top-k ( -- n ) cli-topk @ ;
+: sampling-top-k! ( n -- ) cli-topk ! cli-apply-sampler ;
+: sampling-top-p ( -- ) ( F: -- r ) cli-topp f@ ;
+: sampling-top-p! ( -- ) ( F: r -- ) cli-topp f! cli-apply-sampler ;
 : sampling-seed ( -- n ) cli-seed @ ;
 : sampling-seed! ( n -- ) cli-seed ! cli-apply-sampler ;
+: sampling-settings ( -- ) .sampling ;
 : sampling ( -- ) .sampling ;
+\ Short aliases for the sampler parameters that do not collide with Gforth.
+: temperature ( -- ) ( F: -- r ) sampling-temperature ;
+: temperature! ( -- ) ( F: r -- ) sampling-temperature! ;
+: top-k ( -- n ) sampling-top-k ;
+: top-k! ( n -- ) sampling-top-k! ;
+: top-p ( -- ) ( F: -- r ) sampling-top-p ;
+: top-p! ( -- ) ( F: r -- ) sampling-top-p! ;
 : cli-info ( -- )
   fb-loaded? if
     ." status: " cli-green ." loaded" cli-color-off cr
@@ -206,7 +215,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   0 cli-forth-exit !
   cr
   ." Forth REPL — Brain and conversation retained." cr
-  ." Blank lines stay in Forth. Settings: sampling, max-tokens ., 128 max-tokens!" cr
+  ." Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!" cr
   ." chat-resume returns (and clears the stack); bye exits." cr
   begin cli-forth-exit @ 0= while
     ." forth> "

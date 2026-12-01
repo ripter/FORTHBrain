@@ -83,9 +83,11 @@
   settings”. `/max-tokens` alone therefore prints the current limit.
 - Added live-Forth `sampling`, `max-tokens`, `temperature`, `top-k`, and `top-p`
   read accessors; the REPL header points at `sampling`.
-- Added matching setters (`max-tokens!`, `temperature!`, `top-k!`, `top-p!`,
-  `sampling-seed!`) that mutate the same CLI variables and reapply the sampler, so
-  slash-command and Forth configuration share one source of truth.
+- Added matching setters (`max-tokens!`, `sampling-temperature!`,
+  `sampling-top-k!`, `sampling-top-p!`, `sampling-seed!`) that mutate the same
+  CLI variables and reapply the sampler, so slash-command and Forth configuration
+  share one source of truth. The `sampling-` prefix is canonical for sampler
+  parameters; short aliases remain where Gforth has no conflicting word.
 
 ## Preserved evidence
 
