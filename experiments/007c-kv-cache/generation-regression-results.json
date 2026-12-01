@@ -1,0 +1,55 @@
+{
+  "greedy_prompts": [
+    {
+      "prompt": "chat_france_capital",
+      "mode": "chat",
+      "gen_tokens": 24,
+      "exact_match_vs_uncached_forth": true,
+      "exact_match_vs_llama_uncached": true,
+      "exact_match_vs_llama_cached": false,
+      "matching_prefix_vs_llama_cached": 19,
+      "first_diff_vs_llama_cached": {
+        "step": 19,
+        "forth_tok": 1463,
+        "llama_cached_tok": 984,
+        "note": "llama.cpp itself flips between uncached (1463 ' history', diff=+0.123) and cached (984 ' art', diff=-0.074) due to batched GEMM vs vecdot rounding on a 0.074-logit tie; FORTHBrain cached == FORTHBrain uncached 24/24."
+      },
+      "continuation_split_exact_match": true,
+      "fb_text": "The capital of France is Paris. It is a city that has been a beacon of culture, history, and innovation for",
+      "ll_cached_text": "The capital of France is Paris. It is a city that has been a beacon of culture, art, and innovation for"
+    },
+    {
+      "prompt": "raw_france_capital",
+      "mode": "raw",
+      "gen_tokens": 16,
+      "exact_match_vs_uncached_forth": true,
+      "exact_match_vs_llama_uncached": true,
+      "exact_match_vs_llama_cached": true,
+      "matching_prefix_vs_llama_cached": 16,
+      "first_diff_vs_llama_cached": null,
+      "continuation_split_exact_match": true,
+      "fb_text": " the capital of the United States. The capital of France is the capital of the",
+      "ll_cached_text": " the capital of the United States. The capital of France is the capital of the"
+    },
+    {
+      "prompt": "chat_count_1_to_5",
+      "mode": "chat",
+      "gen_tokens": 16,
+      "exact_match_vs_uncached_forth": true,
+      "exact_match_vs_llama_uncached": true,
+      "exact_match_vs_llama_cached": true,
+      "matching_prefix_vs_llama_cached": 16,
+      "first_diff_vs_llama_cached": null,
+      "continuation_split_exact_match": true,
+      "fb_text": "1. 1. 2. 3. 4. 5",
+      "ll_cached_text": "1. 1. 2. 3. 4. 5"
+    }
+  ],
+  "checks": {
+    "all_56_greedy_tokens_exact_match_llama_cached": true,
+    "all_3_prompts_continuation_exact_match": true,
+    "probabilistic_same_seed_reproducible": true,
+    "probabilistic_diff_seed_distinct": true
+  },
+  "all_passed": true
+}

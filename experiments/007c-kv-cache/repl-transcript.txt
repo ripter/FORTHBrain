@@ -1,0 +1,42 @@
+=== 1. Open SmolLM2-135M & allocate persistent FP32 KV cache (cap=512) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=111 meta_us=697 tdir_us=183)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  kv-ready=1 valid=yes len=0/512 bytes=23606016 pos_stride=768
+  total_scratch=26976360 B  kv_alloc_us=962
+=== 2. Baseline cached greedy chat generation (37 prompt + 16 gen) ===
+  User: What is the capital of France?
+  [Baseline greedy]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  kv-ready=1 valid=yes len=52/512 bytes=23606016 pos_stride=768
+  Inspect K[layer=0, pos=36, 0..3]=[ -0.989812076091766 -0.809779167175293 -0.401154786348343 1.04970574378967 ]
+  Inspect V[layer=0, pos=36, 0..3]=[ -0.0159994345158339 0.0172933340072632 -0.00559483654797077 0.00611583888530731 ]
+  prefill_us=178195 decode_fwd_us=110373 total_us=291433
+=== 3. Sampler change does NOT invalidate neural KV cache ===
+  After prefill: kv-valid?=yes kv-length=37
+  After switching to sample-prob: kv-valid?=yes (NO rebuild needed!)
+  Sampled first token directly from cached prompt logits (seed=12345): id=504 raw_piece=[The]
+  Switched back to sample-greedy: kv-valid?=yes
+  Greedy first token from same cached prompt logits: id=504 raw_piece=[The]
+=== 4. Neural intervention on blk.15 -> stale detection -> explicit kv-rebuild ===
+  op-transformer-block-cached -> damp-blk15-cached
+  kv-valid? after neural change = no (STALE DETECTED!)
+  Stale model-cached-step cleanly rejected!
+  Calling kv-rebuild under damp-blk15-cached...
+  After kv-rebuild: kv-valid?=yes kv-length=37
+  [Intervened blk.15 0.5x]: N.B. Istanbul is not a capital of the United Kingdom in the
+  gen_ids=[ 62 30 50 30 339 28683 314 441 253 3575 282 260 1797 8378 281 260 ]
+=== 5. Restore original op-transformer-block-cached -> rebuild -> exact reproduction ===
+  op-transformer-block-cached -> transformer-block-cached
+  kv-valid? after restore = no (STALE DETECTED!)
+  [Restored greedy]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  Restored==Baseline exact token match: EXACT_MATCH
+=== 6. Seamless continuation (+8 tokens, zero duplicate/skip) & clean shutdown ===
+  [Continue +8]:  of culture, history, and innovation for
+  gen_ids=[ 282 2517 28 1463 28 284 5922 327 ]
+  kv-ready=1 valid=yes len=60/512 bytes=23606016 pos_stride=768
+  After cgen-reset:   kv-ready=1 valid=yes len=0/512 bytes=23606016 pos_stride=768
+  brain-open?=0 kv-ready=0 

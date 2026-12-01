@@ -282,6 +282,72 @@ class SmolLM2Oracle:
         }
 
 
+    def forward_cached(
+        self,
+        token_ids: List[int],
+        quantized_activations: bool = True,
+    ) -> Dict[str, object]:
+        """Independent Python persistent FP32 KV-cache reference (token-by-token incremental decode).
+        Returns cached K[n_layer, seq, kv_dim], V[n_layer, seq, kv_dim], final_norm[seq, d_model],
+        and logits[seq, vocab_size].
+        """
+        seq = len(token_ids)
+        kv_dim = self.n_head_kv * self.head_dim
+        k_cache = np.zeros((self.n_layer, seq, kv_dim), dtype=np.float32)
+        v_cache = np.zeros((self.n_layer, seq, kv_dim), dtype=np.float32)
+        final_norm = np.zeros((seq, self.d_model), dtype=np.float32)
+        logits = np.zeros((seq, self.vocab_size), dtype=np.float32)
+        w_out_norm = np.frombuffer(self.tensors["output_norm.weight"][2], dtype="<f4")
+        group = self.n_head // self.n_head_kv
+        scale = 1.0 / math.sqrt(float(self.head_dim))
+
+        for pos, tid in enumerate(token_ids):
+            h = self.embed_tokens([tid])  # [1, d_model]
+            for il in range(self.n_layer):
+                prefix = f"blk.{il}."
+                w_anorm = np.frombuffer(self.tensors[prefix + "attn_norm.weight"][2], dtype="<f4")
+                w_fnorm = np.frombuffer(self.tensors[prefix + "ffn_norm.weight"][2], dtype="<f4")
+                attn_norm = rms_norm_py(h, w_anorm, self.eps).astype(np.float32)
+                q = self._proj_block(attn_norm, prefix + "attn_q.weight", quantized_activations).astype(np.float32)
+                k = self._proj_block(attn_norm, prefix + "attn_k.weight", quantized_activations).astype(np.float32)
+                v = self._proj_block(attn_norm, prefix + "attn_v.weight", quantized_activations).astype(np.float32)
+
+                q = rope_norm_py(q, self.n_head, self.head_dim, [pos], self.freq_base).astype(np.float32)
+                k = rope_norm_py(k, self.n_head_kv, self.head_dim, [pos], self.freq_base).astype(np.float32)
+                k_cache[il, pos] = k[0]
+                v_cache[il, pos] = v[0]
+
+                q_h = q[0].astype(np.float64).reshape(self.n_head, self.head_dim)
+                k_h = k_cache[il, : pos + 1].astype(np.float64).reshape(pos + 1, self.n_head_kv, self.head_dim)
+                v_h = v_cache[il, : pos + 1].astype(np.float64).reshape(pos + 1, self.n_head_kv, self.head_dim)
+                ctx = np.zeros((self.n_head, self.head_dim), dtype=np.float64)
+                for head in range(self.n_head):
+                    hkv = head // group
+                    sc = np.einsum("d,sd->s", q_h[head], k_h[:, hkv]) * scale
+                    pr = softmax_py(sc)
+                    ctx[head] = pr @ v_h[:, hkv]
+                ctx_f32 = ctx.reshape(1, self.d_model).astype(np.float32)
+                attn_out = self._proj_block(ctx_f32, prefix + "attn_output.weight", quantized_activations).astype(np.float32)
+                ffn_inp = (h.astype(np.float64) + attn_out.astype(np.float64)).astype(np.float32)
+                ffn_norm = rms_norm_py(ffn_inp, w_fnorm, self.eps).astype(np.float32)
+                gate = self._proj_block(ffn_norm, prefix + "ffn_gate.weight", quantized_activations).astype(np.float32)
+                up = self._proj_block(ffn_norm, prefix + "ffn_up.weight", quantized_activations).astype(np.float32)
+                mid = silu_mul_py(gate, up).astype(np.float32)
+                down = self._proj_block(mid, prefix + "ffn_down.weight", quantized_activations).astype(np.float32)
+                h = (ffn_inp.astype(np.float64) + down.astype(np.float64)).astype(np.float32)
+
+            fn = rms_norm_py(h, w_out_norm, self.eps).astype(np.float32)
+            final_norm[pos] = fn[0]
+            logits[pos] = self.lm_head(fn, quantized_activations=quantized_activations)[0]
+
+        return {
+            "k_cache": k_cache,
+            "v_cache": v_cache,
+            "final_norm": final_norm,
+            "logits": logits,
+        }
+
+
 _ORACLE_CACHE: Dict[Path, SmolLM2Oracle] = {}
 
 

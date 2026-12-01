@@ -1,10 +1,24 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization delivering `3.155 ms` single-token forward latency), and 007B (pure-Forth SmolLM2 BPE tokenization, incremental UTF-8 decoding, sampling, and first uncached autoregressive text generation) are archived. Persistent KV caching is not yet implemented.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached autoregressive generation), and 007C (persistent FP32 KV caching and incremental cached generation reaching `225–259 tok/s` decode with bit-exact cached==uncached agreement) are archived.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 007C — Persistent KV Caching and Incremental Generation
+
+Ensure Experiment 007A native libraries (`sh bench/build-opt-007a.sh`) and independent pinned `llama.cpp` reference tools (`build/llama-capture-model`, `build/llama-capture-tok-gen`) are built, then run from the repository root:
+
+```sh
+FORTHBRAIN_LIBDIR="$PWD/build" FB_PROMPT="What is the capital of France?" \
+  FB_MODE="chat" FB_CACHED="1" FB_MAX_NEW="24" gforth-fast examples/generate-cli.fs
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/kv-cache-repl-demo.fs
+python3 -m unittest tests/test_kv_cache.py -v
+python3 bench/run-kv-bench.py --samples 15
+```
+
+See [KV cache contract](experiments/007c-kv-cache/kv-cache-contract.md), [cache layout](experiments/007c-kv-cache/cache-layout.md), [cache validity policy](experiments/007c-kv-cache/cache-validity-policy.md), [REPL transcript](experiments/007c-kv-cache/repl-transcript.txt), and [report](experiments/007c-kv-cache/REPORT.md).
 
 ### Experiment 007B — First Autoregressive Text Generation (Uncached)
 
