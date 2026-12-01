@@ -11,7 +11,7 @@
 \   - Complete-sequence decoding & streaming incremental UTF-8 decoding (handling split multi-byte chars).
 \   - Minimal SmolLM2 chat template formatter.
 
-require brain.fs
+[defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 require unicode-cats.fs
 
 131072 constant TOK-HT-SIZE      \ power-of-2 open-addressing hash table (>= 2.6x vocab/merges)
@@ -299,6 +299,11 @@ $100000001b3      constant FNV-PRIME
 
 \ Introspection & EOG predicate (verified against pinned llama.cpp for SmolLM2: 0, 2, 4)
 : tok-vocab-size ( -- u ) tok-n-vocab @ ;
+: tok-piece ( tid -- c-addr u )
+  ?tok-ready
+  dup 0< over tok-n-vocab @ >= or if drop s" tok: token id out of range" exception throw then
+  dup tok-str-addr swap cells + @
+  swap tok-str-len swap cells + @ ;
 : tok-mem-usage  ( -- u ) tok-mem-bytes @ ;
 : tok-is-special? ( tid -- flag )
   ?tok-ready

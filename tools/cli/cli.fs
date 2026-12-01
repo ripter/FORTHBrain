@@ -72,21 +72,13 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-red ( -- ) s" 1;31" cli-color-on ;
 : cli-xt-name$ ( xt -- c-addr u ) >name name>string ;
 : cli-execution ( -- )
-  fb-config @ 1 = if
-    cli-yellow ." PORTABLE / CPU" cli-color-off exit
-  then
-  action-of matvec-q4-q8 cli-xt-name$ s" scalar" search nip nip if
-    cli-yellow ." PORTABLE / CPU" cli-color-off exit
-  then
-  native-backend-active @ 0= if
-    cli-yellow ." PORTABLE / CPU" cli-color-off
-  else
-    action-of op-attn-cached cli-xt-name$ s" neon" search nip nip if
-      cli-green ." NATIVE / NEON" cli-color-off
-    else
-      cli-green ." NATIVE" cli-color-off
-    then
-  then ;
+  fb-execution-kind case
+    0 of cli-yellow ." PORTABLE / CPU" cli-color-off endof
+    2 of cli-green ." NATIVE / NEON" cli-color-off endof
+    1 of cli-green ." NATIVE" cli-color-off endof
+    3 of cli-red ." FIXTURE (non-production)" cli-color-off endof
+    cli-yellow ." UNKNOWN" cli-color-off
+  endcase ;
 : cli-init ( -- )
   chat-init
   s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" { a n }
@@ -116,8 +108,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-load ( a n -- )
   { a n }
   fb-loaded? if cli-unload then
-  a n 2048 ['] fb-open catch ?dup if
-    drop cli-red ." load failed" cli-color-off
+  a n 2048 ['] fb-open catch if
+    cli-red ." load failed" cli-color-off
     ." : missing file, unsupported model, or unavailable backend" cr
     exit
   then
@@ -222,7 +214,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
     cli-line CLI-LINE-CAP ['] accept catch ?dup if
       drop 1 cli-forth-exit !
     else
-      dup 0= if 2drop else
+      dup 0= if drop else
         cli-line swap ['] evaluate catch ?dup if
           ." forth: " .error cr
         else

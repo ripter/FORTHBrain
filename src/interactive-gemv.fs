@@ -23,7 +23,7 @@ s" matvec-q4-q8" find-name 0= [IF]
 \   gemv-q4-q8-forth-fused4  (Forth-authored ARM64 4-row fused native kernel — default)
 \   pool-gemv                (Exp 003A pure-Forth persistent worker pool)
 
-require q4_0-q8_0.fs
+[defined] dot-q4-q8 [IF] [ELSE] require q4_0-q8_0.fs [THEN]
 require pool-state.fs
 
 \ Portable default row loop over the existing portable Q4_0 x Q8_0 dot word.

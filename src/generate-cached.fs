@@ -19,8 +19,11 @@
 \   (not yet fed into the KV cache) so `cgen-continue` feeds it cleanly with zero duplication
 \   and zero skipped tokens!
 
+require generation-common.fs
+require architectures.fs
+require tokenizer.fs
+require sampler.fs
 require generate.fs
-require kv-cache.fs
 
 Variable cgen-ready          0 cgen-ready !
 Variable cgen-busy           0 cgen-busy !
@@ -47,7 +50,7 @@ Variable cgen-total-us       0 cgen-total-us !
 0 Value cgen-step-us         \ [cgen-max-seq] cells: per-token latency in us
 
 : ?cgen-ready ( -- )
-  ?kv-ready
+  ?arch-ready
   ?tok-ready
   cgen-ready @ 0= if s" cgen: call cgen-alloc before cached generation" exception throw then ;
 
@@ -62,14 +65,14 @@ Variable cgen-total-us       0 cgen-total-us !
   cgen-step-us    cgen-free-one  0 to cgen-step-us
   -1 cgen-pending-tok !
   0 cgen-max-seq !  0 cgen-ready !
-  kv-ready @ if kv-free then
+  arch-free
   sampler-free
-  tok-ready @ if tok-free then
-  m-ready @ if model-free then ;
+  tok-ready @ if tok-free then ;
 
 \ Allocate 1-token model scratch + tokenizer + persistent FP32 KV cache of capacity `max-seq`!
 : cgen-alloc ( max-seq -- )
   ?brain-open
+  arch-selected? 0= if arch-select then
   ?matvec-quiescent
   cgen-busy @ 0<> if s" cgen: cannot allocate while cached generation is active" exception throw then
   dup 1 < over 4096 > or if
@@ -77,11 +80,10 @@ Variable cgen-total-us       0 cgen-total-us !
   then
   cgen-ready @ if cgen-free then
   dup cgen-max-seq !
-  1 model-alloc
+  dup arch-alloc
   tok-init
-  dup kv-alloc
   dup cells              allocate throw to cgen-out-ids
-  model-vocab-size 4 *   allocate throw to cgen-logits-buf
+  arch-model-vocab 4 *   allocate throw to cgen-logits-buf
   GEN-FMT-CAP            allocate throw to cgen-fmt-buf
   cells                  allocate throw to cgen-step-us
   -1 cgen-pending-tok !
@@ -89,14 +91,14 @@ Variable cgen-total-us       0 cgen-total-us !
 
 : cgen-reset ( -- )
   ?cgen-ready
-  kv-reset
+  arch-reset
   -1 cgen-pending-tok !
   0 cgen-prompt-len !  0 cgen-n-gen ! ;
 
 : cgen-total-scratch-bytes ( -- u )
-  model-scratch-bytes tok-mem-usage + kv-mem-bytes +
+  arch-model-scratch-bytes tok-mem-usage + arch-context-bytes +
   cgen-max-seq @ 2 * cells +
-  model-vocab-size 4 * +
+  arch-model-vocab 4 * +
   GEN-FMT-CAP + ;
 
 \ Internal: given logits already populated in `cgen-logits-buf` (step 0) OR a pending
@@ -113,13 +115,13 @@ Variable cgen-total-us       0 cgen-total-us !
     i 0= have-lo and 0= if
       \ Feed pending token into KV cache and compute next logits
       cgen-pending-tok @ dup 0< if drop s" cgen: no pending token for decode step" exception throw then
-      cgen-logits-buf model-cached-step
+      cgen-logits-buf arch-step
       -1 cgen-pending-tok !
       utime drop t0 - cgen-decode-fwd-us +!
     then
 
     utime drop { ts0 }
-    cgen-logits-buf model-vocab-size op-select-token { next-tok }
+    cgen-logits-buf arch-model-vocab op-select-token { next-tok }
     utime drop ts0 - cgen-sample-us +!
 
     next-tok cgen-out-ids i cells + !
@@ -160,17 +162,17 @@ Variable cgen-total-us       0 cgen-total-us !
   np 1 < if s" cgen: prompt must contain at least 1 token" exception throw then
   maxn 0< if s" cgen: max-new must be >= 0" exception throw then
   \ Note: prefill commits `np` tokens; `maxn > 1` commits `maxn - 1` more decode tokens -> total `np + max(0, maxn-1) <= cap`
-  np maxn 1- 0 max + kv-capacity > if
+  np maxn 1- 0 max + arch-context-capacity > if
     s" cgen: prompt + decode steps exceed KV cache capacity" exception throw
   then
 
   1 cgen-busy !
-  kv-reset
+  arch-reset
   -1 cgen-pending-tok !
   np cgen-prompt-len !
   utime drop { t-all0 }
 
-  init-ids np cgen-logits-buf ['] model-cached-prefill catch ?dup if
+  init-ids np cgen-logits-buf ['] arch-prefill catch ?dup if
     0 cgen-busy ! throw
   then
   utime drop t-all0 - cgen-prefill-us !
@@ -185,15 +187,15 @@ Variable cgen-total-us       0 cgen-total-us !
   ng ;
 
 \ Continue generating from the current valid KV cache (without duplicating or skipping pending token!).
-\ Works after `cgen-from-tokens` OR after `kv-rebuild` (when `cgen-logits-buf` was refreshed)!
+\ Works after `cgen-from-tokens` OR after `arch-rebuild` (when `cgen-logits-buf` was refreshed)!
 : cgen-continue ( max-new -- n-gen )
   ?cgen-ready
-  ?kv-valid
+  ?arch-cache-valid
   cgen-busy @ 0<> if drop s" cgen: reentrant cached continuation rejected" exception throw then
   { maxn }
   maxn 0< if s" cgen: max-new must be >= 0" exception throw then
   cgen-pending-tok @ 0< if s" cgen: no active sequence to continue (call cgen-from-tokens first)" exception throw then
-  kv-length maxn + kv-capacity > if s" cgen: continuation exceeds KV cache capacity" exception throw then
+  arch-context-used maxn + arch-context-capacity > if s" cgen: continuation exceeds KV cache capacity" exception throw then
   1 cgen-busy !
   utime drop { t0 }
   maxn false ['] (cgen-decode-loop) catch ?dup if
@@ -206,9 +208,9 @@ Variable cgen-total-us       0 cgen-total-us !
 : generate-raw-cached ( prompt-a prompt-u max-new -- n-gen )
   ?cgen-ready
   { pa pu maxn }
-  kv-capacity cells allocate throw { pbuf }
+  arch-context-capacity cells allocate throw { pbuf }
   utime drop { te0 }
-  pa pu pbuf kv-capacity false false ['] tok-encode catch ?dup if
+  pa pu pbuf arch-context-capacity false false ['] tok-encode catch ?dup if
     pbuf free throw throw
   then
   { np }
@@ -224,8 +226,8 @@ Variable cgen-total-us       0 cgen-total-us !
   { sa su ua uu maxn }
   utime drop { te0 }
   sa su ua uu true cgen-fmt-buf GEN-FMT-CAP chat-format-smollm2 { flen }
-  kv-capacity cells allocate throw { pbuf }
-  cgen-fmt-buf flen pbuf kv-capacity true false ['] tok-encode catch ?dup if
+  arch-context-capacity cells allocate throw { pbuf }
+  cgen-fmt-buf flen pbuf arch-context-capacity true false ['] tok-encode catch ?dup if
     pbuf free throw throw
   then
   { np }

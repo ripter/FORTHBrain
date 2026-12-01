@@ -270,6 +270,7 @@ class TestAttn007D(unittest.TestCase):
         """Verify monotonic brain-gen-id rejects stale caches even across close/reopen of the same Brain file."""
         env = dict(os.environ, FORTHBRAIN_LIBDIR=str(BUILD))
         sc = rf"""include {ROOT / 'src/generate-cached.fs'}
+include {ROOT / 'architectures/smollm2/arch.fs'}
 s" {SMOL_MODEL}" brain-open
 1 model-alloc 16 kv-alloc
 49152 4 * allocate throw constant lo
@@ -435,6 +436,7 @@ run-g2 lo free throw kv-free model-free brain-close bye
                 call = f's" {text}" {max_new} generate-chat-cached' if mode == "chat" else f's" {text}" {max_new} generate-raw-cached'
                 split_call = f's" {text}" 8 generate-chat-cached' if mode == "chat" else f's" {text}" 8 generate-raw-cached'
                 sc = f"""include {ROOT / 'src/generate-cached.fs'}
+include {ROOT / 'architectures/smollm2/arch.fs'}
 s" {SMOL_MODEL}" brain-open 512 cgen-alloc
 4 model-parallel-lmhead-on
 0 cgen-stream-on !
@@ -490,6 +492,7 @@ run-g model-parallel-off cgen-free brain-close bye
 
             # Fixed-seed probabilistic reproducibility + head-0 attention intervention & restoration
             sc_i = f"""include {ROOT / 'src/generate-cached.fs'}
+include {ROOT / 'architectures/smollm2/arch.fs'}
 s" {SMOL_MODEL}" brain-open 256 cgen-alloc
 0 cgen-stream-on !
 : .ids ( n -- ) 0 ?do i if [char] , emit then cgen-out-ids i cells + @ 0 .r loop cr ;

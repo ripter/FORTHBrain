@@ -1,3 +1,4 @@
+[defined] dot-q4-q8 [IF] [ELSE]
 \ FORTHBrain Experiment 002 — Portable and Optimized Forth Q4_0 x Q8_0 Dot Product
 \
 \ Block layouts (little-endian, verified against GGML commit fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3):
@@ -147,3 +148,5 @@ init-f16-lut
     x 18 + to x
     y 34 + to y
   loop ;
+
+[THEN]

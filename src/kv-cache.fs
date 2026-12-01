@@ -21,7 +21,7 @@
 \   Any change to a cache-affecting neural XT or Brain mapping causes `?kv-valid` to
 \   reject stale reuse until explicit `kv-reset` or `kv-rebuild`.
 
-require model-forward.fs
+[defined] model-alloc [IF] [ELSE] require model-forward.fs [THEN]
 
 \ ---------------------------------------------------------------------------
 \ Incremental Cached Causal GQA Attention (single query token at position `pos`)

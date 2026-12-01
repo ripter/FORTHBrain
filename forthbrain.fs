@@ -54,46 +54,56 @@
 \ Single-controller limitation: one Brain, one generation state, one thread of
 \ control. Reentrant generation is rejected by the underlying implementation.
 
+require src/architectures.fs
+require src/act-contract.fs
 require src/generate-cached.fs
-require src/act-probe.fs
 require src/backends.fs
 
 Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
 Variable fb-ready 0 fb-ready !
 
 : fb-loaded? ( -- flag ) fb-ready @ 0<> ;
-: fb-context-used ( -- n ) fb-loaded? if kv-length else 0 then ;
-: fb-context-capacity ( -- n ) fb-loaded? if kv-capacity else 0 then ;
-: fb-cache-valid? ( -- flag ) fb-loaded? if kv-valid? else false then ;
-: fb-model-vocab ( -- n ) fb-loaded? if model-vocab-size else 0 then ;
-: fb-model-context ( -- n ) fb-loaded? if model-ctx-len else 0 then ;
-: fb-model-layers ( -- n ) fb-loaded? if model-n-layer else 0 then ;
-: fb-model-width ( -- n ) fb-loaded? if model-d-model else 0 then ;
+: fb-context-used ( -- n ) fb-loaded? if arch-context-used else 0 then ;
+: fb-context-capacity ( -- n ) fb-loaded? if arch-context-capacity else 0 then ;
+: fb-cache-valid? ( -- flag ) fb-loaded? if arch-cache-valid? else false then ;
+: fb-execution-kind ( -- n ) fb-loaded? if arch-execution-kind else 0 then ;
+: fb-context-history ( -- addr len ) fb-loaded? if arch-context-history else 0 0 then ;
+: fb-model-vocab ( -- n ) fb-loaded? if arch-model-vocab else 0 then ;
+: fb-model-context ( -- n ) fb-loaded? if arch-model-context else 0 then ;
+: fb-model-layers ( -- n ) fb-loaded? if arch-model-layers else 0 then ;
+: fb-model-width ( -- n ) fb-loaded? if arch-model-width else 0 then ;
 : fb-last-token-count ( -- n ) fb-loaded? if cgen-n-gen @ else 0 then ;
 : fb-last-token-id ( i -- tok-id ) cgen-out-ids swap cells + @ ;
 : fb-stop-reason ( -- n ) cgen-stop-reason @ ;
 
+: fb-run-word? ( a u -- flag )
+  find-name ?dup if name>interpret execute true else false then ;
 : fb-use-portable ( -- )
   1 fb-config !
-  fb-loaded? if forthbrain-use-portable then ;
+  fb-loaded? if s" forthbrain-use-portable" fb-run-word? drop then ;
 : fb-use-native ( -- )
   2 fb-config !
   fb-loaded? if
     backend-ensure-default
-    s" forthbrain-use-native" find-name ?dup if name>interpret execute
-    else s" native backend unavailable; use fb-use-portable" exception throw then
+    s" forthbrain-use-native" fb-run-word? 0= if
+      s" native backend unavailable; use fb-use-portable" exception throw
+    then
   then ;
 : fb-use-auto ( -- )
   0 fb-config !
   fb-loaded? if
-    s" forthbrain-use-native" find-name ?dup if name>interpret execute else forthbrain-use-portable then
+    s" forthbrain-use-native" fb-run-word? 0= if
+      s" forthbrain-use-portable" fb-run-word? drop
+    then
   then ;
 
 : fb-apply-config ( -- )
   fb-config @ case
-    1 of forthbrain-use-portable endof
+    1 of s" forthbrain-use-portable" fb-run-word? drop endof
     2 of fb-use-native endof
-    s" forthbrain-use-native" find-name ?dup if name>interpret execute else forthbrain-use-portable then
+    s" forthbrain-use-native" fb-run-word? 0= if
+      s" forthbrain-use-portable" fb-run-word? drop
+    then
   endcase ;
 
 : fb-close ( -- )
@@ -106,7 +116,12 @@ Variable fb-ready 0 fb-ready !
   { pa pu maxseq }
   fb-loaded? if fb-close then
   pa pu brain-open
+  ['] arch-select catch ?dup if
+    brain-open? if brain-close then
+    throw
+  then
   maxseq ['] cgen-alloc catch ?dup if
+    arch-free
     brain-open? if brain-close then
     throw
   then
@@ -114,7 +129,7 @@ Variable fb-ready 0 fb-ready !
   fb-apply-config ;
 
 : fb-reset ( -- ) fb-loaded? if cgen-reset then ;
-: fb-rebuild ( -- ) fb-loaded? if 0 kv-rebuild then ;
+: fb-rebuild ( -- ) fb-loaded? if 0 arch-rebuild then ;
 
 : fb-tokenize ( text-a text-u ids max-ids -- n )
   fb-loaded? 0= if s" engine: load a Brain first" exception throw then
@@ -126,7 +141,7 @@ Variable fb-ready 0 fb-ready !
 
 : fb-token-piece ( tok-id -- c-addr u )
   fb-loaded? 0= if s" engine: load a Brain first" exception throw then
-  model-token-piece ;
+  tok-piece ;
 
 : fb-generate-tokens ( ids n max-new -- n-gen )
   fb-loaded? 0= if 2drop drop s" engine: load a Brain first" exception throw then
@@ -151,6 +166,7 @@ Variable fb-ready 0 fb-ready !
 : fb-sampler-prob ( top-k -- ) ( F: temp top-p -- ) sampler-use-prob ;
 : fb-seed ( u64 -- ) sampler-seed ;
 
+: fb-ops-summary ( -- ) fb-loaded? if arch-ops-summary then ;
 : fb-info ( -- )
   ." fb_loaded=" fb-loaded? if 1 else 0 then .
   fb-loaded? if
@@ -160,6 +176,5 @@ Variable fb-ready 0 fb-ready !
     ."  context=" fb-model-context .
     ."  cache=" fb-context-used . ." /" fb-context-capacity .
     ."  config=" fb-config @ .
-    ."  q4=" action-of matvec-q4-q8 .xt-name
-    ."  attn=" action-of op-attn-cached .xt-name
+    arch-ops-summary
   then cr ;

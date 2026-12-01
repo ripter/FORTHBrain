@@ -1,0 +1,942 @@
+{
+  "model": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "bytes": 31457991680,
+    "identity": "Qwen3.8-27B (Unsloth UD-Q8_K_XL)",
+    "general_architecture": "qwen35",
+    "gguf_version": 3,
+    "metadata_kv_count": 51,
+    "tensor_count": 866
+  },
+  "hyperparameters": {
+    "block_count": 65,
+    "trunk_block_count": 64,
+    "mtp_nextn_predict_layers": 1,
+    "context_length": 262144,
+    "embedding_length": 5120,
+    "feed_forward_length": 17408,
+    "attention_heads": 24,
+    "attention_kv_heads": 4,
+    "attention_key_length": 256,
+    "attention_value_length": 256,
+    "rope_dimension_count": 64,
+    "rope_dimension_sections": [
+      11,
+      11,
+      10,
+      0
+    ],
+    "rope_freq_base": 10000000.0,
+    "rms_norm_epsilon": 9.99999997475243e-07,
+    "full_attention_interval": 4,
+    "ssm_conv_kernel": 4,
+    "ssm_state_size": 128,
+    "ssm_group_count": 16,
+    "ssm_time_step_rank": 48,
+    "ssm_inner_size": 6144
+  },
+  "layer_types": {
+    "total_block_tensors": 65,
+    "linear_attention_blocks": 48,
+    "full_attention_blocks": 17,
+    "full_attention_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23,
+      27,
+      31,
+      35,
+      39,
+      43,
+      47,
+      51,
+      55,
+      59,
+      63,
+      64
+    ],
+    "linear_attention_layers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      28,
+      29,
+      30,
+      32,
+      33,
+      34,
+      36,
+      37,
+      38,
+      40,
+      41,
+      42,
+      44,
+      45,
+      46,
+      48,
+      49,
+      50,
+      52,
+      53,
+      54,
+      56,
+      57,
+      58,
+      60,
+      61,
+      62
+    ],
+    "note": "Blocks 0..63 are the text trunk; block 64 is the single MTP/NextN draft block and is not executed by the main decoder path."
+  },
+  "quantization": {
+    "general_file_type": 15,
+    "label": "UD-Q8_K_XL (mixed/unsloth dynamic)",
+    "tensor_types": {
+      "bf16": {
+        "tensors": 53,
+        "bytes": 5143265280
+      },
+      "f32": {
+        "tensors": 360,
+        "bytes": 10686464
+      },
+      "q8_0": {
+        "tensors": 453,
+        "bytes": 26293043200
+      }
+    },
+    "total_tensor_bytes": 31446994944
+  },
+  "tensor_patterns": [
+    {
+      "pattern": "blk.<n>.attn_gate.weight",
+      "count": 48,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          6144
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.attn_k.weight",
+      "count": 17,
+      "types": [
+        "bf16"
+      ],
+      "shapes": [
+        [
+          5120,
+          1024
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43,
+        47,
+        51,
+        55,
+        59,
+        63,
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_k_norm.weight",
+      "count": 17,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          256
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43,
+        47,
+        51,
+        55,
+        59,
+        63,
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_norm.weight",
+      "count": 65,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          5120
+        ]
+      ],
+      "layers": {
+        "count": 65,
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "last": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.attn_output.weight",
+      "count": 17,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          6144,
+          5120
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43,
+        47,
+        51,
+        55,
+        59,
+        63,
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_q.weight",
+      "count": 17,
+      "types": [
+        "bf16"
+      ],
+      "shapes": [
+        [
+          5120,
+          12288
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43,
+        47,
+        51,
+        55,
+        59,
+        63,
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_q_norm.weight",
+      "count": 17,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          256
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43,
+        47,
+        51,
+        55,
+        59,
+        63,
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_qkv.weight",
+      "count": 48,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          10240
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.attn_v.weight",
+      "count": 17,
+      "types": [
+        "bf16"
+      ],
+      "shapes": [
+        [
+          5120,
+          1024
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43,
+        47,
+        51,
+        55,
+        59,
+        63,
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ffn_down.weight",
+      "count": 65,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          17408,
+          5120
+        ]
+      ],
+      "layers": {
+        "count": 65,
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "last": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ffn_gate.weight",
+      "count": 65,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          17408
+        ]
+      ],
+      "layers": {
+        "count": 65,
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "last": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ffn_up.weight",
+      "count": 65,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          17408
+        ]
+      ],
+      "layers": {
+        "count": 65,
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "last": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.nextn.eh_proj.weight",
+      "count": 1,
+      "types": [
+        "bf16"
+      ],
+      "shapes": [
+        [
+          10240,
+          5120
+        ]
+      ],
+      "layers": [
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.nextn.enorm.weight",
+      "count": 1,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          5120
+        ]
+      ],
+      "layers": [
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.nextn.hnorm.weight",
+      "count": 1,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          5120
+        ]
+      ],
+      "layers": [
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.nextn.shared_head_norm.weight",
+      "count": 1,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          5120
+        ]
+      ],
+      "layers": [
+        64
+      ]
+    },
+    {
+      "pattern": "blk.<n>.post_attention_norm.weight",
+      "count": 65,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          5120
+        ]
+      ],
+      "layers": {
+        "count": 65,
+        "first": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "last": [
+          59,
+          60,
+          61,
+          62,
+          63,
+          64
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_a",
+      "count": 48,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          48
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_alpha.weight",
+      "count": 48,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          48
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_beta.weight",
+      "count": 48,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          48
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_conv1d.weight",
+      "count": 48,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          4,
+          10240
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_dt.bias",
+      "count": 48,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          48
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_norm.weight",
+      "count": 48,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          128
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "blk.<n>.ssm_out.weight",
+      "count": 48,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          6144,
+          5120
+        ]
+      ],
+      "layers": {
+        "count": 48,
+        "first": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "last": [
+          56,
+          57,
+          58,
+          60,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "pattern": "output.weight",
+      "count": 1,
+      "types": [
+        "bf16"
+      ],
+      "shapes": [
+        [
+          5120,
+          248320
+        ]
+      ],
+      "layers": []
+    },
+    {
+      "pattern": "output_norm.weight",
+      "count": 1,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          5120
+        ]
+      ],
+      "layers": []
+    },
+    {
+      "pattern": "token_embd.weight",
+      "count": 1,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          5120,
+          248320
+        ]
+      ],
+      "layers": []
+    }
+  ],
+  "tokenizer": {
+    "model": "gpt2",
+    "pre": "qwen35",
+    "tokens": 248320,
+    "token_types": 248320,
+    "merges": 247587,
+    "bos_token_id": 248044,
+    "eos_token_id": 248046,
+    "padding_token_id": 248055,
+    "chat_template_file": "qwen-chat-template.txt",
+    "chat_template_features": [
+      "system/developer merge",
+      "tools",
+      "reasoning/think prefix",
+      "multimodal image/video placeholders",
+      "generation prompt assistant + think"
+    ]
+  },
+  "vision": {
+    "separate_mmproj": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-mmproj-BF16.gguf",
+    "sha256": "83ee4f4f205fa514161778c41df1ea14144faa0f713510893b63c2395f5c2d53",
+    "bytes": 931146432,
+    "architecture": "clip",
+    "type": "mmproj",
+    "projector_type": "qwen3vl_merger",
+    "vision_encoder_layers": 27,
+    "vision_embedding_length": 1152,
+    "vision_feed_forward_length": 4304,
+    "vision_heads": 16,
+    "image_size": 768,
+    "patch_size": 16,
+    "projection_dim": 5120,
+    "tensor_count": 334,
+    "tensor_types": [
+      "bf16",
+      "f32"
+    ],
+    "note": "Text-only FORTHBrain generation does not require the mmproj; vision is a separate future architecture/capability."
+  },
+  "mtp": {
+    "present": true,
+    "nextn_predict_layers": 1,
+    "tensor_prefix": "blk.64.nextn.",
+    "tensors": [
+      "blk.64.nextn.eh_proj.weight",
+      "blk.64.nextn.enorm.weight",
+      "blk.64.nextn.hnorm.weight",
+      "blk.64.nextn.shared_head_norm.weight"
+    ],
+    "note": "Optional future draft-head milestone; not required for baseline text generation."
+  },
+  "reference_support": {
+    "pinned_llama_cpp_revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "source_files": [
+      "build/pinned-ggml-source/src/models/qwen35.cpp",
+      "build/pinned-ggml-source/src/llama-vocab.cpp"
+    ],
+    "supports_qwen35": true,
+    "executed": false,
+    "note": "Pinned llama.cpp source recognizes qwen35 and qwen35moe; no execution of this 29GB model by FORTHBrain was attempted."
+  },
+  "missing_for_forth_execution": [
+    "BF16 tensor decode/GEMV path (53 tensors, ~5.14 GB)",
+    "Qwen35 tokenizer pre-tokenizer (qwen35) and exact tokenizer oracle",
+    "Qwen35 chat template serializer (text-only subset first)",
+    "Q/K per-head RMS normalization for full-attention layers",
+    "MRoPE/YaRN section handling and attention scaling details",
+    "sigmoid output gate on full attention",
+    "gated delta-net linear attention: conv1d state, L2 q/k norm, beta/alpha, delta recurrence, gated RMSNorm",
+    "hybrid persistent-state allocation/reset/rebuild (conv state + recurrent state + KV for full layers)",
+    "MTP draft block (optional)"
+  ]
+}

@@ -52,6 +52,7 @@ additional refactoring in the current experiment.
 - **Near-term milestone.** The immediate usability milestone following Experiment
   009A.1 is a standalone interactive CLI application consuming a documented public
   engine interface, initially using the existing SmolLM2 reference Brain.
-- **Following milestone.** Subsequent assignments will establish modular model
-  architecture support and expand compatibility toward Qwen3.8-27B text
-  generation. No support for that model is claimed until demonstrated.
+- **Following milestone.** Experiment 009C established the selective architecture
+  package boundary and the SmolLM2 reference package. Qwen3.8-27B (`qwen35`)
+  discovery and a text-generation roadmap are documented, but no Qwen execution
+  is claimed until independently demonstrated.

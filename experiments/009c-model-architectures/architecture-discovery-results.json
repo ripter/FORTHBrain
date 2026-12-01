@@ -1,0 +1,74 @@
+{
+  "catalog": {
+    "path": "architectures/catalog.txt",
+    "packages": [
+      {
+        "package_id": "smollm2",
+        "architecture": "llama",
+        "source": "architectures/smollm2/arch.fs",
+        "tokenizer_pre": "smollm",
+        "chat_template": "smollm2",
+        "capabilities": [
+          "kv-cache",
+          "gqa",
+          "swiglu",
+          "activation"
+        ]
+      },
+      {
+        "package_id": "fixture",
+        "architecture": "fixture",
+        "source": "architectures/fixture/arch.fs",
+        "tokenizer_pre": "any",
+        "chat_template": "none",
+        "capabilities": [
+          "fixture"
+        ]
+      }
+    ],
+    "discovery_executes_package_source": false
+  },
+  "smollm2_selection": {
+    "model": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+    "architecture_metadata": "llama",
+    "selected_package": "smollm2",
+    "selected": true,
+    "vocab": 49152,
+    "execution_kind": 2,
+    "model_alloc_loaded_before_selection": false,
+    "model_alloc_loaded_after_selection": true,
+    "fixture_marker_loaded": false,
+    "generated_tokens": 4,
+    "result": "ARCH_SELECTION_OK"
+  },
+  "fixture": {
+    "loaded_explicitly": true,
+    "selected_package": "fixture",
+    "vocab": 3,
+    "context_capacity": 16,
+    "context_used_after_step": 1,
+    "execution_kind": 3,
+    "application_dispatch": "arch-model-vocab / arch-context-* / arch-step",
+    "non_production": true
+  },
+  "badarch_patched_llama_to_qwen2": {
+    "rejected": true,
+    "loaded_after_failure": false
+  },
+  "real_qwen": {
+    "model": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "architecture_metadata": "qwen35",
+    "rejected": true,
+    "selected": false,
+    "model_alloc_loaded": false,
+    "reason": "No compatible qwen35 architecture package in catalog.",
+    "allocated_or_executed": false
+  },
+  "selective_loading": {
+    "engine_loads_model_architecture_source": false,
+    "catalog_discovery_reads_source": false,
+    "fixture_source_loaded_before_explicit_request": false,
+    "smollm2_source_loaded_when_selected": true,
+    "unselected_qwen35_source_loaded": false
+  }
+}

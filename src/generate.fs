@@ -2,7 +2,7 @@
 \
 \ Connects:
 \   text -> tok-encode (src/tokenizer.fs)
-\        -> model-forward-last (src/model-forward.fs + Exp 007A native kernels)
+\        -> arch-forward-last (src/model-forward.fs + Exp 007A native kernels)
 \        -> op-select-token (src/sampler.fs)
 \        -> tok-stream-push (incremental UTF-8 decoder)
 \
@@ -12,17 +12,13 @@
 \     prompt_len + max_new > gen-max-seq) BEFORE executing the model.
 \   - Preserves single-controller ownership, quiescent boundaries, and reentrancy rejection.
 
-require model-forward.fs
+require architectures.fs
 require tokenizer.fs
 require sampler.fs
+require generation-common.fs
 
 128 constant GEN-DEFAULT-MAX-SEQ
 256 constant GEN-HARD-MAX-SEQ
-16384 constant GEN-FMT-CAP
-
-0 constant GEN-STOP-MAX
-1 constant GEN-STOP-EOG
-2 constant GEN-STOP-USER
 
 Variable gen-ready          0 gen-ready !
 Variable gen-busy           0 gen-busy !
@@ -46,13 +42,8 @@ Variable gen-decode-us      0 gen-decode-us !
 0 Value gen-fmt-buf         \ [GEN-FMT-CAP] bytes: chat formatting buffer
 0 Value gen-step-us         \ [gen-max-seq] cells: per-step latency in us
 
-\ Optional user stop/inspection hook called after each generated token
-Defer on-gen-token ( tok-id step -- stop? )
-: gen-hook-noop ( tok-id step -- stop? ) 2drop false ;
-' gen-hook-noop is on-gen-token
-
 : ?gen-ready ( -- )
-  ?model-ready
+  ?arch-ready
   ?tok-ready
   gen-ready @ 0= if s" gen: call gen-alloc before generating" exception throw then ;
 
@@ -68,11 +59,12 @@ Defer on-gen-token ( tok-id step -- stop? )
   0 gen-max-seq !  0 gen-ready !
   sampler-free
   tok-ready @ if tok-free then
-  m-ready @ if model-free then ;
+  arch-free ;
 
 \ Initialize model, tokenizer, and generation scratch for up to max-seq total tokens.
 : gen-alloc ( max-seq -- )
   ?brain-open
+  arch-selected? 0= if arch-select then
   ?matvec-quiescent
   gen-busy @ 0<> if s" gen: cannot re-allocate while generation is active" exception throw then
   dup 2 < over GEN-HARD-MAX-SEQ > or if
@@ -80,18 +72,18 @@ Defer on-gen-token ( tok-id step -- stop? )
   then
   gen-ready @ if gen-free then
   dup gen-max-seq !
-  model-alloc
+  arch-alloc
   tok-init
   gen-max-seq @ cells     allocate throw to gen-seq-buf
-  model-vocab-size 4 *    allocate throw to gen-logits-buf
+  arch-model-vocab 4 *    allocate throw to gen-logits-buf
   GEN-FMT-CAP             allocate throw to gen-fmt-buf
   gen-max-seq @ cells     allocate throw to gen-step-us
   1 gen-ready ! ;
 
 : gen-total-scratch-bytes ( -- u )
-  model-scratch-bytes tok-mem-usage +
+  arch-model-scratch-bytes arch-context-bytes + tok-mem-usage +
   gen-max-seq @ 2 * cells +
-  model-vocab-size 4 * +
+  arch-model-vocab 4 * +
   GEN-FMT-CAP + ;
 
 \ Core uncached autoregressive loop starting from `n-prompt` validated token IDs in `init-ids`.
@@ -105,7 +97,7 @@ Defer on-gen-token ( tok-id step -- stop? )
   then
   \ Validate all initial prompt token IDs upfront
   np 0 do
-    init-ids i cells + @ dup 0< swap model-vocab-size >= or if
+    init-ids i cells + @ dup 0< swap arch-model-vocab >= or if
       s" gen: prompt token id out of range" exception throw
     then
   loop
@@ -124,12 +116,12 @@ Defer on-gen-token ( tok-id step -- stop? )
     utime drop { t-step0 }
 
     \ 1. Uncached full-sequence forward pass (recomputes all cur-len tokens)
-    gen-seq-buf gen-logits-buf 0 cur-len model-forward-last
+    gen-seq-buf gen-logits-buf 0 cur-len arch-forward-last
     utime drop { t-after-fwd }
     t-after-fwd t-step0 - gen-fwd-us +!
 
     \ 2. Select next token via replaceable deferred op-select-token
-    gen-logits-buf model-vocab-size op-select-token { next-tok }
+    gen-logits-buf arch-model-vocab op-select-token { next-tok }
     utime drop { t-after-samp }
     t-after-samp t-after-fwd - gen-sample-us +!
 

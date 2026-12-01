@@ -24,7 +24,7 @@
 \   transformer-block-forward ( inp out pos0 seq blk-idx -- )
 \   op-transformer-block ( inp out pos0 seq blk-idx -- )  [Defer]
 
-require brain.fs
+[defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 require quantize.fs
 require nn-ops.fs
 

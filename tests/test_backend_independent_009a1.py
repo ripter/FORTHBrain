@@ -26,6 +26,7 @@ class TestBackendIndependentCore009A1(unittest.TestCase):
         # that can see the primary build directory.
         cls.iso = Path(tempfile.mkdtemp(prefix="fb-009a1-isolated-"))
         shutil.copytree(ROOT / "src", cls.iso / "src")
+        shutil.copytree(ROOT / "architectures", cls.iso / "architectures")
         (cls.iso / "tests").mkdir()
         shutil.copy2(ROOT / "tests/portable-complete.fs", cls.iso / "tests")
         (cls.iso / "build/models").mkdir(parents=True)

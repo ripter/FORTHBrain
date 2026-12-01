@@ -10,8 +10,7 @@ Variable ng
   ." PROMPT=" np @ . cr
   ids np @ 1 fb-generate-tokens ng !
   ." GEN=" ng @ . cr
-  ." Q4=" action-of matvec-q4-q8 .xt-name cr
-  ." ATTN=" action-of op-attn-cached .xt-name cr
+  ." OPS=" fb-ops-summary cr
   fb-close
   ." ENGINE_PORTABLE_OK" cr ;
 run

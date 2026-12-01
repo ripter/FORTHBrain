@@ -29,6 +29,25 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009C — Modular Brain Architectures
+
+Model implementations are now selectively loadable architecture packages. The
+public engine loads `src/architectures.fs` and the architecture-neutral generation
+loop, but no Llama model code until `arch-select` matches the open GGUF. SmolLM2
+remains the reference package under `architectures/smollm2/`. A non-production
+fixture under `architectures/fixture/` demonstrates registration and dispatch.
+
+```sh
+python3 -m unittest -v tests.test_model_architectures_009c
+python3 -m unittest -v tests.test_public_engine_009b
+```
+
+The real local Qwen3.8-27B `qwen35` GGUF is discovered and rejected before
+allocation/execution until a Qwen architecture package exists. See
+[`experiments/009c-model-architectures/REPORT.md`](experiments/009c-model-architectures/REPORT.md),
+[`experiments/009c-model-architectures/architecture-contract.md`](experiments/009c-model-architectures/architecture-contract.md),
+and [`docs/architectures.md`](docs/architectures.md).
+
 ## Experiment 009B — Public Engine and Standalone CLI
 
 The public engine entry point is [`forthbrain.fs`](forthbrain.fs). Applications

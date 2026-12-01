@@ -1,0 +1,43 @@
+{
+  "conditions": {
+    "host": "Apple M3 Max",
+    "native_libraries": "build/",
+    "model": "SmolLM2-135M-Instruct-Q4_0.gguf",
+    "max_tokens": 4,
+    "warmups": 0,
+    "runs": 1,
+    "note": "Representative single-run engine timings; CLI wall medians are three-run medians including Gforth startup."
+  },
+  "engine_before_009c_us": {
+    "load": 6233,
+    "tokenize": 15,
+    "generate_4_tokens": 34215,
+    "prefill": 22055,
+    "decode_forward": 11393,
+    "ttft": 22242,
+    "generation_total": 34212
+  },
+  "engine_after_009c_us": {
+    "load": 15617,
+    "tokenize": 12,
+    "generate_4_tokens": 34311,
+    "prefill": 21968,
+    "decode_forward": 11468,
+    "ttft": 22184,
+    "generation_total": 34310
+  },
+  "cli_before_009c_median_ms": {
+    "startup_eof": 43.6,
+    "load_quit": 71.3,
+    "one_turn": 336.8,
+    "two_turns": 745.2
+  },
+  "cli_after_009c_median_ms": {
+    "startup_eof": 69.9,
+    "load_quit": 114.9,
+    "one_turn": 336.6,
+    "two_turns": 693.0
+  },
+  "interpretation": "Architecture package discovery/loading moved model implementation loading into the first fb-open; engine model-load time and CLI startup/load increase by roughly 9-44 ms. Generation latency is unchanged within noise. No inference optimization was attempted.",
+  "qwen_execution": null
+}

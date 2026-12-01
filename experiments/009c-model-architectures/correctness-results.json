@@ -1,0 +1,57 @@
+{
+  "focused_009c": {
+    "tests": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "focused_009b_regression": {
+    "tests": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "combined_relevant_regression": {
+    "tests": 61,
+    "passed": 61,
+    "failed": 0,
+    "command_log": "evidence/regression-tests.log",
+    "tolerances_relaxed": false
+  },
+  "architecture_selection": {
+    "catalog_packages": 2,
+    "smollm2_selected": true,
+    "fixture_registers_and_dispatches": true,
+    "unsupported_qwen35_rejected_before_allocation": true,
+    "unsupported_patched_qwen2_rejected": true,
+    "unselected_implementation_initialized": false
+  },
+  "smollm2": {
+    "load": true,
+    "native": true,
+    "portable_without_apple_libraries": true,
+    "cached_generation": true,
+    "multi_turn_cli": true,
+    "chat_template_verified": true,
+    "activation": true,
+    "autotuner": true
+  },
+  "embedding": {
+    "noninteractive": true,
+    "cli_words_absent": true
+  },
+  "qwen": {
+    "architecture_metadata": "qwen35",
+    "execution_attempted": false,
+    "selected": false,
+    "model_alloc_loaded": false
+  },
+  "archive": {
+    "tracked_files": 383,
+    "previous_archives_modified": 0,
+    "manifest_sha256": "3488431777b67855ba4f5efafaaa902a5a6d3c033183f59864fb2c799673f324"
+  },
+  "known_pre_existing_failures_not_caused_by_009c": [
+    "tests.test_kv_cache.test_02_four_way_cached_vs_uncached_equivalence_seq_1_to_128",
+    "tests.test_kv_cache.test_03_cache_lifecycle_validity_and_failure_recovery"
+  ],
+  "notes": "The two full test_kv_cache failures reproduce at starting commit 4b44c67; they are recorded separately and were not relaxed or hidden."
+}

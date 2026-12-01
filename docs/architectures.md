@@ -1,0 +1,87 @@
+# Adding a FORTHBrain Model Architecture
+
+Experiment 009C introduced a minimal architecture boundary. The public engine
+loads no neural model implementation until an open GGUF has been identified and a
+compatible architecture package has been selected.
+
+## 1. Package catalog
+
+Create a package directory under `architectures/<package>/` and add one line to
+`architectures/catalog.txt`:
+
+```text
+package_id|architecture|source|marker|tokenizer_pre|chat_template|capabilities
+myarch|my_gguf_arch|architectures/myarch/arch.fs|myarch-loaded|my_pre|my_template|kv-cache
+```
+
+Discovery reads metadata only. The source file is not executed until
+`arch-select` or an explicit `arch-load-package` call.
+
+## 2. Bind the contract
+
+The architecture source must implement the required words documented in
+`experiments/009c-model-architectures/architecture-contract.md` and bind them to
+the deferred engine words:
+
+```forth
+' myarch-validate       is arch-validate
+' myarch-alloc          is arch-alloc
+' myarch-free           is arch-free
+' myarch-vocab          is arch-model-vocab
+' myarch-context        is arch-model-context
+' myarch-layers         is arch-model-layers
+' myarch-width          is arch-model-width
+' myarch-scratch        is arch-model-scratch-bytes
+' myarch-context-used   is arch-context-used
+' myarch-context-cap    is arch-context-capacity
+' myarch-context-history is arch-context-history
+' myarch-context-bytes  is arch-context-bytes
+' myarch-cache-valid?   is arch-cache-valid?
+' myarch-reset          is arch-reset
+' myarch-rebuild        is arch-rebuild
+' myarch-prefill        is arch-prefill
+' myarch-forward-last   is arch-forward-last
+' myarch-step           is arch-step
+' myarch-ops            is arch-ops-info
+' myarch-ops-summary    is arch-ops-summary
+' myarch-exec-kind      is arch-execution-kind
+```
+
+`arch-alloc` owns all architecture scratch and persistent execution state.
+`arch-free` releases it. `arch-rebuild` must reconstruct persistent state from
+committed history, or reject when the architecture cannot do so.
+
+## 3. Validate before execution
+
+`arch-validate` should verify the exact GGUF architecture, required metadata, and
+tensor inventory. Matching `general.architecture=llama`, for example, is not
+sufficient to claim support for every Llama-family model.
+
+## 4. Tokenizers and chat templates
+
+Tokenization and chat formatting are separate capabilities. The current
+`src/tokenizer.fs` remains the SmolLM2 reference implementation; a new
+architecture must not silently reuse it with different metadata. See
+`experiments/009c-model-architectures/tokenizer-template-boundaries.md`.
+
+## 5. Numerical backends
+
+Architectures consume the existing numerical operation contracts (`matvec-q4-q8`,
+`op-matvec-q8_0`, `op-quant-*`, `op-rmsnorm`, `op-rope`, `op-attn*`, etc.).
+Architecture packages should not add hardware-specific kernels directly. New
+tensor formats (for example BF16) belong in numerical backend work.
+
+## 6. Test
+
+Minimum focused coverage:
+
+- catalog discovery without executing package source;
+- compatible selection from GGUF metadata;
+- unsupported/incompatible architecture rejection before allocation;
+- architecture allocation, reset/rebuild, prefill, and step dispatch;
+- no unrelated architecture marker loaded;
+- existing SmolLM2, portable/native, CLI, embedding, activation, and autotune
+  regressions.
+
+The fixture in `architectures/fixture/` demonstrates registration and dispatch; it
+is not a supported model.

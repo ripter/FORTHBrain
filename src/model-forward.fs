@@ -18,8 +18,8 @@
 \   logits-print-topk  ( logits-f32 vocab k -- )
 \   model-token-piece  ( tok-id -- c-addr u )
 
-require transformer-block.fs
-require model-portable.fs
+[defined] tb-alloc [IF] [ELSE] require transformer-block.fs [THEN]
+[defined] model-use-portable [IF] [ELSE] require model-portable.fs [THEN]
 
 Variable m-ready          0 m-ready !
 Variable m-busy           0 m-busy !

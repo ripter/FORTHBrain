@@ -17,7 +17,8 @@
 \   - Conservative cache policy: any mutation to intervention parameters explicitly
 \     invalidates the KV cache (`kv-invalidate`) so mutable state never reuses stale K/V.
 
-require kv-cache.fs
+[defined] kv-alloc [IF] [ELSE] require kv-cache.fs [THEN]
+[defined] act-restore [IF] [ELSE] require act-contract.fs [THEN]
 
 \ Intervention operation codes
 0 constant ACT-OP-MUL
@@ -69,10 +70,11 @@ Create   act-int-val     ACT-MAX-INTS floats allot   \ IEEE binary64 values
   allocate throw to act-obs-buf
   act-obs-buf act-obs-bytes @ 0 fill ;
 
-: act-obs-free ( -- )
+: act-obs-free-impl ( -- )
   0 act-obs-on !
   act-obs-buf ?dup if free throw 0 to act-obs-buf then
   0 act-obs-bytes ! ;
+' act-obs-free-impl is act-obs-free
 
 \ Read observed FP32 activation value at (blk, elem)
 : act-obs@ ( blk elem -- ) ( F: -- r )
@@ -183,7 +185,7 @@ Create   act-int-val     ACT-MAX-INTS floats allot   \ IEEE binary64 values
   1 act-installed !
   act-invalidate-cache ;
 
-: act-restore ( -- )
+: act-restore-impl ( -- )
   ?matvec-quiescent
   act-installed @ 0= if exit then
   act-orig-cblk is op-transformer-block-cached
@@ -192,6 +194,7 @@ Create   act-int-val     ACT-MAX-INTS floats allot   \ IEEE binary64 values
   0 act-obs-on !
   0 act-int-on !
   act-invalidate-cache ;
+' act-restore-impl is act-restore
 
 : act-obs-enable ( pos -- )
   act-obs-buf 0= if act-obs-alloc then

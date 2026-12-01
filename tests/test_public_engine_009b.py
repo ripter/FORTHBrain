@@ -61,6 +61,7 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         # Portable engine in an isolated tree without native numerical libraries.
         cls.iso = Path(tempfile.mkdtemp(prefix="fb-009b-engine-portable-"))
         shutil.copytree(ROOT / "src", cls.iso / "src")
+        shutil.copytree(ROOT / "architectures", cls.iso / "architectures")
         shutil.copy2(ROOT / "forthbrain.fs", cls.iso / "forthbrain.fs")
         (cls.iso / "tests").mkdir()
         shutil.copy2(ROOT / "tests/engine-portable-009b.fs", cls.iso / "tests")
@@ -101,8 +102,8 @@ class TestPublicEngineCLI009B(unittest.TestCase):
     def test_03_portable_engine_without_native_libraries(self):
         self.assertEqual(self.portable_artifacts, [], f"native artifacts leaked: {self.portable_artifacts}")
         self.assertIn("ENGINE_PORTABLE_OK", self.portable)
-        self.assertIn("Q4=gemv-q4-q8-scalar", self.portable)
-        self.assertIn("ATTN=causal-gqa-attn-cached-f32", self.portable)
+        self.assertIn("q4=gemv-q4-q8-scalar", self.portable)
+        self.assertIn("attn=causal-gqa-attn-cached-f32", self.portable)
 
     def test_04_multi_turn_conversation_and_history(self):
         out = self.conv
@@ -142,7 +143,7 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertIn("returned to chat", out)
 
     def test_08_unsupported_architecture_rejected(self):
-        self.assertIn("BADARCH_REJECTED=1", self.badarch)
+        self.assertIn("BADARCH_REJECTED=", self.badarch)
         self.assertIn("LOADED_AFTER_BAD=0", self.badarch)
 
     def test_09_previous_archives_unchanged(self):

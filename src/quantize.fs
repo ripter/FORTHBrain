@@ -9,7 +9,7 @@
 \   - gemv-q4_1-q8_1-scalar    ( W-q4_1 x-q8_1 y-f32 M K -- ): Q4_1 x Q8_1 GEMV (zero weight conversion)
 \   - Replaceable Defer operations: op-quant-q8_0, op-quant-q8_1, op-matvec-q4_1
 
-require q4_0-q8_0.fs
+[defined] dot-q4-q8 [IF] [ELSE] require q4_0-q8_0.fs [THEN]
 
 \ --- IEEE 754 binary64 -> binary16 (round-to-nearest-even, handles subnormals/Inf/NaN) ---
 FVariable f16-conv-tmp

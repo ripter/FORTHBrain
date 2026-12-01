@@ -13,9 +13,9 @@ Variable cmp-ok
 : prefix-matches? ( ids n -- flag )
   { ids n }
   true prefix-ok !
-  kv-length { m }
+  fb-context-history { hist m }
   m n min { n }
-  n 0 do ids i cells + @ kv-hist-ids i cells + @ <> if false prefix-ok ! unloop then loop
+  n 0 do ids i cells + @ hist i cells + @ <> if false prefix-ok ! unloop then loop
   prefix-ok @ ;
 Variable cmp-a
 Variable cmp-b
@@ -42,7 +42,7 @@ s" What is the capital of France?" cli-ask
 ." TURNS=" chat-turns . cr
 ." ASSISTANT1=[" 1 chat-turn$ type ." ]" cr
 ." ASSISTANT2=[" 3 chat-turn$ type ." ]" cr
-." PREFIX_NP=" cli-last-np @ . ." KV=" kv-length . ." PREFIX_MATCH=" cli-last-prompt cli-last-np @ prefix-matches? .flag cr
+." PREFIX_NP=" cli-last-np @ . ." KV=" fb-context-used . ." PREFIX_MATCH=" cli-last-prompt cli-last-np @ prefix-matches? .flag cr
 cli-last-prompt saved-prompt cli-last-np @ cells move
 cli-last-np @ saved-np !
 cgen-n-gen @ saved-ngen !

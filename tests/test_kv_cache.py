@@ -272,6 +272,7 @@ lall free throw kv-free model-free brain-close bye
         with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
             sc = rf"""include {ROOT / 'src/generate-cached.fs'}
+include {ROOT / 'architectures/smollm2/arch.fs'}
 s" {SMOL_MODEL}" brain-open
 1 model-alloc
 {vocab * 4} allocate throw constant lo1
@@ -470,6 +471,7 @@ kv-free model-free lo3 free throw lo2 free throw lo1 free throw bye
                 unc_call = f's" {text}" {max_new} generate-chat' if mode == "chat" else f's" {text}" {max_new} generate-raw'
                 split_call = f's" {text}" 8 generate-chat-cached' if mode == "chat" else f's" {text}" 8 generate-raw-cached'
                 sc = f"""include {ROOT / 'src/generate-cached.fs'}
+include {ROOT / 'architectures/smollm2/arch.fs'}
 s" {SMOL_MODEL}" brain-open 512 cgen-alloc
 4 model-parallel-lmhead-on
 0 cgen-stream-on !
@@ -531,6 +533,7 @@ run-u gen-free brain-close bye
 
             # Fixed-seed probabilistic cached reproducibility (run1 == run2, different seed != run1)
             sc_p = f"""include {ROOT / 'src/generate-cached.fs'}
+include {ROOT / 'architectures/smollm2/arch.fs'}
 s" {SMOL_MODEL}" brain-open 256 cgen-alloc
 0 cgen-stream-on !
 40 0.8e 0.95e sampler-use-prob
