@@ -30,6 +30,7 @@ Sampling
   /top-p N           probabilistic top-p
   /seed N            RNG seed
   /max-tokens N      response limit
+  (omit N on any sampling command to show current values)
 
 Session
   /forth             enter the live Forth REPL; chat-resume returns
@@ -47,6 +48,7 @@ fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  con
 system: [You are a helpful AI assistant named SmolLM, trained by Hugging Face]
 turns:  0
 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=32
+fb> /max-tokens temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=32
 fb> /system You are a concise assistant. system prompt updated
 fb> /max-tokens 8 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8
 fb> Hello, what is the capital of France?
@@ -56,7 +58,11 @@ The French River is the name of the
 fb> /context context_used=61  capacity=2048  turns=4  max_tokens=8  cache_valid=1
 fb> /forth
 Forth REPL — Brain and conversation retained.
-Blank lines stay in Forth. Type chat-resume to return (clears the stack), or bye to exit.
-forth>  forth> 3 3 + . 6  ok
+Blank lines stay in Forth. Type sampling to inspect settings; max-tokens . shows the limit.
+chat-resume returns (and clears the stack); bye exits.
+forth>  forth> sampling temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8
+ ok
+forth> max-tokens . 8  ok
+forth> 3 3 + . 6  ok
 forth> chat-resume returned to chat
 fb> /quit unloaded

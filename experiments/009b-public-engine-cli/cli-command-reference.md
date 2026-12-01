@@ -24,11 +24,11 @@ plain text so saved transcripts and tests remain stable.
 | `/info` | Model/config/system/turn/sampling information. |
 | `/new` | Clear history and reset cache. |
 | `/system TEXT` | Set system prompt; resets cache. |
-| `/temperature N` | Sampling temperature; `0` selects greedy. |
-| `/top-k N` | Probabilistic top-k. |
-| `/top-p N` | Probabilistic top-p. |
-| `/seed N` | RNG seed. |
-| `/max-tokens N` | Response limit; must be > 0. |
+| `/temperature N` | Sampling temperature; `0` selects greedy. Omit N to show current settings. |
+| `/top-k N` | Probabilistic top-k. Omit N to show current settings. |
+| `/top-p N` | Probabilistic top-p. Omit N to show current settings. |
+| `/seed N` | RNG seed. Omit N to show current settings. |
+| `/max-tokens N` | Response limit; must be > 0. Omit N to show current settings. |
 | `/context` | Committed KV use/capacity, turns, limit, cache validity. |
 | `/ops` | Active exchangeable numerical operation bindings. |
 | `/portable` | Select portable execution. |
@@ -49,6 +49,9 @@ chat-resume
 to return to chat. An empty line is a no-op and stays in the Forth REPL.
 `chat-resume` returns to chat and clears the Forth data/FP stacks so temporary
 values cannot leak into application state. Successful evaluations print `ok`.
+The live environment also exposes `sampling` (prints all current settings),
+`max-tokens` (returns the current limit), plus `temperature`, `top-k`, and
+`top-p` read accessors.
 This is a single-line evaluator loop, not a full nested Gforth top-level;
 multi-line word definitions must be entered on one line or the limitation
 documented. `bye` exits the whole process. This is trusted local programming

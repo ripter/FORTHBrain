@@ -75,6 +75,15 @@
   after an explicit carriage return, and the focused tests check that the chat
   response begins on its own line.
 
+## Sampling-setting visibility
+
+- The CLI had write-only sampling commands and no obvious live-Forth accessor,
+  making the 32-token default hard to discover from `/help` or the REPL.
+- Every sampling command now treats an omitted argument as “show current
+  settings”. `/max-tokens` alone therefore prints the current limit.
+- Added live-Forth `sampling`, `max-tokens`, `temperature`, `top-k`, and `top-p`
+  read accessors; the REPL header points at `sampling`.
+
 ## Preserved evidence
 
 - Experiment 009's negative autotuning result is unchanged and was not rerun.
