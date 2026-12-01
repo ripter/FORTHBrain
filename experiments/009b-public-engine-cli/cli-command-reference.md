@@ -35,7 +35,7 @@ plain text so saved transcripts and tests remain stable.
 | `/native` | Select compatible native execution (if available). |
 | `/forth` | Enter the live Forth evaluator with Brain/conversation retained. |
 | `/say TEXT` | Send text beginning with `/`; ordinary slash commands are not chat. |
-| `/quit` | Clean shutdown. |
+| `/quit`, `/bye` | Clean shutdown. Both names exit the process; `/bye` matches Forth habit. |
 
 ## Forth REPL
 
@@ -67,6 +67,6 @@ access, not execution of generated model output.
 - `/say TEXT` is added to provide an explicit slash escape, since ordinary `/...`
   text is reserved for commands.
 - `/portable` and `/native` are added for explicit execution selection.
-- `/quit` exits the process; EOF also exits cleanly.
+- `/quit` and `/bye` exit the process; EOF also exits cleanly.
 
 No API server, GUI, remote execution, or Brainware persistence is implemented.

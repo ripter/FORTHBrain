@@ -203,6 +203,11 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertIn("top-p=0.9", out)
         self.assertIn("seed=77", out)
 
+    def test_16_quit_and_bye_exit_cleanly(self):
+        for command in ("/quit\n", "/bye\n", "/forth\nbye\n"):
+            rc, out = run_cli(command)
+            self.assertEqual(rc, 0, out[-2000:])
+
 
 if __name__ == "__main__":
     unittest.main()

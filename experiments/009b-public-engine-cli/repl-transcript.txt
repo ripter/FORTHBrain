@@ -5,7 +5,7 @@ programmable neural engine
   /load [PATH]   load the reference SmolLM2 model
   /help          show every command
   /forth         live Forth; chat-resume returns
-  /quit          exit
+  /quit, /bye    exit
 
 No Brain loaded. Type /load to begin, or /help for all commands.
 
@@ -35,7 +35,7 @@ Sampling
 Session
   /forth             enter the live Forth REPL; chat-resume returns
   /help              show this help
-  /quit              clean shutdown
+  /quit, /bye        clean shutdown
 
 fb> /load model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
 fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
@@ -68,4 +68,4 @@ forth> 0.2e sampling-temperature!  ok
 forth> sampling-temperature f. 0.2  ok
 forth> 3 3 + . 6  ok
 forth> chat-resume returned to chat
-fb> /quit unloaded
+fb> /bye unloaded

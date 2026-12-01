@@ -260,7 +260,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ." Session" cr
   ."   /forth             enter the live Forth REPL; chat-resume returns" cr
   ."   /help              show this help" cr
-  ."   /quit              clean shutdown" cr
+  ."   /quit, /bye        clean shutdown" cr
   cr ;
 : cli-command-id ( -- id )
   cli-cmd-n @ 0= if 0 exit then
@@ -283,6 +283,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   cli-cmd$ s" /forth" str= if 16 exit then
   cli-cmd$ s" /say" str= if 17 exit then
   cli-cmd$ s" /quit" str= if 18 exit then
+  cli-cmd$ s" /bye" str= if 18 exit then
   -1 ;
 : cli-dispatch ( a n -- )
   cli-dispatch-n ! cli-dispatch-a !
@@ -318,7 +319,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."   /load [PATH]   load the reference SmolLM2 model" cr
   ."   /help          show every command" cr
   ."   /forth         live Forth; chat-resume returns" cr
-  ."   /quit          exit" cr
+  ."   /quit, /bye    exit" cr
   cr
   ." No Brain loaded. Type /load to begin, or /help for all commands." cr
   cr ;

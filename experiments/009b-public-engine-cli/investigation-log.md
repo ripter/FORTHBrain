@@ -89,6 +89,12 @@
   share one source of truth. The `sampling-` prefix is canonical for sampler
   parameters; short aliases remain where Gforth has no conflicting word.
 
+## Shutdown aliases and process cleanup
+
+- Added `/bye` as an alias for `/quit`; both unload the Brain and exit. Forth `bye`
+  remains the native Gforth exit and was verified to terminate the CLI process
+  without leaving a child/running gforth process.
+
 ## Preserved evidence
 
 - Experiment 009's negative autotuning result is unchanged and was not rerun.

@@ -87,14 +87,14 @@ Dependency map: [`application-dependency-map.md`](application-dependency-map.md)
 
 ## Tests
 
-- Focused 009B tests: **15/15 passed**.
-- Combined focused + existing regressions: **38/38 passed**, no tolerances relaxed.
+- Focused 009B tests: **16/16 passed**.
+- Combined focused + existing regressions: **39/39 passed**, no tolerances relaxed.
   Covers engine loading without CLI, portable engine without native libraries,
   embedding, multi-turn history/prefix, CLI commands/lifecycle, startup without
   Brain, EOF, invalid command, unsupported architecture, Forth REPL enter/return,
   CLI automatic native-library selection, portable slow-path warning, and
   byte-for-byte re-tokenized chat-template agreement, sampling-setting
-  visibility and mutation from both CLI and Forth,
+  visibility and mutation from both CLI and Forth, /quit and /bye shutdown,
   plus all prior numerical/backend/autotune/cache/activation regressions.
 - All **363** previous archive files unchanged at the starting commit
   (manifest `177a1f45f4911abc7a67773c2583c28bc789ddaf7f03021c00a1552bbfb2b44d`).
