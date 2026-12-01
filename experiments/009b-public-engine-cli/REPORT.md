@@ -63,7 +63,8 @@ Conversation contract: [`conversation-state-contract.md`](conversation-state-con
 
 `/forth` enters a single-line evaluator loop over the live Forth environment.
 Brain and conversation state are retained. Existing numerical selectors and
-activation words are available; `chat-resume` returns to chat. Returning to chat
+activation words are available; an empty line stays in Forth, and `chat-resume`
+returns to chat after clearing temporary data/FP stack values. Returning to chat
 resets cache state and the next turn rebuilds from canonical history. The
 evaluator is not a full nested Gforth top-level (multi-line definitions must be a
 single line; `bye` exits the process); this limitation is documented. It is trusted

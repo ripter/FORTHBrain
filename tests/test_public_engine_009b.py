@@ -135,7 +135,7 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertEqual(rc, 0, out[-3000:])
 
     def test_07_live_forth_repl_and_return(self):
-        rc, out = run_cli("/load\n/forth\n1 2 + .\nchat-resume\n/quit\n")
+        rc, out = run_cli("/load\n/forth\n\n1 2 + .\nchat-resume\n/quit\n")
         self.assertEqual(rc, 0, out[-4000:])
         self.assertIn("Forth REPL", out)
         self.assertIn(" 3 ", out)

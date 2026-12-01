@@ -46,10 +46,13 @@ so existing selectors and activation words are available. Type:
 chat-resume
 ```
 
-to return to chat. This is a single-line evaluator loop, not a full nested Gforth
-top-level; multi-line word definitions must be entered on one line or the
-limitation documented. `bye` exits the whole process. This is trusted local
-programming access, not execution of generated model output.
+to return to chat. An empty line is a no-op and stays in the Forth REPL.
+`chat-resume` returns to chat and clears the Forth data/FP stacks so temporary
+values cannot leak into application state. Successful evaluations print `ok`.
+This is a single-line evaluator loop, not a full nested Gforth top-level;
+multi-line word definitions must be entered on one line or the limitation
+documented. `bye` exits the whole process. This is trusted local programming
+access, not execution of generated model output.
 
 ## Deviations/adjustments
 

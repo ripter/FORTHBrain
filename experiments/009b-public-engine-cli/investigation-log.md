@@ -59,6 +59,15 @@
   as the verified Experiment 007B formatter. The model remains a 135M parameter
   instruct model, so answers are still limited by model quality.
 
+## Forth REPL interaction correction
+
+- The Forth loop treated an empty line as “leave Forth”, which made Enter after a
+  stack expression look like an unexpected mode exit. Empty lines are now no-ops.
+- `chat-resume` clears the data and floating-point stacks before returning, so
+  temporary Forth values cannot corrupt the next chat turn.
+- Successful line evaluation prints `ok`; `chat-resume` and `bye` still exit the
+  loop/process explicitly.
+
 ## Preserved evidence
 
 - Experiment 009's negative autotuning result is unchanged and was not rerun.

@@ -184,20 +184,24 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-ops ( -- )
   fb-loaded? 0= if ." no Brain loaded" cr exit then
   s" forthbrain-ops-info" find-name ?dup if name>interpret execute else fb-info then ;
-: chat-resume ( -- ) 1 cli-forth-exit ! ;
+: cli-clear-stack ( -- ) begin depth 0> while drop repeat ;
+: cli-clear-fstack ( -- ) begin fdepth 0> while fdrop repeat ;
+: chat-resume ( -- ) cli-clear-stack cli-clear-fstack 1 cli-forth-exit ! ;
 : cli-forth ( -- )
   0 cli-forth-exit !
   cr
   ." Forth REPL — Brain and conversation retained." cr
-  ." Type chat-resume to return, or bye to exit." cr
+  ." Blank lines stay in Forth. Type chat-resume to return (clears the stack), or bye to exit." cr
   begin cli-forth-exit @ 0= while
     ." forth> "
     cli-line CLI-LINE-CAP ['] accept catch ?dup if
       drop 1 cli-forth-exit !
     else
-      dup 0= if 2drop 1 cli-forth-exit ! else
+      dup 0= if 2drop else
         cli-line swap ['] evaluate catch ?dup if
           ." forth: " .error cr
+        else
+          cli-forth-exit @ 0= if ."  ok" cr then
         then
       then
     then
@@ -300,9 +304,10 @@ Variable cli-forth-exit 0 cli-forth-exit !
     cli-line CLI-LINE-CAP ['] accept catch ?dup if
       drop cli-unload bye
     else
-      dup 0= if drop cli-unload bye then
-      cli-line swap ['] cli-dispatch catch ?dup if
-        ." error: " .error cr
+      dup 0= if drop else
+        cli-line swap ['] cli-dispatch catch ?dup if
+          ." error: " .error cr
+        then
       then
     then
   again ;
