@@ -1,0 +1,51 @@
+{
+  "implementation": {
+    "shared": "src/tokenizer.fs",
+    "qwen35": "src/tokenizer-qwen35.fs",
+    "selection": "tokenizer.ggml.pre",
+    "smollm_preserved": true,
+    "qwen_loaded_on_demand": true,
+    "hash_table_entries": 1048576
+  },
+  "qwen_metadata": {
+    "model": "gpt2",
+    "pre": "qwen35",
+    "vocab": 248320,
+    "merges": 247587,
+    "bos": 248044,
+    "eos": 248046,
+    "padding": 248055,
+    "control_tokens_indexed": 27
+  },
+  "eog": {
+    "eos_is_eog": true,
+    "qwen_smol_special_ids_0_and_4_not_applied": true
+  },
+  "exact_cases": {
+    "count": 12,
+    "ids_exact": 12,
+    "decoded_bytes_exact": 12,
+    "cases": [
+      "English/punctuation",
+      "whitespace/tabs/CRLF",
+      "contractions",
+      "Chinese",
+      "Japanese",
+      "combining marks",
+      "emoji/ZWJ/flag",
+      "source code",
+      "JSON",
+      "blank lines",
+      "1000-character repeat",
+      "ChatML special-token text"
+    ]
+  },
+  "reference": "pinned build/llama-capture-tok-gen --encode (vocab-only)",
+  "passed": true,
+  "performance": {
+    "tok_init_us": 29273,
+    "tok_mem_bytes": 17603120,
+    "qwen_vocab": 248320,
+    "qwen_merges": 247587
+  }
+}

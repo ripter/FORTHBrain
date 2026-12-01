@@ -179,9 +179,9 @@ require arm64/bind-attn-cached.fs
 
 
 \ Register Apple attention candidates when the native attention module is loaded.
-' causal-gqa-attn-cached-f32          s" apple.attn.portable"   s" attn.cached.f32" s" arm64" 3 backend-register
-' causal-gqa-attn-cached-dotnative    s" apple.attn.dotnative"  s" attn.cached.f32" s" arm64" 2 backend-register
-' causal-gqa-attn-cached-neon-stages  s" apple.attn.neon"       s" attn.cached.f32" s" arm64" 0 backend-register
-' causal-gqa-attn-cached-neon-gqa3    s" apple.attn.gqa3"       s" attn.cached.f32" s" arm64" 1 backend-register
+' causal-gqa-attn-cached-f32          s" apple.attn.portable"   s" attn.cached.f32" s" arm64" 3 backend-register drop
+' causal-gqa-attn-cached-dotnative    s" apple.attn.dotnative"  s" attn.cached.f32" s" arm64" 2 backend-register drop
+' causal-gqa-attn-cached-neon-stages  s" apple.attn.neon"       s" attn.cached.f32" s" arm64" 0 backend-register drop
+' causal-gqa-attn-cached-neon-gqa3    s" apple.attn.gqa3"       s" attn.cached.f32" s" arm64" 1 backend-register drop
 
 [THEN]

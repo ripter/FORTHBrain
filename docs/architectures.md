@@ -71,6 +71,17 @@ Architectures consume the existing numerical operation contracts (`matvec-q4-q8`
 Architecture packages should not add hardware-specific kernels directly. New
 tensor formats (for example BF16) belong in numerical backend work.
 
+BF16 foundations are in `src/bf16.fs`:
+`bf16>f32`, `f>bf16`, `bf16-row>f32`, `dot-bf16-f32`, and `gemv-bf16-f32`.
+See `experiments/009d-qwen-foundations/bf16-contract.md`.
+
+## 5a. Tokenizers and chat templates
+
+Tokenizer selection is metadata-driven. `src/tokenizer.fs` keeps the shared BPE
+machinery and SmolLM2 pre-tokenizer; `src/tokenizer-qwen35.fs` is loaded only when
+`tokenizer.ggml.pre=qwen35`. `src/qwen-chat.fs` is a reusable text-only Qwen chat
+serializer. The application/CLI does not own model-specific template logic.
+
 ## 6. Test
 
 Minimum focused coverage:

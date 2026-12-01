@@ -29,6 +29,24 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009D — Qwen35 Numerical and Text-Processing Foundations
+
+Portable BF16 operations live in [`src/bf16.fs`](src/bf16.fs): decode, RN-even
+encode, row decode, BF16 × F32 dot, and BF16 × F32 GEMV. Qwen35 tokenization is
+selected from GGUF metadata and loaded on demand from
+[`src/tokenizer-qwen35.fs`](src/tokenizer-qwen35.fs). Reusable text-only Qwen chat
+serialization is in [`src/qwen-chat.fs`](src/qwen-chat.fs).
+
+```sh
+python3 -m unittest -v tests.test_qwen_foundations_009d
+```
+
+The target 27B model is still not executed. See
+[`experiments/009d-qwen-foundations/REPORT.md`](experiments/009d-qwen-foundations/REPORT.md),
+[`experiments/009d-qwen-foundations/bf16-contract.md`](experiments/009d-qwen-foundations/bf16-contract.md),
+[`experiments/009d-qwen-foundations/tokenizer-contract.md`](experiments/009d-qwen-foundations/tokenizer-contract.md),
+and [`experiments/009d-qwen-foundations/architecture-implementation-plan.md`](experiments/009d-qwen-foundations/architecture-implementation-plan.md).
+
 ## Experiment 009C — Modular Brain Architectures
 
 Model implementations are now selectively loadable architecture packages. The

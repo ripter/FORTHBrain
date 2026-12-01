@@ -1,0 +1,60 @@
+{
+  "implementation": "src/qwen-chat.fs",
+  "template_source": "target Qwen3.8-27B GGUF tokenizer.chat_template",
+  "reference": "Jinja2 render of the exact GGUF template",
+  "supported": [
+    "system/developer leading messages",
+    "user turns",
+    "assistant turns",
+    "multi-turn",
+    "generation prompt",
+    "thinking on/off",
+    "reasoning effort xhigh/medium/low",
+    "preserve thinking on/off",
+    "text-only content"
+  ],
+  "unsupported": [
+    "tools",
+    "tool-call execution",
+    "vision/image/video",
+    "general Jinja",
+    "reasoning-content history"
+  ],
+  "cases": [
+    {
+      "case": "sys2-nothink",
+      "match": true
+    },
+    {
+      "case": "user-nothink",
+      "match": true
+    },
+    {
+      "case": "think-xhigh",
+      "match": true
+    },
+    {
+      "case": "think-medium",
+      "match": true
+    },
+    {
+      "case": "think-low",
+      "match": true
+    },
+    {
+      "case": "multi",
+      "match": true
+    },
+    {
+      "case": "multi-nopreserve",
+      "match": true
+    },
+    {
+      "case": "trim",
+      "match": true
+    }
+  ],
+  "matched": 8,
+  "total": 8,
+  "passed": true
+}

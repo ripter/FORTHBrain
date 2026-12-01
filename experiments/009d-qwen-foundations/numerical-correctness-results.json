@@ -1,0 +1,60 @@
+{
+  "bf16_contract": "src/bf16.fs",
+  "decoder": {
+    "normal_zero_subnormal_inf_nan_bit_exact_vs_pinned_ggml": true,
+    "tested_patterns": [
+      "0x0000",
+      "0x8000",
+      "0x3f80",
+      "0xbf80",
+      "0x0001",
+      "0x007f",
+      "0x0080",
+      "0x7f80",
+      "0xff80",
+      "0x7fc0"
+    ]
+  },
+  "rounding": {
+    "bit_exact_vs_pinned_ggml": true,
+    "values": [
+      "1.0",
+      "-0.0",
+      "1e-40",
+      "1e-38",
+      "3.38953139e38",
+      "3.38953140e38",
+      "inf",
+      "-inf",
+      "nan"
+    ]
+  },
+  "real_tensor": {
+    "name": "output.weight",
+    "type": "bf16",
+    "dims": [
+      5120,
+      248320
+    ],
+    "row_decode_bit_exact": true,
+    "row_decode_max_abs": 0.0
+  },
+  "dot": {
+    "contract": "( x-u16 y-f32 n -- ) ( F: -- r )",
+    "n": 5120,
+    "forth_f32_result": 0.9297694563865662,
+    "pinned_ggml_fp64_result": 0.9297694489359856,
+    "abs_diff": 7.450580596923828e-09,
+    "tolerance_abs": 1e-06
+  },
+  "gemv": {
+    "contract": "( W-u16 x-f32 y-f32 M K -- )",
+    "M": 8,
+    "K": 5120,
+    "max_abs_vs_python_fp64": 2.7939677238464355e-08,
+    "max_abs_vs_pinned_ggml": 0.0
+  },
+  "accumulation": "FP64 on Gforth FP stack; F32 result storage",
+  "native_bf16_implementation": false,
+  "passed": true
+}

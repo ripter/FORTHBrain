@@ -14,8 +14,8 @@
 [defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 require unicode-cats.fs
 
-131072 constant TOK-HT-SIZE      \ power-of-2 open-addressing hash table (>= 2.6x vocab/merges)
-131071 constant TOK-HT-MASK
+1048576 constant TOK-HT-SIZE     \ supports Qwen35 248k vocab/merges with low load factor
+1048575 constant TOK-HT-MASK
 16384  constant TOK-MAX-INPUT    \ max input UTF-8 bytes per tok-encode call
 4096   constant TOK-MAX-WORD     \ max byte-encoded symbols in a single pre-token word
 64     constant TOK-MAX-SPECIAL  \ max special/control tokens
@@ -32,6 +32,7 @@ Variable tok-pad-id       -1 tok-pad-id !
 Variable tok-add-bos       0 tok-add-bos !
 Variable tok-add-eos       0 tok-add-eos !
 Variable tok-n-special     0 tok-n-special !
+Variable tok-pre-mode      0 tok-pre-mode !   \ 0=smollm 1=qwen35
 Variable tok-mem-bytes     0 tok-mem-bytes !
 Variable tok-init-us       0 tok-init-us !
 
@@ -202,6 +203,22 @@ $100000001b3      constant FNV-PRIME
   sym-next     tok-free-one  0 to sym-next
   0 tok-mem-bytes !  0 tok-ready !  0 tok-bound-map ! ;
 
+Create tok-path-buf 1024 allot
+Variable tok-base-depth 0 tok-base-depth !
+: tok-abs-path ( a u -- a u )
+  { a u }
+  tok-path-buf 1024 get-dir { n }
+  n u + 2 + 1024 > if s" tok: path too long" exception throw then
+  [char] / tok-path-buf n + c!
+  a tok-path-buf n 1+ + u move
+  tok-path-buf n 1+ u + ;
+
+Defer tok-encode-raw-span-mode
+: tok-encode-raw-span ( addr len -- ) tok-encode-raw-span-mode ;
+: tok-use-pretok ( a u -- )
+  find-name ?dup if name>interpret is tok-encode-raw-span-mode
+  else s" tok: pre-tokenizer implementation missing" exception throw then ;
+
 : tok-init ( -- )
   ?brain-open
   tok-ready @ if tok-free then
@@ -211,7 +228,23 @@ $100000001b3      constant FNV-PRIME
   s" tokenizer.ggml.model" brain-kv-find dup 0< if drop s" tok: missing tokenizer.ggml.model" exception throw then
   brain-kv-str s" gpt2" str= 0= if s" tok: unsupported tokenizer.ggml.model (expected gpt2)" exception throw then
   s" tokenizer.ggml.pre" brain-kv-find dup 0< if drop s" tok: missing tokenizer.ggml.pre" exception throw then
-  brain-kv-str s" smollm" str= 0= if s" tok: unsupported tokenizer.ggml.pre (expected smollm)" exception throw then
+  brain-kv-str { pa pu }
+  pa pu s" smollm" str= if
+    0 tok-pre-mode !
+    s" tok-encode-raw-span-smollm" tok-use-pretok
+  else
+    pa pu s" qwen35" str= if
+      1 tok-pre-mode !
+      s" tok-encode-raw-span-qwen35" find-name 0= if
+        depth tok-base-depth !
+        s" src/tokenizer-qwen35.fs" tok-abs-path included
+        begin depth tok-base-depth @ > while drop repeat
+      then
+      s" tok-encode-raw-span-qwen35" tok-use-pretok
+    else
+      s" tok: unsupported tokenizer.ggml.pre (expected smollm or qwen35)" exception throw
+    then
+  then
 
   s" tokenizer.ggml.bos_token_id" brain-kv-find dup 0>= if brain-kv-u32 else drop -1 then tok-bos-id !
   s" tokenizer.ggml.eos_token_id" brain-kv-find dup 0>= if brain-kv-u32 else drop -1 then tok-eos-id !
@@ -311,7 +344,8 @@ $100000001b3      constant FNV-PRIME
   tok-type-arr swap 4 * + sl@ 3 = ;
 
 : tok-eog? ( tid -- flag )
-  dup tok-eos-id @ = over 0= or swap 4 = or ;
+  dup tok-eos-id @ = if drop true exit then
+  tok-pre-mode @ 0= if dup 0= swap 4 = or else drop false then ;
 
 \ ---------------------------------------------------------------------------
 \ BPE merge engine on one raw UTF-8 pre-token word
@@ -486,7 +520,7 @@ Variable enc-out-cnt
   repeat ;
 
 \ Encode one raw text span (no special tokens inside): Pass 1 (\p{N}) -> Pass 2 (GPT-2)
-: tok-encode-raw-span ( addr len -- )
+: tok-encode-raw-span-smollm ( addr len -- )
   { base len }
   len 0<= if exit then
   len TOK-MAX-INPUT > if s" tok: input span exceeds TOK-MAX-INPUT" exception throw then
@@ -534,6 +568,8 @@ Variable enc-out-cnt
 
 \ Public encoder:
 \   ( txt-addr txt-len out-ids max-ids parse-special? add-special? -- n-toks )
+
+
 : tok-encode ( txt-a txt-u out-ids max-ids parse-sp? add-sp? -- n-toks )
   ?tok-ready
   { ta tu out maxid parse-sp add-sp }

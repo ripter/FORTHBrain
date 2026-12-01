@@ -193,6 +193,7 @@ lall free throw kv-free model-free brain-close bye
             # Run ALL 9 sequences (both uncached AND cached, plus 4T cached on seq8 & seq32!) in one Gforth process!
             lines = [
                 f"include {ROOT / 'src/kv-cache.fs'}",
+                "attn-use-portable",
                 f's" {SMOL_MODEL}" brain-open',
                 "128 model-alloc  128 kv-alloc",
                 f"{vocab * 4} allocate throw constant lu",
