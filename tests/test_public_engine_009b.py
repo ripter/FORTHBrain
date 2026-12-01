@@ -40,9 +40,9 @@ def run_fs(script: Path, env=None, cwd=ROOT):
     return out
 
 
-def run_cli(input_text: str):
+def run_cli(input_text: str, env=None):
     proc = subprocess.run(
-        ["gforth", "cli.fs"], cwd=ROOT, env=base_env(),
+        ["gforth", "cli.fs"], cwd=ROOT, env=env or base_env(),
         input=input_text, capture_output=True, text=True, timeout=600,
     )
     return proc.returncode, proc.stdout + proc.stderr
@@ -152,6 +152,18 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertGreater(len(files), 0)
         for rel in files:
             self.assertTrue((ROOT / rel).exists(), f"missing archive {rel}")
+
+    def test_10_cli_auto_detects_native_libraries(self):
+        rc, out = run_cli("/load\n/quit\n", env=base_env(libdir=False))
+        self.assertEqual(rc, 0, out[-3000:])
+        self.assertIn("q4=gemv-q4-q8-forth-fused4", out)
+        self.assertNotIn("q4=gemv-q4-q8-scalar", out)
+
+    def test_11_cli_reports_slow_portable_fallback(self):
+        rc, out = run_cli("/load\n/quit\n", env=base_env(libdir=False, portable=True))
+        self.assertEqual(rc, 0, out[-3000:])
+        self.assertIn("q4=gemv-q4-q8-scalar", out)
+        self.assertIn("portable execution is active", out)
 
 
 if __name__ == "__main__":

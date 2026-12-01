@@ -98,6 +98,10 @@ Variable cli-forth-exit 0 cli-forth-exit !
   cli-apply-sampler
   ." model loaded: " a n type cr
   fb-info
+  native-backend-active @ 0= if
+    ." note: portable execution is active; generation is much slower." cr
+    ."      use /native when compatible native libraries are available." cr
+  then
   ." ready. type a message, or /help for commands" cr ;
 : cli-ask ( a n -- )
   { a n }

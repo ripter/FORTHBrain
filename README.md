@@ -36,7 +36,7 @@ load it without terminal, keyboard, HTTP, or CLI code. The optional standalone
 CLI is [`cli.fs`](cli.fs), implemented under [`tools/cli/`](tools/cli/).
 
 ```sh
-export FORTHBRAIN_LIBDIR="$PWD/build"
+export FORTHBRAIN_LIBDIR="$PWD/build"   # optional: the CLI auto-detects build/ native libraries
 export XDG_CACHE_HOME="$PWD/build/gforth-cache"
 export OPENBLAS_NUM_THREADS=1
 
@@ -47,8 +47,11 @@ python3 -m unittest -v tests.test_public_engine_009b
 
 The CLI starts without a Brain, loads the reference SmolLM2 GGUF via `/load`,
 supports multi-turn chat, sampling/context commands, examination of active
-operations, a live Forth evaluator, and clean unload/reload. The engine can also
-run portable without Apple numerical libraries. See
+operations, a live Forth evaluator, and clean unload/reload. When `build/`
+contains the native libraries, the CLI selects them automatically; otherwise it
+falls back to portable execution and prints a warning, because portable generation
+is much slower. Set `FORTHBRAIN_PORTABLE_CORE=1` to force portable mode. The engine
+can also run portable without Apple numerical libraries. See
 [`experiments/009b-public-engine-cli/REPORT.md`](experiments/009b-public-engine-cli/REPORT.md)
 and [`experiments/009b-public-engine-cli/public-engine-contract.md`](experiments/009b-public-engine-cli/public-engine-contract.md).
 

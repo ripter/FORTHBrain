@@ -3,12 +3,14 @@
 Start:
 
 ```sh
-export FORTHBRAIN_LIBDIR="$PWD/build"
+export FORTHBRAIN_LIBDIR="$PWD/build"   # optional: auto-detected when present
 export XDG_CACHE_HOME="$PWD/build/gforth-cache"
 gforth cli.fs
 ```
 
-The CLI starts without a Brain. `/load` loads the reference SmolLM2 GGUF.
+The CLI starts without a Brain. `/load` loads the reference SmolLM2 GGUF. When
+`build/` native libraries are present they are selected automatically; otherwise
+the CLI falls back to portable execution and prints a slow-path warning.
 
 | Command | Behavior |
 |---|---|
