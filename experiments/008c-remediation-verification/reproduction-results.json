@@ -1,0 +1,79 @@
+{
+  "baseline": "9dbd531eaf57eed1e2f0840467f6f593879bdea6",
+  "commands": [
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-archives.py",
+      "outcome": "PASS: 254 tracked baseline archive files and 189 older recorded checksums match; manifest 6c7d46a44ea9a60d3d8a046d698ddd38efab45c0946012641f5136fac449c183",
+      "artifact": "archive-verification.json"
+    },
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-science.py > experiments/008c-remediation-verification/science-recalculated.json",
+      "outcome": "PASS after correcting a bug in the new verifier: runner-up attribution, paired replay means, all listed alternative Holm tables and t tails recalculated; erratum t-value discrepancy recorded.",
+      "artifact": "science-recalculated.json"
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 python3 experiments/008c-remediation-verification/verify-q81.py > experiments/008c-remediation-verification/q81-recalculated.json",
+      "outcome": "PASS as a diagnostic: original 2048/NaN issue reproduced; new rejection verified; tiny accepted block disproves universal GGML byte equivalence and the same tiny mismatch exists before 008B.",
+      "artifact": "q81-recalculated.json"
+    },
+    {
+      "command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008c\" OPENBLAS_NUM_THREADS=1 TMPDIR=\"/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/opencode/\" python3 -m unittest -v tests.test_remediation_008b tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match",
+      "outcome": "PASS 6/6 tests, 39.949 s; exact existing portable and restoration assertions retained.",
+      "artifact": "targeted-regression.log"
+    },
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-selectors.py > experiments/008c-remediation-verification/selectors.log",
+      "outcome": "PASS: all 13 printed portable/native bindings checked; narrow/custom behavior observed, including native preserving custom SiLU.",
+      "artifact": "selectors.log"
+    },
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-generation.py > experiments/008c-remediation-verification/generation-recalculated.json",
+      "outcome": "PASS: current cached/uncached reference token arrays have 19/24 matching prefix but 23/24 matching positions; targeted Forth test establishes the fresh total of 55/56 positions across the three prompts.",
+      "artifact": "generation-recalculated.json"
+    },
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-clean-build.py > experiments/008c-remediation-verification/clean-build-results.json",
+      "outcome": "PASS: initial clean 008B Git export, local pinned llama source, existing SHA-verified model; build and 3/3 focused tests succeed, 254 archive files unchanged.",
+      "artifact": "clean-build-results.json and clean-build.log"
+    },
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-clean-build.py > experiments/008c-remediation-verification/clean-build-verified-results.json",
+      "outcome": "PASS: second fresh export and 3/3 tests; extended verifier independently reproduces the tiny Q8_1 mismatch with freshly built Forth and pinned GGML binaries, and 254 archive files remain unchanged.",
+      "artifact": "clean-build-verified-results.json and clean-build-verified.log"
+    },
+    {
+      "command": "python3 experiments/008c-remediation-verification/self-check.py",
+      "outcome": "PASS: required files, JSON and Python syntax, local links, finding dispositions, key recalculations and archive evidence verified.",
+      "artifact": "self-check.log"
+    },
+    {
+      "command": "shasum -a 256 build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+      "outcome": "PASS: bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03"
+    },
+    {
+      "command": "git diff 9aaac83 9dbd531 -- src/quantize.fs src/arm64/generate-quantize.fs src/arm64/bind-quantize.fs src/kv-cache-native.fs tests/test_kv_cache.py bench/run-activation-research.py",
+      "outcome": "Reviewed implementation changes, existing numerical assertions, selectors, active criteria, and runner-up metadata."
+    },
+    {
+      "command": "rg -n '^(OUT|OUT_DIR)\\s*=' bench/run*.py tests/test_*.py",
+      "outcome": "Static inspection: 12 historical benchmark runner defaults still target historical experiment archives; updated test and 008 research runner defaults target build/."
+    }
+  ],
+  "failed_attempts": [
+    {
+      "command": "python3 experiments/008c-remediation-verification/verify-science.py > experiments/008c-remediation-verification/science-recalculated.json",
+      "outcome": "First verifier draft exited 1 with TypeError: 'float' object is not iterable while averaging already-averaged neutral families. The checker was corrected, rerun, and its successful result is preserved; no archived data were changed."
+    },
+    {
+      "command": "python3 -c 'import scipy, numpy; print(...)'",
+      "outcome": "Exited 1: ModuleNotFoundError: No module named 'scipy'. The independent Student-t tail was instead integrated using the Python standard library."
+    }
+  ],
+  "intentionally_not_run": [
+    "Historical bench/run*.py scripts that default to writing inside experiments/: inspected statically to avoid overwriting evidence.",
+    "experiments/008b-review-remediation/statistical-correction.py: its output path is the immutable 008B archive; an independent read-only implementation was run instead.",
+    "Historical performance campaign, network dependency/model downloads, exhaustive tests, security tests and production-readiness assessment."
+  ],
+  "tolerances_relaxed": false,
+  "preservation_scope": "All 254 tracked 001-008B archive files compared against the 008B Git tree; ignored caches excluded. Three pre-existing untracked audit scripts separately checksummed and left untouched."
+}

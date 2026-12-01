@@ -1,0 +1,93 @@
+{
+  "verification_baseline": "9dbd531eaf57eed1e2f0840467f6f593879bdea6",
+  "allowed_statuses": [
+    "Independently verified fixed",
+    "Independently verified documentation correction",
+    "Appropriately documented remaining limitation",
+    "Insufficient verification",
+    "Unresolved defect"
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "neon_disposition": "Corrected through documentation",
+      "status": "Independently verified documentation correction",
+      "evidence": "Independent dev-row ranking and paired 008A replay confirm e524 MUL 3 EXACT and e801 MUL 3 EXACT and their effects. New runner-up metadata is present in the active runner.",
+      "uncertainty": "Original 008 prompt-level held-out observations were not archived."
+    },
+    {
+      "id": "F02",
+      "neon_disposition": "Corrected through documentation",
+      "status": "Unresolved defect",
+      "evidence": "README and 008B erratum withdraw the historical five-criterion claim; independent calculations match the 008B JSON. The active runner still emits unqualified all_5_criteria_met without Holm adjustment; the erratum misstates the first two adjusted t-test values.",
+      "disagreement": "Documentation withdrawal is real but does not prevent fresh unqualified unsupported success output.",
+      "uncertainty": "Retrospective analyses depend on inferential assumptions and do not establish an independent prospective freeze."
+    },
+    {
+      "id": "F03",
+      "neon_disposition": "Fixed",
+      "status": "Unresolved defect",
+      "evidence": "008A 2048 overflow/NaN and old NaN divergence reproduced; both 008B paths reject those cases. Both accept float32(1e-37) blocks, yet output bytes differ from pinned GGML, contradicting the universal accepted-domain equivalence claim. The tiny mismatch is also present in rebuilt pre-008B native code.",
+      "disagreement": "Original boundary cases are fixed but the documented universal representability/equivalence contract is not.",
+      "uncertainty": "No downstream model harm demonstrated for the tiny underflow example; no exhaustive proof of any other input domain."
+    },
+    {
+      "id": "F04",
+      "neon_disposition": "Fixed",
+      "status": "Independently verified fixed",
+      "evidence": "Previously failing portable K/V and logits regression, 13-operation portable selection, intended native bindings, active-operation display, narrow selectors, and mode-switch cache invalidation pass targeted checks.",
+      "uncertainty": "Native selector preserves unrelated custom operation bindings rather than resetting the entire deferred-operation stack; cache signatures cannot track mutable state hidden inside an unchanged execution token."
+    },
+    {
+      "id": "F05",
+      "neon_disposition": "Corrected through documentation",
+      "status": "Independently verified documentation correction",
+      "evidence": "README and 008B erratum disclose the unmatched timed inputs, timing loops, and lack of Forth timed-buffer validation.",
+      "uncertainty": "A matched benchmark has not been performed and no new performance parity claim follows."
+    },
+    {
+      "id": "F06",
+      "neon_disposition": "Corrected through documentation",
+      "status": "Independently verified documentation correction",
+      "evidence": "README and erratum correctly qualify the repeated seq32 fixture, unrecorded emitted counts, worker counts, decode timing boundaries, and reference divergence.",
+      "uncertainty": "A teacher-forced matched-workload benchmark has not been performed."
+    },
+    {
+      "id": "F07",
+      "neon_disposition": "Confirmed limitation",
+      "status": "Appropriately documented remaining limitation",
+      "evidence": "The missing original prompt scores, discovery tensor, and separate pre-outcome freeze cannot be recovered from the archive; 008B distinguishes the replay from original observations.",
+      "uncertainty": "Agreement of aggregate replay and archive cannot prove original individual observations or freeze timing."
+    },
+    {
+      "id": "F08",
+      "neon_disposition": "Corrected through documentation",
+      "status": "Independently verified documentation correction",
+      "evidence": "Independent replay confirms neutral primary and opposite shifts of -0.6265869 and +0.6300621, and 008B withdraws semantic-specificity and general-capability interpretations.",
+      "uncertainty": "Phrase 'unconditional output-label bias' should be restricted to the tested task frames; intervention effects do not establish semantic specificity."
+    },
+    {
+      "id": "F09",
+      "neon_disposition": "Fixed",
+      "status": "Unresolved defect",
+      "evidence": "The active aggregate exact-match boolean is correctly computed as false. The 008B erratum and matrix incorrectly describe 51/56, a sum of matching prefixes, as total matching positions. A fresh reference capture finds 23/24 positions match the 19/24-prefix prompt; combined with targeted tests it yields 55/56 current positional matches.",
+      "disagreement": "The corrected boolean is valid, but the new public token-count correction remains incorrect.",
+      "uncertainty": "Historical archive lacks full token IDs, so the fresh positional count must not be asserted as the archived historical count."
+    },
+    {
+      "id": "F10",
+      "neon_disposition": "Fixed",
+      "status": "Unresolved defect",
+      "evidence": "Isolated pinned-source build and focused tests pass without archive changes; default active benchmark scripts still write into historical experiment directories, and 008B's archived statistical script writes into its own archive.",
+      "disagreement": "Build and test output protections are real, but the benchmark and archival reproduction workflow is not generally protected.",
+      "uncertainty": "Network fetch, a fresh model download, stale reused build trees, and other host configurations were not independently verified."
+    },
+    {
+      "id": "F11",
+      "neon_disposition": "Corrected through documentation",
+      "status": "Independently verified documentation correction",
+      "evidence": "Archived model-regression JSON confirms candidate B is exact on seq1-3 and candidate C has seq3 max_abs 0.2623710632; 008B qualifies the statement and supplies relative errors.",
+      "uncertainty": "Verification is scoped to archived fixtures."
+    }
+  ]
+}

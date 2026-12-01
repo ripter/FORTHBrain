@@ -1,0 +1,77 @@
+BEGIN_PORTABLE
+  matvec-q4-q8   -> gemv-q4-q8-scalar
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-scalar
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-scalar
+  op-quant-q8_0  -> quantize-f32>q8_0-scalar
+  op-quant-q8_1  -> quantize-f32>q8_1-scalar
+  op-attn-cached -> causal-gqa-attn-cached-f32
+  op-attn        -> causal-gqa-attn-f32
+  op-rmsnorm     -> rms-norm-f32
+  op-rope        -> rope-norm-f32
+  op-silu-mul    -> silu-mul-f32
+  op-block       -> transformer-block-forward
+  op-block-kv    -> transformer-block-cached
+  op-lm-head     -> model-lm-head-one
+END_PORTABLE
+BEGIN_NATIVE
+  matvec-q4-q8   -> gemv-q4-q8-forth-fused4
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-forth-fused2
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-forth-fused2
+  op-quant-q8_0  -> quantize-f32>q8_0-forth-neon
+  op-quant-q8_1  -> quantize-f32>q8_1-forth-neon
+  op-attn-cached -> causal-gqa-attn-cached-neon-stages
+  op-attn        -> causal-gqa-attn-f32
+  op-rmsnorm     -> rms-norm-f32
+  op-rope        -> rope-norm-f32
+  op-silu-mul    -> silu-mul-f32
+  op-block       -> transformer-block-forward
+  op-block-kv    -> transformer-block-cached
+  op-lm-head     -> model-lm-head-one
+END_NATIVE
+BEGIN_NARROW
+  matvec-q4-q8   -> gemv-q4-q8-scalar
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-scalar
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-scalar
+  op-quant-q8_0  -> quantize-f32>q8_0-scalar
+  op-quant-q8_1  -> quantize-f32>q8_1-scalar
+  op-attn-cached -> causal-gqa-attn-cached-neon-gqa3
+  op-attn        -> causal-gqa-attn-f32
+  op-rmsnorm     -> rms-norm-f32
+  op-rope        -> rope-norm-f32
+  op-silu-mul    -> custom-silu-008c
+  op-block       -> transformer-block-forward
+  op-block-kv    -> transformer-block-cached
+  op-lm-head     -> model-lm-head-one
+END_NARROW
+BEGIN_NATIVE_AFTER_CUSTOM
+  matvec-q4-q8   -> gemv-q4-q8-forth-fused4
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-forth-fused2
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-forth-fused2
+  op-quant-q8_0  -> quantize-f32>q8_0-forth-neon
+  op-quant-q8_1  -> quantize-f32>q8_1-forth-neon
+  op-attn-cached -> causal-gqa-attn-cached-neon-stages
+  op-attn        -> causal-gqa-attn-f32
+  op-rmsnorm     -> rms-norm-f32
+  op-rope        -> rope-norm-f32
+  op-silu-mul    -> custom-silu-008c
+  op-block       -> transformer-block-forward
+  op-block-kv    -> transformer-block-cached
+  op-lm-head     -> model-lm-head-one
+END_NATIVE_AFTER_CUSTOM
+BEGIN_PORTABLE_AFTER_CUSTOM
+  matvec-q4-q8   -> gemv-q4-q8-scalar
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-scalar
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-scalar
+  op-quant-q8_0  -> quantize-f32>q8_0-scalar
+  op-quant-q8_1  -> quantize-f32>q8_1-scalar
+  op-attn-cached -> causal-gqa-attn-cached-f32
+  op-attn        -> causal-gqa-attn-f32
+  op-rmsnorm     -> rms-norm-f32
+  op-rope        -> rope-norm-f32
+  op-silu-mul    -> silu-mul-f32
+  op-block       -> transformer-block-forward
+  op-block-kv    -> transformer-block-cached
+  op-lm-head     -> model-lm-head-one
+END_PORTABLE_AFTER_CUSTOM
+All printed bindings matched direct inspection of the expected deferred words.
+NOTE: native selector preserves custom non-model/non-cached-attention bindings.

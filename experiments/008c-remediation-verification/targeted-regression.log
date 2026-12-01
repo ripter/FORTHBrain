@@ -1,0 +1,16 @@
+test_01_q8_1_boundary_contract_native_and_portable (tests.test_remediation_008b.TestRemediation008B.test_01_q8_1_boundary_contract_native_and_portable)
+Verify portable and native Q8_1 enforce identical representability contracts. ... ok
+test_02_fully_portable_selector_and_cache_validity (tests.test_remediation_008b.TestRemediation008B.test_02_fully_portable_selector_and_cache_validity)
+Verify `forthbrain-use-portable` selects every portable op, invalidates KV cache, and matches Python oracle bit-for-bit. ... ok
+test_01_independent_per_layer_kv_cache_correctness (tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness)
+Verify EVERY layer's cached K and V (all 30 layers x 5 positions) + final logits vs independent Python cache oracle. ... ok
+test_04_cached_generation_regression_and_continuation (tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation)
+Re-run all 3 Exp 007B greedy prompts cached vs uncached vs llama.cpp cached + 8+8 continuation + fixed seed. ... ok
+test_03_native_quantizers_bit_exact_and_edge_cases (tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases)
+Verify Forth NEON Q8_0 and Q8_1 quantizers are BIT-EXACT vs portable Forth, C NEON, Python, and ARM64 GGML. ... ok
+test_01_observation_interventions_guards_and_oracle_match (tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 39.949s
+
+OK
