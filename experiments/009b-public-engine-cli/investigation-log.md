@@ -46,6 +46,19 @@
 - Performance: engine timings isolate load/tokenize/prefill/decode; CLI wall times
   include process startup/model load and are reported separately.
 
+## Chat-template correction
+
+- The CLI's multi-turn formatter emitted a malformed assistant prefix
+  (`<:|im_start|>assistant`) instead of the verified `<|im_start|>assistant`.
+  The tokenizer therefore treated the prefix as ordinary text, which made the
+  135M instruct model continue the prompt rather than answer as the assistant.
+- Corrected the prefix and added `tests/chat-format-009b.fs`, which compares the
+  CLI's multi-turn formatter byte-for-byte with the verified
+  `chat-format-smollm2` formatter on the same system/user turn.
+- After the fix, prompts and multi-turn history use the same special-token layout
+  as the verified Experiment 007B formatter. The model remains a 135M parameter
+  instruct model, so answers are still limited by model quality.
+
 ## Preserved evidence
 
 - Experiment 009's negative autotuning result is unchanged and was not rerun.

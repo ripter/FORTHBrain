@@ -54,5 +54,5 @@ Variable chat-turn-count 0 chat-turn-count !
     i chat-turn-role chat-role-name$
     i chat-turn$ chat-put-turn
   loop
-  s" <:|im_start|>assistant" chat-put chat-put-nl
+  s" <|im_start|>assistant" chat-put chat-put-nl
   chat-len @ ;

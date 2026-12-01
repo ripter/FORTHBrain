@@ -56,6 +56,7 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         cls.embed = run_fs(ROOT / "examples/embed-engine.fs")
         cls.conv = run_fs(ROOT / "tests/cli-conversation-009b.fs")
         cls.commands = run_fs(ROOT / "tests/cli-commands-009b.fs")
+        cls.chat_format = run_fs(ROOT / "tests/chat-format-009b.fs")
 
         # Portable engine in an isolated tree without native numerical libraries.
         cls.iso = Path(tempfile.mkdtemp(prefix="fb-009b-engine-portable-"))
@@ -164,6 +165,10 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertEqual(rc, 0, out[-3000:])
         self.assertIn("q4=gemv-q4-q8-scalar", out)
         self.assertIn("portable execution is active", out)
+
+    def test_12_cli_chat_template_matches_verified_formatter(self):
+        self.assertIn("MATCH=1", self.chat_format)
+        self.assertIn("CHAT_FORMAT_DONE", self.chat_format)
 
 
 if __name__ == "__main__":
