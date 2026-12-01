@@ -1,3 +1,5 @@
+require backends.fs
+s" forthbrain-use-native" find-name 0= [IF]
 \ FORTHBrain Experiment 007D — Native Cached Attention Candidates & Integration
 \
 \ Provides three native cached attention candidates sharing the exact `op-attn-cached`
@@ -20,6 +22,8 @@
 \
 \ Note: Changing `op-attn-cached` is tracked automatically by `kv-sig` in `src/kv-cache.fs`!
 
+require kv-cache.fs
+require model-native.fs
 require arm64/bind.fs
 require arm64/bind-attn-cached.fs
 
@@ -189,5 +193,11 @@ require arm64/bind-attn-cached.fs
   ."   op-block-kv    -> " action-of op-transformer-block-cached .xt-name cr
   ."   op-lm-head     -> " action-of op-lm-head     .xt-name cr ;
 
-\ Default to Candidate B (Forth-authored ARM64 NEON per-head cached attention)
-attn-use-neon-stages
+
+\ Register Apple attention candidates when the native attention module is loaded.
+' causal-gqa-attn-cached-f32          s" apple.attn.portable"   s" attn.cached.f32" s" arm64" 3 backend-register
+' causal-gqa-attn-cached-dotnative    s" apple.attn.dotnative"  s" attn.cached.f32" s" arm64" 2 backend-register
+' causal-gqa-attn-cached-neon-stages  s" apple.attn.neon"       s" attn.cached.f32" s" arm64" 0 backend-register
+' causal-gqa-attn-cached-neon-gqa3    s" apple.attn.gqa3"       s" attn.cached.f32" s" arm64" 1 backend-register
+
+[THEN]

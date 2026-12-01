@@ -380,6 +380,23 @@ Create kv-cur-sig KV-SIG-LEN cells allot
 
 ' transformer-block-cached is op-transformer-block-cached
 
+\ Portable cached-attention selection is available without native packages.
+: attn-use-portable ( -- )
+  ?matvec-quiescent
+  ['] causal-gqa-attn-cached-f32 is op-attn-cached ;
+: forthbrain-use-portable ( -- )
+  ?matvec-quiescent
+  model-use-portable
+  attn-use-portable
+  ['] rms-norm-f32              is op-rmsnorm
+  ['] rope-norm-f32             is op-rope
+  ['] silu-mul-f32              is op-silu-mul
+  ['] causal-gqa-attn-f32       is op-attn
+  ['] transformer-block-forward is op-transformer-block
+  ['] transformer-block-cached  is op-transformer-block-cached
+  ['] model-lm-head-one         is op-lm-head ;
+
+
 \ ---------------------------------------------------------------------------
 \ Complete Incremental Model Step, Prompt Prefill, and Explicit Cache Rebuild
 \ ---------------------------------------------------------------------------
@@ -473,4 +490,10 @@ Create kv-one-tok 1 cells allot
   then
   saved free throw ;
 
+
+\ Optional native attention: available only when the compatible native backend
+\ was selected by the default-backend policy or explicitly loaded.
+native-backend-active @ [IF]
 require kv-cache-native.fs
+attn-use-neon-stages
+[THEN]

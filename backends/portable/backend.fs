@@ -11,10 +11,10 @@
     y 4 + to y
   loop ;
 
-' portable-gemv-q4        s" portable.q4.rowloop"  s" gemv.q4_0.q8_0" s" any" 2 backend-register
-' gemv-q8_0-q8_0-scalar   s" portable.q8.scalar"   s" gemv.q8_0.q8_0" s" any" 2 backend-register
-' gemv-q4_1-q8_1-scalar   s" portable.q41.scalar"  s" gemv.q4_1.q8_1" s" any" 2 backend-register
-' quantize-f32>q8_0-scalar s" portable.quant.q8_0" s" quant.q8_0.f32" s" any" 0 backend-register
-' quantize-f32>q8_1-scalar s" portable.quant.q8_1" s" quant.q8_1.f32" s" any" 0 backend-register
+' portable-gemv-q4        s" portable.q4.rowloop"  s" gemv.q4_0.q8_0" s" any" 2 backend-register drop
+' gemv-q8_0-q8_0-scalar   s" portable.q8.scalar"   s" gemv.q8_0.q8_0" s" any" 2 backend-register drop
+' gemv-q4_1-q8_1-scalar   s" portable.q41.scalar"  s" gemv.q4_1.q8_1" s" any" 2 backend-register drop
+' quantize-f32>q8_0-scalar s" portable.quant.q8_0" s" quant.q8_0.f32" s" any" 0 backend-register drop
+' quantize-f32>q8_1-scalar s" portable.quant.q8_1" s" quant.q8_1.f32" s" any" 0 backend-register drop
 
 ." PORTABLE_BACKEND_LOADED" cr

@@ -19,7 +19,7 @@
 \   model-token-piece  ( tok-id -- c-addr u )
 
 require transformer-block.fs
-require model-native.fs
+require model-portable.fs
 
 Variable m-ready          0 m-ready !
 Variable m-busy           0 m-busy !
@@ -291,3 +291,18 @@ Create topk-ids 16 cells allot
     ."  logit=" bval f.
     ."  raw_piece=[" best model-token-piece type ." ]" cr
   loop ;
+
+\ Default native policy for the tested Apple target, expressed only as an
+\ optional load of the existing native module. Portable core is the default when
+\ FORTHBRAIN_PORTABLE_CORE=1 or FORTHBRAIN_LIBDIR is unset.
+: model-portable-forced? ( -- flag )
+  s" FORTHBRAIN_PORTABLE_CORE" getenv dup 0= if 2drop false exit then
+  s" 1" str= ;
+: model-libdir-set? ( -- flag )
+  s" FORTHBRAIN_LIBDIR" getenv dup 0= if 2drop false exit then
+  2drop true ;
+model-portable-forced? 0= model-libdir-set? and [IF]
+require model-native.fs
+1 native-backend-active !
+model-use-native
+[THEN]

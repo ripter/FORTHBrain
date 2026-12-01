@@ -1,0 +1,31 @@
+{
+  "native_inference_after": {
+    "workload": "16-token synthetic prompt, 8 greedy cached decode steps",
+    "prefill_us": 50212,
+    "decode_us": 26420,
+    "total_us": 76632
+  },
+  "native_inference_009_baseline": {
+    "prefill_us": 51528,
+    "decode_us": 26866,
+    "total_us": 78394
+  },
+  "native_delta_percent": {
+    "prefill": -2.55,
+    "decode": -1.66,
+    "total": -2.25
+  },
+  "interpretation": "No meaningful native regression; differences are run-to-run noise.",
+  "portable_inference": {
+    "note": "Complete portable execution is correctness-focused; it is intentionally much slower than native.",
+    "generated_tokens": 2,
+    "kv_cache_bytes_note": "FP32 K/V cache populated; observation buffer 184320 B",
+    "log": "evidence/portable-complete.log"
+  },
+  "experiment_009_negative_result_preserved": {
+    "native_total_us": 78394,
+    "autotuned_total_us": 94436,
+    "auto_vs_native_ratio": 1.205,
+    "changed": false
+  }
+}

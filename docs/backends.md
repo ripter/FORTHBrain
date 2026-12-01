@@ -111,3 +111,13 @@ Also run the existing numerical/regression suites relevant to your operation.
 - Do not claim hardware support that has not been executed and validated.
 - Keep instruction-set code reusable; put board-specific configuration in a
   board/runtime package.
+
+
+## Runtime/core dependency note (Experiment 009A.1)
+
+The neural execution core now defaults to portable contracts and implementations.
+It does **not** require Apple numerical libraries. On the tested Apple host, a
+native backend is selected by the default-backend policy when
+`FORTHBRAIN_LIBDIR` is set; `FORTHBRAIN_PORTABLE_CORE=1` forces the portable core.
+A backend package must not make native code mandatory for the core or for other
+backends. See `experiments/009a1-backend-independent-core/REPORT.md`.

@@ -1,3 +1,4 @@
+s" model-use-native" find-name 0= [IF]
 \ FORTHBrain Experiment 007A — Native ARM64 Kernel Integration & Interactive Policies
 \
 \ Integrates Forth-authored ARM64 NEON+SDOT kernels (Q8_0 x Q8_0, Q4_1 x Q8_1)
@@ -7,6 +8,8 @@
 \ All native libcc symbols are prewarmed on the main thread at load time
 \ before any worker thread is created.
 
+require model-portable.fs
+require interactive-parallel.fs
 require arm64/bind-q8_0-q8_0.fs
 require arm64/bind-q4_1-q8_1.fs
 require arm64/bind-quantize.fs
@@ -22,23 +25,15 @@ require arm64/bind-quantize.fs
 0 0 0 quantize-f32>q8_1-forth-neon
 
 \ Parallel worker-pool dispatchers for Q8_0 (34 B/blk) and Q4_1 (20 B/blk)
-Variable pool-q8-kernel   ' gemv-q8_0-q8_0-forth-fused2 pool-q8-kernel !
-Variable pool-q41-kernel  ' gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
+require pool-state.fs
+' gemv-q8_0-q8_0-forth-fused2 pool-q8-kernel !
+' gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
 
 : pool-gemv-q8_0 ( W x y M K -- )
   34 pool-q8-kernel @ pool-gemv-ex ;
 
 : pool-gemv-q4_1 ( W x y M K -- )
   20 pool-q41-kernel @ pool-gemv-ex ;
-
-\ Explicit mode selectors respecting quiescent-boundary policy
-: model-use-portable ( -- )
-  ?matvec-quiescent
-  ['] gemv-q4-q8-scalar       is matvec-q4-q8
-  ['] gemv-q4_1-q8_1-scalar   is op-matvec-q4_1
-  ['] gemv-q8_0-q8_0-scalar   is op-matvec-q8_0
-  ['] quantize-f32>q8_0-scalar is op-quant-q8_0
-  ['] quantize-f32>q8_1-scalar is op-quant-q8_1 ;
 
 : model-use-exp007-baseline ( -- )
   ?matvec-quiescent
@@ -97,5 +92,5 @@ Variable pool-q41-kernel  ' gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
   ."   op-quant-q8_0  -> " action-of op-quant-q8_0  .xt-name cr
   ."   op-quant-q8_1  -> " action-of op-quant-q8_1  .xt-name cr ;
 
-\ Enable Forth-authored native Q8_0, Q4_1, and NEON activation quantizers by default
-model-use-native
+
+[THEN]

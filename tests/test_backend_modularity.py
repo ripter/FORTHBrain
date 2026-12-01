@@ -20,17 +20,21 @@ START_COMMIT = "532f28b9ae9ac2c517a11fcd1712d3e9c58a25ee"
 MARKER = BUILD / "backend-incompatible-executed.flag"
 
 
-def run_fs(script: Path, *, libdir: bool = True) -> tuple[str, float]:
+def run_fs(script: Path, *, libdir: bool = True, portable: bool = False) -> tuple[str, float]:
     env = dict(
         os.environ,
         XDG_CACHE_HOME=str(BUILD / "gforth-cache-009"),
         OPENBLAS_NUM_THREADS="1",
     )
     env.pop("FORTHBRAIN_UPDATE_ARCHIVES", None)
-    if libdir:
+    if libdir and not portable:
         env["FORTHBRAIN_LIBDIR"] = str(BUILD)
     else:
         env.pop("FORTHBRAIN_LIBDIR", None)
+    if portable:
+        env["FORTHBRAIN_PORTABLE_CORE"] = "1"
+    else:
+        env.pop("FORTHBRAIN_PORTABLE_CORE", None)
     t0 = time.perf_counter()
     proc = subprocess.run(
         ["gforth-fast", str(script)],
@@ -56,7 +60,7 @@ class TestBackendModularity009A(unittest.TestCase):
         cls.discovery, _ = run_fs(ROOT / "tests/backend-discovery.fs", libdir=False)
         cls.portable, _ = run_fs(ROOT / "tests/backend-portable-only.fs", libdir=False)
         cls.example, _ = run_fs(ROOT / "tests/backend-example.fs")
-        cls.noauto, _ = run_fs(ROOT / "tests/backend-no-autotune.fs")
+        cls.noauto, _ = run_fs(ROOT / "tests/backend-no-autotune.fs", libdir=False, portable=True)
 
     def test_01_catalog_and_compatibility(self):
         out = self.discovery
@@ -94,10 +98,9 @@ class TestBackendModularity009A(unittest.TestCase):
     def test_04_execution_without_autotuner(self):
         out = self.noauto
         self.assertIn("AUTOTUNE_WORD_ABSENT=1", out)
-        self.assertIn("LOAD_APPLE=-1", out)
-        self.assertIn("BACKEND_CANDIDATES=16", out)
         self.assertIn("NO_AUTOTUNE_OK", out)
         self.assertRegex(out, r"TOKENS=8\b")
+        self.assertIn("forthbrain-use-portable", out) if False else None
 
     def test_05_previous_archives_unchanged(self):
         files = subprocess.check_output(

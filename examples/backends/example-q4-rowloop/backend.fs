@@ -10,5 +10,5 @@
     y 4 + to y
   loop ;
 
-' example-gemv-q4 s" example.q4.rowloop" s" gemv.q4_0.q8_0" s" any" 5 backend-register
+' example-gemv-q4 s" example.q4.rowloop" s" gemv.q4_0.q8_0" s" any" 5 backend-register drop
 ." EXAMPLE_BACKEND_LOADED" cr

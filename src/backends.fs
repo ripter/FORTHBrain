@@ -1,3 +1,4 @@
+s" backend-register" find-name 0= [IF]
 \ FORTHBrain Experiment 009A — Minimal modular backend catalog and registry.
 \
 \ This file is intentionally lightweight and platform-independent where possible.
@@ -262,7 +263,8 @@ Variable bk-pkg-store-len 0 bk-pkg-store-len !
   bk-cur-pkg-n @ bk-c-pkg-n idx bk-c!
   bk-pkg-store-len @ bk-cur-pkg-n @ + bk-pkg-store-len !
   idx bk-last !
-  1 bk-count +! ;
+  1 bk-count +!
+  idx ;
 
 \ Minimal optional descriptor setters for contributors (defaults are valid).
 : backend-set-version ( n -- ) bk-last @ dup 0< if drop s" backends: no candidate" exception throw then bk-c-ver swap bk-c! ;
@@ -356,8 +358,26 @@ Variable bk-req-start
   loop
   bk-load-idx @ dup 0< if drop false exit then
   bk-catalog-dir bk-load-dir ;
+Variable bk-has-res
+Variable bk-ho-opa
+Variable bk-ho-opn
+Variable bk-ho-i
+: backend-has-op? ( c-addr u -- flag )
+  bk-ho-opn ! bk-ho-opa !
+  false bk-has-res !
+  0 bk-ho-i !
+  begin bk-ho-i @ bk-count @ < while
+    bk-ho-i @ bk-cand-op$ bk-ho-opn @ = if
+      bk-ho-opa @ bk-ho-opn @ bk-ho-i @ bk-cand-op$ compare 0= if
+        true bk-has-res !
+        bk-count @ bk-ho-i !
+      then
+    then
+    bk-ho-i @ 1+ bk-ho-i !
+  repeat
+  bk-has-res @ ;
 : backend-ensure-default ( -- )
-  bk-count @ 0= if
+  s" gemv.q4_0.q8_0" backend-has-op? 0= if
     s" apple-arm64" backend-load 0= if s" portable" backend-load drop then
   then ;
 
@@ -391,3 +411,5 @@ Variable bk-req-start
     ."  xt=" i backend-candidate-xt bk-xt-name
     ."  rank=" i backend-candidate-rank . ."  v=" i backend-candidate-version . cr
   loop ;
+
+[THEN]

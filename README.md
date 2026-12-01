@@ -29,6 +29,30 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009A.1 — Backend-Independent Neural Execution
+
+The neural execution core now loads portable contract implementations by default
+and does **not** require Apple ARM64 numerical libraries. Native execution remains
+available as an optional backend/selector. An isolated tree with copied source,
+the reference model, and Gforth—but no `build/*.dylib` or `libforth*`—completes
+portable tokenization, 30-block inference, FP32 KV caching, incremental decode,
+sampling, activation observation/intervention, and baseline restoration, matching
+the Python oracle with `max_abs_error = 0.0`.
+
+```sh
+export FORTHBRAIN_LIBDIR="$PWD/build"
+export XDG_CACHE_HOME="$PWD/build/gforth-cache"
+export OPENBLAS_NUM_THREADS=1
+
+python3 -m unittest -v tests.test_backend_independent_009a1
+FORTHBRAIN_PORTABLE_CORE=1 gforth-fast tests/portable-complete.fs
+FORTHBRAIN_PORTABLE_CORE=1 FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast tests/backend-switch-009a1.fs
+gforth-fast tests/native-inference-009a1.fs
+```
+
+Experiment 009's negative optimization result is preserved unchanged. Details:
+[`experiments/009a1-backend-independent-core/REPORT.md`](experiments/009a1-backend-independent-core/REPORT.md).
+
 ## Experiment 009A — Modular Hardware Backends
 
 Experiment 009A adds a lightweight Forth backend catalog and candidate registry

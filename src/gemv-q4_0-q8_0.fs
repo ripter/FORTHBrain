@@ -15,6 +15,7 @@ require q4_0-q8_0.fs
 require arm64/bind-q4_0-q8_0.fs
 
 \ Portable scalar Forth GEMV using portable dot-q4-q8 (FP64 accumulation -> FP32 output).
+s" gemv-q4-q8-scalar" find-name 0= [IF]
 : gemv-q4-q8-scalar ( W x y M K -- )
   dup 5 rshift 18 * { W x y M K row-bytes }
   M 0 ?do
@@ -23,6 +24,7 @@ require arm64/bind-q4_0-q8_0.fs
     W row-bytes + to W
     y 4 + to y
   loop ;
+[THEN]
 
 \ Optimized ordinary Forth GEMV using dot-q4-q8-opt (FP64 accumulation -> FP32 output).
 : gemv-q4-q8-opt ( W x y M K -- )

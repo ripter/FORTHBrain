@@ -1,0 +1,47 @@
+{
+  "isolation": {
+    "method": "temporary tree containing copied src/, tests/portable-complete.fs, oracle Python modules, and a model symlink; no build/*.dylib, no primary build directory on cwd, no FORTHBRAIN_LIBDIR, private XDG_CACHE_HOME",
+    "native_artifacts_in_tree": 0,
+    "autotuner_loaded": false,
+    "apple_backend_loaded": false
+  },
+  "portable_configuration": {
+    "q4_gemv": "gemv-q4-q8-scalar",
+    "q8_gemv": "gemv-q8_0-q8_0-scalar",
+    "q41_gemv": "gemv-q4_1-q8_1-scalar",
+    "quantizers": "scalar portable Q8_0/Q8_1",
+    "cached_attention": "causal-gqa-attn-cached-f32"
+  },
+  "complete_path": {
+    "opened_gguf": true,
+    "tokenized_prompt": true,
+    "prompt_token_ids": [
+      504,
+      3575,
+      282,
+      4649,
+      314
+    ],
+    "transformer_blocks_executed": 30,
+    "fp32_kv_cache_populated": true,
+    "incremental_cached_decode": true,
+    "sampled_generation": true,
+    "generated_token_ids": [
+      260,
+      3575
+    ],
+    "activation_observation_bytes": 184320,
+    "activation_intervention_applied": true,
+    "restored_baseline_exact": true
+  },
+  "python_oracle_agreement": {
+    "oracle": "tests/oracle_model_forward.py SmolLM2Oracle.forward_cached",
+    "logits_shape": [
+      49152
+    ],
+    "max_abs_error": 0.0,
+    "allclose_rtol_1e-4_atol_1e-3": true,
+    "argmax_match": true
+  },
+  "log": "evidence/portable-complete.log"
+}

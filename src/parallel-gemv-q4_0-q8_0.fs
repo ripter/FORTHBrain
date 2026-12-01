@@ -43,7 +43,8 @@ Variable job-y
 Variable job-M
 Variable job-K
 Variable job-row-bytes
-Variable job-kernel-xt    ' gemv-q4-q8-forth-fused4 job-kernel-xt !
+require pool-state.fs
+' gemv-q4-q8-forth-fused4 job-kernel-xt !
 Variable job-empty-mode   0 job-empty-mode !   \ 1 = empty-task sync probe, 0 = GEMV
 Variable job-align4       1 job-align4 !       \ 1 = align internal splits to multiples of 4 rows
 

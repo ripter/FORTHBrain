@@ -1,15 +1,16 @@
 \ 009A — minimal execution without src/autotune.fs.
 require ../src/backends.fs
+require ../src/model-forward.fs
+require ../src/kv-cache.fs
 : .flag if 1 . else 0 . then ;
 ." AUTOTUNE_WORD_ABSENT=" s" at-tune" find-name 0= .flag cr
-s" apple-arm64" backend-load ." LOAD_APPLE=" . cr
 ." BACKEND_CANDIDATES=" backend-count . cr
 
 s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" brain-open
 8 model-alloc
 1024 kv-alloc
-forthbrain-use-native
-attn-use-neon-gqa3
+forthbrain-use-portable
+attn-use-portable
 
 Create ids 16 cells allot
 Create logits 49152 floats allot

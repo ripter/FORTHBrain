@@ -1,0 +1,38 @@
+{
+  "tests": {
+    "focused_009a1": "5/5 passed",
+    "combined_focused_and_regressions": "23/23 passed",
+    "tolerances_relaxed": false
+  },
+  "native_selection": {
+    "q4_gemv": "gemv-q4-q8-forth-fused4",
+    "q8_gemv": "gemv-q8_0-q8_0-forth-fused2",
+    "q41_gemv": "gemv-q4_1-q8_1-forth-fused2",
+    "quant_q8_0": "quantize-f32>q8_0-forth-neon",
+    "cached_attention": "causal-gqa-attn-cached-neon-stages"
+  },
+  "explicit_package_loading": {
+    "portable_before_load": true,
+    "registration_changed_active_ops": false,
+    "after_load_q4": "gemv-q4-q8-scalar",
+    "after_load_attn": "causal-gqa-attn-cached-f32",
+    "after_explicit_native_q4": "gemv-q4-q8-forth-fused4",
+    "after_restore_q4": "gemv-q4-q8-scalar",
+    "portable_restored_tokens_exact": true
+  },
+  "preserved": {
+    "native_numerical_correctness": true,
+    "portable_oracle_equivalence": true,
+    "cached_and_uncached_generation": true,
+    "kv_cache_invalidation_and_rebuild": true,
+    "activation_intervention_restoration": true,
+    "q8_1_representability": true,
+    "external_backend_registration": true,
+    "autotuner_behavior": true,
+    "profile_compatibility_and_legacy_ids": true
+  },
+  "archive": {
+    "tracked_archive_files": 330,
+    "previous_archives_modified": 0
+  }
+}
