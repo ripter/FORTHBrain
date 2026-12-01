@@ -1,10 +1,24 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), and 007A (Forth-authored ARM64 NEON+SDOT `Q8_0 × Q8_0`, `Q4_1 × Q8_1`, and `FP32 → Q8_0/Q8_1` optimization delivering `14.5×` single-token speedup to `3.155 ms`) are archived. This is not yet a complete autoregressive inference engine.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization delivering `3.155 ms` single-token forward latency), and 007B (pure-Forth SmolLM2 BPE tokenization, incremental UTF-8 decoding, sampling, and first uncached autoregressive text generation) are archived. Persistent KV caching is not yet implemented.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 007B — First Autoregressive Text Generation (Uncached)
+
+Ensure Experiment 007A native libraries (`sh bench/build-opt-007a.sh`) and the independent pinned `llama.cpp` tokenizer/generation reference (`build/llama-capture-tok-gen`, compiled from `reference/llama-capture-tok-gen.c`) are built, then run from the repository root:
+
+```sh
+FORTHBRAIN_LIBDIR="$PWD/build" FB_PROMPT="What is the capital of France?" \
+  FB_MODE="chat" FB_MAX_NEW="24" gforth-fast examples/generate-cli.fs
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/gen-repl-demo.fs
+python3 -m unittest tests/test_text_generation.py -v
+python3 bench/run-gen-bench.py --samples 15
+```
+
+See [tokenizer contract](experiments/007b-text-generation/tokenizer-contract.md), [sampling contract](experiments/007b-text-generation/sampling-contract.md), [generation contract](experiments/007b-text-generation/generation-contract.md), [generation examples](experiments/007b-text-generation/generation-examples.md), [REPL transcript](experiments/007b-text-generation/repl-transcript.txt), and [report](experiments/007b-text-generation/REPORT.md).
 
 ### Experiment 007A — Complete-Model Numerical Optimization
 

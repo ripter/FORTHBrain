@@ -1,0 +1,43 @@
+=== 1. Open SmolLM2-135M & initialize tokenizer + generation (max_seq=128, 4T) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=187 meta_us=678 tdir_us=192)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  tok_init_us=3597 tok_mem=3100736 total_scratch=9216868
+  matvec-q4-q8   -> pool-gemv
+  op-matvec-q4_1 -> pool-gemv-q4_1
+  op-matvec-q8_0 -> pool-gemv-q8_0
+  op-quant-q8_0  -> quantize-f32>q8_0-forth-neon
+  op-quant-q8_1  -> quantize-f32>q8_1-forth-neon
+  op-select-token -> sample-greedy (temp=0.8 top_k=40 top_p=0.95 )
+=== 2. Greedy raw completion (12 tokens) ===
+  Output: The capital of France is the capital of the United States. The capital of France is
+  gen_ids=[ 260 3575 282 260 1797 1918 30 378 3575 282 4649 314 ]
+=== 3. Reproducible probabilistic sampling (temp=0.8, top_k=40, top_p=0.95) ===
+  op-select-token -> sample-prob (temp=0.8 top_k=40 top_p=0.95 )
+  [seed=12345 run 1]: The capital of France is Paris. The capital is the largest city in France
+  gen_ids=[ 7042 30 378 3575 314 260 3995 2240 281 4649 ]
+  [seed=12345 run 2]: The capital of France is Paris. The capital is the largest city in France
+  seed=12345 run1==run2: EXACT_MATCH
+  [seed=99999 run 1]: The capital of France is Paris, a city known for its historical landmarks and
+  gen_ids=[ 7042 28 253 2240 1343 327 624 2844 22387 284 ]
+=== 4. Interactive replacement of op-select-token (`select-rank2`) ===
+  op-select-token -> select-rank2 (temp=0.8 top_k=40 top_p=0.95 )
+  [select-rank2]: The capital of France is Paris, a major cultural and historical hub
+  gen_ids=[ 7042 28 253 1739 2642 284 2844 14157 ]
+  Restored sampler:
+  op-select-token -> sample-greedy (temp=0.8 top_k=40 top_p=0.95 )
+=== 5. Localized neural intervention on blk.15 during chat generation ===
+  User: What is the capital of France?
+  [Baseline greedy]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  op-transformer-block -> damp-blk15-block
+  [Intervened blk.15 0.5x]: N.B. Istanbul is not a capital of the United Kingdom in the
+  gen_ids=[ 62 30 50 30 339 28683 314 441 253 3575 282 260 1797 8378 281 260 ]
+  op-transformer-block -> transformer-block-forward
+  [Restored greedy]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  Restored==Baseline exact token match: EXACT_MATCH
+=== 6. Clean shutdown ===
+  brain-open?=0 gen-ready=0 
