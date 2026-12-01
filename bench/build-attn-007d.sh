@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+mkdir -p build experiments/007d-native-attention
+
+# 1. Forth-authored ARM64 NEON cached attention kernels
+gforth src/arm64/generate-attn-cached.fs > build/attn-cached-forth-neon.s
+clang -c -arch arm64 -mcpu=native build/attn-cached-forth-neon.s -o build/attn-cached-forth-neon.o
+clang -arch arm64 -dynamiclib build/attn-cached-forth-neon.o -o build/libforth_attn_cached.dylib
+
+# 2. Independent C NEON cached attention competitor (no -ffast-math)
+clang -O3 -mcpu=native -ffp-contract=fast -arch arm64 \
+    -dynamiclib reference/attn-cached-007d.c -o build/libc_attn_007d.dylib
+
+# 3. Archive disassembly for verification
+DIS=experiments/007d-native-attention/native-code-disassembly.txt
+{
+    echo "=== FORTH-AUTHORED ARM64 NEON CACHED ATTENTION (libforth_attn_cached.dylib) ==="
+    objdump --disassemble build/libforth_attn_cached.dylib
+    echo "=== INDEPENDENT C NEON CACHED ATTENTION COMPETITOR (libc_attn_007d.dylib) ==="
+    objdump --disassemble build/libc_attn_007d.dylib
+} > "$DIS"
+echo "Built Experiment 007D native attention libraries and archived disassembly."

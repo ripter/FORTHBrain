@@ -22,6 +22,7 @@ require unicode-cats.fs
 
 Variable tok-ready         0 tok-ready !
 Variable tok-bound-map     0 tok-bound-map !
+Variable tok-bound-gen     0 tok-bound-gen !
 Variable tok-n-vocab       0 tok-n-vocab !
 Variable tok-n-merges      0 tok-n-merges !
 Variable tok-bos-id       -1 tok-bos-id !
@@ -71,8 +72,8 @@ Create gpt2-u2b     324 cells allot
 : ?tok-ready ( -- )
   ?brain-open
   tok-ready @ 0= if s" tok: call tok-init before using tokenizer" exception throw then
-  tok-bound-map @ brain-map-addr @ <> if
-    s" tok: Brain mapping changed; call tok-init again" exception throw
+  tok-bound-map @ brain-map-addr @ <>  tok-bound-gen @ brain-gen-id @ <> or if
+    s" tok: Brain instance changed; call tok-init again" exception throw
   then ;
 
 \ FNV-1a 64-bit hash helpers
@@ -292,6 +293,7 @@ $100000001b3      constant FNV-PRIME
   TOK-MAX-WORD 4 *  tok-grab to sym-next
 
   brain-map-addr @ tok-bound-map !
+  brain-gen-id   @ tok-bound-gen !
   1 tok-ready !
   utime drop t0 - tok-init-us ! ;
 

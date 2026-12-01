@@ -20,6 +20,7 @@ Variable brain-fd        0 brain-fd !
 Variable brain-map-addr  0 brain-map-addr !
 Variable brain-map-size  0 brain-map-size !
 Variable brain-open-us   0 brain-open-us !
+Variable brain-gen-id    0 brain-gen-id !
 256 constant BRAIN-PATH-MAX
 Create brain-path-buf BRAIN-PATH-MAX allot
 Variable brain-path-len  0 brain-path-len !
@@ -69,6 +70,7 @@ Variable brain-path-len  0 brain-path-len !
     brain-unmap-close
     throw
   then
+  1 brain-gen-id +!
   1 brain-is-open ! ;
 
 \ Safely close the open Brain (rejected if parallel worker pool is busy).

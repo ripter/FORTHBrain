@@ -1,0 +1,35 @@
+=== 1. Open SmolLM2-135M & allocate persistent FP32 KV cache (cap=512, 4T_lmhead) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=226 meta_us=836 tdir_us=203)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  kv-ready=1 valid=yes len=0/512 bytes=23610112 pos_stride=768
+=== 2. Generate 16 chat tokens using PORTABLE cached attention ===
+  op-attn-cached -> causal-gqa-attn-cached-f32
+  [Portable attn]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  portable prefill_us=182123 decode_fwd_us=112761 total_us=297684
+=== 3. Switch live to NATIVE NEON cached attention -> stale detected -> generate ===
+  op-attn-cached -> causal-gqa-attn-cached-neon-stages
+  kv-valid? before rebuild = no (STALE DETECTED!)
+  [Native neon-stages]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  native prefill_us=113215 decode_fwd_us=50352 total_us=166368
+=== 4. Inspect shared GQA-3 candidate (`attn-use-neon-gqa3`) ===
+  op-attn-cached -> causal-gqa-attn-cached-neon-gqa3
+  [Native neon-gqa3]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  gqa3 prefill_us=109653 decode_fwd_us=49580 total_us=162100
+=== 5. Install user attention intervention (`mask-head0-attn`: ablate head 0) ===
+  op-attn-cached -> mask-head0-attn
+  kv-valid? after installing mask-head0-attn = no (STALE DETECTED!)
+  [Intervened head-0 masked]: The capital of France is Paris.
+  gen_ids=[ 504 3575 282 4649 314 7042 30 2 ]
+=== 6. Restore native cached attention & confirm exact baseline reproduction ===
+  op-attn-cached -> causal-gqa-attn-cached-neon-stages
+  [Restored neon-stages]: The capital of France is Paris. It is a city that has been a beacon
+  gen_ids=[ 504 3575 282 4649 314 7042 30 657 314 253 2240 338 553 719 253 37257 ]
+  Restored==NativeBaseline exact token match: EXACT_MATCH
+=== 7. Clean shutdown ===
+  brain-open?=0 kv-ready=0 

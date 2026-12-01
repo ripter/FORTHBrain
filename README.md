@@ -1,10 +1,23 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached autoregressive generation), and 007C (persistent FP32 KV caching and incremental cached generation reaching `225–259 tok/s` decode with bit-exact cached==uncached agreement) are archived.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached autoregressive generation), 007C (persistent FP32 KV caching), and 007D (Forth-authored ARM64 NEON cached attention delivering `285–306 tok/s` short/chat decode and `163 tok/s` at `ctx = 512`, `9.3×–12.9×` speedup at long contexts) are archived.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 007D — Native Cached Attention Optimization
+
+Build the Forth-authored ARM64 NEON cached attention library (`libforth_attn_cached.dylib`) and independent C competitor once, then run from the repository root:
+
+```sh
+sh bench/build-attn-007d.sh
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/attn-repl-demo.fs
+python3 -m unittest tests/test_attn_007d.py -v
+python3 bench/run-attn-007d-bench.py --samples 15
+```
+
+See [attention contract](experiments/007d-native-attention/attention-contract.md), [methodology](experiments/007d-native-attention/methodology.md), [context scaling](experiments/007d-native-attention/context-scaling-results.csv), [REPL transcript](experiments/007d-native-attention/repl-transcript.txt), and [report](experiments/007d-native-attention/REPORT.md).
 
 ### Experiment 007C — Persistent KV Caching and Incremental Generation
 

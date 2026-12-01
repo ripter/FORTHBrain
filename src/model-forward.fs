@@ -24,6 +24,7 @@ require model-native.fs
 Variable m-ready          0 m-ready !
 Variable m-busy           0 m-busy !
 Variable m-bound-map      0 m-bound-map !
+Variable m-bound-gen      0 m-bound-gen !
 Variable m-vocab-size     0 m-vocab-size !
 Variable m-ctx-len        0 m-ctx-len !
 Variable m-tied-output    0 m-tied-output !
@@ -64,8 +65,8 @@ Create   m-prof-blk-us   64 cells allot
 : ?model-ready ( -- )
   ?brain-open
   m-ready @ 0= if s" model: call model-alloc before executing" exception throw then
-  m-bound-map @ brain-map-addr @ <> if
-    s" model: Brain mapping changed; call model-alloc again" exception throw
+  m-bound-map @ brain-map-addr @ <>  m-bound-gen @ brain-gen-id @ <> or if
+    s" model: Brain instance changed; call model-alloc again" exception throw
   then ;
 
 : m-grab ( n -- addr )
@@ -134,6 +135,7 @@ Create   m-prof-blk-us   64 cells allot
   tb-d-model @ 5 rshift 34 * m-grab to m-q8-norm
 
   brain-map-addr @ m-bound-map !
+  brain-gen-id   @ m-bound-gen !
   1 m-ready ! ;
 
 \ Zero-copy lookup of raw GGUF vocabulary piece string for token ID

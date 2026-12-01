@@ -111,6 +111,7 @@ Variable kv-dim           0 kv-dim !
 Variable kv-pos-stride    0 kv-pos-stride !     \ kv_dim * 4 bytes (768 B for SmolLM2)
 Variable kv-layer-stride  0 kv-layer-stride !   \ kv_cap * kv_pos_stride bytes
 Variable kv-bound-map     0 kv-bound-map !
+Variable kv-bound-gen     0 kv-bound-gen !
 Variable kv-mem-sz        0 kv-mem-sz !
 Variable kv-alloc-us      0 kv-alloc-us !
 
@@ -163,14 +164,15 @@ Create kv-cur-sig KV-SIG-LEN cells allot
   kv-ready @ 0= if false exit then
   kv-valid @ 0= if false exit then
   kv-bound-map @ brain-map-addr @ <> if false exit then
+  kv-bound-gen @ brain-gen-id @ <> if false exit then
   kv-sig-matches? ;
 
 : ?kv-ready ( -- )
   ?model-ready
   kv-ready @ 0= if s" kv: call kv-alloc before using cache" exception throw then
-  kv-bound-map @ brain-map-addr @ <> if
+  kv-bound-map @ brain-map-addr @ <>  kv-bound-gen @ brain-gen-id @ <> or if
     0 kv-valid !
-    s" kv: Brain mapping changed; call kv-alloc again" exception throw
+    s" kv: Brain instance changed; call kv-alloc again" exception throw
   then ;
 
 : ?kv-valid ( -- )
@@ -243,7 +245,7 @@ Create kv-cur-sig KV-SIG-LEN cells allot
   kv-n-layer @ kv-layer-stride @ * { total-half }
   total-half kv-grab to kv-k-base
   total-half kv-grab to kv-v-base
-  dup 4 *    kv-grab to kv-scores
+  dup 12 *   kv-grab to kv-scores      \ 3 * kv_cap floats (supports 1-head & shared GQA-3)
   dup cells  kv-grab to kv-hist-ids
   tb-d-model @ 4 * kv-grab to kv-step-a
   tb-d-model @ 4 * kv-grab to kv-step-b
@@ -254,6 +256,7 @@ Create kv-cur-sig KV-SIG-LEN cells allot
   kv-v-base total-half 0 fill
   0 kv-len !
   brain-map-addr @ kv-bound-map !
+  brain-gen-id   @ kv-bound-gen !
   kv-sig kv-snapshot-sig
   1 kv-valid !
   1 kv-ready !
@@ -469,3 +472,5 @@ Create kv-one-tok 1 cells allot
     throw
   then
   saved free throw ;
+
+require kv-cache-native.fs
