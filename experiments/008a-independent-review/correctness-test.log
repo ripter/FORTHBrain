@@ -1,0 +1,43 @@
+test_all (tests.test_dot.DotTest.test_all) ... ok
+test_01_exhaustive_fp16_decoding_python_and_forth (tests.test_q4_0_q8_0.TestQ4Q8Correctness.test_01_exhaustive_fp16_decoding_python_and_forth) ... ok
+test_02_exact_integer_block_dots (tests.test_q4_0_q8_0.TestQ4Q8Correctness.test_02_exact_integer_block_dots)
+Test integer decoding and per-block integer dot products separately from FP16 scaling. ... ok
+test_03_all_finite_fixtures_and_quantization_error (tests.test_q4_0_q8_0.TestQ4Q8Correctness.test_03_all_finite_fixtures_and_quantization_error) ... ok
+test_01_invalid_dimensions_rejected (tests.test_gemv_q4_0_q8_0.TestGemvQ4Q8Correctness.test_01_invalid_dimensions_rejected) ... ok
+test_02_all_fixtures_all_candidates (tests.test_gemv_q4_0_q8_0.TestGemvQ4Q8Correctness.test_02_all_fixtures_all_candidates) ... ok
+test_01_primitives_and_quantizers (tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers)
+Independently test f>f16, Q8_0/Q8_1 quantizers, Q4_1 GEMV, RMSNorm, RoPE, Softmax, SiLU, Add, Causal GQA. ... ok
+test_01_isolated_q8_0_lm_head_embedding_and_final_norm (tests.test_model_forward.TestModelForward.test_01_isolated_q8_0_lm_head_embedding_and_final_norm)
+Independently verify Q8_0 x Q8_0 LM head (vs Python & pinned GGML), embedding, and final RMSNorm. ... ok
+test_01_q8_0_dot_and_gemv_exhaustive (tests.test_opt_007a.TestOpt007A.test_01_q8_0_dot_and_gemv_exhaustive)
+Exhaustive edge cases, unaligned addresses, real token_embd.weight, sentinels, and parallel pool for Q8_0 x Q8_0. ... ok
+test_02_q4_1_dot_and_gemv_exhaustive (tests.test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive)
+Exhaustive edge cases, stored-s offset contract, real blk.0/1/10 ffn_down, and parallel pool for Q4_1 x Q8_1. ... ok
+test_03_native_quantizers_bit_exact_and_edge_cases (tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases)
+Verify Forth NEON Q8_0 and Q8_1 quantizers are BIT-EXACT vs portable Forth, C NEON, Python, and ARM64 GGML. ... ok
+test_01_isolated_native_attention_stages_and_edge_cases (tests.test_attn_007d.TestAttn007D.test_01_isolated_native_attention_stages_and_edge_cases)
+Independently test QK^T scores, V-sum, full 1h/gqa3, general hd fallback, unaligned buffers, sentinels, and real K/V. ... ok
+test_01_independent_per_layer_kv_cache_correctness (tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness)
+Verify EVERY layer's cached K and V (all 30 layers x 5 positions) + final logits vs independent Python cache oracle. ... FAIL
+test_01_single_session_replacement_user_op_wrappers_and_parallel (tests.test_interactive_gemv.TestInteractiveGemv.test_01_single_session_replacement_user_op_wrappers_and_parallel)
+One continuous Gforth session exercising all built-ins, user op, composed wrappers, fault recovery, and parallel switching. ... ok
+test_02_quiescent_boundary_and_invalid_xt_rejection (tests.test_interactive_gemv.TestInteractiveGemv.test_02_quiescent_boundary_and_invalid_xt_rejection)
+Verify replacement during active parallel execution and null XTs are rejected cleanly. ... ok
+test_03_repl_demo_script_verified_against_oracle (tests.test_interactive_gemv.TestInteractiveGemv.test_03_repl_demo_script_verified_against_oracle)
+Run examples/repl-demo.fs and verify its printed outputs match independent Python oracle. ... ok
+test_01_observation_interventions_guards_and_oracle_match (tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match) ... ok
+
+======================================================================
+FAIL: test_01_independent_per_layer_kv_cache_correctness (tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness)
+Verify EVERY layer's cached K and V (all 30 layers x 5 positions) + final logits vs independent Python cache oracle.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/opencode/forthbrain-008a-review/tests/test_kv_cache.py", line 120, in test_01_independent_per_layer_kv_cache_correctness
+    self.assertEqual(mk["max_abs"], 0.0, f"Portable K layer {il} mismatch: {mk}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.006371423602104187 != 0.0 : Portable K layer 27 mismatch: {'max_abs': 0.006371423602104187, 'rms_abs': 0.0007287584121229902, 'rel_to_max': 0.000451375974707516, 'rel_rms': 0.0003796078295176694, 'cosine_similarity': 0.9999999279673476}
+
+----------------------------------------------------------------------
+Ran 17 tests in 21.947s
+
+FAILED (failures=1)

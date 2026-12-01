@@ -1,0 +1,136 @@
+{
+  "baseline_commit": "eea1518b9382cb41a64ba783b2123860ed2fa74a",
+  "scope": "Scientific validity, numerical correctness, architecture and reproducibility; security excluded.",
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "high",
+      "title": "Experiment 008 runner-up interventions are misidentified",
+      "evidence": [
+        "bench/run-activation-research.py:600-638",
+        "experiments/008-activation-research/intervention-results.csv",
+        "experiments/008-activation-research/REPORT.md:25,49-50",
+        "experiments/008a-independent-review/recalculated-statistics.json"
+      ],
+      "observation": "The actual dev-ranked held-out arms are e524 MUL 3 EXACT and e801 MUL 3 EXACT, reproducing -0.309205 and -0.082157. The report names e696 ADD +1.1076 ALL and e662 ADD -0.1566 ALL; fresh replay gives +0.052466 and -0.005154 for those named arms.",
+      "proposed_correction": "Issue an explicit corrected results table with exact neuron, operation, position policy, dose and provenance; preserve the original archive."
+    },
+    {
+      "id": "F02",
+      "severity": "high",
+      "title": "Predeclared multiplicity adjustment is absent",
+      "evidence": [
+        "experiments/008-activation-research/research-protocol.md:41-48",
+        "bench/run-activation-research.py:697-724"
+      ],
+      "observation": "Criterion 3 requires Holm-Bonferroni across top candidates; the implementation checks an unadjusted bootstrap CI and the primary point estimate against control means, with no adjusted p-values.",
+      "proposed_correction": "Withdraw the claim that all five predeclared criteria were met; prospectively specify and implement a suitable family-level multiplicity and random-control comparison."
+    },
+    {
+      "id": "F03",
+      "severity": "high",
+      "title": "Q8_1 has an unbounded-input representability limitation",
+      "evidence": [
+        "src/quantize.fs:94-115,131-165",
+        "experiments/008a-independent-review/quant-edge.fs",
+        "experiments/008a-independent-review/quant-edge.log"
+      ],
+      "observation": "For 32 finite FP32 inputs equal to 2048, stored FP16 s becomes +Inf; the demonstrated Q4_1 dot yields NaN. Portable and native Q8_1 also differ on a NaN-containing input.",
+      "proposed_correction": "Document the representable-s and non-finite domain, add boundary/downstream tests, and explicitly reject or design a fallback if finite outputs outside the domain are required; do not silently change the numerical contract."
+    },
+    {
+      "id": "F04",
+      "severity": "medium",
+      "title": "Legacy portable KV correctness assertion fails under current default attention",
+      "evidence": [
+        "tests/test_kv_cache.py:85-120",
+        "src/kv-cache-native.fs:140-157",
+        "experiments/008a-independent-review/correctness-test.log",
+        "experiments/008a-independent-review/kv-mode-check.json"
+      ],
+      "observation": "The unchanged test selects portable model kernels but not portable attention and fails layer-27 exact K comparison with max error 0.0063714236. Explicitly selecting both portable modes gives zero max error for all K layers and final logits versus Python.",
+      "proposed_correction": "Select attention mode explicitly in the legacy test; retain exact assertions for the all-portable path and separately validate native-attention bounds."
+    },
+    {
+      "id": "F05",
+      "severity": "high",
+      "title": "007D Forth-versus-C attention timing is not matched-input or matched-boundary",
+      "evidence": [
+        "bench/run-attn-007d-bench.py:100-132,137-179",
+        "experiments/007d-native-attention/benchmark-buffer-validation.json"
+      ],
+      "observation": "C uses synthetic Q/K/V and a Python ctypes timing loop; Forth uses different repeated real-activation buffers and a Gforth timing loop. The cited timed-buffer validation file only contains C entries.",
+      "proposed_correction": "Use identical saved buffers, precision, warmup/cache conditions and one native timing harness, and independently validate all timed Forth and C buffers."
+    },
+    {
+      "id": "F06",
+      "severity": "medium",
+      "title": "Generation benchmark labels, counts and worker comparisons can mislead",
+      "evidence": [
+        "bench/run-attn-007d-bench.py:153,207-227,296-303,346-366,414-416",
+        "src/generate-cached.fs:111-149,155-185",
+        "experiments/008a-independent-review/benchmark-workload-check.json"
+      ],
+      "observation": "The 'chat_37p' workload is a repeated seq32 fixture, Forth generated counts are not recorded, and decode timing excludes Forth sampling but includes llama loop/argmax. The untimed current 5p/64g replay diverged between engines at zero-based token 35 despite equal counts. The headline also compares 4 LM-head workers to 1 full-engine worker.",
+      "proposed_correction": "Label the actual inputs; save emitted counts/IDs and stop reasons; distinguish matched-thread and end-to-end results; teacher-force identical continuation IDs for matched computation."
+    },
+    {
+      "id": "F07",
+      "severity": "high",
+      "title": "Original 008 observation-level data and independent freeze proof are missing",
+      "evidence": [
+        "experiments/008-activation-research/baseline-results.json",
+        "experiments/008-activation-research/held-out-results.json",
+        "git show eea1518b9382cb41a64ba783b2123860ed2fa74a"
+      ],
+      "observation": "The archive contains aggregate held-out results and a discovery tensor hash, but not the underlying per-prompt scores, family means, tensor or bootstrap draws. Protocol, dataset and outcomes first appear in the same commit.",
+      "proposed_correction": "Prospectively commit a frozen protocol and split; archive prompt-level measurements and activation evidence, seeds and full analysis code in future studies."
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "title": "Specificity and baseline interpretations exceed what the prompt set establishes",
+      "evidence": [
+        "experiments/008-activation-research/research-protocol.md:5-10",
+        "experiments/008-activation-research/baseline-results.json",
+        "experiments/008a-independent-review/recalculated-statistics.json"
+      ],
+      "observation": "Neutral sentiment-classification prompts shift by approximately the same amount as valenced prompts. P(valid) does not establish coherence or unrelated capability. The generosity percentages are conditional probabilities for a few prompts, not measured population frequencies; promised Yes/No diagnostics are not archived.",
+      "proposed_correction": "Describe the finding as a task-specific output-logit bias, distinguish probabilities from frequencies, and test alternate labels and unrelated tasks prospectively."
+    },
+    {
+      "id": "F09",
+      "severity": "medium",
+      "title": "Archived regression summary contradicts a per-prompt cached reference mismatch",
+      "evidence": [
+        "experiments/007c-kv-cache/generation-regression-results.json:4-15,48-54"
+      ],
+      "observation": "The file reports a 19/24 cached-llama matching prefix for one prompt but sets all_56_greedy_tokens_exact_match_llama_cached to true.",
+      "proposed_correction": "Correct the aggregate label/result and retain the per-prompt mismatch, including the reference configuration."
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "title": "Build and test commands can overwrite archived evidence; dependencies are incomplete",
+      "evidence": [
+        "bench/build-opt-007a.sh:33-46",
+        "tests/test_act_probe.py:225-236",
+        "experiments/001a-validation/build-ggml.sh:4-14",
+        "README.md:5-19,75-80"
+      ],
+      "observation": "Build scripts rewrite archived disassembly and some test teardown paths rewrite prior JSON. The reference build assumes a local llama.cpp tree and does not document all capture-tool builds; model provenance is not pinned in README.",
+      "proposed_correction": "Make evidence outputs explicitly opt-in and separate from archives, publish pinned dependency/model sources and complete build instructions, and verify in an isolated export."
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "title": "007D bit-exact short-sequence language is ambiguous",
+      "evidence": [
+        "experiments/007d-native-attention/REPORT.md:88-89",
+        "experiments/007d-native-attention/model-regression-results.json"
+      ],
+      "observation": "Candidate B matches portable for seq1-3, but Candidate C at seq3 differs by max 0.2623710632.",
+      "proposed_correction": "Qualify the statement by candidate and include absolute and relative error metrics."
+    }
+  ]
+}

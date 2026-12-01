@@ -1,0 +1,30 @@
+dlopen(/Users/<user>/.cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '/Users/<user>/.cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/.cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/Users/<user>/.cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+=== 1. Open SmolLM2-135M & prepare unseen held-out review (gyms) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=33 meta_us=794 tdir_us=178)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  prompt_tokens=61
+=== 2. Baseline measurement & observation of blk.22 ffn_swiglu_mid[75] ===
+  [Baseline]      logit_pos=21.9552822113037 logit_neg=21.1781921386719 diff=0.777090072631836 P(pos|valid)=0.685052619364439 P(valid)=0.591143454502049 
+  Observed blk.22 elem=75 at final prompt token = -2.47439527511597 
+=== 3. Interactive strength sweep on blk.22 elem=75 (ACT-OP-ADD, ACT-POS-ALL) ===
+  act-installed=1 obs_on=0(pos=60) int_on=1(cnt=1)
+    int[0]: blk=22 elem=75 op=1 pol=0 pos=0 val=-2.5653 
+  [ADD -2.5653]   logit_pos=21.8179302215576 logit_neg=20.5109462738037 diff=1.30698394775391 P(pos|valid)=0.787008023555291 P(valid)=0.580094140043285 
+  [ADD  0.0000]   logit_pos=21.9552822113037 logit_neg=21.1781921386719 diff=0.777090072631836 P(pos|valid)=0.685052619364439 P(valid)=0.591143454502049 
+  [ADD +2.5653]   logit_pos=21.8848609924316 logit_neg=21.8256282806396 diff=0.0592327117919922 P(pos|valid)=0.514803849908006 P(valid)=0.593036091052644 
+  [ADD +5.0000]   logit_pos=21.7907791137695 logit_neg=22.2254581451416 diff=-0.43467903137207 P(pos|valid)=0.393009577343313 P(valid)=0.597383673990423 
+=== 4. Neutral factual prompt: baseline vs bidirectional shift ===
+  [Neutral base]  logit_pos=21.7684898376465 logit_neg=21.042444229126 diff=0.726045608520508 P(pos|valid)=0.673936909468373 P(valid)=0.735832257875706 
+  [Neutral -3s]   logit_pos=21.6589679718018 logit_neg=20.2448272705078 diff=1.41414070129395 P(pos|valid)=0.804418219560593 P(valid)=0.735105957614445 
+  [Neutral +3s]   logit_pos=21.6397476196289 logit_neg=21.4405174255371 diff=0.199230194091797 P(pos|valid)=0.549643450291975 P(valid)=0.726428508697394 
+=== 5. Illustrative greedy continuations on neutral prompt (not proof of control) ===
+  [Baseline gen]:  The sentiment is positive. The statement is positive
+  [ADD -2.5653]:   The sentiment is positive. The statement is positive
+  [ADD +2.5653]:   The sentiment is positive. The statement "The
+=== 6. Restore unmodified execution & confirm exact baseline reproduction ===
+  [Restored]      logit_pos=21.9552822113037 logit_neg=21.1781921386719 diff=0.777090072631836 P(pos|valid)=0.685052619364439 P(valid)=0.591143454502049 
+  |restored - baseline| = 0. 
+  Clean shutdown: brain-open?=0 act-installed=0 
