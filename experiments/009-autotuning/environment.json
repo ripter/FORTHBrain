@@ -1,0 +1,77 @@
+{
+  "experiment": "009 — Hardware- and Model-Specific Autotuning",
+  "starting_commit": "3b25cacd8ec5e38dd0b3978d304a5ac86bb546e3",
+  "started_utc": "2026-12-01T16:58:00Z",
+  "completed_utc": "2026-12-01T18:10:01Z",
+  "host": {
+    "platform": "Darwin arm64 (macOS 27.2.1, build 26B131)",
+    "kernel": "Darwin Kernel Version 27.2.0",
+    "cpu": "Apple M3 Max",
+    "logical_cores": 16,
+    "memory_bytes": 137438953472,
+    "hardware_identity_string": "Darwin_arm64_Apple_M3_Max_16_gforth_1.0.2_arm64"
+  },
+  "tools": {
+    "gforth": "gforth 1.0.2 arm64",
+    "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "3.14.8",
+    "numpy": "2.5.3",
+    "cmake": "4.4.3"
+  },
+  "brain": {
+    "path": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+    "sha256": "bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03",
+    "file_bytes": 91893088,
+    "architecture": "llama",
+    "block_count": 30,
+    "embedding_length": 576,
+    "feed_forward_length": 1536,
+    "head_count": 9,
+    "head_count_kv": 3,
+    "head_dim": 64,
+    "vocab_size": 49152,
+    "context_length": 8192,
+    "tensor_count": 272,
+    "gguf_source_revision": "09816acd5d99df7be770d85ea30822623dab342c"
+  },
+  "pinned_reference": {
+    "llama_cpp_commit": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "use": "independent numerical reference only; not wrapped as a Forth kernel"
+  },
+  "tuning": {
+    "reps": 9,
+    "candidate_count": 21,
+    "tuning_us": 1065772,
+    "profile_load_us": 1307,
+    "selected": {
+      "q4_gemv": "gemv-q4-q8-forth-fused4",
+      "q8_gemv": "gemv-q8_0-q8_0-forth-fused2",
+      "q41_gemv": "gemv-q4_1-q8_1-forth-fused4",
+      "attn_cached": "causal-gqa-attn-cached-neon-gqa3",
+      "workers": 4,
+      "spin": 5000
+    }
+  },
+  "independent_evaluation": {
+    "native_total_us": 78394,
+    "autotuned_total_us": 94436,
+    "auto_vs_native_total_ratio": 1.205,
+    "conclusion": "autotuned configuration was 20.5% slower than the static native default on the independent workload"
+  },
+  "archive_verification": {
+    "baseline_commit": "3b25cacd8ec5e38dd0b3978d304a5ac86bb546e3",
+    "tracked_archive_files": 311,
+    "manifest_sha256": "76798e3e60cf2c7c340546b3b117101752a25de7c489337c76251fe705ccadce",
+    "previous_archives_modified": 0
+  },
+  "models_used": {
+    "primary_coding_model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "model_advisors_used": false,
+    "anthropic_models_used": false
+  },
+  "excluded_files": [
+    "build/ (ignored; models, compiled libraries, generated profiles, logs)",
+    "__pycache__/ and *.pyc (ignored)"
+  ],
+  "remote_push_performed": false
+}

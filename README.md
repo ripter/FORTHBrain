@@ -29,6 +29,40 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009 — Hardware/Model-Specific Autotuning
+
+Experiment 009 adds a small Forth-authored autotuner (`src/autotune.fs`) that
+identifies the current Apple ARM64 host and loaded GGUF Brain, validates a bounded
+set of existing GEMV and cached-attention candidates against portable references,
+benchmarks representative Brain workloads, applies a selected configuration through
+the existing DEFER boundaries, and persists a versioned non-executable profile.
+
+The measured result on this host/model is **negative**: the autotuned profile was
+about **15% slower** than the static native default on an independent cached
+prefill/decode workload (88.4 ms vs 76.9 ms total), despite faster isolated
+kernels. Tuning cost was about 1.02 s and profile load about 1.3 ms. Details:
+[`experiments/009-autotuning/REPORT.md`](experiments/009-autotuning/REPORT.md).
+
+```sh
+export FORTHBRAIN_LIBDIR="$PWD/build"
+export XDG_CACHE_HOME="$PWD/build/gforth-cache"
+export OPENBLAS_NUM_THREADS=1
+
+# Focused autotuning acceptance tests (profile rejections, bad-candidate gate,
+# cache invalidation, user-binding preservation, portable/generation checks)
+python3 -m unittest -v tests.test_autotune
+
+# Runnable demonstration: inspect, tune, apply, generate, save, restore, reload
+gforth-fast examples/autotune-demo.fs
+
+# Independent A/B/C/D evaluation (writes stdout; evidence is archived)
+gforth-fast bench/autotune-evaluate.fs
+```
+
+Generated profiles, raw benchmark rows, and logs default to `build/autotune/`.
+Historical archives under `experiments/` remain immutable unless
+`FORTHBRAIN_UPDATE_ARCHIVES=1` is explicitly set.
+
 ## Reproducing on Apple ARM64 macOS
 
 ### 1. Required Host Dependencies (Not Hermetic)

@@ -1,0 +1,46 @@
+{
+  "profile_format": "forthbrain-autotune-v1",
+  "version": 1,
+  "rejections": {
+    "build/autotune/bad-hw.json": "REJECTED",
+    "build/autotune/bad-brain.json": "REJECTED",
+    "build/autotune/bad-version.json": "REJECTED",
+    "build/autotune/bad-workers.json": "REJECTED",
+    "build/autotune/bad-q4.json": "REJECTED",
+    "build/autotune/bad-status.json": "REJECTED",
+    "build/autotune/bad-quant.json": "REJECTED"
+  },
+  "accepted_direct_workers1_profile": true,
+  "cache_validation": {
+    "kv_valid_before_apply": true,
+    "kv_valid_after_apply": false,
+    "kv_valid_after_explicit_reset": true
+  },
+  "user_binding_preserved": true,
+  "portable_reference_exact": true,
+  "generation": {
+    "tokens_after_apply": [
+      229,
+      8083,
+      231,
+      8083
+    ],
+    "tokens_after_native_restore": [
+      229,
+      8083,
+      229,
+      8083
+    ],
+    "cross_config_exact_match": false,
+    "note": "Different valid cached-attention candidates (gqa3 vs neon-stages) can change floating-point reduction order and therefore greedy tokens; the profile round-trip in the demo is exactly deterministic under the same applied profile."
+  },
+  "unknown_values_rejected": [
+    "unknown q4 candidate",
+    "invalid worker count 3",
+    "invalid q8_0 quantizer",
+    "validation_status != pass"
+  ],
+  "hardware_mismatch_rejected": true,
+  "brain_mismatch_rejected": true,
+  "version_mismatch_rejected": true
+}

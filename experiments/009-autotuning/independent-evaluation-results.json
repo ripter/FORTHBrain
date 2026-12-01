@@ -1,0 +1,141 @@
+{
+  "workload": {
+    "prompt": "synthetic token IDs 100,200,...,1600 (independent of tuning token IDs 504/3575/282/4649/314)",
+    "generated_tokens": 8,
+    "contexts_scaling_us": [
+      16,
+      128,
+      384,
+      768,
+      1023
+    ]
+  },
+  "configurations": {
+    "A-portable": "forthbrain-use-portable",
+    "B-native": "forthbrain-use-native (static default)",
+    "C-autotuned": "profile selected-profile.json applied through at-profile-apply",
+    "D-manual-strong": "forthbrain-use-native + 8 model-parallel-all-on + attn-use-neon-gqa3"
+  },
+  "measurements": {
+    "A-portable": {
+      "prefill_us": 3725997,
+      "decode_us": 1957369,
+      "total_us": 5683366,
+      "tokens": 8,
+      "ids": [
+        89,
+        374,
+        30,
+        198,
+        198,
+        504,
+        1695,
+        359
+      ]
+    },
+    "B-native": {
+      "prefill_us": 51528,
+      "decode_us": 26866,
+      "total_us": 78394,
+      "tokens": 8,
+      "ids": [
+        89,
+        374,
+        30,
+        198,
+        198,
+        504,
+        1695,
+        359
+      ]
+    },
+    "C-autotuned": {
+      "prefill_us": 62520,
+      "decode_us": 31916,
+      "total_us": 94436,
+      "tokens": 8,
+      "ids": [
+        89,
+        374,
+        30,
+        198,
+        198,
+        504,
+        1695,
+        359
+      ]
+    },
+    "D-manual-strong": {
+      "prefill_us": 109583,
+      "decode_us": 50125,
+      "total_us": 159708,
+      "tokens": 8,
+      "ids": [
+        89,
+        374,
+        30,
+        198,
+        198,
+        504,
+        1695,
+        359
+      ]
+    }
+  },
+  "auto_vs_native": {
+    "prefill_us": 1.213,
+    "decode_us": 1.188,
+    "total_us": 1.205
+  },
+  "auto_vs_native_interpretation": "C is slower than B on every independent metric; no improvement generalizes. Ratios >1 mean autotuned is slower.",
+  "context_scaling_us": {
+    "A-portable": {
+      "16": 3702329,
+      "128": 30731807
+    },
+    "B-native": {
+      "16": 50438,
+      "128": 448710,
+      "384": 1638810,
+      "768": 4222420,
+      "1023": 6571700
+    },
+    "C-autotuned": {
+      "16": 60824,
+      "128": 553115,
+      "384": 1994655,
+      "768": 4755398,
+      "1023": 7266201
+    },
+    "D-manual-strong": {
+      "16": 108211,
+      "128": 918588,
+      "384": 3038726,
+      "768": 7050585,
+      "1023": 10357692
+    }
+  },
+  "context_scaling_auto_vs_native": {
+    "16": 1.206,
+    "128": 1.233,
+    "384": 1.217,
+    "768": 1.126,
+    "1023": 1.106
+  },
+  "dispatch_overhead_us": {
+    "C-autotuned": 1,
+    "D-manual-strong": 24
+  },
+  "tuning_us": 1065772,
+  "profile_load_us": 1307,
+  "amortization": {
+    "can_amortize": false,
+    "reason": "The autotuned configuration is slower than the static native default on the independent workload, so the tuning cost cannot be recovered by faster inference.",
+    "extra_latency_ms_per_generation": 16.042,
+    "tuning_cost_ms": 1065.772
+  },
+  "limitations": [
+    "One host, one model, one independent prompt/token sequence; measurements are not general hardware or cross-platform claims.",
+    "Portable context scaling was limited to 16 and 128 tokens because larger portable prefills were impractically slow for this bounded evaluation."
+  ]
+}

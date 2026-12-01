@@ -1,0 +1,192 @@
+{
+  "experiment": "009-autotuning",
+  "bounded_candidate_set_size": 21,
+  "candidates": [
+    {
+      "name": "gemv-q4-q8-scalar",
+      "family": "q4_0_gemv",
+      "applicability": "Q4_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 2727,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4-q8-forth-rowloop",
+      "family": "q4_0_gemv",
+      "applicability": "Q4_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 30,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4-q8-forth-fused2",
+      "family": "q4_0_gemv",
+      "applicability": "Q4_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 28,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4-q8-forth-fused4",
+      "family": "q4_0_gemv",
+      "applicability": "Q4_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 23,
+      "validated": true,
+      "selected": true
+    },
+    {
+      "name": "gemv-q8_0-q8_0-scalar",
+      "family": "q8_0_gemv",
+      "applicability": "Q8_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 48612,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q8_0-q8_0-forth-rowloop",
+      "family": "q8_0_gemv",
+      "applicability": "Q8_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 583,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q8_0-q8_0-forth-fused2",
+      "family": "q8_0_gemv",
+      "applicability": "Q8_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 471,
+      "validated": true,
+      "selected": true
+    },
+    {
+      "name": "gemv-q8_0-q8_0-forth-fused4",
+      "family": "q8_0_gemv",
+      "applicability": "Q8_0 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 473,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4_1-q8_1-scalar",
+      "family": "q4_1_gemv",
+      "applicability": "Q4_1 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 1357,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4_1-q8_1-forth-rowloop",
+      "family": "q4_1_gemv",
+      "applicability": "Q4_1 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 23,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4_1-q8_1-forth-fused2",
+      "family": "q4_1_gemv",
+      "applicability": "Q4_1 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 22,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "gemv-q4_1-q8_1-forth-fused4",
+      "family": "q4_1_gemv",
+      "applicability": "Q4_1 weight tensor; K % 32 == 0; M >= 0",
+      "measured_median_us": 20,
+      "validated": true,
+      "selected": true
+    },
+    {
+      "name": "causal-gqa-attn-cached-f32",
+      "family": "cached_attention",
+      "applicability": "nh/nkv integral; gqa3 additionally requires nh/nkv == 3 and hd == 64",
+      "measured_median_us": 6402,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "causal-gqa-attn-cached-dotnative",
+      "family": "cached_attention",
+      "applicability": "nh/nkv integral; gqa3 additionally requires nh/nkv == 3 and hd == 64",
+      "measured_median_us": 4008,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "causal-gqa-attn-cached-neon-stages",
+      "family": "cached_attention",
+      "applicability": "nh/nkv integral; gqa3 additionally requires nh/nkv == 3 and hd == 64",
+      "measured_median_us": 294,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "causal-gqa-attn-cached-neon-gqa3",
+      "family": "cached_attention",
+      "applicability": "nh/nkv integral; gqa3 additionally requires nh/nkv == 3 and hd == 64",
+      "measured_median_us": 269,
+      "validated": true,
+      "selected": true
+    },
+    {
+      "name": "workers-1",
+      "family": "worker_pool",
+      "applicability": "nw in {1,2,4,8,12}; nw <= hardware cores and <= MAX-WORKERS",
+      "measured_median_us": 477,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "workers-2",
+      "family": "worker_pool",
+      "applicability": "nw in {1,2,4,8,12}; nw <= hardware cores and <= MAX-WORKERS",
+      "measured_median_us": 248,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "workers-4",
+      "family": "worker_pool",
+      "applicability": "nw in {1,2,4,8,12}; nw <= hardware cores and <= MAX-WORKERS",
+      "measured_median_us": 193,
+      "validated": true,
+      "selected": true
+    },
+    {
+      "name": "workers-8",
+      "family": "worker_pool",
+      "applicability": "nw in {1,2,4,8,12}; nw <= hardware cores and <= MAX-WORKERS",
+      "measured_median_us": 215,
+      "validated": true,
+      "selected": false
+    },
+    {
+      "name": "workers-12",
+      "family": "worker_pool",
+      "applicability": "nw in {1,2,4,8,12}; nw <= hardware cores and <= MAX-WORKERS",
+      "measured_median_us": 220,
+      "validated": true,
+      "selected": false
+    }
+  ],
+  "not_tuned_but_present": [
+    {
+      "name": "quantize-f32>q8_0-forth-neon",
+      "reason": "activation quantizer; fixed existing native default, covered by existing exactness tests"
+    },
+    {
+      "name": "quantize-f32>q8_1-forth-neon",
+      "reason": "activation quantizer; fixed existing native default, covered by existing exactness tests"
+    },
+    {
+      "name": "model-lm-head-one",
+      "reason": "uses tuned op-quant-q8_0 and op-matvec-q8_0; no separate candidate"
+    },
+    {
+      "name": "transformer-block-cached",
+      "reason": "fixed orchestration path; user interventions preserved"
+    }
+  ]
+}

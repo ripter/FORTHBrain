@@ -1,0 +1,177 @@
+{
+  "tolerances": {
+    "gemv": "max(1e-4, max_abs(reference)*1e-5)",
+    "attention": "max(1e-5, max_abs(reference)*2e-5)"
+  },
+  "candidates": {
+    "q4_gemv": [
+      {
+        "candidate": "gemv-q4-q8-scalar",
+        "valid": true,
+        "median_us": 2727,
+        "max_abs_err_ppm": 0,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q4-q8-forth-rowloop",
+        "valid": true,
+        "median_us": 30,
+        "max_abs_err_ppm": 3,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q4-q8-forth-fused2",
+        "valid": true,
+        "median_us": 28,
+        "max_abs_err_ppm": 3,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q4-q8-forth-fused4",
+        "valid": true,
+        "median_us": 23,
+        "max_abs_err_ppm": 2,
+        "selected": true
+      }
+    ],
+    "q8_gemv": [
+      {
+        "candidate": "gemv-q8_0-q8_0-scalar",
+        "valid": true,
+        "median_us": 48612,
+        "max_abs_err_ppm": 0,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q8_0-q8_0-forth-rowloop",
+        "valid": true,
+        "median_us": 583,
+        "max_abs_err_ppm": 5,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q8_0-q8_0-forth-fused2",
+        "valid": true,
+        "median_us": 471,
+        "max_abs_err_ppm": 4,
+        "selected": true
+      },
+      {
+        "candidate": "gemv-q8_0-q8_0-forth-fused4",
+        "valid": true,
+        "median_us": 473,
+        "max_abs_err_ppm": 5,
+        "selected": false
+      }
+    ],
+    "q41_gemv": [
+      {
+        "candidate": "gemv-q4_1-q8_1-scalar",
+        "valid": true,
+        "median_us": 1357,
+        "max_abs_err_ppm": 0,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q4_1-q8_1-forth-rowloop",
+        "valid": true,
+        "median_us": 23,
+        "max_abs_err_ppm": 15,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q4_1-q8_1-forth-fused2",
+        "valid": true,
+        "median_us": 22,
+        "max_abs_err_ppm": 23,
+        "selected": false
+      },
+      {
+        "candidate": "gemv-q4_1-q8_1-forth-fused4",
+        "valid": true,
+        "median_us": 20,
+        "max_abs_err_ppm": 26,
+        "selected": true
+      }
+    ],
+    "attn_cached": [
+      {
+        "candidate": "causal-gqa-attn-cached-f32",
+        "valid": true,
+        "median_us": 6402,
+        "max_abs_err_ppm": 0,
+        "selected": false
+      },
+      {
+        "candidate": "causal-gqa-attn-cached-dotnative",
+        "valid": true,
+        "median_us": 4008,
+        "max_abs_err_ppm": 0,
+        "selected": false
+      },
+      {
+        "candidate": "causal-gqa-attn-cached-neon-stages",
+        "valid": true,
+        "median_us": 294,
+        "max_abs_err_ppm": 0,
+        "selected": false
+      },
+      {
+        "candidate": "causal-gqa-attn-cached-neon-gqa3",
+        "valid": true,
+        "median_us": 269,
+        "max_abs_err_ppm": 0,
+        "selected": true
+      }
+    ],
+    "workers": [
+      {
+        "candidate": "workers-1",
+        "valid": true,
+        "median_us": 477,
+        "max_abs_err_ppm": 4,
+        "selected": false
+      },
+      {
+        "candidate": "workers-2",
+        "valid": true,
+        "median_us": 248,
+        "max_abs_err_ppm": 4,
+        "selected": false
+      },
+      {
+        "candidate": "workers-4",
+        "valid": true,
+        "median_us": 193,
+        "max_abs_err_ppm": 4,
+        "selected": true
+      },
+      {
+        "candidate": "workers-8",
+        "valid": true,
+        "median_us": 215,
+        "max_abs_err_ppm": 4,
+        "selected": false
+      },
+      {
+        "candidate": "workers-12",
+        "valid": true,
+        "median_us": 220,
+        "max_abs_err_ppm": 4,
+        "selected": false
+      }
+    ]
+  },
+  "bad_candidate_rejection": {
+    "candidate": "bad-fast-zero (test-only)",
+    "valid": false,
+    "selected": false,
+    "note": "Deliberately incorrect test candidate is benchmarked but never selected because it fails the correctness gate."
+  },
+  "test_summary": {
+    "focused_autotune_tests": "5/5 passed",
+    "combined_focused_plus_regressions": "13/13 passed",
+    "tolerances_relaxed": false
+  },
+  "portable_exactness": "Prepared Q4_0 reference GEMV re-run through gemv-q4-q8-scalar matches the stored reference with max_abs_diff == 0.0."
+}
