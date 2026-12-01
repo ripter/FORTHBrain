@@ -58,11 +58,14 @@ The French River is the name of the
 fb> /context context_used=61  capacity=2048  turns=4  max_tokens=8  cache_valid=1
 fb> /forth
 Forth REPL — Brain and conversation retained.
-Blank lines stay in Forth. Type sampling to inspect settings; max-tokens . shows the limit.
+Blank lines stay in Forth. Settings: sampling, max-tokens ., 128 max-tokens!
 chat-resume returns (and clears the stack); bye exits.
 forth>  forth> sampling temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8
  ok
-forth> max-tokens . 8  ok
+forth> 64 max-tokens!  ok
+forth> max-tokens . 64  ok
+forth> 0.2e temperature!  ok
+forth> temperature f. 0.2  ok
 forth> 3 3 + . 6  ok
 forth> chat-resume returned to chat
 fb> /quit unloaded

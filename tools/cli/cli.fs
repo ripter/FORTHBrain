@@ -161,11 +161,19 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."  top-p=" cli-topp f@ f.
   ."  seed=" cli-seed @ .
   ."  max_tokens=" cli-max-tokens @ . cr ;
-\ Readable live-Forth settings accessors.
+\ Live-Forth sampling settings. The slash commands write these same values.
 : max-tokens ( -- n ) cli-max-tokens @ ;
+: max-tokens! ( n -- )
+  dup 0<= if drop s" max-tokens must be > 0" exception throw then
+  cli-max-tokens ! ;
 : temperature ( -- ) ( F: -- r ) cli-temp f@ ;
+: temperature! ( -- ) ( F: r -- ) cli-temp f! cli-apply-sampler ;
 : top-k ( -- n ) cli-topk @ ;
+: top-k! ( n -- ) cli-topk ! cli-apply-sampler ;
 : top-p ( -- ) ( F: -- r ) cli-topp f@ ;
+: top-p! ( -- ) ( F: r -- ) cli-topp f! cli-apply-sampler ;
+: sampling-seed ( -- n ) cli-seed @ ;
+: sampling-seed! ( n -- ) cli-seed ! cli-apply-sampler ;
 : sampling ( -- ) .sampling ;
 : cli-info ( -- )
   fb-loaded? if
@@ -198,7 +206,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   0 cli-forth-exit !
   cr
   ." Forth REPL — Brain and conversation retained." cr
-  ." Blank lines stay in Forth. Type sampling to inspect settings; max-tokens . shows the limit." cr
+  ." Blank lines stay in Forth. Settings: sampling, max-tokens ., 128 max-tokens!" cr
   ." chat-resume returns (and clears the stack); bye exits." cr
   begin cli-forth-exit @ 0= while
     ." forth> "
@@ -279,11 +287,11 @@ Variable cli-forth-exit 0 cli-forth-exit !
     4 of cli-info endof
     5 of chat-clear fb-reset cli-assistant-reset ." new conversation" cr endof
     6 of cli-arg-n @ 0= if ." system=[" chat-system$ type ." ]" cr else cli-arg$ chat-system! fb-reset ." system prompt updated" cr then endof
-    7 of cli-arg-n @ 0= if .sampling else cli-arg-f cli-temp f! cli-apply-sampler .sampling then endof
-    8 of cli-arg-n @ 0= if .sampling else cli-arg-u cli-topk ! cli-apply-sampler .sampling then endof
-    9 of cli-arg-n @ 0= if .sampling else cli-arg-f cli-topp f! cli-apply-sampler .sampling then endof
-    10 of cli-arg-n @ 0= if .sampling else cli-arg-u cli-seed ! cli-apply-sampler .sampling then endof
-    11 of cli-arg-n @ 0= if .sampling else cli-arg-u dup 0<= if drop s" max-tokens must be > 0" exception throw then cli-max-tokens ! .sampling then endof
+    7 of cli-arg-n @ 0= if .sampling else cli-arg-f temperature! .sampling then endof
+    8 of cli-arg-n @ 0= if .sampling else cli-arg-u top-k! .sampling then endof
+    9 of cli-arg-n @ 0= if .sampling else cli-arg-f top-p! .sampling then endof
+    10 of cli-arg-n @ 0= if .sampling else cli-arg-u sampling-seed! .sampling then endof
+    11 of cli-arg-n @ 0= if .sampling else cli-arg-u max-tokens! .sampling then endof
     12 of cli-context endof
     13 of cli-ops endof
     14 of fb-use-portable ." portable execution selected" cr endof

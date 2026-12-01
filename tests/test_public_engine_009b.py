@@ -181,6 +181,20 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertIn("max_tokens=32", out)
         self.assertIn(" 32  ok", out)
 
+    def test_15_forth_sampling_setters_update_cli_settings(self):
+        rc, out = run_cli(
+            "/forth\n64 max-tokens!\nmax-tokens .\n0.2e temperature!\n"
+            "temperature f.\n8 top-k!\ntop-k .\nsampling\n"
+            "chat-resume\n/quit\n"
+        )
+        self.assertEqual(rc, 0, out[-3000:])
+        self.assertIn(" 64  ok", out)
+        self.assertIn("0.2  ok", out)
+        self.assertIn(" 8  ok", out)
+        self.assertIn("max_tokens=64", out)
+        self.assertIn("temperature=0.2", out)
+        self.assertIn("top-k=8", out)
+
 
 if __name__ == "__main__":
     unittest.main()

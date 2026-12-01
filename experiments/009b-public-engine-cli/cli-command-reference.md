@@ -50,8 +50,10 @@ to return to chat. An empty line is a no-op and stays in the Forth REPL.
 `chat-resume` returns to chat and clears the Forth data/FP stacks so temporary
 values cannot leak into application state. Successful evaluations print `ok`.
 The live environment also exposes `sampling` (prints all current settings),
-`max-tokens` (returns the current limit), plus `temperature`, `top-k`, and
-`top-p` read accessors.
+read accessors `max-tokens`, `temperature`, `top-k`, `top-p`, `sampling-seed`,
+and matching setters such as `128 max-tokens!`, `0.2e temperature!`,
+`8 top-k!`, `0.9e top-p!`, and `99 sampling-seed!`. These operate on the same
+CLI settings used by the slash commands.
 This is a single-line evaluator loop, not a full nested Gforth top-level;
 multi-line word definitions must be entered on one line or the limitation
 documented. `bye` exits the whole process. This is trusted local programming
