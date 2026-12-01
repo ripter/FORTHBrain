@@ -141,10 +141,6 @@ require arm64/bind-attn-cached.fs
   loop ;
 
 \ Convenience interactive selectors respecting quiescent-boundary policy
-: attn-use-portable ( -- )
-  ?matvec-quiescent
-  ['] causal-gqa-attn-cached-f32 is op-attn-cached ;
-
 : attn-use-dotnative ( -- )
   ?matvec-quiescent
   ['] causal-gqa-attn-cached-dotnative is op-attn-cached ;
@@ -165,18 +161,6 @@ require arm64/bind-attn-cached.fs
 \     attention stack while preserving narrower selectors (`model-use-*`, `attn-use-*`)
 \     for partial or user-defined operation replacement.
 \ Both interact automatically with `kv-sig` / `?kv-valid` cache validity checks.
-: forthbrain-use-portable ( -- )
-  ?matvec-quiescent
-  model-use-portable
-  attn-use-portable
-  ['] rms-norm-f32              is op-rmsnorm
-  ['] rope-norm-f32             is op-rope
-  ['] silu-mul-f32              is op-silu-mul
-  ['] causal-gqa-attn-f32       is op-attn
-  ['] transformer-block-forward is op-transformer-block
-  ['] transformer-block-cached  is op-transformer-block-cached
-  ['] model-lm-head-one         is op-lm-head ;
-
 : forthbrain-use-native ( -- )
   ?matvec-quiescent
   model-use-native

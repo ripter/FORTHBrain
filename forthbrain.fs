@@ -80,20 +80,20 @@ Variable fb-ready 0 fb-ready !
   2 fb-config !
   fb-loaded? if
     backend-ensure-default
-    s" forthbrain-use-native" find-name ?dup if name>int execute
+    s" forthbrain-use-native" find-name ?dup if name>interpret execute
     else s" native backend unavailable; use fb-use-portable" exception throw then
   then ;
 : fb-use-auto ( -- )
   0 fb-config !
   fb-loaded? if
-    s" forthbrain-use-native" find-name ?dup if name>int execute else forthbrain-use-portable then
+    s" forthbrain-use-native" find-name ?dup if name>interpret execute else forthbrain-use-portable then
   then ;
 
 : fb-apply-config ( -- )
   fb-config @ case
     1 of forthbrain-use-portable endof
     2 of fb-use-native endof
-    s" forthbrain-use-native" find-name ?dup if name>int execute else forthbrain-use-portable then
+    s" forthbrain-use-native" find-name ?dup if name>interpret execute else forthbrain-use-portable then
   endcase ;
 
 : fb-close ( -- )

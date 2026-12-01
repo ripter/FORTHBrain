@@ -138,15 +138,19 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
   ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr ;
 : cli-ops ( -- )
-  s" forthbrain-ops-info" find-name ?dup if name>int execute else fb-info then ;
+  s" forthbrain-ops-info" find-name ?dup if name>interpret execute else fb-info then ;
 : chat-resume ( -- ) 1 cli-forth-exit ! ;
 : cli-forth ( -- )
   0 cli-forth-exit !
   ." Forth REPL (Brain and conversation retained). Type chat-resume to return." cr
   begin cli-forth-exit @ 0= while
     ." forth> "
-    cli-line CLI-LINE-CAP accept dup 0= if 2drop 1 cli-forth-exit ! else
-      cli-line swap ['] evaluate catch if ." forth: evaluation error" cr then
+    cli-line CLI-LINE-CAP ['] accept catch ?dup if
+      drop 1 cli-forth-exit !
+    else
+      dup 0= if 2drop 1 cli-forth-exit ! else
+        cli-line swap ['] evaluate catch if ." forth: evaluation error" cr then
+      then
     then
   repeat
   ." returned to chat" cr
@@ -223,6 +227,10 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ." FORTHBrain interactive CLI. /help for commands. /load to start." cr
   begin
     ." fb> "
-    cli-line CLI-LINE-CAP accept dup 0= if drop cli-unload bye then
-    cli-line swap ['] cli-dispatch catch if ." error" cr then
+    cli-line CLI-LINE-CAP ['] accept catch ?dup if
+      drop cli-unload bye
+    else
+      dup 0= if drop cli-unload bye then
+      cli-line swap ['] cli-dispatch catch if ." error" cr then
+    then
   again ;
