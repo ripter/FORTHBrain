@@ -49,6 +49,40 @@ LLAMA_TOK_GEN = BUILD / "llama-capture-tok-gen"
 FIXTURES_PATH = ROOT / "tests/token_fixtures.json"
 
 
+def compare_token_sequences(seq_a: List[int], seq_b: List[int]) -> Dict[str, object]:
+    """Compare two generated token sequences with strictly separated agreement metrics.
+
+    Explicitly separates:
+      - matching_prefix_length: contiguous exact match from position 0
+      - positionwise_matching_tokens: total indices where seq_a[i] == seq_b[i]
+      - exact_sequence_match: whole-sequence equality (seq_a == seq_b)
+      - teacher_forced_next_token_agreement: explicitly 'not_evaluated' here,
+        because positionwise matches after a free-running divergence are conditioned
+        on different histories and do not establish equivalent conditional predictions.
+    """
+    n_min = min(len(seq_a), len(seq_b))
+    prefix = 0
+    for a, b in zip(seq_a, seq_b):
+        if a == b:
+            prefix += 1
+        else:
+            break
+    mismatches = [i for i in range(n_min) if seq_a[i] != seq_b[i]]
+    if len(seq_a) != len(seq_b):
+        mismatches.extend(range(n_min, max(len(seq_a), len(seq_b))))
+    pos_matches = sum(1 for a, b in zip(seq_a, seq_b) if a == b)
+    return {
+        "length_a": len(seq_a),
+        "length_b": len(seq_b),
+        "matching_prefix_length": prefix,
+        "positionwise_matching_tokens": pos_matches,
+        "exact_sequence_match": seq_a == seq_b,
+        "mismatch_positions_zero_based": mismatches,
+        "post_divergence_positionwise_matches": max(0, pos_matches - prefix),
+        "teacher_forced_next_token_agreement": "not_evaluated",
+    }
+
+
 class TestKVCache(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -474,21 +508,22 @@ run-u gen-free brain-close bye
                 self.assertEqual(fb_ids, s1 + s2, f"{pname}: 8+{max_new-8} cgen-continue != {max_new} one-shot!")
                 self.assertEqual(fb_ids, ll_u_ids, f"{pname}: cached FORTHBrain != pinned llama.cpp uncached!")
 
-                pref_c = 0
-                for a, b in zip(fb_ids, ll_c_ids):
-                    if a == b: pref_c += 1
-                    else: break
+                cmp_c = compare_token_sequences(fb_ids, ll_c_ids)
+                pref_c = int(cmp_c["matching_prefix_length"])
                 self.assertGreaterEqual(pref_c, 16)
 
                 self.reg_report["greedy_prompts"].append({
                     "prompt": pname, "mode": mode, "gen_tokens": len(fb_ids),
                     "exact_match_vs_uncached_forth": True,
                     "exact_match_vs_llama_uncached": True,
-                    "exact_match_vs_llama_cached": fb_ids == ll_c_ids,
+                    "exact_match_vs_llama_cached": bool(cmp_c["exact_sequence_match"]),
                     "matching_prefix_vs_llama_cached": pref_c,
-                    "first_diff_vs_llama_cached": None if fb_ids == ll_c_ids else {
+                    "positionwise_matches_vs_llama_cached": int(cmp_c["positionwise_matching_tokens"]),
+                    "mismatch_positions_vs_llama_cached": cmp_c["mismatch_positions_zero_based"],
+                    "teacher_forced_next_token_agreement": "not_evaluated",
+                    "first_diff_vs_llama_cached": None if cmp_c["exact_sequence_match"] else {
                         "step": pref_c, "forth_tok": fb_ids[pref_c], "llama_cached_tok": ll_c_ids[pref_c],
-                        "note": "llama.cpp itself flips between uncached (1463 ' history', diff=+0.123) and cached (984 ' art', diff=-0.074) due to batched GEMM vs vecdot rounding on a 0.074-logit tie; FORTHBrain cached == FORTHBrain uncached 24/24.",
+                        "note": "llama.cpp itself flips between uncached (1463 ' history', diff=+0.123) and cached (984 ' art', diff=-0.074) due to batched GEMM vs vecdot rounding on a 0.074-logit tie; FORTHBrain cached == FORTHBrain uncached 24/24. Post-divergence positionwise matches are free-running and do not imply equivalent conditional predictions.",
                     },
                     "continuation_split_exact_match": True,
                     "fb_text": fb_txt, "ll_cached_text": ll_txt,
@@ -512,10 +547,17 @@ run-p cgen-free brain-close bye
             self.assertEqual(kvp["P1"], kvp["P2"])
             self.assertNotEqual(kvp["P1"], kvp["P3"])
 
+            gp_rows = self.reg_report["greedy_prompts"]
+            total_gen = sum(int(p["gen_tokens"]) for p in gp_rows)
             self.reg_report["checks"] = {
-                "all_56_greedy_tokens_exact_match_uncached_forth": all(p["exact_match_vs_uncached_forth"] for p in self.reg_report["greedy_prompts"]),
-                "all_56_greedy_tokens_exact_match_llama_uncached": all(p["exact_match_vs_llama_uncached"] for p in self.reg_report["greedy_prompts"]),
-                "all_56_greedy_tokens_exact_match_llama_cached": all(p["exact_match_vs_llama_cached"] for p in self.reg_report["greedy_prompts"]),
+                "total_generated_tokens": total_gen,
+                "all_56_greedy_tokens_exact_match_uncached_forth": all(p["exact_match_vs_uncached_forth"] for p in gp_rows),
+                "all_56_greedy_tokens_exact_match_llama_uncached": all(p["exact_match_vs_llama_uncached"] for p in gp_rows),
+                "all_56_greedy_tokens_exact_match_llama_cached": all(p["exact_match_vs_llama_cached"] for p in gp_rows),
+                "exact_sequence_matches_vs_llama_cached": sum(1 for p in gp_rows if p["exact_match_vs_llama_cached"]),
+                "sum_matching_prefix_lengths_vs_llama_cached": sum(int(p["matching_prefix_vs_llama_cached"]) for p in gp_rows),
+                "sum_positionwise_matches_vs_llama_cached": sum(int(p["positionwise_matches_vs_llama_cached"]) for p in gp_rows),
+                "teacher_forced_next_token_agreement": "not_evaluated",
                 "all_3_prompts_continuation_exact_match": True,
                 "probabilistic_same_seed_reproducible": True,
                 "probabilistic_diff_seed_distinct": True,

@@ -135,7 +135,13 @@ s" q8_1: unrepresentable input" exception constant EX-Q8_1-INVALID
     hd $7c00 and $7c00 = if
       fdrop Q8_1-ERR-D-OVERFLOW unloop exit
     then
-    fdup f0<> if 1e fover f/ >f32 else 0e then  ( F: d inv_d_f32 )
+    fdup f0<> if
+      1e fover f/ >f32
+      \ Ultra-tiny reciprocal-overflow underflow regime (0 < amax <= 3.732195236e-37):
+      \ inv_d overflows binary32 to +Inf while fp16(d) and fp16(s) both underflow to 0.
+      \ Zero inv_d to avoid intermediate Inf / 0*Inf=NaN and emit canonical zero block.
+      f32-round-tmp l@ $7f800000 = if fdrop 0e then
+    else 0e then  ( F: d inv_d_f32 )
     0 { qsum }
     32 0 do
       sb i 4 * + sf@ fover f* >f32 f>i8-clamped

@@ -1,0 +1,28 @@
+{
+  "focused_acceptance_entry_point": "tests/test_release_blockers_008d.py",
+  "command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d tests.test_remediation_008b tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation tests.test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match",
+  "tolerances_relaxed": false,
+  "archive_files_modified": 0,
+  "summary": {
+    "total_tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "errors": 0,
+    "focused_008d_acceptance_tests": {"total": 4, "passed": 4, "failed": 0},
+    "affected_existing_regression_tests": {"total": 8, "passed": 8, "failed": 0}
+  },
+  "results_by_test": [
+    {"test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_01_f10_comprehensive_archive_protection", "finding": "F10", "status": "ok"},
+    {"test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_02_f02_no_unsupported_scientific_claim_recurrence", "finding": "F02", "status": "ok"},
+    {"test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_03_f03_q8_1_contract_tiny_and_boundary_cases", "finding": "F03", "status": "ok"},
+    {"test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_04_f09_reporting_and_statistical_consistency", "finding": "F09", "status": "ok"},
+    {"test": "tests.test_remediation_008b.TestRemediation008B.test_01_q8_1_boundary_contract_native_and_portable", "finding": "F03", "status": "ok"},
+    {"test": "tests.test_remediation_008b.TestRemediation008B.test_02_fully_portable_selector_and_cache_validity", "finding": "F04", "status": "ok"},
+    {"test": "tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness", "finding": "F04", "status": "ok", "exact_portable_max_abs_vs_python": 0.0},
+    {"test": "tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation", "finding": "F09", "status": "ok", "all_56_llama_cached": false, "sum_prefix": 51, "sum_positionwise": 55},
+    {"test": "tests.test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive", "finding": "F03", "status": "ok"},
+    {"test": "tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases", "finding": "F03", "status": "ok"},
+    {"test": "tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers", "finding": "F03", "status": "ok"},
+    {"test": "tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match", "finding": "F01/F02", "status": "ok"}
+  ]
+}

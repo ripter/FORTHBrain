@@ -41,7 +41,8 @@ sys.path.insert(0, str(ROOT))
 from tests.oracle_transformer_block import load_token_embeddings
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/006-transformer-block"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("006-transformer-block")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GGML_DRV = BUILD / "libggml_gemv_driver.dylib"
 TIMER_GEMV = BUILD / "libtimer_gemv_q4q8.dylib"

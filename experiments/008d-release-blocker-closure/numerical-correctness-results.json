@@ -1,0 +1,185 @@
+{
+  "q8_1_exact_thresholds": {
+    "max_amax_with_inf_fp32_reciprocal": {
+      "float32": 3.7321952364840257e-37,
+      "hex": "0x02fe0003",
+      "d_f32": 2.938735877055719e-39
+    },
+    "min_amax_with_finite_fp32_reciprocal": {
+      "float32": 3.73219546069178e-37,
+      "hex": "0x02fe0004",
+      "d_f32": 2.938737278354183e-39
+    },
+    "ggml_byte_exact_domain": "finite FP32 inputs with (amax == 0 or amax >= 0x02fe0004) and finite fp16(d) and finite fp16(s)",
+    "ultra_tiny_canonical_zero_regime": "0 < amax <= 0x02fe0003 (3.732195236e-37): both portable and native emit canonical zero Q8_1 block (d=0000, s=0000, qs=0) without Inf/NaN intermediates"
+  },
+  "q8_1_cases": [
+    {
+      "case": "008a_overflow_2048",
+      "status": 3
+    },
+    {
+      "case": "008a_nan_in_ones",
+      "status": 1
+    },
+    {
+      "case": "008c_tiny_pos_1e-37",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "0000",
+      "forth_q0": 0,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "8000",
+      "ggml_q0": -1,
+      "byte_exact_vs_ggml": false,
+      "dot_forth": 0.0,
+      "dot_ggml": 0.0,
+      "dot_python": 0.0
+    },
+    {
+      "case": "008c_tiny_neg_1e-37",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "0000",
+      "forth_q0": 0,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "0000",
+      "ggml_q0": 0,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": 0.0,
+      "dot_ggml": 0.0,
+      "dot_python": 0.0
+    },
+    {
+      "case": "008c_tiny_mixed_zero",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "0000",
+      "forth_q0": 0,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "8000",
+      "ggml_q0": -1,
+      "byte_exact_vs_ggml": false,
+      "dot_forth": 0.0,
+      "dot_ggml": 0.0,
+      "dot_python": 0.0
+    },
+    {
+      "case": "exact_recip_ovf_max_0x02fe0003",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "0000",
+      "forth_q0": 0,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "8000",
+      "ggml_q0": -1,
+      "byte_exact_vs_ggml": false,
+      "dot_forth": 0.0,
+      "dot_ggml": 0.0,
+      "dot_python": 0.0
+    },
+    {
+      "case": "exact_recip_fin_min_0x02fe0004",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "0000",
+      "forth_q0": 127,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "0000",
+      "ggml_q0": 127,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": 0.0,
+      "dot_ggml": 0.0,
+      "dot_python": 0.0
+    },
+    {
+      "case": "all_zero",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "0000",
+      "forth_q0": 0,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "0000",
+      "ggml_q0": 0,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": 0.0,
+      "dot_ggml": 0.0,
+      "dot_python": 0.0
+    },
+    {
+      "case": "fp16_d_min_subnormal",
+      "status": 0,
+      "forth_d_hex": "0001",
+      "forth_s_hex": "0bf0",
+      "forth_q0": 127,
+      "ggml_d_hex": "0001",
+      "ggml_s_hex": "0bf0",
+      "ggml_q0": 127,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": 0.002089262008666992,
+      "dot_ggml": 0.002089262008666992,
+      "dot_python": 0.002089262008666992
+    },
+    {
+      "case": "fp16_d_zero_s_nonzero",
+      "status": 0,
+      "forth_d_hex": "0000",
+      "forth_s_hex": "07f0",
+      "forth_q0": 127,
+      "ggml_d_hex": "0000",
+      "ggml_s_hex": "07f0",
+      "ggml_q0": 127,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": -9.083747863769531e-05,
+      "dot_ggml": -9.083747863769531e-05,
+      "dot_python": -9.083747863769531e-05
+    },
+    {
+      "case": "mixed_scale_1_and_1e-37",
+      "status": 0,
+      "forth_d_hex": "2008",
+      "forth_s_hex": "3c00",
+      "forth_q0": 127,
+      "ggml_d_hex": "2008",
+      "ggml_s_hex": "3c00",
+      "ggml_q0": 127,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": -0.75,
+      "dot_ggml": -0.75,
+      "dot_python": -0.75
+    },
+    {
+      "case": "upper_bound_2047",
+      "status": 0,
+      "forth_d_hex": "4c08",
+      "forth_s_hex": "7bff",
+      "forth_q0": 127,
+      "ggml_d_hex": "4c08",
+      "ggml_s_hex": "7bff",
+      "ggml_q0": 127,
+      "byte_exact_vs_ggml": true,
+      "dot_forth": 565234.5,
+      "dot_ggml": 565234.5,
+      "dot_python": 565234.5
+    }
+  ],
+  "q8_1_K1536_latency_check_ns": {
+    "forth_neon_008d_median_ns": 621.17,
+    "forth_neon_008d_iqr_ns": 19.39,
+    "note": "Normal-FP32 fcmp s16, s30 eliminates subnormal assist and runs in parallel with fdiv s17, s16, s25."
+  },
+  "model_prediction_impact": "None. No SmolLM2-135M activation block falls in 0 < amax <= 3.732e-37; portable KV cache remains 0.0 max_abs vs Python across all 30 layers and 49,152 logits; cached generation matches uncached Forth and uncached llama.cpp 56/56.",
+  "cached_generation_metrics_fresh_008d": {
+    "total_generated_tokens": 56,
+    "all_56_greedy_tokens_exact_match_uncached_forth": true,
+    "all_56_greedy_tokens_exact_match_llama_uncached": true,
+    "all_56_greedy_tokens_exact_match_llama_cached": false,
+    "exact_sequence_matches_vs_llama_cached": 2,
+    "sum_matching_prefix_lengths_vs_llama_cached": 51,
+    "sum_positionwise_matches_vs_llama_cached": 55,
+    "teacher_forced_next_token_agreement": "not_evaluated",
+    "all_3_prompts_continuation_exact_match": true,
+    "probabilistic_same_seed_reproducible": true,
+    "probabilistic_diff_seed_distinct": true
+  }
+}

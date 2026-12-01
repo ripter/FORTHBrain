@@ -49,7 +49,8 @@ from tests.test_attn_007d import ref_cached_attn_fp64
 from tests.test_model_forward import err_metrics
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/007d-native-attention"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("007d-native-attention")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_TOK_GEN = BUILD / "llama-capture-tok-gen"
 FIXTURES_PATH = ROOT / "tests/token_fixtures.json"

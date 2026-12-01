@@ -58,7 +58,8 @@ from tests.oracle_transformer_block import (
 from tests.test_model_forward import err_metrics
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/007a-model-optimization"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("007a-model-optimization")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_MODEL_CAP = BUILD / "llama-capture-model"
 FIXTURES_PATH = ROOT / "tests/token_fixtures.json"

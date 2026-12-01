@@ -49,7 +49,8 @@ from tests.gguf_ref import parse_gguf_independent
 from tests.oracle_q4_0_q8_0 import Q8_0_BLOCK_BYTES
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/005-gguf-loading"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("005-gguf-loading")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GGML_BASE = BUILD / "pinned-llama-build/bin/libggml-base.dylib"
 GGML_MT = BUILD / "libggml_parallel_driver.dylib"

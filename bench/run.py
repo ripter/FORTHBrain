@@ -9,12 +9,15 @@ from pathlib import Path
 import random
 import statistics as st
 import subprocess
+import sys
 import tempfile
 import time
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/"experiments/001-dot-product"
+sys.path.insert(0, str(ROOT))
+from bench.output_paths import resolve_output_dir
+OUT=resolve_output_dir("001-dot-product")
 SIZES=[32,128,512,1024,2048,4096,8192,16384,65536,1048576,16777216]
 SEED=0xF047B
 GGML=Path(os.environ.get("GGML_CPU_LIB",str(ROOT/"build/pinned-llama-build/bin/libggml-cpu.dylib")))
@@ -143,6 +146,7 @@ def summarize(raw):
     return output
 
 def save(name,rows):
+    OUT.mkdir(parents=True,exist_ok=True)
     with (OUT/name).open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]))
         w.writeheader();w.writerows(rows)

@@ -30,6 +30,9 @@
   s" mov w9, #127" line
   is81 if
     s" mov w10, #0x7c00" line
+    s" movz w13, #0x0003" line
+    s" movk w13, #0x02fe, lsl #16" line
+    s" fmov s30, w13" line
   then
   s" scvtf s25, w9" line
   s" fmov s26, #1.0" line
@@ -71,9 +74,18 @@
   else
     s" stur h19, [x1, #0]" line
   then
-  s" fcmp s17, #0.0" line
-  s" fdiv s18, s26, s17" line
-  s" fcsel s18, s18, s27, ne" line
+  is81 if
+    \ Require normal amax > 0x02fe0003 (3.732195236e-37) so d = amax/127 > 2^-128
+    \ and 1.0f/d is strictly finite in FP32 without subnormal fcmp assist;
+    \ otherwise zero inv_d to emit canonical zero block (d=0, s=0, qs=0) without Inf/NaN.
+    s" fcmp s16, s30" line
+    s" fdiv s18, s26, s17" line
+    s" fcsel s18, s18, s27, gt" line
+  else
+    s" fcmp s17, #0.0" line
+    s" fdiv s18, s26, s17" line
+    s" fcsel s18, s18, s27, ne" line
+  then
   \ Scale, round-half-to-even (fcvtns), clamp [-127, 127]
   s" fmul v0.4s, v0.4s, v18.s[0]" line  s" fcvtns v0.4s, v0.4s" line  s" smax v0.4s, v0.4s, v29.4s" line  s" smin v0.4s, v0.4s, v28.4s" line
   s" fmul v1.4s, v1.4s, v18.s[0]" line  s" fcvtns v1.4s, v1.4s" line  s" smax v1.4s, v1.4s, v29.4s" line  s" smin v1.4s, v1.4s, v28.4s" line

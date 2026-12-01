@@ -24,14 +24,17 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from bench.output_paths import resolve_output_dir
 BUILD = ROOT / "build"
-OUT = (ROOT / "experiments/008-activation-research") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "activation-research-run")
+OUT = resolve_output_dir("008-activation-research")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 
 TOK_POS = 2731   # " positive"
@@ -387,6 +390,87 @@ def family_bootstrap_ci(deltas: np.ndarray, families: List[str], n_boot: int = 1
     }
 
 
+def evaluate_held_out_criteria(
+    prim_ho: Dict[str, object],
+    opp_ho: Dict[str, object],
+    pred_sign: int,
+    ctrl_abs_means: List[float],
+    multiplicity_result: Optional[Dict[str, object]] = None,
+) -> Dict[str, object]:
+    """Evaluate held-out criteria without treating missing statistical procedures as passing.
+
+    The historical Experiment 008 runner does not execute a prospectively preregistered
+    Holm-Bonferroni multiplicity-adjusted control-superiority test. When `multiplicity_result`
+    is omitted, incomplete, failed, or retrospective (not prospectively preregistered),
+    `all_preregistered_criteria_met` MUST remain False and missing evidence is listed
+    explicitly in `unevaluated_required_criteria`.
+    """
+    c1_dir = bool((float(prim_ho["mean_d_logit"]) * pred_sign) > 0)
+    c2_mag = bool(abs(float(prim_ho["mean_d_logit"])) >= 0.15 and (float(opp_ho["mean_d_logit"]) * pred_sign) < 0)
+    boot = prim_ho["family_bootstrap"]
+    ci_lo, ci_hi = float(boot["ci95_low"]), float(boot["ci95_high"])
+    c3a_unadjusted = bool(
+        (ci_lo > 0 or ci_hi < 0)
+        and bool(ctrl_abs_means)
+        and (abs(float(prim_ho["mean_d_logit"])) > max(ctrl_abs_means))
+    )
+    c4_order = bool(
+        (float(prim_ho["mean_d_logit_pos_first"]) * pred_sign > 0)
+        and (float(prim_ho["mean_d_logit_neg_first"]) * pred_sign > 0)
+    )
+    c5_valid = bool(float(prim_ho["mean_d_pvalid"]) >= -0.10)
+
+    evaluated_criteria = [
+        "1_direction_matches_dev",
+        "2_magnitude_ge_0.15_and_opposite_reverses",
+        "3a_unadjusted_family_ci95_and_point_vs_controls",
+        "4_order_invariant_both_label_orders",
+        "5_valid_prob_mass_preserved",
+    ]
+    unevaluated_required: List[str] = []
+
+    if (
+        multiplicity_result is None
+        or not multiplicity_result.get("executed")
+        or multiplicity_result.get("passed") is None
+    ):
+        c3b_status: object = "not_evaluated"
+        c3b_passed = False
+        c3b_preregistered = False
+        unevaluated_required.append("3b_holm_bonferroni_multiplicity_and_control_superiority")
+    else:
+        c3b_passed = bool(multiplicity_result.get("passed"))
+        c3b_preregistered = bool(multiplicity_result.get("prospectively_preregistered", False))
+        c3b_status = c3b_passed
+        evaluated_criteria.append("3b_holm_bonferroni_multiplicity_and_control_superiority")
+
+    descriptive_checks_passed = bool(c1_dir and c2_mag and c3a_unadjusted and c4_order and c5_valid)
+    all_evaluated = len(unevaluated_required) == 0
+    all_preregistered_met = bool(
+        descriptive_checks_passed and all_evaluated and c3b_passed and c3b_preregistered
+    )
+
+    return {
+        "1_direction_matches_dev": c1_dir,
+        "2_magnitude_ge_0.15_and_opposite_reverses": c2_mag,
+        "3a_unadjusted_family_ci95_and_point_vs_controls": c3a_unadjusted,
+        "3b_holm_bonferroni_multiplicity_and_control_superiority": c3b_status,
+        "4_order_invariant_both_label_orders": c4_order,
+        "5_valid_prob_mass_preserved": c5_valid,
+        "evaluated_criteria": evaluated_criteria,
+        "unevaluated_required_criteria": unevaluated_required,
+        "all_required_criteria_evaluated": all_evaluated,
+        "multiplicity_correction_prospectively_preregistered": c3b_preregistered,
+        "descriptive_unadjusted_checks_passed": descriptive_checks_passed,
+        "all_preregistered_criteria_met": all_preregistered_met,
+        "note": (
+            "Missing, underspecified, or retrospective statistical procedures are never treated as "
+            "preregistered confirmation. See experiments/008b-review-remediation/ and "
+            "experiments/008d-release-blocker-closure/ for the retrospective Holm-Bonferroni analysis."
+        ),
+    }
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pre_ck = archive_checksums()
@@ -701,15 +785,17 @@ def main():
             "mean_d_pvalid": round(float(np.mean(nv)), 5),
         }
 
-    # Evaluate predeclared acceptance criteria objectively!
+    # Evaluate held-out criteria objectively without fabricating unevaluated statistical steps
     pred_sign = 1 if best_dev["mean_d_logit"] > 0 else -1
-    c1_dir = (prim_ho["mean_d_logit"] * pred_sign) > 0
-    c2_mag = abs(prim_ho["mean_d_logit"]) >= 0.15 and (opp_ho["mean_d_logit"] * pred_sign) < 0
     ci_lo, ci_hi = prim_ho["family_bootstrap"]["ci95_low"], prim_ho["family_bootstrap"]["ci95_high"]
-    c3_ci = (ci_lo > 0 or ci_hi < 0) and (abs(prim_ho["mean_d_logit"]) > max(ctrl_abs_means))
-    c4_order = (prim_ho["mean_d_logit_pos_first"] * pred_sign > 0) and (prim_ho["mean_d_logit_neg_first"] * pred_sign > 0)
-    c5_valid = prim_ho["mean_d_pvalid"] >= -0.10
-    all_criteria_met = bool(c1_dir and c2_mag and c3_ci and c4_order and c5_valid)
+    criteria_eval = evaluate_held_out_criteria(
+        prim_ho=prim_ho,
+        opp_ho=opp_ho,
+        pred_sign=pred_sign,
+        ctrl_abs_means=ctrl_abs_means,
+        multiplicity_result=None,
+    )
+    all_preregistered_met = bool(criteria_eval["all_preregistered_criteria_met"])
 
     held_out_json = {
         "held_out_baseline": summarize_baseline(held_p, ho_out["baseline"]),
@@ -722,14 +808,7 @@ def main():
         "frozen_opposite": opp_ho,
         "frozen_identity": id_ho,
         "dev_runner_ups": extra_hos,
-        "predeclared_criteria": {
-            "1_direction_matches_dev": c1_dir,
-            "2_magnitude_ge_0.15_and_opposite_reverses": c2_mag,
-            "3_family_ci95_excludes_0_and_exceeds_all_12_random_controls": c3_ci,
-            "4_order_invariant_both_label_orders": c4_order,
-            "5_valid_prob_mass_preserved": c5_valid,
-            "all_5_criteria_met": all_criteria_met,
-        },
+        "criteria_evaluation": criteria_eval,
     }
     (OUT / "held-out-results.json").write_text(json.dumps(held_out_json, indent=2) + "\n")
 
@@ -745,9 +824,15 @@ def main():
     (OUT / "control-results.json").write_text(json.dumps(ctrl_json, indent=2) + "\n")
 
     # Declarative intervention configuration (Section 13)
+    if all_preregistered_met:
+        cfg_status = "validated_preregistered_causal_effect_on_held_out"
+    elif criteria_eval["descriptive_unadjusted_checks_passed"]:
+        cfg_status = "unverified_pending_prospective_multiplicity_correction"
+    else:
+        cfg_status = "demonstrative_numerical_intervention_only"
     config_json = {
         "schema_version": "forthbrain-intervention-v1",
-        "status": "validated_causal_effect_on_held_out" if all_criteria_met else "demonstrative_numerical_intervention_only",
+        "status": cfg_status,
         "model_path": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
         "model_sha256": sha256_file(SMOL_MODEL),
         "layer_index": b_blk,
@@ -793,7 +878,7 @@ def main():
     print(f"  Opposite : mean_d_logit={opp_ho['mean_d_logit']:+.4f} d_pnorm={opp_ho['mean_d_pnorm']:+.4f}")
     print(f"  Identity : mean_d_logit={id_ho['mean_d_logit']:+.6f}")
     print(f"  Random 12: mean|d|={np.mean(ctrl_abs_means):.4f}, max|d|={np.max(ctrl_abs_means):.4f}")
-    print(f"  All 5 predeclared criteria met: {all_criteria_met}")
+    print(f"  All preregistered criteria met: {all_preregistered_met} (unevaluated={criteria_eval['unevaluated_required_criteria']})")
     print(f"  Archives unchanged: {unchanged}")
 
 

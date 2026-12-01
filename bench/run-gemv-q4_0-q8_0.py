@@ -50,7 +50,8 @@ from tests.oracle_gemv_q4_0_q8_0 import (
 )
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/003-matrix-vector"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("003-matrix-vector")
 GGML_CPU = Path(os.environ.get("GGML_CPU_LIB", str(BUILD / "pinned-llama-build/bin/libggml-cpu.dylib")))
 GGML_BASE = Path(os.environ.get("GGML_BASE_LIB", str(BUILD / "pinned-llama-build/bin/libggml-base.dylib")))
 

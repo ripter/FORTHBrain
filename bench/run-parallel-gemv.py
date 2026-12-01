@@ -42,7 +42,8 @@ from tests.oracle_q4_0_q8_0 import Q4_0_BLOCK_BYTES, Q8_0_BLOCK_BYTES, QK4_0
 from tests.oracle_gemv_q4_0_q8_0 import gemv_oracle_np, gemv_row_fp32_bounds
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/003a-parallel-gemv"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("003a-parallel-gemv")
 GGML_CPU = Path(os.environ.get("GGML_CPU_LIB", str(BUILD / "pinned-llama-build/bin/libggml-cpu.dylib")))
 GGML_BASE = Path(os.environ.get("GGML_BASE_LIB", str(BUILD / "pinned-llama-build/bin/libggml-base.dylib")))
 

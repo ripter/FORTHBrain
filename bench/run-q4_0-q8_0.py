@@ -48,7 +48,8 @@ from tests.oracle_q4_0_q8_0 import (
 )
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/002-quantized-dot-product"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("002-quantized-dot-product")
 GGML_CPU = Path(os.environ.get("GGML_CPU_LIB", str(BUILD / "pinned-llama-build/bin/libggml-cpu.dylib")))
 GGML_BASE = Path(os.environ.get("GGML_BASE_LIB", str(BUILD / "pinned-llama-build/bin/libggml-base.dylib")))
 

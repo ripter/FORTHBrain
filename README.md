@@ -3,14 +3,16 @@
 FORTHBrain is an **experimental, narrowly scoped Forth-centered neural inference and activation-research system** tested on Apple ARM64 macOS with a single reference model (`SmolLM2-135M-Instruct-Q4_0.gguf`).
 
 > **Important status, erratum, and scope notices:**
-> - Read the **[Scientific Erratum (Experiment 008B)](experiments/008b-review-remediation/scientific-erratum.md)**, **[Independent Review (Experiment 008A)](experiments/008a-independent-review/REPORT.md)**, **[Remediation Report (Experiment 008B)](experiments/008b-review-remediation/REPORT.md)**, and **[Revised Public Claim Matrix](experiments/008b-review-remediation/revised-claim-matrix.md)** before citing any experimental result.
+> - Read the **[Reporting Erratum (Experiment 008D)](experiments/008d-release-blocker-closure/reporting-erratum.md)**, **[Scientific Erratum (Experiment 008B)](experiments/008b-review-remediation/scientific-erratum.md)**, **[Independent Review (Experiment 008A)](experiments/008a-independent-review/REPORT.md)**, **[Independent Verification (Experiment 008C)](experiments/008c-remediation-verification/REPORT.md)**, **[Release Blocker Closure Report (Experiment 008D)](experiments/008d-release-blocker-closure/REPORT.md)**, and **[Revised Public Claim Matrix](experiments/008b-review-remediation/revised-claim-matrix.md)** before citing any experimental result.
 > - **Not production-ready.** No security review, hostile-input audit, or cross-platform/multi-architecture compatibility testing has been performed.
-> - **Experiment 008 claim scope:** Experiment 008 demonstrates a reproducible causal shift on a defined two-token choice-logit metric (`logit(" positive") - logit(" negative")`) in `SmolLM2-135M-Instruct-Q4_0.gguf` on the archived convenience prompt set. It does **not** establish validated semantic control, a dedicated sentiment neuron, or preserved general capability, and the original `all_5_criteria_met` preregistration claim is **withdrawn** because the stated Holm–Bonferroni correction was omitted (retrospective analysis is archived in [`experiments/008b-review-remediation/statistical-correction-results.json`](experiments/008b-review-remediation/statistical-correction-results.json)).
+> - **Experiment 008 claim scope:** Experiment 008 demonstrates a reproducible causal shift on a defined two-token choice-logit metric (`logit(" positive") - logit(" negative")`) in `SmolLM2-135M-Instruct-Q4_0.gguf` on the archived convenience prompt set (including similar shifts on neutral prompts within the tested sentiment-classification task frame). It does **not** establish validated semantic control, a dedicated sentiment neuron, or preserved general capability, and the original `all_5_criteria_met` preregistration claim is **withdrawn** (the active runner `bench/run-activation-research.py` no longer emits `all_5_criteria_met` and explicitly marks unevaluated statistical criteria). Retrospective Holm–Bonferroni analysis is archived in [`experiments/008b-review-remediation/statistical-correction-results.json`](experiments/008b-review-remediation/statistical-correction-results.json) (corrected human-readable t-test values in [`experiments/008d-release-blocker-closure/reporting-erratum.md`](experiments/008d-release-blocker-closure/reporting-erratum.md)).
 
 ## Historical Experiment Archives (Immutable)
 
-Experiments 001 through 008A are preserved unchanged as historical evidence:
-001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading), 006 (real transformer block execution), 007 (30-layer `SmolLM2-135M` forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached generation), 007C (persistent FP32 KV caching), 007D (Forth-authored ARM64 NEON cached attention), 008 (behavioral activation discovery and held-out intervention — see [erratum](experiments/008b-review-remediation/scientific-erratum.md)), 008A (independent scientific and numerical review), and 008B (review remediation).
+Experiments 001 through 008C are preserved unchanged as historical evidence:
+001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading), 006 (real transformer block execution), 007 (30-layer `SmolLM2-135M` forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached generation), 007C (persistent FP32 KV caching), 007D (Forth-authored ARM64 NEON cached attention), 008 (behavioral activation discovery and held-out intervention — see [008B](experiments/008b-review-remediation/scientific-erratum.md) and [008D](experiments/008d-release-blocker-closure/reporting-erratum.md) errata), 008A (independent scientific and numerical review), 008B (review remediation), 008C (independent remediation verification), and 008D (targeted release blocker closure).
+
+> **Archive safety note:** All active build scripts (`bench/build*.sh`), benchmark/research runners (`bench/run*.py`), and test suites (`tests/test_*.py`) default to writing outputs under ignored `build/` (`bench/output_paths.py`) and never modify `experiments/` unless `FORTHBRAIN_UPDATE_ARCHIVES=1` is explicitly set. Historical scripts stored *inside* `experiments/` (e.g., `experiments/008b-review-remediation/statistical-correction.py`, `experiments/001a-validation/*.py`) are preserved verbatim and write into their own archive directories; run them only in a disposable export.
 
 ## Scoped Benchmark Summary & Qualifications
 
@@ -76,6 +78,9 @@ export FORTHBRAIN_LIBDIR="$PWD/build"
 export XDG_CACHE_HOME="$PWD/build/gforth-cache"
 export OPENBLAS_NUM_THREADS=1
 
+# Focused release-blocker acceptance suite (F10, F02, F03, F09)
+python3 -m unittest -v tests.test_release_blockers_008d
+
 # Core remediation, Q8_1 boundary contract, and fully portable selector tests
 python3 -m unittest -v tests.test_remediation_008b
 
@@ -90,10 +95,14 @@ python3 -m unittest -v tests.test_opt_007a tests.test_attn_007d tests.test_inter
 
 - **Full-stack selectors** (defined in `src/kv-cache-native.fs`; automatically invalidate active KV caches until `kv-reset` or `kv-rebuild`):
   - `forthbrain-use-portable`: activates every portable Forth numerical implementation (`matvec-q4-q8`, `op-matvec-q4_1`, `op-matvec-q8_0`, `op-quant-q8_0`, `op-quant-q8_1`, `op-attn-cached`, `op-attn`, `op-rmsnorm`, `op-rope`, `op-silu-mul`, `op-transformer-block`, `op-transformer-block-cached`, `op-lm-head`).
-  - `forthbrain-use-native`: activates the default Forth-authored ARM64 native model kernels and NEON cached attention (`neon-stages`).
+  - `forthbrain-use-native`: activates the default Forth-authored ARM64 native model kernels (`model-use-native`) and NEON cached attention (`attn-use-neon-stages`) while leaving unrelated custom deferred bindings intact.
   - `forthbrain-ops-info`: prints current bindings for all deferred numerical operations.
 - **Narrower selectors** (`model-use-portable`, `model-use-native`, `attn-use-portable`, `attn-use-neon-stages`, `attn-use-neon-gqa3`) remain available and do not overwrite unrelated user-defined deferred words.
-- **Q8_1 representability contract:** Both portable (`quantize-f32>q8_1-scalar`) and native ARM64 NEON (`quantize-f32>q8_1-forth-neon`) preserve exact GGML stored-`s` arithmetic on all representable blocks and explicitly reject non-finite inputs (`NaN`/`±Inf`, status `1`), `fp16(d)` overflow (status `2`), and `fp16(s)` overflow (status `3`) rather than emitting `+Inf`/`NaN` silently. See [`experiments/008b-review-remediation/q8_1-boundary-contract.md`](experiments/008b-review-remediation/q8_1-boundary-contract.md).
+- **Q8_1 representability contract:** Both portable (`quantize-f32>q8_1-scalar`) and native ARM64 NEON (`quantize-f32>q8_1-forth-neon`) enforce identical behavior:
+  - **Exact GGML byte-equivalence domain:** finite FP32 blocks with either `amax == 0` or `amax >= 3.732195461e-37` (`0x02fe0004`, so `1.0f / (amax / 127.0f)` is finite in FP32) and finite `fp16(d)` and `fp16(s)` match pinned ARM64 GGML `quantize_row_q8_1` bit-for-bit.
+  - **Ultra-tiny reciprocal-overflow underflow regime (`0 < amax <= 3.732195236e-37`):** `fp16(d)` and `fp16(s)` both underflow to `0`; both Forth implementations emit the canonical zero block (`d=0x0000`, `s=0x0000`, `qs=0`) without intermediate `Inf`/`NaN`, yielding identical `0.0` decoded values and `0.0` downstream Q4_1 dot products (whereas pinned GGML ARM64 produces unclamped `qs=-1, s=0x8000` for `+1e-37`).
+  - **Rejected domain:** non-finite inputs (`NaN`/`±Inf`, status `1`), `fp16(d)` overflow (status `2`), and `fp16(s)` overflow (status `3`) are rejected fail-fast rather than emitting `+Inf`/`NaN` silently.
+  - See [`experiments/008b-review-remediation/q8_1-boundary-contract.md`](experiments/008b-review-remediation/q8_1-boundary-contract.md) and [`experiments/008d-release-blocker-closure/q8_1-contract-addendum.md`](experiments/008d-release-blocker-closure/q8_1-contract-addendum.md).
 
 ### 6. Text Generation & Activation Intervention Demos
 

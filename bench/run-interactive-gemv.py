@@ -44,7 +44,8 @@ from tests.oracle_q4_0_q8_0 import Q4_0_BLOCK_BYTES, Q8_0_BLOCK_BYTES, QK4_0
 from tests.oracle_gemv_q4_0_q8_0 import gemv_oracle_np, gemv_row_fp32_bounds
 
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/004-interactive-programmability"
+from bench.output_paths import resolve_output_dir
+OUT = resolve_output_dir("004-interactive-programmability")
 GGML_BASE = Path(os.environ.get("GGML_BASE_LIB", str(BUILD / "pinned-llama-build/bin/libggml-base.dylib")))
 
 SEED = 0xF047B004

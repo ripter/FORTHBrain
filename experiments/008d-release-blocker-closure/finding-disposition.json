@@ -1,0 +1,47 @@
+{
+  "experiment": "008D — Targeted Release Blocker Closure",
+  "starting_commit": "18467d114e69aa542a6b90c690cf829e74bc0cd7",
+  "scope": "Strictly limited to closing the four remaining release blockers from Experiment 008C: F10, F02, F03, F09.",
+  "findings": [
+    {
+      "id": "F10",
+      "status": "Closed — Fixed & verified",
+      "original_reproduction": "Static inspection in Experiment 008C found 12 active bench/run*.py runners still defaulted OUT = ROOT / 'experiments/...' rather than build/, and bench/run.py lacked OUT.mkdir(parents=True, exist_ok=True).",
+      "root_cause": "Experiment 008B updated bench/build*.sh, tests/test_*.py, and bench/run-activation-research.py, but omitted the 12 historical bench/run*.py runners.",
+      "implemented_correction": "Created shared policy module bench/output_paths.py (resolve_output_dir defaulting to build/bench-runs/<slug>, opt-in FORTHBRAIN_UPDATE_ARCHIVES=1) and migrated all 13 bench/run*.py runners (including OUT.mkdir in bench/run.py). Audited all 49 active entry points across bench/, tests/, examples/, and probes/; documented immutable archived scripts inside experiments/ in README.md and archive-output-inventory.json.",
+      "acceptance_command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d.TestReleaseBlockers008D.test_01_f10_comprehensive_archive_protection",
+      "actual_result": "PASS: all 13 bench runners, 16 test suites, and 8 build scripts verified non-archive by default; opt-in verified; representative build/bench/test runs left all 279 tracked 001-008C archive files bit-for-bit unchanged.",
+      "remaining_limitation": "Immutable historical scripts stored inside experiments/ (e.g. experiments/008b-review-remediation/statistical-correction.py, experiments/001a-validation/*.py) are preserved verbatim to keep archives intact and must only be executed in a disposable export."
+    },
+    {
+      "id": "F02",
+      "status": "Closed — Fixed & verified",
+      "original_reproduction": "bench/run-activation-research.py:704-734 emitted predeclared_criteria.all_5_criteria_met=True and status='validated_causal_effect_on_held_out' without executing Holm-Bonferroni.",
+      "root_cause": "Experiment 008B withdrew the claim in documentation but left the active runner's criterion-evaluation block unchanged.",
+      "implemented_correction": "Added evaluate_held_out_criteria() in bench/run-activation-research.py, eliminated the withdrawn all_5_criteria_met key, explicitly tracked unevaluated_required_criteria (3b_holm_bonferroni_multiplicity_and_control_superiority='not_evaluated'), required executed+passed+prospectively_preregistered for all_preregistered_criteria_met, and updated intervention-config.json status.",
+      "acceptance_command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d.TestReleaseBlockers008D.test_02_f02_no_unsupported_scientific_claim_recurrence",
+      "actual_result": "PASS: missing, retrospective, or failed multiplicity and failed descriptive checks all yield all_preregistered_criteria_met=False; missing criteria explicitly reported; withdrawn key absent from source.",
+      "remaining_limitation": "Retrospective Experiment 008 statistics remain retrospective; prospective preregistered validation requires a separate future study (Experiment 009)."
+    },
+    {
+      "id": "F03",
+      "status": "Closed — Fixed & contract narrowed",
+      "original_reproduction": "Experiment 008C demonstrated float32(1e-37) block accepted with status=0 emitted d=0000,s=0000,qs=+127 in Forth vs d=0000,s=8000,qs=-1 in pinned ARM64 GGML, disproving universal accepted-domain GGML byte equivalence.",
+      "root_cause": "For 0 < amax <= 0x02fe0003 (3.732195236e-37), d = amax/127 is subnormal FP32 and inv_d = 1.0f/d overflows to +Inf. GGML ARM64 does not clamp fcvtns(+Inf)=INT32_MAX, truncating qs to -1 and wrapping accv to -32 (s=-0.0); pre-008D Forth clamped to +-127 while evaluating 0*Inf=NaN on mixed blocks. Both fp16(d) and fp16(s) underflow to 0 (decoded values and Q4_1 dots are identically 0.0).",
+      "implemented_correction": "Zeroed inv_d in both src/quantize.fs (f32-round-tmp == 0x7f800000) and src/arm64/generate-quantize.fs (normal FP32 threshold fcmp s16, s30 with s30=0x02fe0003, zero extra loop instructions, 621.17 ns at K=1536) so 0 < amax <= 3.732195236e-37 emits canonical zero (d=0000, s=0000, qs=0) without Inf/NaN. Narrowed documented GGML byte-equivalence claim in q8_1-contract-addendum.md and README.md to the exact finite-reciprocal representable domain (amax==0 or amax >= 0x02fe0004 with finite fp16 d and s). Preserved all 2048/NaN/d-overflow rejections.",
+      "acceptance_command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d.TestReleaseBlockers008D.test_03_f03_q8_1_contract_tiny_and_boundary_cases",
+      "actual_result": "PASS across all 22 cases: 008A overflow/NaN rejected identically; 008C +-1e-37/mixed_zero/0x02fe0003 emit canonical zero across portable and native with 0.0 downstream dots matching GGML; 0x02fe0004, FP16 underflow edges, mixed-scale, +-2047, and K=1536 ordinary activations match pinned GGML bit-for-bit.",
+      "remaining_limitation": "In 0 < amax <= 3.732195236e-37, raw bytes intentionally differ from pinned GGML ARM64's unclamped INT32_MAX truncation (decoded values and Q4_1 dot products are identically 0.0)."
+    },
+    {
+      "id": "F09",
+      "status": "Closed — Fixed & erratum issued",
+      "original_reproduction": "Experiment 008B erratum/claim matrix described 51/56 (sum of matching prefixes) as matching tokens, while fresh 008C replay showed 55/56 positionwise matches (23/24 on chat_france_capital). Experiment 008B prose also wrote H1/H2 Holm-adjusted t-test p-values as 1.07e-7 and 8.29e-7 instead of the JSON/recalculated 5.42466e-8 and 7.58493e-7.",
+      "root_cause": "Active cached-generation test recorded only matching_prefix_vs_llama_cached without separate positionwise/exact/teacher-forced keys; 008B prose transcribed rounded values manually instead of verifying programmatically against JSON.",
+      "implemented_correction": "Added compare_token_sequences() in tests/test_kv_cache.py separating matching_prefix_length (51/56), positionwise_matching_tokens (55/56), exact_sequence_match (2/3, all_56=False), and teacher_forced_next_token_agreement ('not_evaluated'). Issued experiments/008d-release-blocker-closure/reporting-erratum.md correcting both cached-generation terminology and paired t-test values (5.42466e-8, 7.58493e-7, 5.77629e-5), linked from README.md. Added automated doc-vs-recalculation assertion in test_04.",
+      "acceptance_command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d.TestReleaseBlockers008D.test_04_f09_reporting_and_statistical_consistency",
+      "actual_result": "PASS: synthetic and 008C arrays cleanly distinguish prefix (19) vs positionwise (23); independent df=7 t-test recalculation matches 008B JSON to <1e-12 and agrees with reporting-erratum.md; README contains no erroneous values.",
+      "remaining_limitation": "Historical 007C JSON did not store full token ID arrays, so historical positionwise count remains unarchived; 55/56 is explicitly labeled as fresh replay provenance only."
+    }
+  ]
+}

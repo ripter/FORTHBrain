@@ -40,8 +40,10 @@ import tempfile
 from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from bench.output_paths import resolve_output_dir
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/007-model-forward"
+OUT = resolve_output_dir("007-model-forward")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_MODEL_CAP = BUILD / "llama-capture-model"
 FIXTURES_PATH = ROOT / "tests/token_fixtures.json"

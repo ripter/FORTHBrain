@@ -33,12 +33,15 @@ import os
 from pathlib import Path
 import statistics as st
 import subprocess
+import sys
 import tempfile
 from typing import Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from bench.output_paths import resolve_output_dir
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/007c-kv-cache"
+OUT = resolve_output_dir("007c-kv-cache")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_TOK_GEN = BUILD / "llama-capture-tok-gen"
 FIXTURES_PATH = ROOT / "tests/token_fixtures.json"
