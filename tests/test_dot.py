@@ -84,7 +84,7 @@ def load_candidates():
         fn.restype=typ
         out[name]=fn
     ggml_path=Path(os.environ.get("GGML_CPU_LIB",
-        "/Users/<user>/dev/llama.cpp/build/bin/libggml-cpu.dylib"))
+        str(BUILD/"pinned-llama-build/bin/libggml-cpu.dylib")))
     if ggml_path.exists():
         ggml=ct.CDLL(str(ggml_path))
         fn=ggml.ggml_vec_dot_f32
@@ -160,7 +160,9 @@ class DotTest(unittest.TestCase):
     def test_all(self):
         rows=run_checks()+special_checks()
         BUILD.mkdir(exist_ok=True)
-        (ROOT/"experiments/001-dot-product/correctness-results.json").write_text(
+        out_dir = (ROOT/"experiments/001-dot-product") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES")=="1" else (BUILD/"test-reports/001-dot-product")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir/"correctness-results.json").write_text(
             json.dumps(dict(seed=SEED,rows=rows),indent=2)+"\n")
         failures=[r for r in rows if not r["pass_check"]]
         self.assertFalse(failures, failures[:10])

@@ -60,17 +60,13 @@ from tests.oracle_gemv_q4_0_q8_0 import gemv_oracle_np, gemv_row_fp32_bounds, ge
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/005-gguf-loading"
+OUT_DIR = (ROOT / "experiments/005-gguf-loading") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/005-gguf-loading")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GGML_BASE = BUILD / "pinned-llama-build/bin/libggml-base.dylib"
 GGML_MT = BUILD / "libggml_parallel_driver.dylib"
 
-REAL_MODELS = [
-    SMOL_MODEL,
-    Path("/Users/<user>/dev/localGGUF/local-sample-q6_k.gguf"),
-    Path("/Users/<user>/dev/localGGUF/local-sample-q8_0.gguf"),
-    Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-mmproj-BF16.gguf"),
-    Path("/Users/<user>/dev/llama.cpp/models/ggml-vocab-qwen2.gguf"),
+REAL_MODELS = [SMOL_MODEL] + [
+    Path(p) for p in os.environ.get("FORTHBRAIN_EXTRA_GGUFS", "").split(os.pathsep) if p
 ]
 
 SEED = 0xF047B005

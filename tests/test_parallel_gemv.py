@@ -41,7 +41,7 @@ from tests.test_gemv_q4_0_q8_0 import quantize_matrix_via_ggml
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/003a-parallel-gemv"
+OUT_DIR = (ROOT / "experiments/003a-parallel-gemv") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/003a-parallel-gemv")
 GGML_BASE = Path(os.environ.get("GGML_BASE_LIB", str(BUILD / "pinned-llama-build/bin/libggml-base.dylib")))
 
 SEED = 0xF047B03A

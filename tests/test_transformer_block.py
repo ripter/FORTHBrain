@@ -52,7 +52,7 @@ from tests.oracle_transformer_block import (
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/006-transformer-block"
+OUT_DIR = (ROOT / "experiments/006-transformer-block") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/006-transformer-block")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GGML_CPU = BUILD / "pinned-llama-build/bin/libggml-cpu.dylib"
 GGML_BASE = BUILD / "pinned-llama-build/bin/libggml-base.dylib"

@@ -1,0 +1,63 @@
+{
+  "verification_type": "isolated_clean_project_source_build_with_supplied_host_dependencies",
+  "scratch_directory": "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/opencode/forthbrain-008b-clean-build",
+  "hermetic_container": false,
+  "supplied_host_dependencies": [
+    "macOS 27.2.1 (ARM64, Apple M3 Max)",
+    "Gforth 1.0.2 arm64",
+    "Apple Clang 21.0.0 / objdump / CMake 4.4.3 / Make / Git",
+    "Python 3.14.8 / NumPy 2.5.3",
+    "Local LLAMA_SOURCE repository containing pinned commit fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "Pre-existing model file symlinked read-only and SHA-256 verified"
+  ],
+  "model_verification": {
+    "path": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+    "sha256": "bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03",
+    "pinned_url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf",
+    "reused_without_copying_or_redownloading": true
+  },
+  "build_command": "LLAMA_SOURCE=/Users/<user>/dev/llama.cpp sh bench/build-all.sh",
+  "build_exit_code": 0,
+  "isolated_gforth_cache": "build/gforth-cache",
+  "built_artifacts_sha256": {
+    "libforthneon.dylib": "6503712e20beefed50f885859519a2ab55a97075c9d8e28d5f5029299b2adbac",
+    "libforth_q4q8.dylib": "21f8f6edb5b941a45081cb020edc8b8bb8111b77db1217993b49a848817bab4c",
+    "libforth_gemv_q4q8.dylib": "85b4147e1b77c6cd458d28d784dd7a3b2de05cab5ac167532d94bb833bc358fe",
+    "libforth_q8_0.dylib": "4c5d87669204856034837b1feb4932b523bc5353186da1764840262dfc6df71c",
+    "libforth_q4_1.dylib": "27ba32fc383753f5a8e61dbca7ef375704c0f71e13bc031b72dd3c1078363ee9",
+    "libforth_quantize.dylib": "c215e92ea19e62f61507e95ef4a8bf925f654fed707006425b8b83f02532a6d2",
+    "libforth_attn_cached.dylib": "f2e9f00d2a9d24c1bac6d2ced7a432833c924d2160640a55f83c0b8abab9d7f1",
+    "libggml-cpu.dylib": "9f56fad258fd6cb73a225de68fb3652ffb8abb2d27e7854b0964a7868cae4fbb",
+    "libllama.dylib": "44cfa890336641f09b21b12979112bac6626b402d81c98c5515b52ce57513ea3",
+    "llama-capture-model": "93bc8036301f8897b8a99ce7676e2ddf22f5c19e3caa4863e54b5f84072e84bc",
+    "llama-capture-block": "022d3d5c62e42be195ba4e6536a7e02aa16d5b72a6a39e168dc3dc0f92aa09a4",
+    "llama-capture-tok-gen": "cb963003644293c114739b780a6e6d22e6d5bcfd459723e691a7a1d53dc89213"
+  },
+  "unmodified_forth_dylibs_match_008a_clean_build_bit_for_bit": true,
+  "isolated_tests": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "runtime_seconds": 23.12,
+    "suites": [
+      "tests.test_remediation_008b",
+      "tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness",
+      "tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases",
+      "tests.test_act_probe",
+      "tests.test_interactive_gemv"
+    ]
+  },
+  "isolated_demos": {
+    "activation_research_demo_restored_diff_zero": true,
+    "generate_cli_chat_16_tokens_ok": true
+  },
+  "archive_mutations_in_isolated_export": 0,
+  "hardcoded_user_paths_removed_from_active_scripts": [
+    "bench/build.sh",
+    "bench/run.py",
+    "bench/run-gguf-bench.py",
+    "tests/test_dot.py",
+    "tests/test_gguf_loader.py"
+  ],
+  "immutable_historical_script_left_untouched": "experiments/001a-validation/build-ggml.sh (superseded for clean builds by bench/build-reference-llama.sh)"
+}

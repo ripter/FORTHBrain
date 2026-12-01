@@ -54,11 +54,8 @@ SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GGML_BASE = BUILD / "pinned-llama-build/bin/libggml-base.dylib"
 GGML_MT = BUILD / "libggml_parallel_driver.dylib"
 
-BENCH_MODELS = [
-    SMOL_MODEL,
-    Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-mmproj-BF16.gguf"),
-    Path("/Users/<user>/dev/localGGUF/local-sample-q6_k.gguf"),
-    Path("/Users/<user>/dev/localGGUF/local-sample-q8_0.gguf"),
+BENCH_MODELS = [SMOL_MODEL] + [
+    Path(p) for p in os.environ.get("FORTHBRAIN_EXTRA_GGUFS", "").split(os.pathsep) if p
 ]
 
 SEED = 0xF047B005

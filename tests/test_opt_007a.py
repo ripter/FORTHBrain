@@ -59,7 +59,7 @@ from tests.test_model_forward import (
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/007a-model-optimization"
+OUT_DIR = (ROOT / "experiments/007a-model-optimization") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/007a-model-optimization")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_MODEL_CAP = BUILD / "llama-capture-model"
 FIXTURES_PATH = ROOT / "tests/token_fixtures.json"

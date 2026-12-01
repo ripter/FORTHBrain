@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-mkdir -p build experiments/007a-model-optimization
+mkdir -p build
 
 # 1. Forth-authored ARM64 NEON+SDOT Q8_0 x Q8_0 kernels
 gforth src/arm64/generate-q8_0-q8_0.fs > build/q8_0-q8_0-forth-neon.s
@@ -30,8 +30,12 @@ clang -O3 -arch arm64 -I"$GGML_INC" -dynamiclib reference/ggml-opt-driver.c \
     -L"$GGML_BIN" -lggml-cpu -lggml-base -Wl,-rpath,"$PWD/$GGML_BIN" \
     -o build/libggml_opt_driver.dylib
 
-# 6. Archive disassembly for verification
-DIS=experiments/007a-model-optimization/native-code-disassembly.txt
+# 6. Write disassembly into build/ by default (set FORTHBRAIN_UPDATE_ARCHIVES=1 to update archived copy)
+DIS=build/disassembly-007a.txt
+if [ "${FORTHBRAIN_UPDATE_ARCHIVES:-0}" = "1" ]; then
+    mkdir -p experiments/007a-model-optimization
+    DIS=experiments/007a-model-optimization/native-code-disassembly.txt
+fi
 {
     echo "=== FORTH-AUTHORED ARM64 NEON+SDOT Q8_0 x Q8_0 (libforth_q8_0.dylib) ==="
     objdump --disassemble build/libforth_q8_0.dylib

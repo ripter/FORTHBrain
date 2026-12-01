@@ -91,18 +91,50 @@ Variable f32-round-tmp
     fdrop
   loop ;
 
+\ --- Q8_1 Representability Contract (Experiment 008B Remediation) ---
+\ Status codes shared by portable (`quantize-f32>q8_1-scalar-checked`) and
+\ native ARM64 NEON (`quantize-f32>q8_1-forth-neon-checked`):
+\   0 = OK (all blocks finite and both fp16(d) and fp16(s) representable as finite binary16)
+\   1 = non-finite FP32 input element (NaN or +-Inf)
+\   2 = finite input whose derived fp16(d) = fp16(amax / 127) overflows binary16
+\   3 = finite input whose derived fp16(s) = fp16(d * sum(qs)) overflows binary16
+0 constant Q8_1-OK
+1 constant Q8_1-ERR-NONFINITE
+2 constant Q8_1-ERR-D-OVERFLOW
+3 constant Q8_1-ERR-S-OVERFLOW
+
+s" q8_1: non-finite FP32 input (NaN/Inf)" exception constant EX-Q8_1-NONFINITE
+s" q8_1: FP16 scale d overflow (unrepresentable input magnitude)" exception constant EX-Q8_1-D-OVERFLOW
+s" q8_1: FP16 stored sum s overflow (unrepresentable block sum)" exception constant EX-Q8_1-S-OVERFLOW
+s" q8_1: unrepresentable input" exception constant EX-Q8_1-INVALID
+
+: ?q8_1-status ( status -- )
+  dup Q8_1-OK = if drop exit then
+  dup Q8_1-ERR-NONFINITE = if drop EX-Q8_1-NONFINITE throw then
+  dup Q8_1-ERR-D-OVERFLOW = if drop EX-Q8_1-D-OVERFLOW throw then
+  Q8_1-ERR-S-OVERFLOW = if EX-Q8_1-S-OVERFLOW throw then
+  EX-Q8_1-INVALID throw ;
+
 \ --- FP32 -> Q8_1 activation quantization (32 elements -> 36 bytes: fp16 d + fp16 s + 32 int8 qs) ---
-: quantize-f32>q8_1-scalar ( src-f32 dst-q8_1 n -- )
+\ Preserves exact GGML stored-s arithmetic for all representable blocks; rejects non-finite
+\ inputs or non-finite derived fp16 d/s without silently clamping or poisoning dot products.
+: quantize-f32>q8_1-scalar-checked ( src-f32 dst-q8_1 n -- status )
   5 rshift { src dst nb }
   nb 0 ?do
     src i 128 * + { sb }
     dst i 36 * +  { db }
     0e
     32 0 do
+      sb i 4 * + l@ $7f800000 and $7f800000 = if
+        fdrop Q8_1-ERR-NONFINITE unloop unloop exit
+      then
       sb i 4 * + sf@ fabs fmax
     loop
     127e f/ >f32       ( F: d_f32 )
-    fdup f>f16 db u16!
+    fdup f>f16 { hd }
+    hd $7c00 and $7c00 = if
+      fdrop Q8_1-ERR-D-OVERFLOW unloop exit
+    then
     fdup f0<> if 1e fover f/ >f32 else 0e then  ( F: d inv_d_f32 )
     0 { qsum }
     32 0 do
@@ -111,8 +143,17 @@ Variable f32-round-tmp
       db 4 + i + c!
     loop
     fdrop              ( F: d_f32 )
-    qsum s>f f* >f32 f>f16 db 2 + u16!
-  loop ;
+    qsum s>f f* >f32 f>f16 { hs }
+    hs $7c00 and $7c00 = if
+      Q8_1-ERR-S-OVERFLOW unloop exit
+    then
+    hd db u16!
+    hs db 2 + u16!
+  loop
+  Q8_1-OK ;
+
+: quantize-f32>q8_1-scalar ( src-f32 dst-q8_1 n -- )
+  quantize-f32>q8_1-scalar-checked ?q8_1-status ;
 
 \ --- Q8_0 row dequantization (e.g., real token embeddings from token_embd.weight) ---
 : dequant-q8_0-row ( src-q8 dst-f32 n -- )

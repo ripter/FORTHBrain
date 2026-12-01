@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-mkdir -p build experiments/003a-parallel-gemv
+mkdir -p build
 
 # Ensure Experiment 002 & 003 Forth-authored dylibs exist (unmodified numerical kernels)
 if [ ! -f build/libforth_q4q8.dylib ] || [ ! -f build/libforth_gemv_q4q8.dylib ] || [ ! -f build/libc_gemv_q4q8.dylib ]; then

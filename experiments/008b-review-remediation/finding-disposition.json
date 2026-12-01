@@ -1,0 +1,172 @@
+{
+  "review_baseline_commit": "9aaac83fe10c77da3a2855675a7783766f63d5db",
+  "reviewed_experiment_commit": "eea1518b9382cb41a64ba783b2123860ed2fa74a",
+  "allowed_statuses": [
+    "Fixed",
+    "Corrected through documentation",
+    "Confirmed limitation",
+    "Deferred with justification",
+    "Disputed with independent evidence"
+  ],
+  "dispositions": [
+    {
+      "id": "F01",
+      "severity": "high",
+      "title": "Experiment 008 runner-up interventions are misidentified",
+      "status": "Corrected through documentation",
+      "summary": "Recalculated directly from archived intervention-results.csv and verified against held-out-results.json and the 760-row replay CSV. Published explicit scientific-erratum.md attributing -0.309205 to blk.22/e524 MUL 3.0 EXACT and -0.082157 to blk.22/e801 MUL 3.0 EXACT (while documenting actual replayed effects of named e696=+0.052466 and e662=-0.005154). Linked erratum prominently from README.md. Historical Experiment 008 archive preserved unchanged; updated bench/run-activation-research.py to record runner-up spec metadata and fix the selection comment on future runs.",
+      "artifacts": [
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/statistical-correction-results.json",
+        "bench/run-activation-research.py",
+        "README.md"
+      ]
+    },
+    {
+      "id": "F02",
+      "severity": "high",
+      "title": "Predeclared multiplicity adjustment is absent",
+      "status": "Corrected through documentation",
+      "summary": "Withdrew the claim that Experiment 008 satisfied all five preregistered criteria (all_5_criteria_met). Implemented and independently cross-verified a retrospective Holm-Bonferroni analysis (experiments/008b-review-remediation/statistical-correction.py) for the protocol-indicated m=3 held-out family, explicitly reporting zero-null sign-flip tests (p_holm=0.0234375, 3/3 rejected at alpha=0.05), df=7 paired t-tests, paired family contrasts vs control means/maxima, the empirical rank test vs 12 controls (minimum p=1/13=0.076923, p_holm=0.230769, 0/3 rejected), sensitivity to m=12, and all protocol-specification limitations. Prospective preregistered testing is deferred to the next experiment.",
+      "artifacts": [
+        "experiments/008b-review-remediation/statistical-correction.py",
+        "experiments/008b-review-remediation/statistical-correction-results.json",
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "README.md"
+      ]
+    },
+    {
+      "id": "F03",
+      "severity": "high",
+      "title": "Q8_1 has an unbounded-input representability limitation",
+      "status": "Fixed",
+      "summary": "Defined an exact Q8_1 representability contract (q8_1-boundary-contract.md) preserving GGML stored-s arithmetic bit-for-bit on all representable blocks and enforcing identical fail-fast rejection in both portable Forth (src/quantize.fs) and Forth-authored ARM64 NEON (src/arm64/generate-quantize.fs, src/arm64/bind-quantize.fs) for non-finite FP32 inputs (status=1), fp16(d) overflow (status=2), and fp16(s) overflow (status=3). Added 22-case regression test suite in tests/test_remediation_008b.py covering reviewer's 2048.0 and NaN cases, +-2047.0/+-2047.4/+-2047.5/+-2048.0 boundaries, d-overflow, cancelling large mixed-sign blocks, multi-block failures, and ordinary model distributions. Measured overhead on K=1536 is +7.24 ns (+1.1%).",
+      "artifacts": [
+        "src/quantize.fs",
+        "src/arm64/generate-quantize.fs",
+        "src/arm64/bind-quantize.fs",
+        "tests/test_remediation_008b.py",
+        "experiments/008b-review-remediation/q8_1-boundary-contract.md",
+        "experiments/008b-review-remediation/numerical-regression-results.json"
+      ]
+    },
+    {
+      "id": "F04",
+      "severity": "medium",
+      "title": "Legacy portable KV correctness assertion fails under current default attention",
+      "status": "Fixed",
+      "summary": "Added explicit documented full-stack selectors `forthbrain-use-portable`, `forthbrain-use-native`, and `forthbrain-ops-info` in src/kv-cache-native.fs while preserving narrower selectors (`model-use-*`, `attn-use-*`) and automatic KV cache signature invalidation. Updated tests/test_kv_cache.py::test_01_independent_per_layer_kv_cache_correctness to select `forthbrain-use-portable` without weakening any assertion (bit-exact 0.0 max error across all 30 K/V layers and logits vs Python oracle). Added dedicated selector & cache-invalidation tests in tests/test_remediation_008b.py.",
+      "artifacts": [
+        "src/kv-cache-native.fs",
+        "tests/test_kv_cache.py",
+        "tests/test_remediation_008b.py",
+        "experiments/008b-review-remediation/numerical-regression-results.json"
+      ]
+    },
+    {
+      "id": "F05",
+      "severity": "high",
+      "title": "007D Forth-versus-C attention timing is not matched-input or matched-boundary",
+      "status": "Corrected through documentation",
+      "summary": "Removed any unqualified matched-buffer C-vs-Forth attention microbenchmark claims from README.md and preview claim matrices while preserving immutable Experiment 007D evidence unchanged. Documented the input-buffer, ctypes-vs-Gforth timing loop, and missing Forth validation entries explicitly in scientific-erratum.md and revised-claim-matrix.md. Redesigning a matched-harness benchmark is deferred out of scope per Experiment 008B scope rules.",
+      "artifacts": [
+        "README.md",
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/revised-claim-matrix.md",
+        "experiments/008b-review-remediation/next-experiment.md"
+      ]
+    },
+    {
+      "id": "F06",
+      "severity": "medium",
+      "title": "Generation benchmark labels, counts and worker comparisons can mislead",
+      "status": "Corrected through documentation",
+      "summary": "Rewrote README.md benchmark summary to explicitly distinguish isolated kernel logical throughput vs measured traffic, 4T LM-head-only Forth vs 1T and 4T full-engine llama.cpp, sequential cached prefill vs batched prefill, forward-only decode timing vs loop+argmax timing, the repeated seq32 fixture underlying nominal 'chat_37p' labels, unrecorded historical Forth emitted counts, and token-35 divergence in untimed 5p/64g replay. Explicitly disclaimed general llama.cpp performance parity.",
+      "artifacts": [
+        "README.md",
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/revised-claim-matrix.md"
+      ]
+    },
+    {
+      "id": "F07",
+      "severity": "high",
+      "title": "Original 008 observation-level data and independent freeze proof are missing",
+      "status": "Confirmed limitation",
+      "summary": "Original per-prompt held-out observations, discovery activation tensor, and separate pre-outcome freeze commit cannot be retroactively reconstructed. Documented explicitly in scientific-erratum.md, statistical-correction-results.json, revised-claim-matrix.md, and REPORT.md, distinguishing historical archived aggregates from fresh deterministic replay data.",
+      "artifacts": [
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/statistical-correction-results.json",
+        "experiments/008b-review-remediation/revised-claim-matrix.md",
+        "experiments/008b-review-remediation/REPORT.md"
+      ]
+    },
+    {
+      "id": "F08",
+      "severity": "medium",
+      "title": "Specificity and baseline interpretations exceed what the prompt set establishes",
+      "status": "Corrected through documentation",
+      "summary": "Scoped all preview claims to a reproducible causal effect on a defined two-token choice-logit metric in SmolLM2-135M on the tested convenience prompt set. Documented equal neutral-prompt shifts (6 neutral facts x 2 label orders) as supporting an unconditional output-label bias interpretation, clarified generosity diagnostic conditional probabilities vs frequencies and missing Yes/No diagnostics, and noted P(valid) does not establish coherence or unrelated capability.",
+      "artifacts": [
+        "README.md",
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/revised-claim-matrix.md"
+      ]
+    },
+    {
+      "id": "F09",
+      "severity": "medium",
+      "title": "Archived regression summary contradicts a per-prompt cached reference mismatch",
+      "status": "Fixed",
+      "summary": "Fixed tests/test_kv_cache.py to compute all_56_greedy_tokens_exact_match_llama_cached dynamically from per-prompt results (now accurately reporting false on the 19/24 cached-llama mismatch while separately reporting true for all_56_greedy_tokens_exact_match_uncached_forth and all_56_greedy_tokens_exact_match_llama_uncached). Preserved immutable 007C archive and documented historical discrepancy in scientific-erratum.md.",
+      "artifacts": [
+        "tests/test_kv_cache.py",
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/numerical-regression-results.json"
+      ]
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "title": "Build and test commands can overwrite archived evidence; dependencies are incomplete",
+      "status": "Fixed",
+      "summary": "Protected immutable archives by defaulting all bench/build*.sh disassembly outputs, all 13 tests/test_*.py JSON reports, and bench/run-activation-research.py outputs into build/ unless FORTHBRAIN_UPDATE_ARCHIVES=1 is explicitly set. Removed hardcoded /Users/<user>/... absolute paths from bench/build.sh, bench/run.py, bench/run-gguf-bench.py, tests/test_dot.py, and tests/test_gguf_loader.py. Added bench/build-reference-llama.sh and bench/build-all.sh covering pinned llama.cpp + all three capture tools. Documented pinned model URL/SHA-256, host dependencies, licensing/provenance (THIRD_PARTY_NOTICES.md), and verified clean build in an isolated export with zero archive mutations.",
+      "artifacts": [
+        "bench/build-reference-llama.sh",
+        "bench/build-all.sh",
+        "bench/build.sh",
+        "bench/build-q4_0-q8_0.sh",
+        "bench/build-gemv-q4_0-q8_0.sh",
+        "bench/build-parallel-gemv.sh",
+        "bench/build-opt-007a.sh",
+        "bench/build-attn-007d.sh",
+        "bench/run.py",
+        "bench/run-gguf-bench.py",
+        "bench/run-activation-research.py",
+        "tests/test_dot.py",
+        "tests/test_gguf_loader.py",
+        "README.md",
+        "THIRD_PARTY_NOTICES.md",
+        "experiments/008b-review-remediation/reproducibility-results.json"
+      ]
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "title": "007D bit-exact short-sequence language is ambiguous",
+      "status": "Corrected through documentation",
+      "summary": "Clarified in scientific-erratum.md and revised-claim-matrix.md that 007D Candidate B (neon-stages, default) matches portable cached bit-for-bit on seq1..seq3 (max_abs=0.0), whereas Candidate C (neon-gqa3) matches on seq1..seq2 but differs at seq3 by max_abs=0.2623710632 (rel_rms=0.006633, rel_to_max=0.010190, cosine=0.999978). Preserved immutable 007D archive.",
+      "artifacts": [
+        "experiments/008b-review-remediation/scientific-erratum.md",
+        "experiments/008b-review-remediation/revised-claim-matrix.md"
+      ]
+    }
+  ],
+  "counts_by_status": {
+    "Fixed": 4,
+    "Corrected through documentation": 6,
+    "Confirmed limitation": 1,
+    "Deferred with justification": 0,
+    "Disputed with independent evidence": 0
+  }
+}

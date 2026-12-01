@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-mkdir -p build experiments/002-quantized-dot-product
+mkdir -p build
 
 # Independent C scalar competitors (vectorization & FP contraction disabled)
 clang -O2 -fno-vectorize -fno-slp-vectorize -ffp-contract=off \
@@ -18,8 +18,12 @@ clang -arch arm64 -dynamiclib build/dot-q4_0-q8_0-forth-neon.o -o build/libforth
 # Quantized timer shim (infrastructure only, no numerical kernels)
 clang -O2 -arch arm64 -dynamiclib bench/timer-q4_0-q8_0.c -o build/libtimer_q4q8.dylib
 
-# Archive disassembly for verification
-DIS=experiments/002-quantized-dot-product/native-code-disassembly.txt
+# Write disassembly into build/ by default (set FORTHBRAIN_UPDATE_ARCHIVES=1 to update archived copy)
+DIS=build/disassembly-002.txt
+if [ "${FORTHBRAIN_UPDATE_ARCHIVES:-0}" = "1" ]; then
+    mkdir -p experiments/002-quantized-dot-product
+    DIS=experiments/002-quantized-dot-product/native-code-disassembly.txt
+fi
 {
     echo "=== FORTH-AUTHORED ARM64 NEON+SDOT (libforth_q4q8.dylib) ==="
     objdump --disassemble build/libforth_q4q8.dylib

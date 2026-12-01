@@ -17,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"experiments/001-dot-product"
 SIZES=[32,128,512,1024,2048,4096,8192,16384,65536,1048576,16777216]
 SEED=0xF047B
-GGML=Path(os.environ.get("GGML_CPU_LIB","/Users/<user>/dev/llama.cpp/build/bin/libggml-cpu.dylib"))
+GGML=Path(os.environ.get("GGML_CPU_LIB",str(ROOT/"build/pinned-llama-build/bin/libggml-cpu.dylib")))
 NAMES=["scalar-f32","scalar-f64","c-neon","forth-neon","ggml-cpu"]
 
 def pointers(arr,n,buffers):

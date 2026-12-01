@@ -31,7 +31,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT = ROOT / "experiments/008-activation-research"
+OUT = (ROOT / "experiments/008-activation-research") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "activation-research-run")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 
 TOK_POS = 2731   # " positive"
@@ -599,7 +599,7 @@ def main():
 
     # Select best single-element candidate & intervention strictly on DEV split!
     # Criterion: role == candidate, non-identity, mean_d_pvalid >= -0.10, same sign across pos_first & neg_first,
-    # and largest bidirectional swing (|push_pos - push_neg| for additive, or |mean_d_logit| for mul)!
+    # and largest individual single-arm |mean_d_logit|!
     valid_dev = [
         r for r in int_rows
         if r["role"] == "candidate" and not (r["op"] == "mul" and r["val"] == 1.0)
@@ -679,7 +679,14 @@ def main():
     id_ho = eval_ho_entry("frozen_identity")
     ctrl_hos = [eval_ho_entry(f"ctrl{i}") for i in range(1, 13)]
     ctrl_abs_means = [abs(c["mean_d_logit"]) for c in ctrl_hos]
-    extra_hos = [eval_ho_entry(lbl) for lbl, _ in ho_specs if lbl.startswith("dev_top")]
+    extra_hos = []
+    for idx_r, rr in enumerate(top_dev_cands[1:], start=2):
+        entry = eval_ho_entry(f"dev_top{idx_r}")
+        entry["spec"] = {
+            "blk": rr["blk"], "elem": rr["elem"], "op": rr["op"],
+            "pol": rr["pol"], "val": float(rr["val"]), "dev_mean_d_logit": rr["mean_d_logit"],
+        }
+        extra_hos.append(entry)
 
     # Neutral controls summary
     nb_d = np.array([r["logit_diff"] for r in neut_out["baseline"]])

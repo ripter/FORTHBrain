@@ -1,0 +1,100 @@
+{
+  "timestamp_utc": "2026-12-01T16:00:00+00:00",
+  "tolerance_relaxation": false,
+  "archive_overwrites_during_test_run": 0,
+  "gforth_libcc_cache": "isolated build/gforth-cache-008b",
+  "blas_threads": 1,
+  "combined_regression_run": {
+    "total_tests": 25,
+    "passed": 25,
+    "failed": 0,
+    "errors": 0,
+    "runtime_seconds": 95.393,
+    "reviewer_17_baseline_tests_passed": 17,
+    "reviewer_17_baseline_tests_failed": 0,
+    "previously_failing_kv_test_now_passes": true,
+    "reviewer_3_model_regression_tests_passed": 3,
+    "additional_lifecycle_generation_model_tests_passed": 3,
+    "new_008b_remediation_tests_passed": 2,
+    "tests_executed": [
+      "tests.test_dot.DotTest.test_all",
+      "tests.test_q4_0_q8_0.TestQ4Q8Correctness.test_01_exhaustive_fp16_decoding_python_and_forth",
+      "tests.test_q4_0_q8_0.TestQ4Q8Correctness.test_02_exact_integer_block_dots",
+      "tests.test_q4_0_q8_0.TestQ4Q8Correctness.test_03_all_finite_fixtures_and_quantization_error",
+      "tests.test_gemv_q4_0_q8_0.TestGemvQ4Q8Correctness.test_01_invalid_dimensions_rejected",
+      "tests.test_gemv_q4_0_q8_0.TestGemvQ4Q8Correctness.test_02_all_fixtures_all_candidates",
+      "tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers",
+      "tests.test_model_forward.TestModelForward.test_01_isolated_q8_0_lm_head_embedding_and_final_norm",
+      "tests.test_opt_007a.TestOpt007A.test_01_q8_0_dot_and_gemv_exhaustive",
+      "tests.test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive",
+      "tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases",
+      "tests.test_attn_007d.TestAttn007D.test_01_isolated_native_attention_stages_and_edge_cases",
+      "tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness",
+      "tests.test_interactive_gemv.TestInteractiveGemv.test_01_single_session_replacement_user_op_wrappers_and_parallel",
+      "tests.test_interactive_gemv.TestInteractiveGemv.test_02_quiescent_boundary_and_invalid_xt_rejection",
+      "tests.test_interactive_gemv.TestInteractiveGemv.test_03_repl_demo_script_verified_against_oracle",
+      "tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match",
+      "tests.test_attn_007d.TestAttn007D.test_03_full_model_numerical_regression_seq_1_to_128",
+      "tests.test_attn_007d.TestAttn007D.test_04_complete_generation_regression_and_intervention",
+      "tests.test_text_generation.TestTextGeneration.test_01_tokenizer_and_incremental_decoder",
+      "tests.test_kv_cache.TestKVCache.test_03_cache_lifecycle_validity_and_failure_recovery",
+      "tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation",
+      "tests.test_opt_007a.TestOpt007A.test_04_complete_model_regression_and_programmability",
+      "tests.test_remediation_008b.TestRemediation008B.test_01_q8_1_boundary_contract_native_and_portable",
+      "tests.test_remediation_008b.TestRemediation008B.test_02_fully_portable_selector_and_cache_validity"
+    ]
+  },
+  "q8_1_boundary_contract_verification": {
+    "cases_tested": 22,
+    "portable_and_native_status_identical": true,
+    "portable_and_native_exception_ids_identical": true,
+    "representable_cases_bit_exact_vs_ggml_and_python": true,
+    "reviewer_2048_rejected_status": 3,
+    "reviewer_nan_in_ones_rejected_status": 1,
+    "nearby_2047_and_2047_4_accepted_and_finite_dot": true,
+    "boundary_2047_5_pos_and_neg_rejected_status": 3,
+    "finite_d_overflow_rejected_status": 2,
+    "large_cancelling_mixed_sign_accepted": true,
+    "single_block_failure_preserves_dst_sentinel": true,
+    "overhead_K1536_ns": {
+      "pre_remediation_forth_neon_median_ns": 650.17,
+      "post_remediation_forth_neon_checked_median_ns": 657.41,
+      "post_remediation_iqr_ns": 3.53,
+      "delta_ns": 7.24,
+      "delta_percent": 1.11,
+      "c_neon_unchecked_median_ns": 623.41,
+      "ggml_neon_unchecked_median_ns": 623.44
+    }
+  },
+  "portable_configuration_verification": {
+    "selector": "forthbrain-use-portable",
+    "all_13_deferred_ops_verified_portable": true,
+    "kv_cache_invalidated_on_mode_switch": true,
+    "stale_step_rejected_until_reset_or_rebuild": true,
+    "narrow_selectors_preserve_user_ops": true,
+    "portable_cached_30_layer_kv_and_logits_max_abs_vs_python": 0.0
+  },
+  "f09_cached_generation_summary_verification": {
+    "all_56_greedy_tokens_exact_match_uncached_forth": true,
+    "all_56_greedy_tokens_exact_match_llama_uncached": true,
+    "all_56_greedy_tokens_exact_match_llama_cached": false,
+    "chat_france_capital_matching_prefix_vs_llama_cached": 19,
+    "chat_france_capital_total_tokens": 24
+  },
+  "interactive_demos_verified": {
+    "activation_research_demo": {
+      "baseline_diff": 0.777090072631836,
+      "observed_blk22_e75": -2.47439527511597,
+      "restored_minus_baseline_abs": 0.0,
+      "passed": true
+    },
+    "cached_generation_cli": {
+      "prompt": "What is the capital of France?",
+      "mode": "chat",
+      "max_new": 24,
+      "generated_tokens": 24,
+      "stop_reason": 0,
+      "passed": true
+    }
+  }
+}

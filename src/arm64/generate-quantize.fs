@@ -3,15 +3,22 @@
 \
 \ Exports:
 \   void quantize_f32_q8_0_forth_neon(const float *src, void *dst, size_t n)
-\   void quantize_f32_q8_1_forth_neon(const float *src, void *dst, size_t n)
+\   int  quantize_f32_q8_1_forth_neon(const float *src, void *dst, size_t n)
+\        Returns status code matching portable Forth `quantize-f32>q8_1-scalar-checked`:
+\          0 = OK (all blocks finite and both fp16(d) and fp16(s) finite)
+\          1 = non-finite FP32 input (NaN or +-Inf)
+\          2 = finite input whose derived fp16(d) overflows binary16
+\          3 = finite input whose derived fp16(s) overflows binary16
 \
-\ Arithmetic contract (bit-identical to Experiment 006 portable Forth & ARM64 GGML):
-\   - 32 FP32 elements per block (n must be a multiple of 32; n = 0 is a no-op).
-\   - amax = max_j |x_j| via IEEE FP32 fmax tree (propagates NaN).
+\ Arithmetic contract (bit-identical to Experiment 006 portable Forth & ARM64 GGML
+\ on all representable blocks):
+\   - 32 FP32 elements per block (n must be a multiple of 32; n = 0 is a no-op returning 0).
+\   - amax = max_j |x_j| via IEEE FP32 fmax tree (propagates NaN and +Inf).
 \   - d = amax / 127.0f (FP32), id = (d != 0.0f) ? (1.0f / d) : 0.0f (FP32).
 \   - qs[j] = clamp(fcvtns(x[j] * id), -127, 127) (round-half-to-even).
 \   - Q8_0 stores fp16(d) at off 0, int8 qs[32] at off 2..33 (34 B/blk).
-\   - Q8_1 stores fp16(d) at off 0, fp16(d * sum(qs)) at off 2, int8 qs[32] at off 4..35 (36 B/blk).
+\   - Q8_1 validates finite fp16(d) and finite fp16(s = d * sum(qs)) before storing
+\     fp16(d) at off 0, fp16(s) at off 2, int8 qs[32] at off 4..35 (36 B/blk).
 \   - Uses ldur/stur for safe unaligned access; caller-saved registers only (zero stack spills).
 
 : line ( c-addr u -- ) type cr ;
@@ -21,6 +28,9 @@
   s" lsr x3, x2, #5" line
   s" cbz x3, " type pa pu type s" _done" line
   s" mov w9, #127" line
+  is81 if
+    s" mov w10, #0x7c00" line
+  then
   s" scvtf s25, w9" line
   s" fmov s26, #1.0" line
   s" movi v27.4s, #0" line
@@ -52,11 +62,18 @@
   s" fmax v16.4s, v16.4s, v20.4s" line
   s" fmaxv s16, v16.4s" line
   s" fdiv s17, s16, s25" line
+  s" fcvt h19, s17" line
+  is81 if
+    s" umov w11, v19.h[0]" line
+    s" and w11, w11, w10" line
+    s" cmp w11, w10" line
+    s" b.eq " type pa pu type s" _err_d" line
+  else
+    s" stur h19, [x1, #0]" line
+  then
   s" fcmp s17, #0.0" line
   s" fdiv s18, s26, s17" line
   s" fcsel s18, s18, s27, ne" line
-  s" fcvt h19, s17" line
-  s" stur h19, [x1, #0]" line
   \ Scale, round-half-to-even (fcvtns), clamp [-127, 127]
   s" fmul v0.4s, v0.4s, v18.s[0]" line  s" fcvtns v0.4s, v0.4s" line  s" smax v0.4s, v0.4s, v29.4s" line  s" smin v0.4s, v0.4s, v28.4s" line
   s" fmul v1.4s, v1.4s, v18.s[0]" line  s" fcvtns v1.4s, v1.4s" line  s" smax v1.4s, v1.4s, v29.4s" line  s" smin v1.4s, v1.4s, v28.4s" line
@@ -78,7 +95,10 @@
     s" scvtf s20, s20" line
     s" fmul s20, s20, s17" line
     s" fcvt h20, s20" line
-    s" stur h20, [x1, #2]" line
+    s" umov w12, v20.h[0]" line
+    s" and w12, w12, w10" line
+    s" cmp w12, w10" line
+    s" b.eq " type pa pu type s" _err_s" line
   then
   \ Narrow 32 x int32 -> 32 x int8
   s" xtn  v0.4h, v0.4s" line   s" xtn2 v0.8h,  v1.4s" line
@@ -88,6 +108,8 @@
   s" xtn  v0.8b, v0.8h" line   s" xtn2 v0.16b, v2.8h" line
   s" xtn  v4.8b, v4.8h" line   s" xtn2 v4.16b, v6.8h" line
   is81 if
+    s" stur h19, [x1, #0]" line
+    s" stur h20, [x1, #2]" line
     s" stur q0, [x1, #4]" line
     s" stur q4, [x1, #20]" line
     s" add x1, x1, #36" line
@@ -100,7 +122,25 @@
   s" subs x3, x3, #1" line
   s" b.ne " type pa pu type s" _loop" line
   pa pu type s" _done:" line
-  s" ret" line ;
+  is81 if
+    s" mov w0, #0" line
+    s" ret" line
+    pa pu type s" _err_d:" line
+    s" movz w12, #0x7f80, lsl #16" line
+    s" fmov w11, s16" line
+    s" and w11, w11, w12" line
+    s" cmp w11, w12" line
+    s" mov w0, #1" line
+    s" b.eq " type pa pu type s" _ret" line
+    s" mov w0, #2" line
+    pa pu type s" _ret:" line
+    s" ret" line
+    pa pu type s" _err_s:" line
+    s" mov w0, #3" line
+    s" ret" line
+  else
+    s" ret" line
+  then ;
 
 : emit-all ( -- )
   s" .text" line

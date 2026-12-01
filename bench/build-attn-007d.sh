@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-mkdir -p build experiments/007d-native-attention
+mkdir -p build
 
 # 1. Forth-authored ARM64 NEON cached attention kernels
 gforth src/arm64/generate-attn-cached.fs > build/attn-cached-forth-neon.s
@@ -11,8 +11,12 @@ clang -arch arm64 -dynamiclib build/attn-cached-forth-neon.o -o build/libforth_a
 clang -O3 -mcpu=native -ffp-contract=fast -arch arm64 \
     -dynamiclib reference/attn-cached-007d.c -o build/libc_attn_007d.dylib
 
-# 3. Archive disassembly for verification
-DIS=experiments/007d-native-attention/native-code-disassembly.txt
+# 3. Write disassembly into build/ by default (set FORTHBRAIN_UPDATE_ARCHIVES=1 to update archived copy)
+DIS=build/disassembly-007d.txt
+if [ "${FORTHBRAIN_UPDATE_ARCHIVES:-0}" = "1" ]; then
+    mkdir -p experiments/007d-native-attention
+    DIS=experiments/007d-native-attention/native-code-disassembly.txt
+fi
 {
     echo "=== FORTH-AUTHORED ARM64 NEON CACHED ATTENTION (libforth_attn_cached.dylib) ==="
     objdump --disassemble build/libforth_attn_cached.dylib

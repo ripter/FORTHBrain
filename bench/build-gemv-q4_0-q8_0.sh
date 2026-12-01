@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-mkdir -p build experiments/003-matrix-vector
+mkdir -p build
 
 # Ensure Experiment 002 Forth-authored dot-product dylib exists (unmodified)
 if [ ! -f build/libforth_q4q8.dylib ]; then
@@ -30,8 +30,12 @@ fi
 # GEMV timing shim (measurement infrastructure only, no numerical kernels)
 clang -O2 -arch arm64 -dynamiclib bench/timer-gemv-q4_0-q8_0.c -o build/libtimer_gemv_q4q8.dylib
 
-# Archive disassembly for verification
-DIS=experiments/003-matrix-vector/native-code-disassembly.txt
+# Write disassembly into build/ by default (set FORTHBRAIN_UPDATE_ARCHIVES=1 to update archived copy)
+DIS=build/disassembly-003.txt
+if [ "${FORTHBRAIN_UPDATE_ARCHIVES:-0}" = "1" ]; then
+    mkdir -p experiments/003-matrix-vector
+    DIS=experiments/003-matrix-vector/native-code-disassembly.txt
+fi
 {
     echo "=== FORTH-AUTHORED ARM64 NEON+SDOT GEMV (libforth_gemv_q4q8.dylib) ==="
     objdump --disassemble build/libforth_gemv_q4q8.dylib

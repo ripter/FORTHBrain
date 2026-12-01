@@ -44,7 +44,7 @@ from tests.oracle_transformer_block import quantize_f32_to_q8_0_py
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/007-model-forward"
+OUT_DIR = (ROOT / "experiments/007-model-forward") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/007-model-forward")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_MODEL_CAP = BUILD / "llama-capture-model"
 GGML_CPU = BUILD / "pinned-llama-build/bin/libggml-cpu.dylib"

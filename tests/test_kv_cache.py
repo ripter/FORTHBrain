@@ -42,7 +42,7 @@ from tests.test_model_forward import err_metrics, load_raw_vocab_pieces, predict
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/007c-kv-cache"
+OUT_DIR = (ROOT / "experiments/007c-kv-cache") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/007c-kv-cache")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_MODEL_CAP = BUILD / "llama-capture-model"
 LLAMA_TOK_GEN = BUILD / "llama-capture-tok-gen"
@@ -82,7 +82,7 @@ class TestKVCache(unittest.TestCase):
         tinit = " ".join(f"{t} ," for t in toks)
         with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
-            for mode_name, setup in [("portable", "model-use-portable"), ("native", "model-use-native")]:
+            for mode_name, setup in [("portable", "forthbrain-use-portable"), ("native", "forthbrain-use-native")]:
                 k_path = td_p / f"k_{mode_name}.bin"
                 v_path = td_p / f"v_{mode_name}.bin"
                 l_path = td_p / f"l_{mode_name}.bin"
@@ -513,7 +513,9 @@ run-p cgen-free brain-close bye
             self.assertNotEqual(kvp["P1"], kvp["P3"])
 
             self.reg_report["checks"] = {
-                "all_56_greedy_tokens_exact_match_llama_cached": True,
+                "all_56_greedy_tokens_exact_match_uncached_forth": all(p["exact_match_vs_uncached_forth"] for p in self.reg_report["greedy_prompts"]),
+                "all_56_greedy_tokens_exact_match_llama_uncached": all(p["exact_match_vs_llama_uncached"] for p in self.reg_report["greedy_prompts"]),
+                "all_56_greedy_tokens_exact_match_llama_cached": all(p["exact_match_vs_llama_cached"] for p in self.reg_report["greedy_prompts"]),
                 "all_3_prompts_continuation_exact_match": True,
                 "probabilistic_same_seed_reproducible": True,
                 "probabilistic_diff_seed_distinct": True,

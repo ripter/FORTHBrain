@@ -48,7 +48,7 @@ from tests.oracle_gemv_q4_0_q8_0 import (
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/003-matrix-vector"
+OUT_DIR = (ROOT / "experiments/003-matrix-vector") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/003-matrix-vector")
 GGML_BASE = Path(os.environ.get("GGML_BASE_LIB", str(BUILD / "pinned-llama-build/bin/libggml-base.dylib")))
 
 SEED = 0xF047B003

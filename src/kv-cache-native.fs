@@ -153,5 +153,41 @@ require arm64/bind-attn-cached.fs
   ?matvec-quiescent
   ['] causal-gqa-attn-cached-neon-gqa3 is op-attn-cached ;
 
-\ Default to Candidate B (will verify B vs C via benchmark before finalizing!)
+\ Explicit full-stack selectors (Experiment 008B remediation):
+\   - `forthbrain-use-portable` activates every required portable Forth numerical
+\     implementation across model GEMVs, quantizers, cached/uncached attention,
+\     normalization, RoPE, SwiGLU, transformer block, and LM head.
+\   - `forthbrain-use-native` activates the default native ARM64 model + NEON cached
+\     attention stack while preserving narrower selectors (`model-use-*`, `attn-use-*`)
+\     for partial or user-defined operation replacement.
+\ Both interact automatically with `kv-sig` / `?kv-valid` cache validity checks.
+: forthbrain-use-portable ( -- )
+  ?matvec-quiescent
+  model-use-portable
+  attn-use-portable
+  ['] rms-norm-f32              is op-rmsnorm
+  ['] rope-norm-f32             is op-rope
+  ['] silu-mul-f32              is op-silu-mul
+  ['] causal-gqa-attn-f32       is op-attn
+  ['] transformer-block-forward is op-transformer-block
+  ['] transformer-block-cached  is op-transformer-block-cached
+  ['] model-lm-head-one         is op-lm-head ;
+
+: forthbrain-use-native ( -- )
+  ?matvec-quiescent
+  model-use-native
+  attn-use-neon-stages ;
+
+: forthbrain-ops-info ( -- )
+  model-ops-info
+  ."   op-attn-cached -> " action-of op-attn-cached .xt-name cr
+  ."   op-attn        -> " action-of op-attn        .xt-name cr
+  ."   op-rmsnorm     -> " action-of op-rmsnorm     .xt-name cr
+  ."   op-rope        -> " action-of op-rope        .xt-name cr
+  ."   op-silu-mul    -> " action-of op-silu-mul    .xt-name cr
+  ."   op-block       -> " action-of op-transformer-block        .xt-name cr
+  ."   op-block-kv    -> " action-of op-transformer-block-cached .xt-name cr
+  ."   op-lm-head     -> " action-of op-lm-head     .xt-name cr ;
+
+\ Default to Candidate B (Forth-authored ARM64 NEON per-head cached attention)
 attn-use-neon-stages

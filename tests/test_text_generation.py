@@ -48,7 +48,7 @@ from tests.test_model_forward import err_metrics, load_raw_vocab_pieces, predict
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-OUT_DIR = ROOT / "experiments/007b-text-generation"
+OUT_DIR = (ROOT / "experiments/007b-text-generation") if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1" else (BUILD / "test-reports/007b-text-generation")
 SMOL_MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 LLAMA_TOK_GEN = BUILD / "llama-capture-tok-gen"
 
