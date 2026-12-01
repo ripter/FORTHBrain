@@ -1,0 +1,55 @@
+# CLI Command Reference (Experiment 009B)
+
+Start:
+
+```sh
+export FORTHBRAIN_LIBDIR="$PWD/build"
+export XDG_CACHE_HOME="$PWD/build/gforth-cache"
+gforth cli.fs
+```
+
+The CLI starts without a Brain. `/load` loads the reference SmolLM2 GGUF.
+
+| Command | Behavior |
+|---|---|
+| `/help` | Show commands. |
+| `/load [PATH]` | Load default `build/models/SmolLM2-135M-Instruct-Q4_0.gguf` or PATH. Invalid/unsupported models produce a load-failed diagnostic. |
+| `/unload` | Restore interventions, free engine state, close Brain, clear conversation. |
+| `/info` | Model/config/system/turn/sampling information. |
+| `/new` | Clear history and reset cache. |
+| `/system TEXT` | Set system prompt; resets cache. |
+| `/temperature N` | Sampling temperature; `0` selects greedy. |
+| `/top-k N` | Probabilistic top-k. |
+| `/top-p N` | Probabilistic top-p. |
+| `/seed N` | RNG seed. |
+| `/max-tokens N` | Response limit; must be > 0. |
+| `/context` | Committed KV use/capacity, turns, limit, cache validity. |
+| `/ops` | Active exchangeable numerical operation bindings. |
+| `/portable` | Select portable execution. |
+| `/native` | Select compatible native execution (if available). |
+| `/forth` | Enter the live Forth evaluator with Brain/conversation retained. |
+| `/say TEXT` | Send text beginning with `/`; ordinary slash commands are not chat. |
+| `/quit` | Clean shutdown. |
+
+## Forth REPL
+
+At `forth>` the CLI evaluates each entered line in the current Forth environment,
+so existing selectors and activation words are available. Type:
+
+```
+chat-resume
+```
+
+to return to chat. This is a single-line evaluator loop, not a full nested Gforth
+top-level; multi-line word definitions must be entered on one line or the
+limitation documented. `bye` exits the whole process. This is trusted local
+programming access, not execution of generated model output.
+
+## Deviations/adjustments
+
+- `/say TEXT` is added to provide an explicit slash escape, since ordinary `/...`
+  text is reserved for commands.
+- `/portable` and `/native` are added for explicit execution selection.
+- `/quit` exits the process; EOF also exits cleanly.
+
+No API server, GUI, remote execution, or Brainware persistence is implemented.

@@ -1,0 +1,228 @@
+\ FORTHBrain standalone interactive CLI (Experiment 009B).
+\ Optional application layer. It consumes forthbrain.fs and contains no neural
+\ inference logic of its own.
+
+require ../../forthbrain.fs
+require smollm2-chat.fs
+
+4096 constant CLI-LINE-CAP
+Create cli-line CLI-LINE-CAP allot
+Variable cli-cmd-a
+Variable cli-cmd-n
+Variable cli-arg-a
+Variable cli-arg-n
+Variable cli-msg-len
+Variable cli-np
+Variable cli-dispatch-a
+Variable cli-dispatch-n
+Create cli-msg 32768 allot
+Create cli-ids 4096 cells allot
+Create cli-last-prompt 4096 cells allot
+Variable cli-last-np 0 cli-last-np !
+Create cli-asst 16384 allot
+Variable cli-asst-len 0 cli-asst-len !
+Create cli-path 512 allot
+Variable cli-path-len 0 cli-path-len !
+FVariable cli-temp 0.8e cli-temp f!
+Variable cli-topk 40 cli-topk !
+FVariable cli-topp 0.95e cli-topp f!
+Variable cli-seed 12345 cli-seed !
+Variable cli-max-tokens 32 cli-max-tokens !
+Variable cli-scan-a
+Variable cli-scan-n
+Variable cli-trim-ch
+Variable cli-forth-exit 0 cli-forth-exit !
+
+: cli-trim ( a n -- a n )
+  begin dup 0> while
+    2dup + 1- c@ cli-trim-ch !
+    cli-trim-ch @ bl = cli-trim-ch @ 9 = or cli-trim-ch @ 10 = or cli-trim-ch @ 13 = or if 1- else exit then
+  repeat ;
+: cli-prefix? ( a1 u1 a2 u2 -- flag )
+  { a1 u1 a2 u2 } u1 u2 < if false else a1 a2 u2 compare 0= then ;
+: cli-parse ( a n -- )
+  { a n }
+  a n cli-trim to n to a
+  a n bl scan cli-scan-n ! cli-scan-a !
+  cli-scan-n @ 0= if
+    a cli-cmd-a !  n cli-cmd-n !
+    a cli-arg-a !  0 cli-arg-n !
+  else
+    a cli-cmd-a !
+    cli-scan-a @ a - cli-cmd-n !
+    cli-scan-a @ 1+ cli-arg-a !
+    cli-scan-n @ 1- cli-arg-n !
+  then ;
+: cli-cmd$ ( -- c-addr u ) cli-cmd-a @ cli-cmd-n @ ;
+: cli-arg$ ( -- c-addr u ) cli-arg-a @ cli-arg-n @ ;
+: cli-arg-u ( -- u )
+  cli-arg$ 0 0 2swap >number
+  dup 0<> if 2drop 2drop s" invalid integer argument" exception throw then
+  2drop d>s ;
+: cli-arg-f ( -- ) ( F: -- r )
+  cli-arg$ >float 0= if s" invalid floating-point argument" exception throw then ;
+: cli-.path ( -- ) cli-path cli-path-len @ type ;
+: cli-init ( -- )
+  chat-init
+  s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" { a n }
+  a cli-path n move  n cli-path-len ! ;
+: cli-assistant-reset ( -- ) 0 cli-asst-len ! ;
+: cli-emit ( a n -- )
+  { a n }
+  cli-asst-len @ n + 16384 > if s" assistant output too long" exception throw then
+  a cli-asst cli-asst-len @ + n move
+  cli-asst-len @ n + cli-asst-len !
+  a n type ;
+: cli-apply-sampler ( -- )
+  cli-temp f@ 0e f> if
+    cli-topk @ cli-temp f@ cli-topp f@ fb-sampler-prob
+  else
+    fb-sampler-greedy
+  then
+  cli-seed @ fb-seed ;
+: cli-unload ( -- )
+  fb-loaded? if
+    act-restore
+    act-obs-free
+    fb-close
+  then
+  chat-clear
+  ." unloaded" cr ;
+: cli-load ( a n -- )
+  { a n }
+  fb-loaded? if cli-unload then
+  a n 2048 ['] fb-open catch ?dup if
+    drop ." load failed: missing file, unsupported model, or unavailable backend" cr
+    exit
+  then
+  cli-apply-sampler
+  ." loaded " a n type cr
+  fb-info ;
+: cli-ask ( a n -- )
+  { a n }
+  fb-loaded? 0= if ." load a Brain first: /load" cr exit then
+  0 a n chat-add
+  cli-msg 32768 chat-build cli-msg-len !
+  cli-msg cli-msg-len @ cli-ids 4096 fb-tokenize cli-np !
+  cli-ids cli-last-prompt cli-np @ cells move
+  cli-np @ cli-last-np !
+  cli-np @ cli-max-tokens @ 1- + fb-context-capacity > if
+    chat-pop
+    ." context exhausted: /new or /max-tokens lower" cr
+    exit
+  then
+  cli-assistant-reset
+  ['] cli-emit fb-set-emit
+  1 fb-set-stream
+  cli-ids cli-np @ cli-max-tokens @ ['] fb-generate-tokens catch ?dup if
+    drop chat-pop
+    ." generation failed" cr
+    exit
+  then
+  drop
+  cr
+  1 cli-asst cli-asst-len @ chat-add ;
+: .sampling ( -- )
+  ." temperature=" cli-temp f@ f.
+  ."  top-k=" cli-topk @ .
+  ."  top-p=" cli-topp f@ f.
+  ."  seed=" cli-seed @ .
+  ."  max_tokens=" cli-max-tokens @ . cr ;
+: cli-info ( -- )
+  fb-info
+  ." system=[" chat-system$ type ." ]" cr
+  ." turns=" chat-turns . cr
+  .sampling ;
+: cli-context ( -- )
+  ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
+  ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
+  ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr ;
+: cli-ops ( -- )
+  s" forthbrain-ops-info" find-name ?dup if name>int execute else fb-info then ;
+: chat-resume ( -- ) 1 cli-forth-exit ! ;
+: cli-forth ( -- )
+  0 cli-forth-exit !
+  ." Forth REPL (Brain and conversation retained). Type chat-resume to return." cr
+  begin cli-forth-exit @ 0= while
+    ." forth> "
+    cli-line CLI-LINE-CAP accept dup 0= if 2drop 1 cli-forth-exit ! else
+      cli-line swap ['] evaluate catch if ." forth: evaluation error" cr then
+    then
+  repeat
+  ." returned to chat" cr
+  fb-loaded? if fb-reset then ;
+: cli-help ( -- )
+  ." commands:" cr
+  ."   /load [PATH]       load reference Brain (default build/models/...)" cr
+  ."   /unload            release Brain and generation state" cr
+  ."   /info              model/execution information" cr
+  ."   /new               start a new conversation" cr
+  ."   /system TEXT       set system prompt" cr
+  ."   /temperature N     sampling temperature (0 = greedy)" cr
+  ."   /top-k N           probabilistic top-k" cr
+  ."   /top-p N           probabilistic top-p" cr
+  ."   /seed N            RNG seed" cr
+  ."   /max-tokens N      response limit" cr
+  ."   /context           cache/context usage" cr
+  ."   /ops               active numerical operations" cr
+  ."   /portable          select portable execution" cr
+  ."   /native            select compatible native execution" cr
+  ."   /forth             enter the live Forth REPL; chat-resume returns" cr
+  ."   /say TEXT          send text beginning with a slash" cr
+  ."   /quit              clean shutdown" cr ;
+: cli-command-id ( -- id )
+  cli-cmd-n @ 0= if 0 exit then
+  cli-cmd-a @ c@ [char] / <> if 0 exit then
+  cli-cmd$ s" /help" str= if 1 exit then
+  cli-cmd$ s" /load" str= if 2 exit then
+  cli-cmd$ s" /unload" str= if 3 exit then
+  cli-cmd$ s" /info" str= if 4 exit then
+  cli-cmd$ s" /new" str= if 5 exit then
+  cli-cmd$ s" /system" str= if 6 exit then
+  cli-cmd$ s" /temperature" str= if 7 exit then
+  cli-cmd$ s" /top-k" str= if 8 exit then
+  cli-cmd$ s" /top-p" str= if 9 exit then
+  cli-cmd$ s" /seed" str= if 10 exit then
+  cli-cmd$ s" /max-tokens" str= if 11 exit then
+  cli-cmd$ s" /context" str= if 12 exit then
+  cli-cmd$ s" /ops" str= if 13 exit then
+  cli-cmd$ s" /portable" str= if 14 exit then
+  cli-cmd$ s" /native" str= if 15 exit then
+  cli-cmd$ s" /forth" str= if 16 exit then
+  cli-cmd$ s" /say" str= if 17 exit then
+  cli-cmd$ s" /quit" str= if 18 exit then
+  -1 ;
+: cli-dispatch ( a n -- )
+  cli-dispatch-n ! cli-dispatch-a !
+  cli-dispatch-a @ cli-dispatch-n @ cli-parse
+  cli-command-id
+  case
+    0 of cli-dispatch-a @ cli-dispatch-n @ cli-ask endof
+    1 of cli-help endof
+    2 of cli-arg-n @ 0= if cli-path cli-path-len @ cli-load else cli-arg$ cli-load then endof
+    3 of cli-unload endof
+    4 of cli-info endof
+    5 of chat-clear fb-reset cli-assistant-reset ." new conversation" cr endof
+    6 of cli-arg-n @ 0= if ." system=[" chat-system$ type ." ]" cr else cli-arg$ chat-system! fb-reset ." system prompt updated" cr then endof
+    7 of cli-arg-f cli-temp f! cli-apply-sampler .sampling endof
+    8 of cli-arg-u cli-topk ! cli-apply-sampler .sampling endof
+    9 of cli-arg-f cli-topp f! cli-apply-sampler .sampling endof
+    10 of cli-arg-u cli-seed ! cli-apply-sampler .sampling endof
+    11 of cli-arg-u dup 0<= if drop s" max-tokens must be > 0" exception throw then cli-max-tokens ! .sampling endof
+    12 of cli-context endof
+    13 of cli-ops endof
+    14 of fb-use-portable ." portable execution selected" cr endof
+    15 of fb-use-native ." native execution selected" cr endof
+    16 of cli-forth endof
+    17 of cli-arg$ cli-ask endof
+    18 of cli-unload bye endof
+    ." unknown command: " cli-cmd$ type ."  (use /help; /say TEXT sends a leading slash)" cr
+  endcase ;
+: cli-main ( -- )
+  cli-init
+  ." FORTHBrain interactive CLI. /help for commands. /load to start." cr
+  begin
+    ." fb> "
+    cli-line CLI-LINE-CAP accept dup 0= if drop cli-unload bye then
+    cli-line swap ['] cli-dispatch catch if ." error" cr then
+  again ;
