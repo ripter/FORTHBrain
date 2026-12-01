@@ -124,7 +124,11 @@ class TestPublicEngineCLI009B(unittest.TestCase):
     def test_06_cli_startup_without_brain_and_eof(self):
         rc, out = run_cli("/help\n/quit\n")
         self.assertEqual(rc, 0, out[-3000:])
+        self.assertIn("FORTHBrain", out)
+        self.assertIn("No Brain loaded", out)
         self.assertIn("/load [PATH]", out)
+        self.assertIn("Sampling", out)
+        self.assertIn("Session", out)
         self.assertIn("unloaded", out)
         rc, out = run_cli("")
         self.assertEqual(rc, 0, out[-3000:])

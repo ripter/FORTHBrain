@@ -52,11 +52,12 @@ run portable without Apple numerical libraries. See
 [`experiments/009b-public-engine-cli/REPORT.md`](experiments/009b-public-engine-cli/REPORT.md)
 and [`experiments/009b-public-engine-cli/public-engine-contract.md`](experiments/009b-public-engine-cli/public-engine-contract.md).
 
-> **Gforth/libcc startup note:** Gforth may print a `dlopen(...libgfmmap.so...)`
-> cache-lookup message on first use of its POSIX mmap binding. It is emitted by
-> Gforth's `libcc` cache, not by FORTHBrain, and does not indicate a failed model
-> load. Setting `XDG_CACHE_HOME` to a writable project cache as shown above is
-> recommended.
+> **Gforth/libcc startup note:** the CLI runs a best-effort preflight that links
+> Gforth's installed `libcc` base libraries into its cache so the usual
+> `libgfmmap` cache-lookup notice does not appear. If Gforth prints a `dlopen`
+> notice before the CLI starts, it comes from Gforth's `libcc` cache, not
+> FORTHBrain, and does not indicate a failed model load. Setting
+> `XDG_CACHE_HOME` to a writable project cache as shown above is recommended.
 
 ## Experiment 009A.1 — Backend-Independent Neural Execution
 

@@ -96,8 +96,9 @@ Variable cli-forth-exit 0 cli-forth-exit !
     exit
   then
   cli-apply-sampler
-  ." loaded " a n type cr
-  fb-info ;
+  ." model loaded: " a n type cr
+  fb-info
+  ." ready. type a message, or /help for commands" cr ;
 : cli-ask ( a n -- )
   { a n }
   fb-loaded? 0= if ." load a Brain first: /load" cr exit then
@@ -129,51 +130,76 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."  seed=" cli-seed @ .
   ."  max_tokens=" cli-max-tokens @ . cr ;
 : cli-info ( -- )
-  fb-info
-  ." system=[" chat-system$ type ." ]" cr
-  ." turns=" chat-turns . cr
+  fb-loaded? if
+    ." status: loaded" cr
+    ." model:  " cli-.path cr
+  else
+    ." status: no Brain loaded (use /load)" cr
+    ." model:  " cli-.path ."  (not loaded)" cr
+  then
+  fb-loaded? if fb-info then
+  ." system: [" chat-system$ type ." ]" cr
+  ." turns:  " chat-turns . cr
   .sampling ;
 : cli-context ( -- )
-  ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
-  ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
-  ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr ;
+  fb-loaded? if
+    ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
+    ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
+    ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr
+  else
+    ." no Brain loaded" cr
+  then ;
 : cli-ops ( -- )
+  fb-loaded? 0= if ." no Brain loaded" cr exit then
   s" forthbrain-ops-info" find-name ?dup if name>interpret execute else fb-info then ;
 : chat-resume ( -- ) 1 cli-forth-exit ! ;
 : cli-forth ( -- )
   0 cli-forth-exit !
-  ." Forth REPL (Brain and conversation retained). Type chat-resume to return." cr
+  cr
+  ." Forth REPL — Brain and conversation retained." cr
+  ." Type chat-resume to return, or bye to exit." cr
   begin cli-forth-exit @ 0= while
     ." forth> "
     cli-line CLI-LINE-CAP ['] accept catch ?dup if
       drop 1 cli-forth-exit !
     else
       dup 0= if 2drop 1 cli-forth-exit ! else
-        cli-line swap ['] evaluate catch if ." forth: evaluation error" cr then
+        cli-line swap ['] evaluate catch ?dup if
+          ." forth: " .error cr
+        then
       then
     then
   repeat
   ." returned to chat" cr
   fb-loaded? if fb-reset then ;
 : cli-help ( -- )
-  ." commands:" cr
+  cr
+  ." Chat" cr
+  ."   /new               start a new conversation" cr
+  ."   /system TEXT       set system prompt" cr
+  ."   /say TEXT          send text beginning with a slash" cr
+  cr
+  ." Brain" cr
   ."   /load [PATH]       load reference Brain (default build/models/...)" cr
   ."   /unload            release Brain and generation state" cr
   ."   /info              model/execution information" cr
-  ."   /new               start a new conversation" cr
-  ."   /system TEXT       set system prompt" cr
+  ."   /context           cache/context usage" cr
+  ."   /ops               active numerical operations" cr
+  ."   /portable          select portable execution" cr
+  ."   /native            select compatible native execution" cr
+  cr
+  ." Sampling" cr
   ."   /temperature N     sampling temperature (0 = greedy)" cr
   ."   /top-k N           probabilistic top-k" cr
   ."   /top-p N           probabilistic top-p" cr
   ."   /seed N            RNG seed" cr
   ."   /max-tokens N      response limit" cr
-  ."   /context           cache/context usage" cr
-  ."   /ops               active numerical operations" cr
-  ."   /portable          select portable execution" cr
-  ."   /native            select compatible native execution" cr
+  cr
+  ." Session" cr
   ."   /forth             enter the live Forth REPL; chat-resume returns" cr
-  ."   /say TEXT          send text beginning with a slash" cr
-  ."   /quit              clean shutdown" cr ;
+  ."   /help              show this help" cr
+  ."   /quit              clean shutdown" cr
+  cr ;
 : cli-command-id ( -- id )
   cli-cmd-n @ 0= if 0 exit then
   cli-cmd-a @ c@ [char] / <> if 0 exit then
@@ -222,15 +248,29 @@ Variable cli-forth-exit 0 cli-forth-exit !
     18 of cli-unload bye endof
     ." unknown command: " cli-cmd$ type ."  (use /help; /say TEXT sends a leading slash)" cr
   endcase ;
+: cli-banner ( -- )
+  cr
+  ." FORTHBrain" cr
+  ." programmable neural engine" cr
+  cr
+  ."   /load [PATH]   load the reference SmolLM2 model" cr
+  ."   /help          show every command" cr
+  ."   /forth         live Forth; chat-resume returns" cr
+  ."   /quit          exit" cr
+  cr
+  ." No Brain loaded. Type /load to begin, or /help for all commands." cr
+  cr ;
 : cli-main ( -- )
   cli-init
-  ." FORTHBrain interactive CLI. /help for commands. /load to start." cr
+  cli-banner
   begin
     ." fb> "
     cli-line CLI-LINE-CAP ['] accept catch ?dup if
       drop cli-unload bye
     else
       dup 0= if drop cli-unload bye then
-      cli-line swap ['] cli-dispatch catch if ." error" cr then
+      cli-line swap ['] cli-dispatch catch ?dup if
+        ." error: " .error cr
+      then
     then
   again ;

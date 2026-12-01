@@ -2,6 +2,7 @@
 
 ```
 cli.fs
+  -> tools/cli/ensure-gforth-libcc.sh  (best-effort Gforth cache preflight)
   -> tools/cli/cli.fs
        -> forthbrain.fs
             -> src/generate-cached.fs -> src/model-forward.fs + kv-cache

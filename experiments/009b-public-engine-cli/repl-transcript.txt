@@ -1,33 +1,57 @@
 
-fb> /help commands:
+FORTHBrain
+programmable neural engine
+
+  /load [PATH]   load the reference SmolLM2 model
+  /help          show every command
+  /forth         live Forth; chat-resume returns
+  /quit          exit
+
+No Brain loaded. Type /load to begin, or /help for all commands.
+
+fb> /help
+Chat
+  /new               start a new conversation
+  /system TEXT       set system prompt
+  /say TEXT          send text beginning with a slash
+
+Brain
   /load [PATH]       load reference Brain (default build/models/...)
   /unload            release Brain and generation state
   /info              model/execution information
-  /new               start a new conversation
-  /system TEXT       set system prompt
+  /context           cache/context usage
+  /ops               active numerical operations
+  /portable          select portable execution
+  /native            select compatible native execution
+
+Sampling
   /temperature N     sampling temperature (0 = greedy)
   /top-k N           probabilistic top-k
   /top-p N           probabilistic top-p
   /seed N            RNG seed
   /max-tokens N      response limit
-  /context           cache/context usage
-  /ops               active numerical operations
-  /portable          select portable execution
-  /native            select compatible native execution
+
+Session
   /forth             enter the live Forth REPL; chat-resume returns
-  /say TEXT          send text beginning with a slash
+  /help              show this help
   /quit              clean shutdown
-fb> /load loaded build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+
+fb> /load model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
 fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
-fb> /info fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
-system=[You are a helpful AI assistant named SmolLM, trained by Hugging Face]
-turns=0 
-temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=32 
+ready. type a message, or /help for commands
+fb> /info status: loaded
+model:  build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+system: [You are a helpful AI assistant named SmolLM, trained by Hugging Face]
+turns:  0
+temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=32
 fb> /system You are a concise assistant. system prompt updated
-fb> /max-tokens 8 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /max-tokens 8 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8
 fb> Hello, what is the capital of France? The capital of France is Paris.
 fb> And what river runs through it? The official capital of France is Paris,
-fb> /context context_used=67  capacity=2048  turns=4  max_tokens=8  cache_valid=1 
-fb> /forth Forth REPL (Brain and conversation retained). Type chat-resume to return.
+fb> /context context_used=67  capacity=2048  turns=4  max_tokens=8  cache_valid=1
+fb> /forth
+Forth REPL — Brain and conversation retained.
+Type chat-resume to return, or bye to exit.
 forth> 1 2 + . 3 forth> chat-resume returned to chat
 fb> /quit unloaded
