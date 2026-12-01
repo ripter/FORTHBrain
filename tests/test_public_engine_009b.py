@@ -170,6 +170,11 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertIn("MATCH=1", self.chat_format)
         self.assertIn("CHAT_FORMAT_DONE", self.chat_format)
 
+    def test_13_chat_response_starts_on_new_line(self):
+        rc, out = run_cli("/load\n/max-tokens 2\nHello\n/quit\n")
+        self.assertEqual(rc, 0, out[-3000:])
+        self.assertRegex(out, r"fb> Hello\s*\n")
+
 
 if __name__ == "__main__":
     unittest.main()

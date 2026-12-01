@@ -68,6 +68,13 @@
 - Successful line evaluation prints `ok`; `chat-resume` and `bye` still exit the
   loop/process explicitly.
 
+## Chat output newline
+
+- Assistant streaming began immediately after the terminal echoed the user line,
+  producing input and response on the same visual line. Generation now starts
+  after an explicit carriage return, and the focused tests check that the chat
+  response begins on its own line.
+
 ## Preserved evidence
 
 - Experiment 009's negative autotuning result is unchanged and was not rerun.

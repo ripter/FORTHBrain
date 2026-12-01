@@ -143,6 +143,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
     ." context exhausted: /new or /max-tokens lower" cr
     exit
   then
+  cr
   cli-assistant-reset
   ['] cli-emit fb-set-emit
   1 fb-set-stream

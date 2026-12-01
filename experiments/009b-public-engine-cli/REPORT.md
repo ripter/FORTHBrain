@@ -87,8 +87,8 @@ Dependency map: [`application-dependency-map.md`](application-dependency-map.md)
 
 ## Tests
 
-- Focused 009B tests: **12/12 passed**.
-- Combined focused + existing regressions: **35/35 passed**, no tolerances relaxed.
+- Focused 009B tests: **13/13 passed**.
+- Combined focused + existing regressions: **36/36 passed**, no tolerances relaxed.
   Covers engine loading without CLI, portable engine without native libraries,
   embedding, multi-turn history/prefix, CLI commands/lifecycle, startup without
   Brain, EOF, invalid command, unsupported architecture, Forth REPL enter/return,
