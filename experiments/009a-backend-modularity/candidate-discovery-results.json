@@ -1,0 +1,91 @@
+{
+  "catalog_count": 4,
+  "packages": [
+    {
+      "id": "apple-arm64",
+      "arch": "arm64",
+      "os": "Darwin",
+      "runtime": "gforth",
+      "cell_bits": 64,
+      "compatible": true,
+      "loaded_by_default": true,
+      "candidate_count": 16,
+      "source": "backends/apple-arm64/backend.fs",
+      "license": "MIT",
+      "requires": [
+        "src/model-forward.fs",
+        "src/kv-cache.fs"
+      ]
+    },
+    {
+      "id": "portable",
+      "arch": "any",
+      "os": "any",
+      "runtime": "gforth",
+      "cell_bits": 64,
+      "compatible": true,
+      "loaded_by_default": false,
+      "candidate_count_when_loaded": 5,
+      "source": "backends/portable/backend.fs",
+      "license": "MIT",
+      "requires": [
+        "src/quantize.fs",
+        "src/q4_0-q8_0.fs"
+      ]
+    },
+    {
+      "id": "example-q4-rowloop",
+      "arch": "any",
+      "os": "any",
+      "runtime": "gforth",
+      "cell_bits": 64,
+      "compatible": true,
+      "loaded_by_default": false,
+      "candidate_count": 1,
+      "source": "examples/backends/example-q4-rowloop/backend.fs",
+      "license": "MIT",
+      "requires": [
+        "src/quantize.fs"
+      ]
+    },
+    {
+      "id": "incompatible-x86",
+      "arch": "x86_64",
+      "os": "Linux",
+      "runtime": "gforth",
+      "cell_bits": 64,
+      "compatible": false,
+      "loaded_by_default": false,
+      "load_result": false,
+      "entry_point_executed": false,
+      "source": "examples/backends/incompatible-x86/backend.fs"
+    }
+  ],
+  "metadata_only_discovery": {
+    "executed_package_source_to_test_compatibility": false,
+    "incompatible_marker_file_created": false
+  },
+  "built_in_candidate_count": 16,
+  "candidate_count_after_example": 22,
+  "example_candidate": {
+    "id": "example.q4.rowloop",
+    "operation": "gemv.q4_0.q8_0",
+    "contract_version": 1,
+    "arch": "any",
+    "package": "example-q4-rowloop",
+    "formats": "operation-native-format",
+    "alignment": 1,
+    "scratch": 0,
+    "validation": "portable-reference",
+    "rank": 5,
+    "valid": true,
+    "median_us": 2593,
+    "selected": false,
+    "selected_candidate": {
+      "id": "apple.q4.fused4",
+      "median_us": 23
+    }
+  },
+  "unavailable_candidate_rejection": "profile loader rejects unknown stable IDs and legacy names not present in the registry",
+  "legacy_profile_support": "Experiment 009 word-name profiles load and map to stable backend IDs (e.g., gemv-q4-q8-forth-fused4 -> apple.q4.fused4)."
+}

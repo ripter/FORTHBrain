@@ -1,0 +1,56 @@
+APPLE_BACKEND_LOADED
+=== 1. Declarative package catalog (metadata only) ===
+packages=4 
+[0 ] apple-arm64 arch=arm64 os=Darwin compatible=1 
+[1 ] portable arch=any os=any compatible=1 
+[2 ] example-q4-rowloop arch=any os=any compatible=1 
+[3 ] incompatible-x86 arch=x86_64 os=Linux compatible=0 
+=== 2. Built-in compatible package candidates (Apple ARM64) ===
+discovered_candidates=21 
+candidates=16 
+apple.q4.scalar op=gemv.q4_0.q8_0 xt=gemv-q4-q8-scalar rank=3  v=1 
+apple.q4.rowloop op=gemv.q4_0.q8_0 xt=gemv-q4-q8-forth-rowloop rank=2  v=1 
+apple.q4.fused2 op=gemv.q4_0.q8_0 xt=gemv-q4-q8-forth-fused2 rank=1  v=1 
+apple.q4.fused4 op=gemv.q4_0.q8_0 xt=gemv-q4-q8-forth-fused4 rank=0  v=1 
+apple.q8.scalar op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-scalar rank=3  v=1 
+apple.q8.rowloop op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-forth-rowloop rank=2  v=1 
+apple.q8.fused2 op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-forth-fused2 rank=0  v=1 
+apple.q8.fused4 op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-forth-fused4 rank=1  v=1 
+apple.q41.scalar op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-scalar rank=3  v=1 
+apple.q41.rowloop op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-forth-rowloop rank=2  v=1 
+apple.q41.fused2 op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-forth-fused2 rank=0  v=1 
+apple.q41.fused4 op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-forth-fused4 rank=1  v=1 
+apple.attn.portable op=attn.cached.f32 xt=causal-gqa-attn-cached-f32 rank=3  v=1 
+apple.attn.dotnative op=attn.cached.f32 xt=causal-gqa-attn-cached-dotnative rank=2  v=1 
+apple.attn.neon op=attn.cached.f32 xt=causal-gqa-attn-cached-neon-stages rank=0  v=1 
+apple.attn.gqa3 op=attn.cached.f32 xt=causal-gqa-attn-cached-neon-gqa3 rank=1  v=1 
+=== 3. Explicitly load an independently supplied backend ===
+EXAMPLE_BACKEND_LOADED
+load_result=-1 
+candidates_after_example=22 
+candidates=17 
+apple.q4.scalar op=gemv.q4_0.q8_0 xt=gemv-q4-q8-scalar rank=3  v=1 
+apple.q4.rowloop op=gemv.q4_0.q8_0 xt=gemv-q4-q8-forth-rowloop rank=2  v=1 
+apple.q4.fused2 op=gemv.q4_0.q8_0 xt=gemv-q4-q8-forth-fused2 rank=1  v=1 
+apple.q4.fused4 op=gemv.q4_0.q8_0 xt=gemv-q4-q8-forth-fused4 rank=0  v=1 
+apple.q8.scalar op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-scalar rank=3  v=1 
+apple.q8.rowloop op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-forth-rowloop rank=2  v=1 
+apple.q8.fused2 op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-forth-fused2 rank=0  v=1 
+apple.q8.fused4 op=gemv.q8_0.q8_0 xt=gemv-q8_0-q8_0-forth-fused4 rank=1  v=1 
+apple.q41.scalar op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-scalar rank=3  v=1 
+apple.q41.rowloop op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-forth-rowloop rank=2  v=1 
+apple.q41.fused2 op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-forth-fused2 rank=0  v=1 
+apple.q41.fused4 op=gemv.q4_1.q8_1 xt=gemv-q4_1-q8_1-forth-fused4 rank=1  v=1 
+apple.attn.portable op=attn.cached.f32 xt=causal-gqa-attn-cached-f32 rank=3  v=1 
+apple.attn.dotnative op=attn.cached.f32 xt=causal-gqa-attn-cached-dotnative rank=2  v=1 
+apple.attn.neon op=attn.cached.f32 xt=causal-gqa-attn-cached-neon-stages rank=0  v=1 
+apple.attn.gqa3 op=attn.cached.f32 xt=causal-gqa-attn-cached-neon-gqa3 rank=1  v=1 
+example.q4.rowloop op=gemv.q4_0.q8_0 xt=example-gemv-q4 rank=5  v=1 
+=== 4. Existing autotuner discovers and benchmarks the new candidate ===
+example_idx=16 valid=-1 med_us=2740. 
+selected_idx=3 selected_med_us=23. 
+example_selected=0 
+=== 5. Apply the selected Q4 candidate through the existing boundary ===
+q4=gemv-q4-q8-forth-fused4
+restored_q4=gemv-q4-q8-forth-fused4
+done

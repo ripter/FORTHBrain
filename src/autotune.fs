@@ -29,6 +29,7 @@
 
 require model-forward.fs
 require kv-cache.fs
+require backends.fs
 
 \ ---------------------------------------------------------------------------
 \ Small string / command / file helpers
@@ -185,6 +186,8 @@ Variable at-brain-sha-len 0 at-brain-sha-len !
 Create at-cand-xt    AT-MAX-CAND cells allot
 Create at-cand-name  AT-MAX-CAND cells allot
 Create at-cand-nlen  AT-MAX-CAND cells allot
+Create at-cand-wname AT-MAX-CAND cells allot
+Create at-cand-wnlen AT-MAX-CAND cells allot
 Create at-cand-kind  AT-MAX-CAND cells allot   \ 0=q4 1=q8_0 2=q4_1 3=attn 4=workers
 Create at-cand-pref  AT-MAX-CAND cells allot
 Create at-cand-nw    AT-MAX-CAND cells allot
@@ -196,6 +199,8 @@ Create at-cand-samples AT-MAX-CAND AT-MAX-SAMPLES * floats allot
 Create at-cand-ns    AT-MAX-CAND cells allot
 Variable at-ncand 0 at-ncand !
 
+: at-xt-name$ ( xt -- c-addr u )
+  >name ?dup if name>string else s" <unnamed>" then ;
 : at-cand-add ( xt c-addr u kind pref -- idx )
   { xt ca n kind pref }
   at-ncand @ AT-MAX-CAND >= if s" autotune: candidate table full" exception throw then
@@ -203,6 +208,9 @@ Variable at-ncand 0 at-ncand !
   xt            at-cand-xt   idx cells + !
   ca            at-cand-name idx cells + !
   n             at-cand-nlen idx cells + !
+  xt at-xt-name$
+  2dup at-cand-wnlen idx cells + !
+  at-cand-wname idx cells + !
   kind          at-cand-kind idx cells + !
   pref          at-cand-pref idx cells + !
   0             at-cand-nw   idx cells + !
@@ -215,34 +223,46 @@ Variable at-ncand 0 at-ncand !
   idx ;
 : at-cand-name$ ( idx -- c-addr u )
   { idx } at-cand-name idx cells + @ at-cand-nlen idx cells + @ ;
+: at-cand-wname$ ( idx -- c-addr u )
+  { idx } at-cand-wname idx cells + @ at-cand-wnlen idx cells + @ ;
 : at-cand-kind@ ( idx -- kind ) at-cand-kind swap cells + @ ;
 : at-cand-xt@   ( idx -- xt )   at-cand-xt   swap cells + @ ;
 : at-cand-med@  ( idx -- ) ( F: -- med ) { idx } at-cand-med idx floats + f@ ;
 : at-cand-err@  ( idx -- ) ( F: -- err ) { idx } at-cand-err idx floats + f@ ;
 : at-cand-slot ( idx sample -- addr ) { i s } at-cand-samples i AT-MAX-SAMPLES * s + floats + ;
+Variable at-find-ca
+Variable at-find-n
+Variable at-find-res
+Variable at-match-idx
+: at-cand-name-eq? ( -- flag )
+  at-find-n @ at-cand-nlen at-match-idx @ cells + @ = if
+    at-find-ca @ at-find-n @
+    at-cand-name at-match-idx @ cells + @
+    at-cand-nlen at-match-idx @ cells + @  compare 0=
+  else false then ;
+: at-cand-word-eq? ( -- flag )
+  at-find-n @ at-cand-wnlen at-match-idx @ cells + @ = if
+    at-find-ca @ at-find-n @
+    at-cand-wname at-match-idx @ cells + @
+    at-cand-wnlen at-match-idx @ cells + @  compare 0=
+  else false then ;
+: at-cand-match? ( idx -- flag )
+  at-match-idx !
+  at-cand-name-eq? if true else at-cand-word-eq? then ;
+Variable at-find-i
 : at-cand-find ( c-addr u -- idx | -1 )
-  2dup s" gemv-q4-q8-scalar" str= if 2drop 0 exit then
-  2dup s" gemv-q4-q8-forth-rowloop" str= if 2drop 1 exit then
-  2dup s" gemv-q4-q8-forth-fused2" str= if 2drop 2 exit then
-  2dup s" gemv-q4-q8-forth-fused4" str= if 2drop 3 exit then
-  2dup s" gemv-q8_0-q8_0-scalar" str= if 2drop 4 exit then
-  2dup s" gemv-q8_0-q8_0-forth-rowloop" str= if 2drop 5 exit then
-  2dup s" gemv-q8_0-q8_0-forth-fused2" str= if 2drop 6 exit then
-  2dup s" gemv-q8_0-q8_0-forth-fused4" str= if 2drop 7 exit then
-  2dup s" gemv-q4_1-q8_1-scalar" str= if 2drop 8 exit then
-  2dup s" gemv-q4_1-q8_1-forth-rowloop" str= if 2drop 9 exit then
-  2dup s" gemv-q4_1-q8_1-forth-fused2" str= if 2drop 10 exit then
-  2dup s" gemv-q4_1-q8_1-forth-fused4" str= if 2drop 11 exit then
-  2dup s" causal-gqa-attn-cached-f32" str= if 2drop 12 exit then
-  2dup s" causal-gqa-attn-cached-dotnative" str= if 2drop 13 exit then
-  2dup s" causal-gqa-attn-cached-neon-stages" str= if 2drop 14 exit then
-  2dup s" causal-gqa-attn-cached-neon-gqa3" str= if 2drop 15 exit then
-  2dup s" workers-1" str= if 2drop 16 exit then
-  2dup s" workers-2" str= if 2drop 17 exit then
-  2dup s" workers-4" str= if 2drop 18 exit then
-  2dup s" workers-8" str= if 2drop 19 exit then
-  2dup s" workers-12" str= if 2drop 20 exit then
-  2drop -1 ;
+  at-find-n ! at-find-ca !
+  -1 at-find-res !
+  0 at-find-i !
+  begin at-find-i @ at-ncand @ < while
+    at-find-i @ at-cand-match? if
+      at-find-i @ at-find-res !
+      at-ncand @ at-find-i !
+    else
+      at-find-i @ 1+ at-find-i !
+    then
+  repeat
+  at-find-res @ ;
 
 : at-cand-worker? ( idx -- flag ) at-cand-kind@ 4 = ;
 : at-cand-add-worker ( nw c-addr u -- idx )
@@ -257,29 +277,29 @@ Variable at-ncand 0 at-ncand !
   at-cand-find dup 0< if drop 0 else at-cand-xt@ then ;
 
 \ Register the bounded default inventory (no Cartesian explosion)
+Variable at-be-kind
+: at-op-kind ( c-addr u -- kind | -1 )
+  2dup s" gemv.q4_0.q8_0" str= if 2drop 0 exit then
+  2dup s" gemv.q8_0.q8_0" str= if 2drop 1 exit then
+  2dup s" gemv.q4_1.q8_1" str= if 2drop 2 exit then
+  2dup s" attn.cached.f32" str= if 2drop 3 exit then
+  2drop -1 ;
+: at-register-backends ( -- )
+  backend-ensure-default
+  backend-count 0 do
+    i backend-candidate-op at-op-kind at-be-kind !
+    at-be-kind @ 0>= i backend-candidate-compatible? and if
+      i backend-candidate-xt
+      i backend-candidate-id
+      at-be-kind @
+      i backend-candidate-rank
+      at-cand-add drop
+    then
+  loop ;
 : at-register-defaults ( -- )
   0 at-ncand !
-  \ Q4_0 x Q8_0 GEMV candidates
-  ['] gemv-q4-q8-scalar        s" gemv-q4-q8-scalar"        0 3 at-cand-add drop
-  ['] gemv-q4-q8-forth-rowloop s" gemv-q4-q8-forth-rowloop" 0 2 at-cand-add drop
-  ['] gemv-q4-q8-forth-fused2  s" gemv-q4-q8-forth-fused2"  0 1 at-cand-add drop
-  ['] gemv-q4-q8-forth-fused4  s" gemv-q4-q8-forth-fused4"  0 0 at-cand-add drop
-  \ Q8_0 x Q8_0 GEMV candidates (established default fused2)
-  ['] gemv-q8_0-q8_0-scalar        s" gemv-q8_0-q8_0-scalar"        1 3 at-cand-add drop
-  ['] gemv-q8_0-q8_0-forth-rowloop s" gemv-q8_0-q8_0-forth-rowloop" 1 2 at-cand-add drop
-  ['] gemv-q8_0-q8_0-forth-fused2  s" gemv-q8_0-q8_0-forth-fused2"  1 0 at-cand-add drop
-  ['] gemv-q8_0-q8_0-forth-fused4  s" gemv-q8_0-q8_0-forth-fused4"  1 1 at-cand-add drop
-  \ Q4_1 x Q8_1 GEMV candidates (established default fused2)
-  ['] gemv-q4_1-q8_1-scalar        s" gemv-q4_1-q8_1-scalar"        2 3 at-cand-add drop
-  ['] gemv-q4_1-q8_1-forth-rowloop s" gemv-q4_1-q8_1-forth-rowloop" 2 2 at-cand-add drop
-  ['] gemv-q4_1-q8_1-forth-fused2  s" gemv-q4_1-q8_1-forth-fused2"  2 0 at-cand-add drop
-  ['] gemv-q4_1-q8_1-forth-fused4  s" gemv-q4_1-q8_1-forth-fused4"  2 1 at-cand-add drop
-  \ Cached attention candidates (established default neon-stages)
-  ['] causal-gqa-attn-cached-f32          s" causal-gqa-attn-cached-f32"          3 3 at-cand-add drop
-  ['] causal-gqa-attn-cached-dotnative    s" causal-gqa-attn-cached-dotnative"    3 2 at-cand-add drop
-  ['] causal-gqa-attn-cached-neon-stages  s" causal-gqa-attn-cached-neon-stages"  3 0 at-cand-add drop
-  ['] causal-gqa-attn-cached-neon-gqa3    s" causal-gqa-attn-cached-neon-gqa3"    3 1 at-cand-add drop
-  \ Existing persistent worker-pool counts (synchronization spin fixed at existing 5000 default)
+  at-register-backends
+  \ Worker counts are an execution policy, not a hardware numerical backend.
   1  s" workers-1"  at-cand-add-worker drop
   2  s" workers-2"  at-cand-add-worker drop
   4  s" workers-4"  at-cand-add-worker drop
@@ -473,7 +493,7 @@ Variable at-attn-qwidth 0 at-attn-qwidth !
 : at-cand-applicable? ( idx -- flag )
   { idx }
   idx at-cand-kind@ 3 = if
-    idx at-cand-name$ s" causal-gqa-attn-cached-neon-gqa3" str= if
+    idx at-cand-name$ s" gqa3" search nip nip if
       tb-n-head @ tb-n-head-kv @ / 3 =  tb-head-dim @ 64 =  and
     else true then
   else
@@ -951,6 +971,7 @@ Variable at-json-ch
 : at-profile-load ( c-addr u -- )
   utime drop { t0 }
   at-path2!
+  at-ensure-ready
   at-ld-reset
   at-path2$ at-slurp at-json-normalize at-file-len !
   s" profile_format=" at-find-value s" forthbrain-autotune-v1" str= 0= if s" autotune: unsupported profile format" exception throw then
@@ -970,7 +991,6 @@ Variable at-json-ch
   s" quant_q8_1=" at-find-value 1 at-quant-xt dup 0= if drop s" autotune: invalid q8_1 quantizer" exception throw then at-ld-q81 !
   s" validation_status=" at-find-value s" pass" str= 0= if s" autotune: profile validation status is not pass" exception throw then
   s" tuning_us=" at-find-value at-str>u at-ld-tuning-us !
-  at-ensure-ready
   at-ld-validate
   utime drop t0 - at-profile-load-us ! ;
 

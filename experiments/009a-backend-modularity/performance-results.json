@@ -1,0 +1,44 @@
+{
+  "backend_startup": {
+    "baseline_backends_include_ms_median": 12.3,
+    "apple_backend_load_ms_median": 33.07,
+    "load_overhead_ms_median": 20.77,
+    "runs": 7,
+    "note": "Includes Gforth compilation of model-forward/kv-cache/native bindings and candidate registration; not a per-token cost."
+  },
+  "static_native_inference_without_autotuner": {
+    "workload": "16-token synthetic prompt, 8 greedy decode steps, cached boundaries",
+    "prefill_us": 50707,
+    "decode_us": 26602,
+    "total_us": 77309,
+    "comparison_009_static_native": {
+      "prefill_us": 51528,
+      "decode_us": 26866,
+      "total_us": 78394
+    },
+    "delta_percent": {
+      "prefill": -1.6,
+      "decode": -1.0,
+      "total": -1.4
+    },
+    "interpretation": "No meaningful inference regression; differences are run-to-run noise."
+  },
+  "portable_only": {
+    "native_libraries_required": false,
+    "candidates_registered": 5,
+    "q4_zero_block_dot": "0.0",
+    "q8_1_quantizer_d": 0
+  },
+  "autotuner_optional": {
+    "at_tune_word_present": false,
+    "backend_catalog_and_apple_package_used": true,
+    "inference_completed": true
+  },
+  "experiment_009_negative_result_preserved": {
+    "native_total_us": 78394,
+    "autotuned_total_us": 94436,
+    "auto_vs_native_ratio": 1.205,
+    "changed": false,
+    "note": "Experiment 009A did not re-run or alter the 009 optimization result."
+  }
+}

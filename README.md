@@ -29,6 +29,36 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009A — Modular Hardware Backends
+
+Experiment 009A adds a lightweight Forth backend catalog and candidate registry
+(`src/backends.fs`). Package metadata is discovered without executing package
+source; compatibility is checked before loading; only explicitly selected or
+compatible built-in packages are loaded; registration does not activate an
+operation. The Experiment 009 autotuner now imports candidates from this registry
+instead of hardcoding every implementation.
+
+The architecture supports independently supplied packages such as
+`examples/backends/example-q4-rowloop/`, and rejects an incompatible example
+without executing its entry point. Portable operations can run with no native
+libraries, and inference works without loading `src/autotune.fs`.
+
+```sh
+export FORTHBRAIN_LIBDIR="$PWD/build"
+export XDG_CACHE_HOME="$PWD/build/gforth-cache"
+export OPENBLAS_NUM_THREADS=1
+
+python3 -m unittest -v tests.test_backend_modularity
+python3 -m unittest -v tests.test_autotune
+gforth-fast examples/backend-modularity-demo.fs
+gforth-fast tests/backend-portable-only.fs     # no FORTHBRAIN_LIBDIR needed
+gforth-fast tests/backend-no-autotune.fs
+```
+
+Contributor guide: [`docs/backends.md`](docs/backends.md). Experiment evidence:
+[`experiments/009a-backend-modularity/REPORT.md`](experiments/009a-backend-modularity/REPORT.md).
+The Experiment 009 negative optimization result is preserved unchanged.
+
 ## Experiment 009 — Hardware/Model-Specific Autotuning
 
 Experiment 009 adds a small Forth-authored autotuner (`src/autotune.fs`) that
