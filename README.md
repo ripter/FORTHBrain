@@ -1,10 +1,22 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached autoregressive generation), 007C (persistent FP32 KV caching), and 007D (Forth-authored ARM64 NEON cached attention delivering `285–306 tok/s` short/chat decode and `163 tok/s` at `ctx = 512`, `9.3×–12.9×` speedup at long contexts) are archived.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass), 007A (Forth-authored ARM64 NEON+SDOT optimization), 007B (pure-Forth SmolLM2 BPE tokenization, sampling, and uncached generation), 007C (persistent FP32 KV caching), 007D (Forth-authored ARM64 NEON cached attention delivering `285–306 tok/s` decode), and 008 (first behavioral activation discovery and held-out causal intervention study conducted using FORTHBrain) are archived.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 008 — Behavioral Activation Discovery and Intervention
+
+Ensure Experiment 007A and 007D native libraries (`sh bench/build-opt-007a.sh && sh bench/build-attn-007d.sh`) are built, then run from the repository root:
+
+```sh
+python3 -m unittest tests/test_act_probe.py -v
+python3 bench/run-activation-research.py
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/activation-research-demo.fs
+```
+
+See [research protocol](experiments/008-activation-research/research-protocol.md), [intervention contract](experiments/008-activation-research/intervention-contract.md), [intervention config](experiments/008-activation-research/intervention-config.json), [held-out results](experiments/008-activation-research/held-out-results.json), [REPL transcript](experiments/008-activation-research/repl-transcript.txt), and [report](experiments/008-activation-research/REPORT.md).
 
 ### Experiment 007D — Native Cached Attention Optimization
 
