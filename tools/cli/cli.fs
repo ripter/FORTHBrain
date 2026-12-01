@@ -62,6 +62,31 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-arg-f ( -- ) ( F: -- r )
   cli-arg$ >float 0= if s" invalid floating-point argument" exception throw then ;
 : cli-.path ( -- ) cli-path cli-path-len @ type ;
+: cli-ansi ( -- ) stdout isatty 0= if 0 else 1 then ;
+: cli-color-on ( c-addr u -- )
+  cli-ansi 0= if 2drop exit then
+  27 emit ." [" type ." m" ;
+: cli-color-off ( -- ) cli-ansi if 27 emit ." [0m" then ;
+: cli-green ( -- ) s" 1;32" cli-color-on ;
+: cli-yellow ( -- ) s" 1;33" cli-color-on ;
+: cli-red ( -- ) s" 1;31" cli-color-on ;
+: cli-xt-name$ ( xt -- c-addr u ) >name name>string ;
+: cli-execution ( -- )
+  fb-config @ 1 = if
+    cli-yellow ." PORTABLE / CPU" cli-color-off exit
+  then
+  action-of matvec-q4-q8 cli-xt-name$ s" scalar" search nip nip if
+    cli-yellow ." PORTABLE / CPU" cli-color-off exit
+  then
+  native-backend-active @ 0= if
+    cli-yellow ." PORTABLE / CPU" cli-color-off
+  else
+    action-of op-attn-cached cli-xt-name$ s" neon" search nip nip if
+      cli-green ." NATIVE / NEON" cli-color-off
+    else
+      cli-green ." NATIVE" cli-color-off
+    then
+  then ;
 : cli-init ( -- )
   chat-init
   s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" { a n }
@@ -92,12 +117,14 @@ Variable cli-forth-exit 0 cli-forth-exit !
   { a n }
   fb-loaded? if cli-unload then
   a n 2048 ['] fb-open catch ?dup if
-    drop ." load failed: missing file, unsupported model, or unavailable backend" cr
+    drop cli-red ." load failed" cli-color-off
+    ." : missing file, unsupported model, or unavailable backend" cr
     exit
   then
   cli-apply-sampler
-  ." model loaded: " a n type cr
+  cli-green ." model loaded" cli-color-off ." : " a n type cr
   fb-info
+  ." execution: " cli-execution cr
   native-backend-active @ 0= if
     ." note: portable execution is active; generation is much slower." cr
     ."      use /native when compatible native libraries are available." cr
@@ -135,10 +162,11 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."  max_tokens=" cli-max-tokens @ . cr ;
 : cli-info ( -- )
   fb-loaded? if
-    ." status: loaded" cr
+    ." status: " cli-green ." loaded" cli-color-off cr
     ." model:  " cli-.path cr
+    ." execution: " cli-execution cr
   else
-    ." status: no Brain loaded (use /load)" cr
+    ." status: " cli-yellow ." no Brain loaded" cli-color-off ."  (use /load)" cr
     ." model:  " cli-.path ."  (not loaded)" cr
   then
   fb-loaded? if fb-info then

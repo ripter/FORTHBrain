@@ -50,8 +50,10 @@ supports multi-turn chat, sampling/context commands, examination of active
 operations, a live Forth evaluator, and clean unload/reload. When `build/`
 contains the native libraries, the CLI selects them automatically; otherwise it
 falls back to portable execution and prints a warning, because portable generation
-is much slower. Set `FORTHBRAIN_PORTABLE_CORE=1` to force portable mode. The engine
-can also run portable without Apple numerical libraries. See
+is much slower. Set `FORTHBRAIN_PORTABLE_CORE=1` to force portable mode. On a
+terminal, `/load` and `/info` color-code the active execution path (green for
+native/NEON, yellow for portable/CPU). The engine can also run portable without
+Apple numerical libraries. See
 [`experiments/009b-public-engine-cli/REPORT.md`](experiments/009b-public-engine-cli/REPORT.md)
 and [`experiments/009b-public-engine-cli/public-engine-contract.md`](experiments/009b-public-engine-cli/public-engine-contract.md).
 

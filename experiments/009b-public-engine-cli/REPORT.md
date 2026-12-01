@@ -37,7 +37,8 @@ Implemented commands: `/help`, `/load`, `/unload`, `/info`, `/new`, `/system`,
 `/portable`, `/native`, `/forth`, `/say`, `/quit`. `/say` is the documented escape
 for chat text beginning with `/`.
 
-The CLI starts without a model. `/load` defaults to
+`/load` and `/info` show a color-coded execution line on terminals (green
+native/NEON, yellow portable/CPU); piped output stays plain. The CLI starts without a model. `/load` defaults to
 `build/models/SmolLM2-135M-Instruct-Q4_0.gguf`. Unsupported/invalid models produce
 a load-failed diagnostic; a patched architecture (`qwen2`) copy was rejected with
 `BADARCH_REJECTED=1`, `LOADED_AFTER_BAD=0`.

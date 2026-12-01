@@ -12,6 +12,10 @@ The CLI starts without a Brain. `/load` loads the reference SmolLM2 GGUF. When
 `build/` native libraries are present they are selected automatically; otherwise
 the CLI falls back to portable execution and prints a slow-path warning.
 
+When stdout is a terminal, `/load` and `/info` color-code execution: green for
+native/NEON, yellow for portable/CPU, and red for a failed load. Piped output stays
+plain text so saved transcripts and tests remain stable.
+
 | Command | Behavior |
 |---|---|
 | `/help` | Show commands. |
