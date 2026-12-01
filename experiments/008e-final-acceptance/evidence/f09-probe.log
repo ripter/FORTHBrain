@@ -1,0 +1,45 @@
+=== sequence comparison metrics ===
+prefix (mismatch at idx 3)                           got=3                                        want=3 OK
+positionwise (7 of 8)                                got=7                                        want=7 OK
+post-divergence matches                              got=4                                        want=4 OK
+exact whole-sequence                                 got=False                                    want=False OK
+mismatch positions                                   got=[3]                                      want=[3] OK
+teacher forced marker                                got='not_evaluated'                          want='not_evaluated' OK
+identical exact                                      got=True                                     want=True OK
+identical prefix                                     got=8                                        want=8 OK
+identical positionwise                               got=8                                        want=8 OK
+identical post-divergence                            got=0                                        want=0 OK
+front mismatch prefix                                got=0                                        want=0 OK
+front mismatch positionwise                          got=7                                        want=7 OK
+front mismatch exact                                 got=False                                    want=False OK
+unequal length exact                                 got=False                                    want=False OK
+unequal length prefix                                got=2                                        want=2 OK
+unequal length mismatch list                         got=[2]                                      want=[2] OK
+
+=== 008C archived fresh replay arrays ===
+008C chat prefix                                     got=19                                       want=19 OK
+008C chat positionwise                               got=23                                       want=23 OK
+008C chat exact                                      got=False                                    want=False OK
+008C chat mismatch                                   got=[19]                                     want=[19] OK
+
+=== independent df=7 paired t-test + Holm recalculation ===
+raw p-values: {'H1_primary_b22_e75_add_2.5653_all': '1.8082201985e-08', 'H2_dev_top2_b22_e524_mul_3.0_exact': '3.7924625912e-07', 'H3_dev_top3_b22_e801_mul_3.0_exact': '5.7762930816e-05'}
+holm p-values: {'H1_primary_b22_e75_add_2.5653_all': '5.4246605954e-08', 'H2_dev_top2_b22_e524_mul_3.0_exact': '7.5849251825e-07', 'H3_dev_top3_b22_e801_mul_3.0_exact': '5.7762930816e-05'}
+H1_primary_b22_e75_add_2.5653_all: recalc=5.4246605954e-08 doc=5.424660e-08 rel_err=1.097e-07 OK
+H2_dev_top2_b22_e524_mul_3.0_exact: recalc=7.5849251825e-07 doc=7.584930e-07 rel_err=6.351e-07 OK
+H3_dev_top3_b22_e801_mul_3.0_exact: recalc=5.7762930816e-05 doc=5.776290e-05 rel_err=5.335e-07 OK
+008B JSON H1_primary_b22_e75_add_2.5653_all: 5.4246605874e-08 vs doc rel_err=1.083e-07 OK
+008B JSON H2_dev_top2_b22_e524_mul_3.0_exact: 7.5849251813e-07 vs doc rel_err=6.353e-07 OK
+008B JSON H3_dev_top3_b22_e801_mul_3.0_exact: 5.7762930816e-05 vs doc rel_err=5.335e-07 OK
+
+=== documentation provenance check ===
+erratum has historical column                        True
+erratum has fresh replay column                      True
+erratum says historical positionwise not archived    True
+erratum says teacher forced not evaluated            True
+erratum has 5.42466e-8                               True
+erratum has 7.58493e-7                               True
+erratum has 51/56                                    True
+erratum has 55/56                                    True
+README links 008D erratum                            True
+FAILURES: []

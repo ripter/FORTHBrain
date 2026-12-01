@@ -1,0 +1,64 @@
+{
+  "experiment": "008E — Targeted Independent Acceptance Verification",
+  "timestamp_utc": "2026-12-01T16:58:42Z",
+  "requested_starting_commit": "5b4ed389c5e27f8e46856346fe875206047b0bb0",
+  "actual_head_at_task_start": "3282759c42bfcb1fd8d789d01e7587878c34fdac",
+  "head_discrepancy_note": "HEAD was one commit ahead of the requested starting commit. Commit 3282759 only added the three previously untracked experiments/008a-independent-audit/*.py scripts. Those files were not modified during this verification; no history was rewritten.",
+  "experiment_008d_commit": "5b4ed389c5e27f8e46856346fe875206047b0bb0",
+  "experiment_008c_baseline_commit": "18467d114e69aa542a6b90c690cf829e74bc0cd7",
+  "branch": "main",
+  "working_tree_at_start": "clean",
+  "platform": "Darwin arm64 (macOS 27.2.1, build 26B131)",
+  "cpu": "Apple M3 Max",
+  "logical_cores": 16,
+  "memory_bytes": 137438953472,
+  "python": "3.14.8",
+  "numpy": "2.5.3",
+  "gforth": "gforth 1.0.2 arm64",
+  "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "model_file": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+  "model_sha256": "bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03",
+  "pinned_reference": {
+    "ggml_llama_revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "build_artifacts_rebuilt_from_source_during_verification": [
+      "build/libforth_quantize.dylib",
+      "build/libforth_q4_1.dylib",
+      "build/libggml_opt_driver.dylib"
+    ],
+    "rebuild_command": "sh bench/build-opt-007a.sh (also executed by acceptance test_01)"
+  },
+  "q8_1_threshold_facts": {
+    "0x02fe0003_as_float32": 3.7321952364840257e-37,
+    "0x02fe0003_d_amax_over_127": 2.938736e-39,
+    "0x02fe0003_reciprocal": "Inf",
+    "0x02fe0004_as_float32": 3.73219546069178e-37,
+    "0x02fe0004_d_amax_over_127": 2.938737e-39,
+    "0x02fe0004_reciprocal": 3.402822e38
+  },
+  "archive_verification": {
+    "baseline_commit": "18467d114e69aa542a6b90c690cf829e74bc0cd7",
+    "tracked_archive_files": 280,
+    "manifest_sha256": "e6ed8ae466c8a346c74e5d08f578e43ceb027ded618fbf15e741f2fcb4620b60",
+    "working_tree_files_byte_identical_to_commit_blobs": 280,
+    "mismatches": [],
+    "diff_baseline_to_head_experiments": "15 additions only (3 archived 008A audit scripts + 12 008D deliverables); no modification or deletion of any pre-existing archive file"
+  },
+  "preexisting_untracked_scripts": {
+    "paths": [
+      "experiments/008a-independent-audit/archive_checks.py",
+      "experiments/008a-independent-audit/audit_probes.py",
+      "experiments/008a-independent-audit/replay_008.py"
+    ],
+    "status_at_start": "tracked by commit 3282759 (the only delta from the requested starting commit)",
+    "content_modified_during_008e": false
+  },
+  "environment_variables": {
+    "FORTHBRAIN_UPDATE_ARCHIVES": "unset for every executed command; archive opt-in was imported for path introspection only and never used to run a writer"
+  },
+  "candidate_models": {
+    "primary_coding_model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+    "model_advisors_used": false,
+    "anthropic_models_used": false
+  },
+  "remote_push_performed": false
+}

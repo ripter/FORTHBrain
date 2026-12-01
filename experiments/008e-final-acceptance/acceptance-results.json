@@ -1,0 +1,86 @@
+{
+  "experiment": "008E — Targeted Independent Acceptance Verification",
+  "tolerances_relaxed": false,
+  "archive_update_enabled_for_any_writer": false,
+  "historical_benchmarks_rerun": "none; only the focused acceptance suite and its affected regressions plus representative safe reproduction commands were run",
+  "focused_acceptance_suite": {
+    "command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d",
+    "result": "PASS",
+    "tests_run": 4,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 5.986,
+    "log": "evidence/focused-acceptance-tests.log"
+  },
+  "combined_acceptance_and_regression_suite": {
+    "command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-008d\" OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_release_blockers_008d tests.test_remediation_008b tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation tests.test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match",
+    "result": "PASS",
+    "tests_run": 12,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 42.536,
+    "individual_results": [
+      {"finding": "F10", "test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_01_f10_comprehensive_archive_protection", "status": "ok"},
+      {"finding": "F02", "test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_02_f02_no_unsupported_scientific_claim_recurrence", "status": "ok"},
+      {"finding": "F03", "test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_03_f03_q8_1_contract_tiny_and_boundary_cases", "status": "ok"},
+      {"finding": "F09", "test": "tests.test_release_blockers_008d.TestReleaseBlockers008D.test_04_f09_reporting_and_statistical_consistency", "status": "ok"},
+      {"finding": "F03 boundary", "test": "tests.test_remediation_008b.TestRemediation008B.test_01_q8_1_boundary_contract_native_and_portable", "status": "ok"},
+      {"finding": "portable-cache", "test": "tests.test_remediation_008b.TestRemediation008B.test_02_fully_portable_selector_and_cache_validity", "status": "ok"},
+      {"finding": "portable-cache", "test": "tests.test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness", "status": "ok", "exact_portable_max_abs_vs_python": 0.0},
+      {"finding": "F09/cache", "test": "tests.test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation", "status": "ok"},
+      {"finding": "F03 regression", "test": "tests.test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive", "status": "ok"},
+      {"finding": "F03 regression", "test": "tests.test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases", "status": "ok"},
+      {"finding": "F03 regression", "test": "tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers", "status": "ok"},
+      {"finding": "activation restoration", "test": "tests.test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match", "status": "ok"}
+    ],
+    "log": "evidence/regression-tests.log"
+  },
+  "independent_probes": [
+    {
+      "finding": "F10",
+      "command": "env -u FORTHBRAIN_UPDATE_ARCHIVES python3 evidence/probe_f10.py",
+      "result": "PASS",
+      "checks": "280/280 baseline archive files byte-identical to Git blobs; 13/13 runners default under build/ and opt-in to experiments/; 48/48 actual active entry points inventoried; no uninventoried active file",
+      "log": "evidence/f10-probe.log"
+    },
+    {
+      "finding": "F02",
+      "command": "python3 evidence/probe_f02.py",
+      "result": "PASS",
+      "checks": "14-case truth table for evaluate_held_out_criteria(); missing/retrospective/failed multiplicity and every descriptive failure keep all_preregistered_criteria_met=False; only fully evaluated+passed+prospective case returns True; active runner supplies multiplicity_result=None and contains no all_5_criteria_met",
+      "log": "evidence/f02-probe.log"
+    },
+    {
+      "finding": "F03",
+      "command": "env -u FORTHBRAIN_UPDATE_ARCHIVES FORTHBRAIN_LIBDIR=\"$PWD/build\" python3 evidence/probe_f03.py",
+      "result": "PASS",
+      "checks": "17 representative cases; IEEE threshold 0x02fe0003 reciprocal=Inf and 0x02fe0004 finite; overflow/NaN/Inf/d-overflow rejected; zero blocks, +/-1e-37, mixed tiny and 0x02fe0003 canonical zero; 0x02fe0004 and ordinary inputs byte-identical to GGML; portable==native==ctypes native; downstream dots match",
+      "log": "evidence/f03-probe.log"
+    },
+    {
+      "finding": "F09",
+      "command": "python3 evidence/probe_f09.py",
+      "result": "PASS",
+      "checks": "prefix/positionwise/exact/teacher-forced metrics separated on synthetic mismatch-then-match and unequal-length cases; 008C arrays give 19/23; independent df=7 Holm p-values 5.42466e-8, 7.58493e-7, 5.77629e-5 agree with 008B JSON and erratum to <1e-6 relative error; provenance columns present",
+      "log": "evidence/f09-probe.log"
+    }
+  ],
+  "archive_state": {
+    "baseline_commit": "18467d114e69aa542a6b90c690cf829e74bc0cd7",
+    "tracked_archive_files": 280,
+    "manifest_sha256": "e6ed8ae466c8a346c74e5d08f578e43ceb027ded618fbf15e741f2fcb4620b60",
+    "manifest_matches_008d_recorded_value": true,
+    "archive_files_modified_or_deleted_by_verification": 0,
+    "log": "evidence/archive-manifest.txt"
+  },
+  "test_quality_assessment": {
+    "precomputed_success_flags_only": false,
+    "notes": [
+      "test_01 introspects each runner module under both environments rather than trusting a stored flag; it also executes representative commands and re-hashes the archive tree before/after.",
+      "test_02 calls evaluate_held_out_criteria() with multiple synthetic input combinations and checks the derived booleans and reported missing criteria.",
+      "test_03 loads real native/GGML shared libraries, runs both Forth implementations in Gforth, compares raw bytes, and evaluates downstream Q4_1 x Q8_1 dots.",
+      "test_04 builds a synthetic mismatch-then-match case, reads archived 008C token arrays, and recomputes Student-t/Holm p-values from the 008A CSV.",
+      "The tests do not merely assert constants; they recompute the quantities they check. The independent probes additionally re-derive thresholds, truth tables, metrics, and p-values without using the acceptance test assertions."
+    ]
+  }
+}

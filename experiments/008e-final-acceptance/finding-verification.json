@@ -1,0 +1,107 @@
+{
+  "experiment": "008E — Targeted Independent Acceptance Verification",
+  "requested_starting_commit": "5b4ed389c5e27f8e46856346fe875206047b0bb0",
+  "actual_head_at_task_start": "3282759c42bfcb1fd8d789d01e7587878c34fdac",
+  "baseline_compared": "18467d114e69aa542a6b90c690cf829e74bc0cd7",
+  "findings": [
+    {
+      "id": "F10",
+      "title": "Archive protection for active runners and entry points",
+      "status": "Verified closed",
+      "release_blocking_status": "Resolved",
+      "verification": [
+        "All 13 active bench/run*.py runners resolve their default OUT under build/ and resolve to experiments/<slug> only when FORTHBRAIN_UPDATE_ARCHIVES=1 (independent subprocess introspection of every module).",
+        "All 15 active tests/test_*.py suites are inventoried; every suite that declares OUT_DIR defaults outside experiments/ and opts into experiments/ only under the update flag. test_dot.py uses the same guarded policy.",
+        "All 8 bench/build*.sh scripts write disassembly under build/ by default; every experiments/ write path is inside an explicit FORTHBRAIN_UPDATE_ARCHIVES guard.",
+        "The inventory enumerates 48 actual active entry points (13 runners + 8 build scripts + 15 test suites + 11 examples + 1 probe). All 48 exist and all are inventoried; no active file was omitted.",
+        "Every one of the 280 tracked archive files present at 18467d1 is byte-identical to its Git blob in the current working tree. The sorted manifest SHA-256 is e6ed8ae466c8a346c74e5d08f578e43ceb027ded618fbf15e741f2fcb4620b60.",
+        "Representative normal commands (bench/build-opt-007a.sh; bench/run.py --native --samples 2 --min-ms 1 --sizes 32; python3 -m unittest tests.test_dot) wrote only under build/ and left the 280-file archive manifest unchanged.",
+        "Archive-update selection was never enabled for a writer; no historical evidence was regenerated or modified."
+      ],
+      "caveats": [
+        "Documentation-only count mismatch: the 008D REPORT and release-readiness prose say '49 active entry points', but the inventory and filesystem contain 48. This is an off-by-one count, not a protection gap.",
+        "Documentation-only count mismatch: the 008D REPORT/release-readiness prose say '279' archive files, while the baseline commit contains 280 tracked files under experiments/ (the 008D environment.json and archive-protection-results.json correctly say 280). Excluding the 008C .gitattributes gives 279, which likely explains the discrepancy.",
+        "Historical scripts stored inside immutable experiments/ directories remain verbatim and can write into their own archive directories; this is explicitly documented and is an ordinary limitation of preserving historical evidence, not a defect in the active entry points."
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Unsupported aggregate scientific success claim in the active research runner",
+      "status": "Verified closed",
+      "release_blocking_status": "Resolved",
+      "verification": [
+        "bench/run-activation-research.py contains no 'all_5_criteria_met' key, and main() passes multiplicity_result=None, so the historical five-criterion claim cannot be regenerated.",
+        "evaluate_held_out_criteria() was independently exercised over 14 synthetic cases: missing, empty, not-executed, passed=None, retrospective-pass, failed-multiplicity, all-valid, and seven descriptive failures.",
+        "Missing/not-executed multiplicity returns all_preregistered_criteria_met=False, all_required_criteria_evaluated=False, 3b='not_evaluated', and lists 3b_holm_bonferroni_multiplicity_and_control_superiority in unevaluated_required_criteria.",
+        "Retrospective-pass multiplicity (prospectively_preregistered=False) returns all_preregistered_criteria_met=False even though the descriptive checks pass.",
+        "A failed multiplicity check or any failed descriptive criterion (direction, magnitude, opposite reversal, CI/control superiority, label order, valid probability mass) returns all_preregistered_criteria_met=False.",
+        "Only the fully evaluated, passed, prospectively preregistered case returns True, which is the intended logical condition and cannot be reached from the active runner because it supplies no multiplicity result.",
+        "The emitted intervention-config status is conditional: validated_preregistered_causal_effect_on_held_out only on full prospective success, otherwise unverified_pending_prospective_multiplicity_correction or demonstrative_numerical_intervention_only."
+      ],
+      "caveats": [
+        "The Experiment 008 statistics remain retrospective; this finding only verifies that the active runner no longer claims otherwise.",
+        "The historical archived experiments/008-activation-research/intervention-config.json still contains the old 'validated_causal_effect_on_held_out' status. It is immutable historical evidence; current README and the 008B/008D errata withdraw that claim. The 008D phrase 'updated intervention-config.json status' refers to the active runner's emitted output, not an edit of the archived file.",
+        "No prospective preregistered multiplicity study was performed or claimed."
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Q8_1 tiny-input canonical-zero correction and narrowed GGML byte-equivalence contract",
+      "status": "Verified closed",
+      "release_blocking_status": "Resolved",
+      "verification": [
+        "Independent IEEE-754 check confirmed the documented threshold: amax=float32(0x02fe0003) gives d=2^-128 and 1.0f/d=+Inf; amax=float32(0x02fe0004) gives the next subnormal and a finite reciprocal 3.402822e38.",
+        "Original finite overflow reproduction: blocks of +2048.0 and -2048.0 are rejected with status 3 (s-overflow) by portable and native paths and by the C entry point.",
+        "NaN, +Inf, and -Inf blocks are rejected with status 1; the d-overflow case (8.4e6/-8.4e6) is rejected with status 2.",
+        "Zero blocks (+0.0 and -0.0) emit canonical all-zero 36-byte blocks, match GGML bytes exactly, and produce 0.0 downstream Q4_1 x Q8_1 dots in both implementations.",
+        "+1e-37, -1e-37, a mixed +1e-37/-1e-37/0.0 block, and amax=0x02fe0003 all emit canonical zero (d=0x0000, s=0x0000, qs=0) with portable == native == 0.0 dots. GGML emits different raw bytes for positive tiny inputs (s=0x8000, qs=0xff) but also yields 0.0 decoded values and 0.0 dot products.",
+        "amax=0x02fe0004 is byte-identical to GGML (d=0x0000, s=0x0000, qs=0x7f) and yields the same 0.0 dot.",
+        "Ordinary representable inputs (all +1.0, all -1.0, a random mixed block, and a K=1536 normal(0,1.5) activation vector) are byte-identical to GGML, and single-block dots match exactly.",
+        "The portable Forth and native Forth paths agreed byte-for-byte on every accepted case, and the ctypes native entry point agreed with both.",
+        "q8_1-contract-addendum.md, README.md, and finding-disposition.json explicitly document the three-region contract and the intentional canonical-zero byte difference from GGML ARM64 in the 0 < amax <= 3.732195236e-37 regime."
+      ],
+      "caveats": [
+        "In the ultra-tiny regime the raw bytes intentionally differ from pinned GGML for positive inputs; the documented justification is identical 0.0 decoded values and 0.0 downstream dot products. This is an explicitly narrowed contract, not universal byte identity.",
+        "No model-level behavior change was observed, but no new model campaign was run; the existing 007C logits/KV-cache regressions passed at max_abs 0.0."
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Reporting accuracy for cached-generation agreement and paired t-test values",
+      "status": "Verified closed",
+      "release_blocking_status": "Resolved",
+      "verification": [
+        "compare_token_sequences() was independently exercised on a sequence with a mismatch at index 3 followed by four matching positions: matching_prefix_length=3, positionwise_matching_tokens=7, post_divergence_positionwise_matches=4, exact_sequence_match=False, mismatch_positions=[3].",
+        "Identical sequences give prefix=8, positionwise=8, exact=True; a first-token mismatch gives prefix=0, positionwise=7, exact=False; unequal lengths are handled with the extra index reported as a mismatch.",
+        "The Experiment 008C fresh replay arrays for chat_france_capital give prefix=19 and positionwise=23 with mismatch [19], matching the 008C evidence.",
+        "Teacher-forced next-token agreement is represented by an explicit 'not_evaluated' key and is not conflated with free-running positionwise agreement.",
+        "Independent df=7 paired t-test and Holm recalculation from the Experiment 008A replay CSV gives adjusted p=5.4246605954e-8 (H1), 7.5849251825e-7 (H2), and 5.7762930816e-5 (H3). These agree with the 008B JSON and the 008D reporting erratum to better than 1e-6 relative error.",
+        "reporting-erratum.md separates the historical 007C archive column from the fresh 008C/008D replay column, states that historical positionwise counts were not archived, and labels teacher-forced agreement as not evaluated. README links this erratum."
+      ],
+      "caveats": [
+        "compare_token_sequences() does not compute teacher-forced agreement; it explicitly marks it 'not_evaluated'. This is the correct/explicit treatment of an unmeasured quantity, not a claim of measurement.",
+        "The historical 007C token-ID arrays were not archived, so the historical positionwise count cannot be recovered; 55/56 is correctly labeled fresh-replay-only evidence.",
+        "The corrected t-test values are a retrospective sensitivity analysis and do not establish prospective preregistration or five-criterion compliance."
+      ]
+    }
+  ],
+  "overall": {
+    "all_four_findings_satisfactorily_resolved": true,
+    "release_blocking_defects_remaining_in_scope": 0,
+    "ordinary_experimental_limitations_remaining": [
+      "Historical 007C positionwise token agreement is unrecoverable from the archive.",
+      "Teacher-forced agreement was not evaluated.",
+      "Experiment 008 statistics remain retrospective and not prospectively preregistered.",
+      "Historical scripts inside experiments/ must be run only in a disposable export.",
+      "008D prose has minor off-by-one inventory/archive counts (48 vs 49; 279 vs 280) that do not affect protection."
+    ],
+    "not_claimed": [
+      "security review",
+      "production readiness",
+      "legal or licensing clearance",
+      "validated semantic control or a dedicated sentiment neuron",
+      "prospective preregistered five-criterion compliance",
+      "general llama.cpp performance parity"
+    ]
+  }
+}

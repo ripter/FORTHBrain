@@ -1,0 +1,47 @@
+=== baseline archive integrity (working tree vs commit blobs) ===
+checked 280 files tracked under experiments/ at 18467d114e69aa542a6b90c690cf829e74bc0cd7: all byte-identical to commit: True
+
+=== all active bench/run*.py default and opt-in destinations ===
+count: 13
+run-activation-research.py       default=build/bench-runs/008-activation-research  optin=experiments/008-activation-research  OK
+run-attn-007d-bench.py           default=build/bench-runs/007d-native-attention  optin=experiments/007d-native-attention  OK
+run-block-bench.py               default=build/bench-runs/006-transformer-block  optin=experiments/006-transformer-block  OK
+run-gemv-q4_0-q8_0.py            default=build/bench-runs/003-matrix-vector  optin=experiments/003-matrix-vector  OK
+run-gen-bench.py                 default=build/bench-runs/007b-text-generation  optin=experiments/007b-text-generation  OK
+run-gguf-bench.py                default=build/bench-runs/005-gguf-loading  optin=experiments/005-gguf-loading  OK
+run-interactive-gemv.py          default=build/bench-runs/004-interactive-programmability  optin=experiments/004-interactive-programmability  OK
+run-kv-bench.py                  default=build/bench-runs/007c-kv-cache  optin=experiments/007c-kv-cache  OK
+run-model-bench.py               default=build/bench-runs/007-model-forward  optin=experiments/007-model-forward  OK
+run-opt-007a-bench.py            default=build/bench-runs/007a-model-optimization  optin=experiments/007a-model-optimization  OK
+run-parallel-gemv.py             default=build/bench-runs/003a-parallel-gemv  optin=experiments/003a-parallel-gemv  OK
+run-q4_0-q8_0.py                 default=build/bench-runs/002-quantized-dot-product  optin=experiments/002-quantized-dot-product  OK
+run.py                           default=build/bench-runs/001-dot-product  optin=experiments/001-dot-product  OK
+
+=== inventory consistency ===
+inventory entries: 48 | summary: 48
+inventoried paths missing on disk: []
+actual active files: 48 | inventoried: 48
+actual not inventoried: []
+inventoried but not actual: []
+
+=== tests that write outputs: declarations ===
+test_act_probe.py                  OUT_DIR
+test_attn_007d.py                  OUT_DIR
+test_dot.py                        no persistent output
+test_gemv_q4_0_q8_0.py             OUT_DIR
+test_gguf_loader.py                OUT_DIR
+test_interactive_gemv.py           OUT_DIR
+test_kv_cache.py                   OUT_DIR
+test_model_forward.py              OUT_DIR
+test_opt_007a.py                   OUT_DIR
+test_parallel_gemv.py              OUT_DIR
+test_q4_0_q8_0.py                  OUT_DIR
+test_release_blockers_008d.py      OUT_DIR, resolve_output_dir
+test_remediation_008b.py           no persistent output
+test_text_generation.py            OUT_DIR
+test_transformer_block.py          OUT_DIR
+
+=== report count discrepancy note ===
+008D REPORT/release-readiness say 49 entry points; inventory and filesystem enumerate 48.
+008D REPORT says 279 archive files; baseline commit actually has 280 tracked files under experiments/.
+FAILURES: []
