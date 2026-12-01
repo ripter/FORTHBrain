@@ -121,3 +121,37 @@ native backend is selected by the default-backend policy when
 `FORTHBRAIN_LIBDIR` is set; `FORTHBRAIN_PORTABLE_CORE=1` forces the portable core.
 A backend package must not make native code mandatory for the core or for other
 backends. See `experiments/009a1-backend-independent-core/REPORT.md`.
+
+## Architectural boundaries for contributors (requirements)
+
+These are future-development requirements, not authorization to refactor the
+current experiment.
+
+- FORTHBrain is an **embeddable, programmable neural computing engine**, not
+  fundamentally a CLI, HTTP server, chatbot, or language-model-specific engine.
+- Applications consume a documented **public engine interface**. The core must not
+  depend on application code, and application code must not be required to use the
+  core.
+- CLI, API server, GUI, robotics, and other application integrations must be
+  **independently loadable**. Loading one application must not require loading
+  another.
+- Model architectures must be **independently maintainable and selectively
+  loadable**, using the same separation principle as numerical hardware backends.
+- A target should load only the runtime facilities, numerical implementations,
+  model architectures, and application components it needs.
+- Text generation, tokenization, chat formatting, autotuning, intervention
+  instrumentation, and persistence should be **separable capabilities** wherever
+  practical. Small embedded neural networks should not require desktop
+  language-model infrastructure.
+- Keep interfaces small and consistent with Forth's interactive programming model.
+  Avoid speculative abstraction frameworks.
+
+### Near-term milestones
+
+1. A standalone interactive CLI application consuming a documented public engine
+   interface, initially using the existing SmolLM2 reference Brain.
+2. Modular model architecture support and expanded compatibility toward
+   Qwen3.8-27B text generation.
+
+Neither milestone is implemented by this documentation change. No Qwen3.8-27B
+compatibility is claimed until independently demonstrated.

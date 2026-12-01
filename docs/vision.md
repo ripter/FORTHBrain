@@ -22,3 +22,36 @@ The programmable neural computer is a research direction: a Forth-centered neura
 - **Portability is demonstrated, not assumed.** Forth code is not automatically
   portable across Gforth, POSIX, Apple ARM64, Raspberry Pi Linux, or zeptoforth.
   Each dependency and target claim must be measured and documented.
+
+## Architectural requirements (post-Experiment 009A.1)
+
+These are requirements for future development, not authorization to undertake
+additional refactoring in the current experiment.
+
+- **An embeddable engine, not an application.** FORTHBrain is an embeddable,
+  programmable neural computing engine. It is not fundamentally a CLI
+  application, HTTP server, chatbot, or language-model-specific inference engine.
+- **Applications consume the public engine interface.** Application code must not
+  be a dependency of the core; the core must not depend on application code.
+- **Applications are independently loadable.** CLI, API server, GUI, robotics, and
+  other application integrations must be independently loadable. Loading one
+  application must not require loading another.
+- **Model architectures are independently loadable.** Model architectures must be
+  independently maintainable and selectively loadable, just like numerical
+  hardware backends.
+- **Load only what is needed.** A target should load only the runtime facilities,
+  numerical implementations, model architectures, and application components it
+  actually needs.
+- **Separable capabilities.** Text generation, tokenization, chat formatting,
+  autotuning, intervention instrumentation, and persistence should be separable
+  capabilities wherever practical. Small embedded neural networks should not
+  require desktop language-model infrastructure.
+- **Small, consistent, interactive interfaces.** Keep interfaces small and
+  consistent with Forth's interactive programming model. Avoid speculative
+  abstraction frameworks.
+- **Near-term milestone.** The immediate usability milestone following Experiment
+  009A.1 is a standalone interactive CLI application consuming a documented public
+  engine interface, initially using the existing SmolLM2 reference Brain.
+- **Following milestone.** Subsequent assignments will establish modular model
+  architecture support and expand compatibility toward Qwen3.8-27B text
+  generation. No support for that model is claimed until demonstrated.
