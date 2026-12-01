@@ -1,10 +1,23 @@
 # FORTHBrain — the programmable neural computer
 
-An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), and 006 (complete real transformer block execution on `SmolLM2-135M-Instruct-Q4_0.gguf`) are archived. This is not a complete inference engine.
+An experimental, Forth-centered research project. Experiments 001/001A (FP32 dot product), 002 (Q4_0 × Q8_0 quantized dot product), 003 (single-threaded Q4_0 × Q8_0 GEMV), 003A (parallel CPU Q4_0 × Q8_0 GEMV), 004 (interactive numerical programmability), 005 (pure-Forth GGUF loading and real tensor execution), 006 (complete real transformer block execution), and 007 (complete 30-layer `SmolLM2-135M-Instruct-Q4_0.gguf` model forward pass from token IDs to validated vocabulary logits) are archived. This is not a complete inference engine.
 
 ## Reproduce on ARM64 macOS
 
 Requires Gforth 1.0.2 (`gforth`, `gforth-fast`, `gforth-itc`), Apple Clang/objdump, Python 3 and NumPy (observed 2.5.3). No packages were installed. The locally built pinned GGML CPU library (`build/pinned-llama-build/bin/libggml-cpu.dylib`, commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) is reproducible via `sh experiments/001a-validation/build-ggml.sh`.
+
+### Experiment 007 — First Complete Model Forward Pass (`SmolLM2-135M`)
+
+Ensure `build/models/SmolLM2-135M-Instruct-Q4_0.gguf`, native Forth GEMV libraries, and the independent pinned `llama.cpp` model capture binary (`build/llama-capture-model`, compiled from `reference/llama-capture-model.c` against `build/pinned-llama-build/bin/libllama.dylib`) are built, then run from the repository root:
+
+```sh
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/next-token-demo.fs
+FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/model-repl-demo.fs
+python3 -m unittest tests/test_model_forward.py -v
+python3 bench/run-model-bench.py --samples 15
+```
+
+See [model architecture](experiments/007-model-forward/model-architecture.md), [model operation contract](experiments/007-model-forward/model-operation-contract.md), [reference methodology](experiments/007-model-forward/reference-methodology.md), [REPL transcript](experiments/007-model-forward/repl-transcript.txt), and [report](experiments/007-model-forward/REPORT.md).
 
 ### Experiment 006 — Real Transformer Block Execution
 

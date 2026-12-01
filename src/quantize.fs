@@ -173,11 +173,71 @@ Variable f32-round-tmp
     y 4 + to y
   loop ;
 
+\ --- Q8_0 x Q8_0 exact portable dot product and GEMV (for tied Q8_0 LM head) ---
+\ block_q8_0 (34 bytes): fp16 d (off 0), int8 qs[32] (off 2)
+\ Per-block contribution: (d_w * d_x) * sum_{j=0..31}(qs_w[j] * qs_x[j])
+: q8_0-q8_0-block-idot ( w-blk x-blk -- sumi )
+  2 + swap 2 + { xq wq }
+  0
+  wq      c@ 128 xor 128 - xq      c@ 128 xor 128 - * +
+  wq  1 + c@ 128 xor 128 - xq  1 + c@ 128 xor 128 - * +
+  wq  2 + c@ 128 xor 128 - xq  2 + c@ 128 xor 128 - * +
+  wq  3 + c@ 128 xor 128 - xq  3 + c@ 128 xor 128 - * +
+  wq  4 + c@ 128 xor 128 - xq  4 + c@ 128 xor 128 - * +
+  wq  5 + c@ 128 xor 128 - xq  5 + c@ 128 xor 128 - * +
+  wq  6 + c@ 128 xor 128 - xq  6 + c@ 128 xor 128 - * +
+  wq  7 + c@ 128 xor 128 - xq  7 + c@ 128 xor 128 - * +
+  wq  8 + c@ 128 xor 128 - xq  8 + c@ 128 xor 128 - * +
+  wq  9 + c@ 128 xor 128 - xq  9 + c@ 128 xor 128 - * +
+  wq 10 + c@ 128 xor 128 - xq 10 + c@ 128 xor 128 - * +
+  wq 11 + c@ 128 xor 128 - xq 11 + c@ 128 xor 128 - * +
+  wq 12 + c@ 128 xor 128 - xq 12 + c@ 128 xor 128 - * +
+  wq 13 + c@ 128 xor 128 - xq 13 + c@ 128 xor 128 - * +
+  wq 14 + c@ 128 xor 128 - xq 14 + c@ 128 xor 128 - * +
+  wq 15 + c@ 128 xor 128 - xq 15 + c@ 128 xor 128 - * +
+  wq 16 + c@ 128 xor 128 - xq 16 + c@ 128 xor 128 - * +
+  wq 17 + c@ 128 xor 128 - xq 17 + c@ 128 xor 128 - * +
+  wq 18 + c@ 128 xor 128 - xq 18 + c@ 128 xor 128 - * +
+  wq 19 + c@ 128 xor 128 - xq 19 + c@ 128 xor 128 - * +
+  wq 20 + c@ 128 xor 128 - xq 20 + c@ 128 xor 128 - * +
+  wq 21 + c@ 128 xor 128 - xq 21 + c@ 128 xor 128 - * +
+  wq 22 + c@ 128 xor 128 - xq 22 + c@ 128 xor 128 - * +
+  wq 23 + c@ 128 xor 128 - xq 23 + c@ 128 xor 128 - * +
+  wq 24 + c@ 128 xor 128 - xq 24 + c@ 128 xor 128 - * +
+  wq 25 + c@ 128 xor 128 - xq 25 + c@ 128 xor 128 - * +
+  wq 26 + c@ 128 xor 128 - xq 26 + c@ 128 xor 128 - * +
+  wq 27 + c@ 128 xor 128 - xq 27 + c@ 128 xor 128 - * +
+  wq 28 + c@ 128 xor 128 - xq 28 + c@ 128 xor 128 - * +
+  wq 29 + c@ 128 xor 128 - xq 29 + c@ 128 xor 128 - * +
+  wq 30 + c@ 128 xor 128 - xq 30 + c@ 128 xor 128 - * +
+  wq 31 + c@ 128 xor 128 - xq 31 + c@ 128 xor 128 - * + ;
+
+: dot-q8_0-q8_0 ( w x n -- ) ( F: -- result )
+  5 rshift { w x nb }
+  0e
+  nb 0 ?do
+    w x q8_0-q8_0-block-idot s>f
+    w u16@ f16-fast  x u16@ f16-fast  f*  f*  f+
+    w 34 + to w
+    x 34 + to x
+  loop ;
+
+: gemv-q8_0-q8_0-scalar ( W x-q8 y-f32 M K -- )
+  dup 5 rshift 34 * { W x y M K row-bytes }
+  M 0 ?do
+    W x K dot-q8_0-q8_0
+    y sf!
+    W row-bytes + to W
+    y 4 + to y
+  loop ;
+
 \ --- Replaceable deferred operation boundaries ---
 Defer op-quant-q8_0   ( src-f32 dst-q8_0 n -- )
 Defer op-quant-q8_1   ( src-f32 dst-q8_1 n -- )
 Defer op-matvec-q4_1  ( W-q4_1 x-q8_1 y-f32 M K -- )
+Defer op-matvec-q8_0  ( W-q8_0 x-q8_0 y-f32 M K -- )
 
 ' quantize-f32>q8_0-scalar is op-quant-q8_0
 ' quantize-f32>q8_1-scalar is op-quant-q8_1
 ' gemv-q4_1-q8_1-scalar    is op-matvec-q4_1
+' gemv-q8_0-q8_0-scalar    is op-matvec-q8_0

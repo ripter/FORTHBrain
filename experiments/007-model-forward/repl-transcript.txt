@@ -1,0 +1,36 @@
+=== 1. Open SmolLM2-135M & allocate reusable full-model scratch (max_seq=8) ===
+Brain: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+  file_size=91893088 B  version=3 align=32 data_off=1785952
+  n_kv=37 n_tensors=272 (open_us=210 meta_us=918 tdir_us=244)
+  architecture=llama
+  name=Smollm2 135M 8k Lc100K Mix1 Ep2
+  n_layer=30 vocab=49152 tied_output=yes scratch_bytes=371012
+=== 2. Baseline complete 30-layer forward pass (default operations) ===
+  op-transformer-block -> transformer-block-forward
+  op-lm-head           -> model-lm-head-one
+  Baseline top-5 candidates (raw GGUF pieces):
+  rank  1: id=  260 logit=18.0606994628906  raw_piece=[Ġthe]
+  rank  2: id= 7042 logit=17.4277973175049  raw_piece=[ĠParis]
+  rank  3: id= 3807 logit=14.7227439880371  raw_piece=[Ġlocated]
+  rank  4: id= 2250 logit=14.3280467987061  raw_piece=[ĠLe]
+  rank  5: id=  253 logit=14.1863822937012  raw_piece=[Ġa]
+=== 3. Install localized single-block intervention on blk.15 (0.5x blk.15 output) ===
+  op-transformer-block -> damp-blk15-block
+  Intervened top-5 candidates (blk.15 output scaled by 0.5x):
+  rank  1: id=  260 logit=19.8308162689209  raw_piece=[Ġthe]
+  rank  2: id= 3807 logit=17.849437713623  raw_piece=[Ġlocated]
+  rank  3: id= 7042 logit=17.6863765716553  raw_piece=[ĠParis]
+  rank  4: id= 1343 logit=17.3754196166992  raw_piece=[Ġknown]
+  rank  5: id=  418 logit=17.3247566223145  raw_piece=[Ġat]
+  Logit delta vs baseline: max_abs=10.8999700546265  rms=3.25752713539584 
+=== 4. Restore original op-transformer-block & verify exact reproduction ===
+  op-transformer-block -> transformer-block-forward
+  Restored top-5 candidates:
+  rank  1: id=  260 logit=18.0606994628906  raw_piece=[Ġthe]
+  rank  2: id= 7042 logit=17.4277973175049  raw_piece=[ĠParis]
+  rank  3: id= 3807 logit=14.7227439880371  raw_piece=[Ġlocated]
+  rank  4: id= 2250 logit=14.3280467987061  raw_piece=[ĠLe]
+  rank  5: id=  253 logit=14.1863822937012  raw_piece=[Ġa]
+  Restored vs baseline: max_abs=0.  rms=0. 
+=== 5. Clean shutdown ===
+  brain-open?=0 m-ready=0 
