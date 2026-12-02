@@ -62,8 +62,14 @@ require ../../src/qwen35-model.fs
   ."  f16=" action-of op-matvec-f16 .xt-name
   ."  bf16=" action-of op-matvec-bf16 .xt-name
   ."  attn=" action-of op-attn-cached .xt-name ;
-: qwen35-arch-ops ( -- ) qwen35-arch-ops-summary ;
-: qwen35-arch-execution-kind ( -- n ) 0 ;
+: qwen35-arch-ops ( -- ) q35m-ops-info ;
+: qwen35-arch-execution-kind ( -- n )
+  native-backend-active @ 0= if 0 exit then
+  action-of op-matvec-q8_0 ['] gemv-q8_0-q8_0-scalar <> { q8n }
+  action-of op-matvec-f16  ['] gemv-f16-f32          <> { f16n }
+  q8n f16n and if 2 exit then
+  q8n f16n or  if 1 exit then
+  0 ;
 
 ' qwen35-arch-validate        is arch-validate
 ' qwen35-arch-alloc           is arch-alloc

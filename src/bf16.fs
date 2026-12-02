@@ -49,3 +49,12 @@ Create bf16-tmp 4 allot
   loop ;
 
 : bf16-embed-row ( src dst n -- ) bf16-row>f32 ;
+
+[defined] op-matvec-bf16 [IF] [ELSE]
+Defer op-bf16-row>f32 ( src-u16 dst-f32 n -- )
+Defer op-dot-bf16     ( x-u16 y-f32 n -- ) ( F: -- r )
+Defer op-matvec-bf16  ( W-u16 x-f32 y-f32 M K -- )
+' bf16-row>f32  is op-bf16-row>f32
+' dot-bf16-f32  is op-dot-bf16
+' gemv-bf16-f32 is op-matvec-bf16
+[THEN]

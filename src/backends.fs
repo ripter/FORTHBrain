@@ -354,7 +354,7 @@ Variable bk-req-start
   bk-catalog-load
   -1 bk-load-idx !
   bk-catalog-count 0 do
-    i bk-package-compatible? if i bk-load-idx ! unloop then
+    i bk-package-compatible? if i bk-load-idx ! leave then
   loop
   bk-load-idx @ dup 0< if drop false exit then
   bk-catalog-dir bk-load-dir ;
@@ -380,6 +380,38 @@ Variable bk-ho-i
   s" gemv.q4_0.q8_0" backend-has-op? 0= if
     s" apple-arm64" backend-load 0= if s" portable" backend-load drop then
   then ;
+Variable bk-best-xt
+Variable bk-best-rank
+Variable bk-bo-opa
+Variable bk-bo-opn
+Variable bk-bo-i
+: backend-best-xt ( op-a op-u -- xt | 0 )
+  bk-bo-opn ! bk-bo-opa !
+  0 bk-best-xt !
+  999999 bk-best-rank !
+  0 bk-bo-i !
+  begin bk-bo-i @ bk-count @ < while
+    bk-bo-i @ backend-candidate-compatible? if
+      bk-bo-i @ bk-cand-op$ bk-bo-opn @ = if
+        bk-bo-opa @ bk-bo-opn @ bk-bo-i @ bk-cand-op$ compare 0= if
+          bk-bo-i @ backend-candidate-rank bk-best-rank @ < if
+            bk-bo-i @ backend-candidate-rank bk-best-rank !
+            bk-bo-i @ backend-candidate-xt bk-best-xt !
+          then
+        then
+      then
+    then
+    bk-bo-i @ 1+ bk-bo-i !
+  repeat
+  bk-best-xt @ ;
+: backend-activate-op ( op-a op-u defer-a defer-u -- flag )
+  { opa opu da du }
+  opa opu backend-best-xt { xt }
+  xt 0= if false exit then
+  da du find-name { nt }
+  nt 0= if false exit then
+  xt nt name>interpret defer!
+  true ;
 
 \ Public aliases (stable names for contributors and tests)
 : backend-catalog-load ( -- ) bk-catalog-load ;

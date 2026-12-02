@@ -49,13 +49,6 @@ require bf16.fs
 require attn-cached.fs
 [defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 
-Defer op-matvec-f16  ( W x y M K -- )
-Defer op-matvec-bf16 ( W x y M K -- )
-Defer op-matvec-f32  ( W x y M K -- )
-' gemv-f16-f32  is op-matvec-f16
-' gemv-bf16-f32 is op-matvec-bf16
-' gemv-f32-f32  is op-matvec-f32
-
 \ --- Intervention / observation hooks (default: no-op) ---
 Defer q35-attn-gate-hook ( addr n -- )
 Defer q35-ffn-act-hook   ( addr n -- )

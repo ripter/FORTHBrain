@@ -32,6 +32,9 @@
 \ configuration guard rejects other qwen35 models before allocation.
 
 require qwen35-recurrent.fs
+require interactive-gemv.fs
+require backends.fs
+require pool-state.fs
 
 Variable q35m-inited      0 q35m-inited !
 Variable q35m-ready       0 q35m-ready !
@@ -60,7 +63,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 13 cells allot
+Create q35m-sig 15 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @            q35m-sig 0 cells + !
@@ -71,11 +74,13 @@ Create q35m-sig 13 cells allot
   action-of op-matvec-q8_0    q35m-sig 5 cells + !
   action-of op-matvec-f16     q35m-sig 6 cells + !
   action-of op-matvec-bf16    q35m-sig 7 cells + !
-  action-of op-matvec-f32      q35m-sig 8 cells + !
-  action-of op-quant-q8_0      q35m-sig 9 cells + !
+  action-of op-matvec-f32     q35m-sig 8 cells + !
+  action-of op-quant-q8_0     q35m-sig 9 cells + !
   action-of q35-attn-gate-hook q35m-sig 10 cells + !
-  action-of q35r-conv-hook     q35m-sig 11 cells + !
-  action-of q35m-layer-hook    q35m-sig 12 cells + ! ;
+  action-of q35r-conv-hook    q35m-sig 11 cells + !
+  action-of q35m-layer-hook   q35m-sig 12 cells + !
+  action-of op-f16-row>f32    q35m-sig 13 cells + !
+  action-of op-bf16-row>f32   q35m-sig 14 cells + ! ;
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
@@ -91,6 +96,8 @@ Create q35m-sig 13 cells allot
   action-of q35-attn-gate-hook q35m-sig 10 cells + @ <> if false exit then
   action-of q35r-conv-hook    q35m-sig 11 cells + @ <> if false exit then
   action-of q35m-layer-hook   q35m-sig 12 cells + @ <> if false exit then
+  action-of op-f16-row>f32    q35m-sig 13 cells + @ <> if false exit then
+  action-of op-bf16-row>f32   q35m-sig 14 cells + @ <> if false exit then
   true ;
 
 : q35m-ready? ( -- flag )
@@ -267,8 +274,8 @@ Create q35m-sig 13 cells allot
   q35m-tok-data tok q35m-row-bytes * + to src
   q35m-tok-type @ case
     0  of src dst q35-d-model @ 4 * move endof
-    1  of src dst q35-d-model @ f16-row>f32 endof
-    30 of src dst q35-d-model @ bf16-row>f32 endof
+    1  of src dst q35-d-model @ op-f16-row>f32 endof
+    30 of src dst q35-d-model @ op-bf16-row>f32 endof
     s" q35m: unsupported token_embd type" exception throw
   endcase ;
 
@@ -378,3 +385,65 @@ Create q35m-sig 13 cells allot
     throw
   then
   saved free throw ;
+
+\ ---- Generic portable / modular-backend execution selectors --------------
+\ Contains no hardware- or Apple-specific identifiers; dispatches strictly
+\ through the generic operation contracts and `src/backends.fs` registry.
+
+: q35m-use-portable ( -- )
+  ?matvec-quiescent
+  s" pool-destroy" find-name ?dup if name>interpret execute then
+  0 native-backend-active !
+  ['] quantize-f32>q8_0-scalar  is op-quant-q8_0
+  ['] quantize-f32>q8_1-scalar  is op-quant-q8_1
+  ['] gemv-q4-q8-scalar         is matvec-q4-q8
+  ['] gemv-q4_1-q8_1-scalar     is op-matvec-q4_1
+  ['] gemv-q8_0-q8_0-scalar     is op-matvec-q8_0
+  ['] f16-row>f32               is op-f16-row>f32
+  ['] dot-f16-f32               is op-dot-f16
+  ['] gemv-f16-f32              is op-matvec-f16
+  ['] bf16-row>f32              is op-bf16-row>f32
+  ['] dot-bf16-f32              is op-dot-bf16
+  ['] gemv-bf16-f32             is op-matvec-bf16
+  ['] gemv-f32-f32              is op-matvec-f32
+  ['] causal-gqa-attn-cached-f32 is op-attn-cached
+  ['] rms-norm-f32              is op-rmsnorm
+  ['] rope-norm-f32             is op-rope
+  ['] silu-mul-f32              is op-silu-mul ;
+
+: q35m-ops-info ( -- )
+  ."   op-quant-q8_0    -> " action-of op-quant-q8_0    .xt-name cr
+  ."   op-matvec-q8_0   -> " action-of op-matvec-q8_0   .xt-name cr
+  ."   op-f16-row>f32   -> " action-of op-f16-row>f32   .xt-name cr
+  ."   op-matvec-f16    -> " action-of op-matvec-f16    .xt-name cr
+  ."   op-bf16-row>f32  -> " action-of op-bf16-row>f32  .xt-name cr
+  ."   op-matvec-bf16   -> " action-of op-matvec-bf16   .xt-name cr
+  ."   op-matvec-f32    -> " action-of op-matvec-f32    .xt-name cr
+  ."   op-attn-cached   -> " action-of op-attn-cached   .xt-name cr
+  ."   op-rmsnorm       -> " action-of op-rmsnorm       .xt-name cr
+  ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr ;
+
+s" forthbrain-use-portable" find-name 0= [IF]
+: forthbrain-use-portable ( -- ) q35m-use-portable ;
+[THEN]
+
+s" forthbrain-ops-info" find-name 0= [IF]
+: forthbrain-ops-info ( -- ) q35m-ops-info ;
+[THEN]
+
+: q35m-portable-forced? ( -- flag )
+  s" FORTHBRAIN_PORTABLE_CORE" getenv dup 0= if 2drop false exit then
+  s" 1" str= ;
+
+: q35m-libdir-set? ( -- flag )
+  s" FORTHBRAIN_LIBDIR" getenv dup 0= if 2drop false exit then
+  2drop true ;
+
+: q35m-catalog-present? ( -- flag )
+  s" backends/catalog.txt" file-status nip 0= ;
+
+q35m-portable-forced? 0= q35m-libdir-set? and q35m-catalog-present? and [IF]
+backend-load-first-compatible [IF]
+  s" forthbrain-use-native" find-name ?dup [IF] name>interpret execute [THEN]
+[THEN]
+[THEN]

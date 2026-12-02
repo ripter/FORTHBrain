@@ -51,3 +51,14 @@ require q4_0-q8_0.fs
     W i rowbytes * + x K dot-f32
     y i 4 * + sf!
   loop ;
+
+[defined] op-matvec-f16 [IF] [ELSE]
+Defer op-f16-row>f32 ( src-u16 dst-f32 n -- )
+Defer op-dot-f16     ( x-u16 y-f32 n -- ) ( F: -- r )
+Defer op-matvec-f16  ( W-u16 x-f32 y-f32 M K -- )
+Defer op-matvec-f32  ( W-f32 x-f32 y-f32 M K -- )
+' f16-row>f32  is op-f16-row>f32
+' dot-f16-f32  is op-dot-f16
+' gemv-f16-f32 is op-matvec-f16
+' gemv-f32-f32 is op-matvec-f32
+[THEN]
