@@ -27,8 +27,7 @@ require ../../src/qwen35-model.fs
 : qwen35-arch-validate ( -- )
   ?brain-open
   qwen35-arch-supported? 0= if
-    s" qwen35: unsupported configuration; only the validated Qwen3.5-0.8B"
-    s" text trunk (24 layers, width 1024, vocab 248320) is registered"
+    s" qwen35: unsupported configuration; only the validated Qwen3.5-0.8B text trunk (24 layers, width 1024, vocab 248320) is registered"
     exception throw
   then
   q35m-init ;

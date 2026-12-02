@@ -95,9 +95,17 @@ s" qwen35-0.8b" chat-select-id drop chat-init
 0 s" Hi" chat-add
 cbuf 8192 chat-build cplen !
 ." CHAT_BYTES=" cplen @ . cr
+s" FB_PROMPT_OUT" getenv dup 0= if
+  2drop
+else
+  w/o create-file throw >r
+  cbuf cplen @ r@ write-file throw
+  r> close-file throw
+then
 cbuf cplen @ ids2 128 fb-tokenize cpn !
 ." CHAT_NP=" cpn @ . ." CHAT_FIRST=" ids2 @ .
 ." CHAT_LAST=" ids2 cpn @ 1- cells + @ . cr
+." CHAT_IDS=" ids2 cpn @ .ids cr
 
 \ ---- greedy generation, stream capture, pending accounting --------------
 fb-sampler-greedy
