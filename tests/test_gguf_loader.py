@@ -497,6 +497,7 @@ run-bad bye
 
             lines = [
                 f"include {ROOT / 'src/brain.fs'}",
+                f"include {ROOT / 'src/interactive-parallel.fs'}",
                 f's" {SMOL_MODEL}" brain-open',
                 # Verify double open rejected
                 f's" {SMOL_MODEL}" [\' ] brain-open catch 0<> drop',  # fixed below inside colon def
@@ -505,6 +506,7 @@ run-bad bye
             out_files = []
             sc_lines = [
                 f"include {ROOT / 'src/brain.fs'}",
+                f"include {ROOT / 'src/interactive-parallel.fs'}",
                 f"{len(x_q8_bytes) + 64} allocate throw dup 63 + 63 invert and constant act-x",
                 f's" {xp}" r/o open-file throw value fdx',
                 f"act-x {len(x_q8_bytes)} fdx read-file throw drop fdx close-file throw",
@@ -525,6 +527,7 @@ run-bad bye
             # Keep syntax spotless
             sc_lines = [
                 f"include {ROOT / 'src/brain.fs'}",
+                f"include {ROOT / 'src/interactive-parallel.fs'}",
                 f"{len(x_q8_bytes) + 64} allocate throw dup 63 + 63 invert and constant act-x",
                 f's" {xp}" r/o open-file throw value fdx',
                 f"act-x {len(x_q8_bytes)} fdx read-file throw drop fdx close-file throw",
@@ -545,6 +548,7 @@ run-bad bye
             sc_lines[-1] = f'  s" {SMOL_MODEL}" [\' ] brain-open'  # replace properly below
             body = [
                 f"include {ROOT / 'src/brain.fs'}",
+                f"include {ROOT / 'src/interactive-parallel.fs'}",
                 f"{len(x_q8_bytes) + 64} allocate throw dup 63 + 63 invert and constant act-x",
                 f's" {xp}" r/o open-file throw value fdx',
                 f"act-x {len(x_q8_bytes)} fdx read-file throw drop fdx close-file throw",

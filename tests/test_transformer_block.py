@@ -471,6 +471,7 @@ bye
                         par_setup = "" if nw == 1 else f"{nw} matvec-parallel-on ['] gemv-q4-q8-forth-fused4 matvec-parallel-kernel"
                         par_down = "" if nw == 1 else "matvec-parallel-off matvec-reset"
                         sc = f"""include {ROOT / 'src/transformer-block.fs'}
+include {ROOT / 'src/interactive-parallel.fs'}
 s" {SMOL_MODEL}" brain-open
 {seq} tb-alloc
 {ll_in.nbytes} allocate throw constant inp-buf

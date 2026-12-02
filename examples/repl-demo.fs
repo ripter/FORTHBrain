@@ -9,6 +9,7 @@
 \   FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/repl-demo.fs
 
 require ../src/interactive-gemv.fs
+require ../src/interactive-parallel.fs
 require ../src/interactive-wrappers.fs
 
 ." === 1. Define a caller compiled BEFORE any replacement or user op exists ===" cr

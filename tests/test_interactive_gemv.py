@@ -124,6 +124,7 @@ class TestInteractiveGemv(unittest.TestCase):
 
             lines = [
                 f"include {ROOT / 'src/interactive-gemv.fs'}",
+                f"include {ROOT / 'src/interactive-parallel.fs'}",
                 f"include {ROOT / 'src/interactive-wrappers.fs'}",
                 # Caller compiled BEFORE any rebinding or user-defined operation exists!
                 ": precompiled-caller ( W x y M K -- ) matvec-q4-q8 ;",
@@ -274,6 +275,7 @@ class TestInteractiveGemv(unittest.TestCase):
         """Verify replacement during active parallel execution and null XTs are rejected cleanly."""
         env = dict(os.environ, FORTHBRAIN_LIBDIR=str(BUILD))
         sc = r"""include src/interactive-gemv.fs
+include src/interactive-parallel.fs
 : test-guards ( -- )
   \ Null XT rejected
   0 ['] matvec-use catch 0<> if ." NULL_XT_OK" cr else 1 (bye) then
