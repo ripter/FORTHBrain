@@ -47,7 +47,7 @@ require quantize.fs
 require f16.fs
 require bf16.fs
 require attn-cached.fs
-require brain.fs
+[defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 
 Defer op-matvec-f16  ( W x y M K -- )
 Defer op-matvec-bf16 ( W x y M K -- )

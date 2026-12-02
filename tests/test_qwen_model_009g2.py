@@ -543,7 +543,9 @@ class TestQwenModel009G2(unittest.TestCase):
         self.assertTrue(f.get("ARCH_SELECT_REJECT"))
         self.assertEqual(f.get("DEPTH_ZERO"), 0)
         catalog = (ROOT / "architectures/catalog.txt").read_text()
-        self.assertNotIn("qwen35", catalog)
+        # 009G.3 registers the validated 0.8B package; the explicit-load script
+        # above still cannot re-select while model state is allocated.
+        self.assertIn("qwen35-0.8b", catalog)
 
     # ---- 11. explicit position base ------------------------------------
     def test_11_forward_last_position_base(self):

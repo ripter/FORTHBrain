@@ -63,6 +63,18 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-arg-f ( -- ) ( F: -- r )
   cli-arg$ >float 0= if s" invalid floating-point argument" exception throw then ;
 : cli-.path ( -- ) cli-path cli-path-len @ type ;
+\ Named reference Brains. The Qwen path may be overridden for a different host.
+: cli-qwen-path ( -- c-addr u )
+  s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
+    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+  then ;
+: cli-resolve-path ( a n -- a n )
+  { a n }
+  a n s" smollm2" str= if
+    s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" exit
+  then
+  a n s" qwen35-0.8b" str= if cli-qwen-path exit then
+  a n ;
 : cli-ansi ( -- ) stdout isatty 0= if 0 else 1 then ;
 : cli-color-on ( c-addr u -- )
   cli-ansi 0= if 2drop exit then
@@ -72,6 +84,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-yellow ( -- ) s" 1;33" cli-color-on ;
 : cli-red ( -- ) s" 1;31" cli-color-on ;
 : cli-xt-name$ ( xt -- c-addr u ) >name name>string ;
+: cli-error ( n -- ) error$ type ;
 : cli-execution ( -- )
   fb-execution-kind case
     0 of cli-yellow ." PORTABLE / CPU" cli-color-off endof
@@ -114,24 +127,26 @@ Variable cli-forth-exit 0 cli-forth-exit !
   if chat-init then ;
 : cli-load ( a n -- )
   { a n }
+  a n cli-resolve-path to n to a
   fb-loaded? if cli-unload then
-  a n 2048 ['] fb-open catch if
-    cli-red ." load failed" cli-color-off
-    ." : missing file, unsupported model, or unavailable backend" cr
+  a n 2048 ['] fb-open catch ?dup if
+    ." load failed: " cli-error cr
     exit
   then
   ['] cli-chat-select catch ?dup if
-    drop fb-close
-    cli-red ." load failed" cli-color-off
-    ." : unsupported or missing chat template" cr
+    fb-close
+    ." load failed: " cli-error cr
     exit
   then
   cli-apply-sampler
-  cli-green ." model loaded" cli-color-off ." : " a n type cr
+  a n dup 512 > if 2drop s" model path too long" exception throw then
+  dup cli-path-len ! cli-path swap move
+  cli-green ." model loaded" cli-color-off ." : " cli-path cli-path-len @ type cr
   fb-info
   ." execution: " cli-execution cr
   native-backend-active @ 0= if
     ." note: portable execution is active; generation is much slower." cr
+    ."      expect seconds per generated token; keep /max-tokens small." cr
     ."      use /native when compatible native libraries are available." cr
   then
   ." ready. type a message, or /help for commands" cr ;
@@ -153,8 +168,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ['] cli-emit fb-set-emit
   1 fb-set-stream
   cli-ids cli-np @ cli-max-tokens @ ['] fb-generate-tokens catch ?dup if
-    drop chat-pop
-    ." generation failed" cr
+    chat-pop
+    ." generation failed: " cli-error cr
     exit
   then
   drop
@@ -189,6 +204,33 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : top-k! ( n -- ) sampling-top-k! ;
 : top-p ( -- ) ( F: -- r ) sampling-top-p ;
 : top-p! ( -- ) ( F: r -- ) sampling-top-p! ;
+\ Generic capability-gated thinking mode (qwen35-0.8b). Serializers that do not
+\ advertise the capability are left untouched; unsupported settings are not
+\ exposed by this CLI (no reasoning_effort or preserve_thinking commands).
+: cli-thinking-on? ( -- flag )
+  CHAT-SET-THINKING chat-setting@ 0<> ;
+: cli-.thinking ( -- )
+  cli-thinking-on? if ." on" else ." off" then ;
+: cli-thinking ( -- )
+  CHAT-CAP-THINKING chat-capability? 0= if
+    ." thinking: unsupported by " chat-active-id type cr exit
+  then
+  ." thinking: " cli-.thinking ."  (serializer " chat-active-id type ." )" cr ;
+: cli-thinking! ( flag -- )
+  { flag }
+  CHAT-CAP-THINKING chat-capability? 0= if
+    ." thinking: unsupported by " chat-active-id type cr exit
+  then
+  flag CHAT-SET-THINKING chat-setting!
+  fb-loaded? if fb-reset then
+  ." thinking: " cli-.thinking cr ;
+: cli-thinking-arg ( -- flag )
+  cli-arg$ dup 0= if drop s" /thinking requires on or off" exception throw then
+  2dup s" on" str= if 2drop true exit then
+  2dup s" off" str= if 2drop false exit then
+  2dup s" 1" str= if 2drop true exit then
+  2dup s" 0" str= if 2drop false exit then
+  2drop s" /thinking requires on or off" exception throw ;
 : cli-info ( -- )
   fb-loaded? if
     ." status: " cli-green ." loaded" cli-color-off cr
@@ -198,6 +240,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
     ." status: " cli-yellow ." no Brain loaded" cli-color-off ."  (use /load)" cr
     ." model:  " cli-.path ."  (not loaded)" cr
   then
+  ." chat:   " chat-active-id type
+  CHAT-CAP-THINKING chat-capability? if ."   thinking=" cli-.thinking then cr
   fb-loaded? if fb-info then
   ." system: [" chat-system$ type ." ]" cr
   ." turns:  " chat-turns . cr
@@ -210,6 +254,14 @@ Variable cli-forth-exit 0 cli-forth-exit !
   else
     ." no Brain loaded" cr
   then ;
+: cli-.exists ( a n -- )
+  2dup file-status nip if ."   [missing]" else ."   [present]" then 2drop ;
+: cli-brains ( -- )
+  ." named reference Brains:" cr
+  ."   smollm2      " s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf"
+  2dup type cli-.exists cr
+  ."   qwen35-0.8b  " cli-qwen-path 2dup type cli-.exists cr
+  ."   /load NAME   or   /load PATH" cr ;
 : cli-ops ( -- )
   fb-loaded? 0= if ." no Brain loaded" cr exit then
   s" forthbrain-ops-info" find-name ?dup if name>interpret execute else fb-info then ;
@@ -229,7 +281,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
     else
       dup 0= if drop else
         cli-line swap ['] evaluate catch ?dup if
-          ." forth: " .error cr
+          ." forth: " cli-error cr
         else
           cli-forth-exit @ 0= if ."  ok" cr then
         then
@@ -243,10 +295,12 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ." Chat" cr
   ."   /new               start a new conversation" cr
   ."   /system TEXT       set system prompt" cr
+  ."   /thinking [on|off] serializer-supported thinking mode (default off)" cr
   ."   /say TEXT          send text beginning with a slash" cr
   cr
   ." Brain" cr
-  ."   /load [PATH]       load reference Brain (default build/models/...)" cr
+  ."   /load [NAME|PATH]  load a Brain: smollm2, qwen35-0.8b, or a GGUF path" cr
+  ."   /brains            list named reference models and local presence" cr
   ."   /unload            release Brain and generation state" cr
   ."   /info              model/execution information" cr
   ."   /context           cache/context usage" cr
@@ -254,12 +308,12 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."   /portable          select portable execution" cr
   ."   /native            select compatible native execution" cr
   cr
-  ." Sampling" cr
+  ." Sampling (defaults: temperature=0.8 top-k=40 top-p=0.95 seed=12345)" cr
   ."   /temperature N     sampling temperature (0 = greedy)" cr
   ."   /top-k N           probabilistic top-k" cr
   ."   /top-p N           probabilistic top-p" cr
   ."   /seed N            RNG seed" cr
-  ."   /max-tokens N      response limit" cr
+  ."   /max-tokens N      response limit (default 32; use 4-8 with qwen35)" cr
   ."   (omit N on any sampling command to show current values)" cr
   cr
   ." Session" cr
@@ -289,6 +343,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
   cli-cmd$ s" /say" str= if 17 exit then
   cli-cmd$ s" /quit" str= if 18 exit then
   cli-cmd$ s" /bye" str= if 18 exit then
+  cli-cmd$ s" /thinking" str= if 19 exit then
+  cli-cmd$ s" /brains" str= if 20 exit then
   -1 ;
 : cli-dispatch ( a n -- )
   cli-dispatch-n ! cli-dispatch-a !
@@ -314,6 +370,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
     16 of cli-forth endof
     17 of cli-arg$ cli-ask endof
     18 of cli-unload bye endof
+    19 of cli-arg-n @ 0= if cli-thinking else cli-thinking-arg cli-thinking! then endof
+    20 of cli-brains endof
     ." unknown command: " cli-cmd$ type ."  (use /help; /say TEXT sends a leading slash)" cr
   endcase ;
 : cli-banner ( -- )
@@ -321,12 +379,15 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ." FORTHBrain" cr
   ." programmable neural engine" cr
   cr
-  ."   /load [PATH]   load the reference SmolLM2 model" cr
-  ."   /help          show every command" cr
-  ."   /forth         live Forth; chat-resume returns" cr
-  ."   /quit, /bye    exit" cr
+  ."   /load qwen35-0.8b   load the Qwen3.5-0.8B reference Brain" cr
+  ."   /load smollm2       load the SmolLM2 reference Brain" cr
+  ."   /brains             show named reference models" cr
+  ."   /help               show every command" cr
+  ."   /forth              live Forth; chat-resume returns" cr
+  ."   /quit, /bye         exit" cr
   cr
-  ." No Brain loaded. Type /load to begin, or /help for all commands." cr
+  ." No Brain loaded. Type /load qwen35-0.8b, /load smollm2, or /help." cr
+  ." Qwen portable generation costs seconds per token; set /max-tokens 4-8." cr
   cr ;
 : cli-main ( -- )
   cli-init
@@ -338,7 +399,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
     else
       dup 0= if drop else
         cli-line swap ['] cli-dispatch catch ?dup if
-          ." error: " .error cr
+          ." error: " cli-error cr
         then
       then
     then

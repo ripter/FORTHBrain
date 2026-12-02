@@ -1,21 +1,37 @@
-\ FORTHBrain Experiment 009G.2 — complete qwen35 text-trunk architecture package.
+\ FORTHBrain Experiment 009G.2/009G.3 — complete qwen35 text-trunk architecture package.
 \
 \ Experiments 009E and 009F validated the full-attention and gated delta-net
 \ blocks. Experiment 009G.2 composes them into a complete text-trunk pass
 \ (embedding -> all trunk layers -> final norm -> vocabulary projection) with
 \ whole-model hybrid state in src/qwen35-model.fs.
 \
-\ The package is deliberately NOT listed in architectures/catalog.txt yet:
-\ Experiment 009G.3 owns CLI integration and complete-generation lifecycle
-\ validation. Explicit loading of `architectures/qwen35/arch.fs` binds the full
-\ arch-* contract for embedding/tests without making qwen35 a production-selectable
-\ architecture.
+\ Experiment 009G.3 registers this package for the single validated configuration,
+\ Qwen3.5-0.8B. Other qwen35 metadata (including the 27B model) is rejected here
+\ before any allocation. The package binds the full arch-* contract used by
+\ src/generate-cached.fs and the public engine.
 
 require ../../src/qwen35-model.fs
 
 : qwen35-arch-loaded ( -- ) ;
 
-: qwen35-arch-validate ( -- ) q35m-init ;
+\ The registry entry is intentionally configuration-scoped. These are the
+\ validated 0.8B text-trunk dimensions; a different qwen35 model fails closed.
+: qwen35-arch-supported? ( -- flag )
+  s" qwen35.block_count" q35-meta-u32 24 =
+  s" qwen35.embedding_length" q35-meta-u32 1024 = and
+  s" qwen35.feed_forward_length" q35-meta-u32 3584 = and
+  s" qwen35.attention.head_count" q35-meta-u32 8 = and
+  s" qwen35.attention.head_count_kv" q35-meta-u32 2 = and
+  s" qwen35.full_attention_interval" q35-meta-u32 4 = and ;
+
+: qwen35-arch-validate ( -- )
+  ?brain-open
+  qwen35-arch-supported? 0= if
+    s" qwen35: unsupported configuration; only the validated Qwen3.5-0.8B"
+    s" text trunk (24 layers, width 1024, vocab 248320) is registered"
+    exception throw
+  then
+  q35m-init ;
 : qwen35-arch-alloc ( max-seq -- ) q35m-alloc ;
 : qwen35-arch-free ( -- ) q35m-free ;
 

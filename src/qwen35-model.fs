@@ -27,8 +27,9 @@
 \   q35m-history              ( -- addr n )
 \   q35m-layer-hook           ( addr n layer -- )  observation only
 \
-\ The architecture package remains unregistered in architectures/catalog.txt;
-\ CLI integration is Experiment 009G.3.
+\ The architecture package is registered in architectures/catalog.txt for the
+\ validated Qwen3.5-0.8B configuration (Experiment 009G.3). The package-level
+\ configuration guard rejects other qwen35 models before allocation.
 
 require qwen35-recurrent.fs
 

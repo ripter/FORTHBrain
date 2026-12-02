@@ -33,6 +33,8 @@ Variable tok-add-bos       0 tok-add-bos !
 Variable tok-add-eos       0 tok-add-eos !
 Variable tok-n-special     0 tok-n-special !
 Variable tok-pre-mode      0 tok-pre-mode !   \ 0=smollm 1=qwen35
+Variable tok-eog-extra1   -1 tok-eog-extra1 !  \ model-specific EOG ids beyond eos (-1 = none)
+Variable tok-eog-extra2   -1 tok-eog-extra2 !
 Variable tok-mem-bytes     0 tok-mem-bytes !
 Variable tok-init-us       0 tok-init-us !
 
@@ -45,7 +47,8 @@ Variable tok-init-us       0 tok-init-us !
 0 Value tok-mrg-len        \ [merges] cell: byte length
 0 Value tok-mrg-ht         \ [TOK-HT-SIZE] 4B uint32: (rank + 1), 0=empty
 
-\ Special/control token table (type = 3)
+\ Special token table used for parse-special matching: GGUF control (3) and
+\ user-defined (4) tokens, matching pinned llama.cpp's special-token cache.
 Create tok-sp-id   TOK-MAX-SPECIAL cells allot
 Create tok-sp-addr TOK-MAX-SPECIAL cells allot
 Create tok-sp-len  TOK-MAX-SPECIAL cells allot
@@ -275,19 +278,31 @@ Defer tok-encode-raw-span-mode
     ptr 8 + slen + to ptr
   loop
 
-  \ Load token_type array (int32) and extract special/control tokens (type = 3)
+  \ Load token_type array (int32) and extract parse-special tokens
+  \ (GGUF type 3 = control, type 4 = user-defined; llama.cpp matches both).
   0 tok-n-special !
+  -1 tok-eog-extra1 !  -1 tok-eog-extra2 !
   s" tokenizer.ggml.token_type" brain-kv-find dup 0>= if
     ?kv-idx KV-DATA-ADDR + @ { tptr }
     tptr tok-type-arr nv 4 * move
     nv 0 do
-      tok-type-arr i 4 * + sl@ 3 = if
+      tok-type-arr i 4 * + sl@ dup 3 = swap 4 = or if
         tok-n-special @ TOK-MAX-SPECIAL < if
           tok-n-special @ { si }
           i tok-sp-id si cells + !
           tok-str-addr i cells + @ tok-sp-addr si cells + !
           tok-str-len  i cells + @ tok-sp-len  si cells + !
           1 tok-n-special +!
+          \ qwen35 EOG set from pinned llama.cpp fe14cad5 (llama-vocab.cpp):
+          \ the eos metadata token plus the literal end markers below.
+          tok-pre-mode @ 1 = if
+            tok-sp-addr si cells + @ tok-sp-len si cells + @ s" <|im_end|>" str= if
+              i tok-eog-extra1 !
+            then
+            tok-sp-addr si cells + @ tok-sp-len si cells + @ s" <|endoftext|>" str= if
+              i tok-eog-extra2 !
+            then
+          then
         then
       then
     loop
@@ -330,7 +345,8 @@ Defer tok-encode-raw-span-mode
   1 tok-ready !
   utime drop t0 - tok-init-us ! ;
 
-\ Introspection & EOG predicate (verified against pinned llama.cpp for SmolLM2: 0, 2, 4)
+\ Introspection & EOG predicate (verified against pinned llama.cpp: SmolLM2 0,2,4;
+\ qwen35 <|im_end|> and <|endoftext|> plus tokenizer.ggml.eos_token_id)
 : tok-vocab-size ( -- u ) tok-n-vocab @ ;
 : tok-piece ( tid -- c-addr u )
   ?tok-ready
@@ -338,14 +354,20 @@ Defer tok-encode-raw-span-mode
   dup tok-str-addr swap cells + @
   swap tok-str-len swap cells + @ ;
 : tok-mem-usage  ( -- u ) tok-mem-bytes @ ;
+\ Control tokens (GGUF type 3) are suppressed by the decoder unless
+\ render-special? is set. User-defined tokens (type 4, e.g.  thinking) are ordinary
+\ text in pinned llama.cpp and decode through the GPT-2 byte table below.
 : tok-is-special? ( tid -- flag )
   ?tok-ready
   dup 0< over tok-n-vocab @ >= or if drop false exit then
   tok-type-arr swap 4 * + sl@ 3 = ;
 
 : tok-eog? ( tid -- flag )
-  dup tok-eos-id @ = if drop true exit then
-  tok-pre-mode @ 0= if dup 0= swap 4 = or else drop false then ;
+  { tid }
+  tid tok-eos-id @ = if true exit then
+  tid tok-eog-extra1 @ = if true exit then
+  tid tok-eog-extra2 @ = if true exit then
+  tok-pre-mode @ 0= if tid 0= tid 4 = or else false then ;
 
 \ ---------------------------------------------------------------------------
 \ BPE merge engine on one raw UTF-8 pre-token word
@@ -548,7 +570,7 @@ Variable enc-out-cnt
   loop
   run-s ncp < if base run-s ncp tok-pretok-gpt2-span then ;
 
-\ Check if any control token starts at addr within rem bytes; returns ( tid mlen | -1 0 )
+\ Check if any parse-special token starts at addr within rem bytes; returns ( tid mlen | -1 0 )
 : tok-match-special-at ( addr rem -- tid mlen | -1 0 )
   { a rem }
   rem 0<= if -1 0 exit then

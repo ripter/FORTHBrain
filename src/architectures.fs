@@ -208,9 +208,11 @@ Defer arch-execution-kind
   { idx }
   depth arch-base-depth !
   arch-selected? if
-    idx arch-package-id arch-sel-buf swap move
-    idx arch-package-id nip arch-sel-len !
-    arch-sel-buf arch-sel-len @ arch-selected-id arch-string-eq? if true exit then
+    \ The selected package's Forth definitions cannot be unloaded. Loading a
+    \ different architecture in the same process is therefore unsupported.
+    idx arch-package-id arch-selected-id arch-string-eq? if true exit then
+    s" arch: one architecture per process; restart to load a different Brain"
+    exception throw
   then
   idx arch-package-source arch-source-abs included
   begin depth arch-base-depth @ > while drop repeat
@@ -244,7 +246,12 @@ Defer arch-execution-kind
     drop s" arch: tokenizer metadata does not match the package" exception throw
   then
   arch-load-index 0= if s" arch: package load failed" exception throw then
-  arch-validate ;
+  \ A package whose own validation rejects the loaded Brain must not remain
+  \ selected: report the concrete diagnostic and leave the registry unselected.
+  ['] arch-validate catch ?dup if
+    0 arch-sel-set !  0 arch-sel-len !
+    throw
+  then ;
 
 : arch-info ( -- )
   arch-catalog-load

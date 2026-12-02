@@ -68,7 +68,7 @@ class TestModelArchitectures009C(unittest.TestCase):
         shutil.rmtree(cls._bad.parent, ignore_errors=True)
 
     def test_01_catalog_is_declarative_and_selects_smollm2(self):
-        self.assertIn("ARCH_CATALOG=2", self.selection)
+        self.assertIn("ARCH_CATALOG=3", self.selection)
         self.assertIn("SELECTED=smollm2", self.selection)
         self.assertIn("SELECTED_OK=1", self.selection)
         self.assertIn("VOCAB=49152", self.selection)
