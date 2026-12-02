@@ -141,6 +141,16 @@ Variable brain-path-len  0 brain-path-len !
   loop
   ptr 8 +  ptr @ ;
 
+\ Access i-th int32 element of a GGUF int32 array directly inside mmap (zero copy).
+: brain-kv-arr-i32 ( idx elem-i -- n )
+  { idx ei }
+  idx ?kv-idx { rec }
+  rec KV-VTYPE + @ GGUF-T-ARRAY <> rec KV-ATYPE + @ GGUF-T-INT32 <> or if
+    s" brain: kv is not an int32 array" exception throw
+  then
+  ei 0< ei rec KV-ALEN + @ u>= or if s" brain: array index out of range" exception throw then
+  rec KV-DATA-ADDR + @ ei 4 * + sl@ ;
+
 \ --- Tensor directory inspection API ---
 : ?t-idx ( tid -- rec )
   ?brain-open

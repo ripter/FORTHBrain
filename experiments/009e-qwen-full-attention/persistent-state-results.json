@@ -1,0 +1,27 @@
+{
+  "driver": "tests/qwen35-kv-009e.fs",
+  "layer": 3,
+  "checks": [
+    "prefill_committed_all_tokens",
+    "prefill_cache_valid",
+    "reset_clears_length",
+    "reset_marks_valid",
+    "step_replay_bit_identical",
+    "second_replay_bit_identical",
+    "capacity_5_accepts_5",
+    "capacity_5_rejects_6",
+    "capacity_failure_rolls_back_length",
+    "capacity_failure_invalidates_cache",
+    "equal_position_rejected",
+    "equal_position_rolls_back",
+    "gapped_positions_accepted",
+    "same_operation_keeps_valid",
+    "operation_change_invalidates",
+    "same_hook_keeps_valid",
+    "hook_change_invalidates"
+  ],
+  "passed": 17,
+  "failures": 0,
+  "bit_identical_replay": true,
+  "policy": "positions must increase strictly; token slots are contiguous; cache invalidated on failure or numerical/hook change"
+}

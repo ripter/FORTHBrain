@@ -1,0 +1,733 @@
+{
+  "model": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+    "bytes": 1186443520,
+    "general_architecture": "qwen35",
+    "general_name": "Qwen3.5-0.8B",
+    "license": "apache-2.0",
+    "license_link": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
+    "quantized_by": "Unsloth",
+    "file_type": 7,
+    "quantization_version": 2,
+    "source_repository": "unsloth/Qwen3.5-0.8B-GGUF",
+    "source_revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0"
+  },
+  "hyperparameters": {
+    "block_count": 24,
+    "context_length": 262144,
+    "embedding_length": 1024,
+    "feed_forward_length": 3584,
+    "attention_heads": 8,
+    "attention_kv_heads": 2,
+    "attention_key_length": 256,
+    "attention_value_length": 256,
+    "rope_dimension_count": 64,
+    "rope_freq_base": 10000000.0,
+    "rope_dimension_sections": [
+      11,
+      11,
+      10,
+      0
+    ],
+    "rms_norm_epsilon": 9.999999974752427e-07,
+    "full_attention_interval": 4,
+    "ssm_conv_kernel": 4,
+    "ssm_state_size": 128,
+    "ssm_group_count": 16,
+    "ssm_time_step_rank": 16,
+    "ssm_inner_size": 2048,
+    "mtp_nextn_predict_layers": 0
+  },
+  "layer_schedule": {
+    "full_attention_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23
+    ],
+    "linear_attention_layers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22
+    ],
+    "note": "derived from full_attention_interval; the GGUF has no explicit recurrent-layer array"
+  },
+  "tokenizer": {
+    "model": "gpt2",
+    "pre": "qwen35",
+    "vocab_size": 248320,
+    "merges": 247587,
+    "bos": null,
+    "eos": 248046,
+    "padding": 248055,
+    "note": "bos_token_id is absent; EOG is EOS 248046"
+  },
+  "chat_template": {
+    "bytes": 7816,
+    "note": "differs from the 27B target template; template selection must stay per-GGUF"
+  },
+  "tensor_count": 320,
+  "tensor_patterns": [
+    {
+      "pattern": "blk.<n>.attn_gate.weight",
+      "count": 18,
+      "types": [
+        "f16"
+      ],
+      "shapes": [
+        [
+          1024,
+          2048
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_k.weight",
+      "count": 6,
+      "types": [
+        "f16",
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          1024,
+          512
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_k_norm.weight",
+      "count": 6,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          256
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_norm.weight",
+      "count": 24,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          1024
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_output.weight",
+      "count": 6,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          2048,
+          1024
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_q.weight",
+      "count": 6,
+      "types": [
+        "f16",
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          1024,
+          4096
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_q_norm.weight",
+      "count": 6,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          256
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_qkv.weight",
+      "count": 18,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          1024,
+          6144
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.attn_v.weight",
+      "count": 6,
+      "types": [
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          1024,
+          512
+        ]
+      ],
+      "layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ffn_down.weight",
+      "count": 24,
+      "types": [
+        "f16",
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          3584,
+          1024
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ffn_gate.weight",
+      "count": 24,
+      "types": [
+        "f16",
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          1024,
+          3584
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ffn_up.weight",
+      "count": 24,
+      "types": [
+        "f16",
+        "q8_0"
+      ],
+      "shapes": [
+        [
+          1024,
+          3584
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.post_attention_norm.weight",
+      "count": 24,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          1024
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_a",
+      "count": 18,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          16
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_alpha.weight",
+      "count": 18,
+      "types": [
+        "f16"
+      ],
+      "shapes": [
+        [
+          1024,
+          16
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_beta.weight",
+      "count": 18,
+      "types": [
+        "f16"
+      ],
+      "shapes": [
+        [
+          1024,
+          16
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_conv1d.weight",
+      "count": 18,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          4,
+          6144
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_dt.bias",
+      "count": 18,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          16
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_norm.weight",
+      "count": 18,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          128
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "blk.<n>.ssm_out.weight",
+      "count": 18,
+      "types": [
+        "f16"
+      ],
+      "shapes": [
+        [
+          2048,
+          1024
+        ]
+      ],
+      "layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "pattern": "output_norm.weight",
+      "count": 1,
+      "types": [
+        "f32"
+      ],
+      "shapes": [
+        [
+          1024
+        ]
+      ],
+      "layers": []
+    },
+    {
+      "pattern": "token_embd.weight",
+      "count": 1,
+      "types": [
+        "f16"
+      ],
+      "shapes": [
+        [
+          1024,
+          248320
+        ]
+      ],
+      "layers": []
+    }
+  ]
+}

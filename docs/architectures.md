@@ -75,6 +75,15 @@ BF16 foundations are in `src/bf16.fs`:
 `bf16>f32`, `f>bf16`, `bf16-row>f32`, `dot-bf16-f32`, and `gemv-bf16-f32`.
 See `experiments/009d-qwen-foundations/bf16-contract.md`.
 
+### qwen35 (partial)
+
+`architectures/qwen35/arch.fs` implements the Experiment 009C `arch-*` contract for
+the conventional full-attention blocks only (`src/qwen35-block.fs`). It is not listed
+in `architectures/catalog.txt`: complete generation needs the gated delta-net
+recurrent layers, so `arch-select` still rejects qwen35 and `arch-prefill`/`arch-step`
+throw. The block and its persistent FP32 KV state are exercised directly and through
+the bound contract by Experiment 009E tests.
+
 ## 5a. Tokenizers and chat templates
 
 Tokenizer selection is metadata-driven. `src/tokenizer.fs` keeps the shared BPE

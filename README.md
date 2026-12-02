@@ -29,6 +29,23 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009E — Qwen35 Full-Attention Blocks
+
+The conventional full-attention block of the qwen35 hybrid architecture executes in
+portable Forth: Q+gate projection with per-head interleaving, per-head Q/K RMSNorm,
+text-only NEOpE, causal GQA (8/2 heads), sigmoid attention gating, dense SwiGLU FFN,
+residuals and persistent FP32 KV state. See
+[`src/qwen35-block.fs`](src/qwen35-block.fs),
+[`architectures/qwen35/arch.fs`](architectures/qwen35/arch.fs) and
+[`experiments/009e-qwen-full-attention/REPORT.md`](experiments/009e-qwen-full-attention/REPORT.md).
+
+```sh
+python3 -m unittest -v tests.test_qwen_full_attention_009e
+```
+
+The gated delta-net recurrent layers and complete qwen35 generation are still not
+implemented, so qwen35 remains unregistered in `architectures/catalog.txt`.
+
 ## Experiment 009D — Qwen35 Numerical and Text-Processing Foundations
 
 Portable BF16 operations live in [`src/bf16.fs`](src/bf16.fs): decode, RN-even

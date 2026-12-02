@@ -1,0 +1,111 @@
+{
+  "reference": "pinned llama.cpp fe14cad5 cb_eval capture, layer 3, seq=23, pos 0..22",
+  "tolerances": {
+    "absolute": 0.01,
+    "relative_to_reference_max": 0.005,
+    "rope_absolute": 0.01,
+    "rope_relative": 0.0001
+  },
+  "stages": [
+    {
+      "site": "xnorm",
+      "reference_tensor": "attn_norm-3",
+      "max_abs_diff": 1.9073486328125e-06,
+      "reference_max_abs": 24.04928970336914,
+      "relative_to_max": 7.93099778138268e-08
+    },
+    {
+      "site": "qg",
+      "reference_tensor": "Qcur_full-3",
+      "max_abs_diff": 1.430511474609375e-06,
+      "reference_max_abs": 10.585118293762207,
+      "relative_to_max": 1.3514364553227272e-07
+    },
+    {
+      "site": "gate",
+      "reference_tensor": "gate_reshaped-3",
+      "max_abs_diff": 9.5367431640625e-07,
+      "reference_max_abs": 9.901063919067383,
+      "relative_to_max": 9.632038780899821e-08
+    },
+    {
+      "site": "q",
+      "reference_tensor": "Qcur-3",
+      "max_abs_diff": 2.0265579223632812e-06,
+      "reference_max_abs": 10.05444049835205,
+      "relative_to_max": 2.0155849772997706e-07
+    },
+    {
+      "site": "k",
+      "reference_tensor": "Kcur-3_post",
+      "max_abs_diff": 9.5367431640625e-07,
+      "reference_max_abs": 8.202852249145508,
+      "relative_to_max": 1.1626130612136703e-07
+    },
+    {
+      "site": "v",
+      "reference_tensor": "Vcur-3",
+      "max_abs_diff": 0.001022813841700554,
+      "reference_max_abs": 3.718100070953369,
+      "relative_to_max": 0.00027509045538903185
+    },
+    {
+      "site": "attn",
+      "reference_tensor": "attn_pregate-3",
+      "max_abs_diff": 0.0009156893938779831,
+      "reference_max_abs": 2.873460054397583,
+      "relative_to_max": 0.0003186713497118568
+    },
+    {
+      "site": "gated",
+      "reference_tensor": "attn_gated-3",
+      "max_abs_diff": 0.00021189451217651367,
+      "reference_max_abs": 1.7505760192871094,
+      "relative_to_max": 0.00012104273670034844
+    },
+    {
+      "site": "attnout",
+      "reference_tensor": "attn_output-3",
+      "max_abs_diff": 0.00015240907669067383,
+      "reference_max_abs": 0.30665531754493713,
+      "relative_to_max": 0.0004970045127893139
+    },
+    {
+      "site": "res",
+      "reference_tensor": "attn_residual-3",
+      "max_abs_diff": 0.00015246868133544922,
+      "reference_max_abs": 1.333953619003296,
+      "relative_to_max": 0.0001142983377858151
+    },
+    {
+      "site": "post",
+      "reference_tensor": "attn_post_norm-3",
+      "max_abs_diff": 0.0020740628242492676,
+      "reference_max_abs": 15.009196281433105,
+      "relative_to_max": 0.00013818613504408328
+    },
+    {
+      "site": "up",
+      "reference_tensor": "ffn_up-3",
+      "max_abs_diff": 0.0010295212268829346,
+      "reference_max_abs": 1.9770275354385376,
+      "relative_to_max": 0.0005207419767446839
+    },
+    {
+      "site": "ffngate",
+      "reference_tensor": "ffn_gate-3",
+      "max_abs_diff": 0.0018317103385925293,
+      "reference_max_abs": 5.640065670013428,
+      "relative_to_max": 0.00032476755516007465
+    },
+    {
+      "site": "swiglu",
+      "reference_tensor": "ffn_swiglu-3",
+      "max_abs_diff": 0.0008703432977199554,
+      "reference_max_abs": 7.5687150955200195,
+      "relative_to_max": 0.0001149922129101039
+    }
+  ],
+  "whole_block_max_abs": 9.001791477203369e-05,
+  "passed": true
+}

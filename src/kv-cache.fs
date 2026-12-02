@@ -55,45 +55,10 @@ Variable kv-prof-other-us 0 kv-prof-other-us !
 : kv-t0 ( -- u ) kv-prof-on @ if utime drop else 0 then ;
 : kv-t+ ( t0 var -- ) kv-prof-on @ if utime drop rot - swap +! else 2drop then ;
 
-: causal-gqa-attn-cached-f32 ( Q K-layer V-layer out pos nh nkv hd sbuf -- )
-  { Q Kl Vl out pos nh nkv hd sbuf }
-  nh nkv / { grp }
-  nkv hd * 4 * { kv-stride }
-  hd 4 *       { hd-bytes }
-  pos 1+       { nvalid }
-  1e hd s>f fsqrt f/ { F: scale }
-  nh 0 ?do
-    i { h }
-    h grp / { hkv }
-    Q h hd-bytes * + { qptr }
-    \ 1. Scaled QK^T dot products over valid cached positions 0..pos
-    kv-t0
-    nvalid 0 do
-      Kl i kv-stride * +  hkv hd-bytes * + { kptr }
-      qptr kptr hd dot-f32 scale f*
-      sbuf i 4 * + sf!
-    loop
-    kv-prof-dot-us kv-t+
-    \ 2. Numerically stable softmax over 0..pos
-    kv-t0
-    sbuf sbuf nvalid softmax-f32
-    kv-prof-sm-us kv-t+
-    \ 3. Weighted sum of cached V[0..pos, hkv] -> out[h]
-    kv-t0
-    out h hd-bytes * + { optr }
-    optr hd-bytes 0 fill
-    nvalid 0 do
-      sbuf i 4 * + sf@ { F: prob }
-      Vl i kv-stride * +  hkv hd-bytes * + { vptr }
-      hd 0 do
-        optr i 4 * + sf@  vptr i 4 * + sf@ prob f* f+
-        optr i 4 * + sf!
-      loop
-    loop
-    kv-prof-vsum-us kv-t+
-  loop ;
-
-Defer op-attn-cached ( Q K-layer V-layer out pos nh nkv hd sbuf -- )
+\ The cached attention kernel itself is shared with other architectures and lives in
+\ src/attn-cached.fs. The profiling counters above are retained for the SmolLM2
+\ cached path; the kernel is numerically identical to Experiment 007C.
+[defined] op-attn-cached [IF] [ELSE] require attn-cached.fs [THEN]
 ' causal-gqa-attn-cached-f32 is op-attn-cached
 
 \ ---------------------------------------------------------------------------

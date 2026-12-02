@@ -1,0 +1,85 @@
+{
+  "host": "Apple M3 Max, gforth-fast 1.0.2 arm64, single thread, portable Forth kernels",
+  "configuration": "qwen35 full-attention block, seq=23 prefill, one block, no dumps",
+  "profiling": "utime-derived per-section microseconds; profiling adds overhead (utime per section)",
+  "sections_us": {
+    "layer_3": {
+      "NORM": 351,
+      "PROJ": 2091495,
+      "ROPE": 229,
+      "ATTN": 5684,
+      "GATE": 0,
+      "FFN": 4482170,
+      "KV": 50
+    },
+    "layer_7": {
+      "NORM": 316,
+      "PROJ": 472259,
+      "ROPE": 213,
+      "ATTN": 5399,
+      "GATE": 0,
+      "FFN": 710418,
+      "KV": 46
+    },
+    "layer_23": {
+      "NORM": 431,
+      "PROJ": 2005498,
+      "ROPE": 235,
+      "ATTN": 5146,
+      "GATE": 0,
+      "FFN": 4259202,
+      "KV": 44
+    }
+  },
+  "per_token_us": {
+    "layer_3": {
+      "NORM": 15.3,
+      "PROJ": 90934.6,
+      "ROPE": 10.0,
+      "ATTN": 247.1,
+      "GATE": 0.0,
+      "FFN": 194877.0,
+      "KV": 2.2
+    },
+    "layer_7": {
+      "NORM": 13.7,
+      "PROJ": 20533.0,
+      "ROPE": 9.3,
+      "ATTN": 234.7,
+      "GATE": 0.0,
+      "FFN": 30887.7,
+      "KV": 2.0
+    },
+    "layer_23": {
+      "NORM": 18.7,
+      "PROJ": 87195.6,
+      "ROPE": 10.2,
+      "ATTN": 223.7,
+      "GATE": 0.0,
+      "FFN": 185182.7,
+      "KV": 1.9
+    }
+  },
+  "notes": [
+    "GATE is included in PROJ (the attention gate multiply is not separately instrumented).",
+    "NORM covers attention RMSNorm + per-head Q/K RMSNorm + post-attention RMSNorm.",
+    "ROPE covers Q and K text-only NEOpE; KV covers the cache store.",
+    "ATTN is the cached causal GQA kernel including softmax."
+  ],
+  "mac_per_block": {
+    "projections": 7340032,
+    "ffn": 11010048
+  },
+  "ns_per_mac": {
+    "layer_3_projections": 12.389,
+    "layer_3_ffn": 17.7,
+    "layer_7_projections": 2.797,
+    "layer_7_ffn": 2.805
+  },
+  "bottleneck": "All cost is in the portable scalar GEMV: F16/BF16 weights are decoded elementwise, Q8_0 uses the block integer dot. Attention, RoPE, RMSNorm and KV bookkeeping are negligible at this scale.",
+  "scaling_estimate_27b": {
+    "note": "order-of-magnitude only; recurrent layers are not implemented",
+    "mac_per_full_attention_block": 372244480,
+    "at_measured_q8_ns_per_mac_seconds": 1.04
+  }
+}
