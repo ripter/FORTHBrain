@@ -70,6 +70,9 @@ class TestQwenGeneration009G3(unittest.TestCase):
             ROOT / "tests/qwen-generation-009g3.fs", timeout=900,
             extra_env={"FB_PROMPT_OUT": str(cls.prompt_txt)})
         cls.gen = parse_flags(cls.gen_out)
+        cls.hybrid_out = run_fs_file(
+            ROOT / "tests/qwen-hybrid-009g3.fs", timeout=900)
+        cls.hybrid = parse_flags(cls.hybrid_out)
 
         cls.llama_greedy2 = llama_greedy(2, [9419])
         cls.forth_greedy = ids_after(cls.gen_out, "GREEDY_IDS=")
@@ -270,7 +273,31 @@ class TestQwenGeneration009G3(unittest.TestCase):
             "rejected": True, "diagnostic_contains": "unsupported configuration",
         }
 
-    def test_09_previous_archives_present(self):
+    def test_09_hybrid_rebuild_and_pending_accounting(self):
+        h = self.hybrid
+        self.assertEqual(h.get("OPEN_OK"), 1)
+        self.assertEqual(h.get("BASELINE_IDS"), 11)
+        self.assertEqual(h.get("BASELINE_USED"), 3)
+        self.assertEqual(h.get("REPLAY_MATCH"), 1)
+        self.assertEqual(h.get("BEFORE_REBUILD_USED"), 2)
+        self.assertEqual(h.get("AFTER_REBUILD_USED"), 2)
+        self.assertEqual(h.get("REBUILD_LEN_KEPT"), 1)
+        self.assertEqual(h.get("AFTER_REBUILD_VALID"), 1)
+        self.assertEqual(h.get("REBUILD_MATCH"), 1)
+        self.assertEqual(h.get("LIMIT1_USED"), 1)
+        self.assertEqual(h.get("LIMIT1_PENDING_CONT_OK"), 1)
+        self.assertEqual(h.get("POST_CONT_USED"), 2)
+        self.assertEqual(h.get("CLOSED"), 1)
+        self.metrics["hybrid_rebuild"] = {
+            "flags": h,
+            "criteria": {
+                "rebuild_from_committed_history": True,
+                "continuation_after_rebuild_exact": True,
+                "pending_token_accounting": True,
+            },
+        }
+
+    def test_10_previous_archives_present(self):
         files = subprocess.check_output(
             ["git", "ls-tree", "-r", "--name-only", START, "--", "experiments"],
             cwd=ROOT, text=True).splitlines()

@@ -224,12 +224,12 @@ Variable cli-forth-exit 0 cli-forth-exit !
   flag CHAT-SET-THINKING chat-setting!
   fb-loaded? if fb-reset then
   ." thinking: " cli-.thinking cr ;
-: cli-thinking-arg ( -- flag )
+: cli-thinking-arg ( -- n )
   cli-arg$ dup 0= if drop s" /thinking requires on or off" exception throw then
-  2dup s" on" str= if 2drop true exit then
-  2dup s" off" str= if 2drop false exit then
-  2dup s" 1" str= if 2drop true exit then
-  2dup s" 0" str= if 2drop false exit then
+  2dup s" on" str= if 2drop 1 exit then
+  2dup s" off" str= if 2drop 0 exit then
+  2dup s" 1" str= if 2drop 1 exit then
+  2dup s" 0" str= if 2drop 0 exit then
   2drop s" /thinking requires on or off" exception throw ;
 : cli-info ( -- )
   fb-loaded? if

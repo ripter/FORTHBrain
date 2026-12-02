@@ -1,0 +1,40 @@
+
+FORTHBrain
+programmable neural engine
+
+  /load qwen35-0.8b   load the Qwen3.5-0.8B reference Brain
+  /load smollm2       load the SmolLM2 reference Brain
+  /brains             show named reference models
+  /help               show every command
+  /forth              live Forth; chat-resume returns
+  /quit, /bye         exit
+
+No Brain loaded. Type /load qwen35-0.8b, /load smollm2, or /help.
+Qwen portable generation costs seconds per token; set /max-tokens 4-8.
+
+fb> /load smollm2 model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+execution: NATIVE / NEON
+ready. type a message, or /help for commands
+fb> /max-tokens 16 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=16 
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=16 
+fb> Hi 
+Hello. I'm a helpful AI assistant named SmolLM. I'm here
+fb> /context context_used=46  capacity=2048  turns=2  max_tokens=16  cache_valid=1 
+fb> How are you? 
+I'm a helpful AI assistant named SmolLM. I'm a conversational AI
+fb> /context context_used=77  capacity=2048  turns=4  max_tokens=16  cache_valid=1 
+fb> /unload unloaded
+fb> /load qwen35-0.8b load failed: arch: one architecture per process; restart to load a different Brain
+fb> /info status: no Brain loaded (use /load)
+model:  build/models/SmolLM2-135M-Instruct-Q4_0.gguf (not loaded)
+chat:   smollm2
+system: [You are a helpful AI assistant named SmolLM, trained by Hugging Face]
+turns:  0 
+temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=16 
+fb> /load smollm2 model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+execution: NATIVE / NEON
+ready. type a message, or /help for commands
+fb> /unload unloaded
+fb> /quit unloaded

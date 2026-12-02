@@ -1,6 +1,6 @@
 # FORTHBrain — Experimental Research Preview
 
-FORTHBrain is an **experimental, narrowly scoped Forth-centered neural inference and activation-research system** tested on Apple ARM64 macOS with a single reference model (`SmolLM2-135M-Instruct-Q4_0.gguf`).
+FORTHBrain is an **experimental, narrowly scoped Forth-centered neural inference and activation-research system** tested on Apple ARM64 macOS with two reference Brains: `SmolLM2-135M-Instruct-Q4_0.gguf` (dense Llama) and the Qwen3.5-0.8B text trunk (`Qwen3.5-0.8B-UD-Q8_K_XL.gguf`).
 
 > **Important status, erratum, and scope notices:**
 > - Read the **[Reporting Erratum (Experiment 008D)](experiments/008d-release-blocker-closure/reporting-erratum.md)**, **[Scientific Erratum (Experiment 008B)](experiments/008b-review-remediation/scientific-erratum.md)**, **[Independent Review (Experiment 008A)](experiments/008a-independent-review/REPORT.md)**, **[Independent Verification (Experiment 008C)](experiments/008c-remediation-verification/REPORT.md)**, **[Release Blocker Closure Report (Experiment 008D)](experiments/008d-release-blocker-closure/REPORT.md)**, and **[Revised Public Claim Matrix](experiments/008b-review-remediation/revised-claim-matrix.md)** before citing any experimental result.
@@ -29,6 +29,40 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009G.3 — Qwen3.5-0.8B Generation and CLI
+
+The complete Qwen3.5-0.8B text trunk is now registered as the
+`qwen35-0.8b` architecture package and is usable through the existing public
+engine and CLI. Greedy generation and teacher-forced logits were compared with
+pinned llama.cpp (`fe14cad5`) on identical token buffers. A six-token chat
+completion matches llama.cpp token-for-token (`Hello! How can I help`), and the
+first five teacher-forced positions meet the 009G.2 complete-model bounds. Longer
+contexts expose the pre-existing Q8_0 activation-quantization sensitivity; the
+relative logit bound and top-1 selection still hold, as documented in the
+experiment report.
+
+```sh
+export XDG_CACHE_HOME="$PWD/build/gforth-cache-009"
+gforth cli.fs
+# fb> /load qwen35-0.8b
+# fb> /max-tokens 4
+# fb> /temperature 0
+# fb> Hi
+```
+
+`/load smollm2` keeps the existing SmolLM2 path. The Qwen reference file is not
+committed; set `FORTHBRAIN_QWEN35_08B` or use `/load PATH`. The supported model is:
+
+```text
+/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+1,186,443,520 bytes
+sha256 167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805
+```
+
+`gforth-fast cli.fs` is substantially faster than `gforth cli.fs`; portable Qwen
+execution still costs seconds per generated token. See
+[`experiments/009g3-qwen-generation-cli/REPORT.md`](experiments/009g3-qwen-generation-cli/REPORT.md).
+
 ## Experiment 009F — Qwen35 Gated DeltaNet Recurrent Blocks
 
 The linear-attention blocks of the qwen35 hybrid architecture now execute in portable
@@ -42,8 +76,8 @@ and [`experiments/009f-qwen-gated-deltanet/REPORT.md`](experiments/009f-qwen-gat
 python3 -m unittest -v tests.test_qwen_recurrent_009f
 ```
 
-Complete hybrid generation is still not implemented, so qwen35 remains unregistered in
-`architectures/catalog.txt`.
+The recurrent blocks are composed into complete text-trunk generation by Experiment
+009G.3, which registers the validated `qwen35-0.8b` package.
 
 ## Experiment 009E — Qwen35 Full-Attention Blocks
 
@@ -59,8 +93,8 @@ residuals and persistent FP32 KV state. See
 python3 -m unittest -v tests.test_qwen_full_attention_009e
 ```
 
-The gated delta-net recurrent layers and complete qwen35 generation are still not
-implemented, so qwen35 remains unregistered in `architectures/catalog.txt`.
+The gated delta-net recurrent layers and complete model composition were added by
+Experiments 009F and 009G.2; Experiment 009G.3 registers the validated 0.8B package.
 
 ## Experiment 009D — Qwen35 Numerical and Text-Processing Foundations
 
@@ -93,8 +127,9 @@ python3 -m unittest -v tests.test_model_architectures_009c
 python3 -m unittest -v tests.test_public_engine_009b
 ```
 
-The real local Qwen3.8-27B `qwen35` GGUF is discovered and rejected before
-allocation/execution until a Qwen architecture package exists. See
+The real local Qwen3.8-27B `qwen35` GGUF matches the `qwen35` architecture name but is
+rejected before allocation because only the validated Qwen3.5-0.8B configuration is
+registered (24 trunk layers, width 1024, vocabulary 248320). See
 [`experiments/009c-model-architectures/REPORT.md`](experiments/009c-model-architectures/REPORT.md),
 [`experiments/009c-model-architectures/architecture-contract.md`](experiments/009c-model-architectures/architecture-contract.md),
 and [`docs/architectures.md`](docs/architectures.md).
@@ -115,9 +150,11 @@ gforth examples/embed-engine.fs   # noninteractive engine embedding, no CLI
 python3 -m unittest -v tests.test_public_engine_009b
 ```
 
-The CLI starts without a Brain, loads the reference SmolLM2 GGUF via `/load`,
-supports multi-turn chat, sampling/context commands, examination of active
-operations, a live Forth evaluator, and clean unload/reload. When `build/`
+The CLI starts without a Brain. `/load smollm2` and `/load qwen35-0.8b` load the named
+reference Brains (`/brains` lists their local paths); `/load PATH` accepts any
+supported GGUF. It supports multi-turn chat, capability-gated `/thinking on|off`
+(Qwen3.5-0.8B only), sampling/context commands, examination of active operations, a
+live Forth evaluator, and clean unload/reload. When `build/`
 contains the native libraries, the CLI selects them automatically; otherwise it
 falls back to portable execution and prints a warning, because portable generation
 is much slower. Set `FORTHBRAIN_PORTABLE_CORE=1` to force portable mode. On a
@@ -243,6 +280,19 @@ curl -L -o build/models/SmolLM2-135M-Instruct-Q4_0.gguf \
 shasum -a 256 build/models/SmolLM2-135M-Instruct-Q4_0.gguf
 # Expected: bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03
 ```
+
+The Qwen3.5-0.8B reference Brain is supplied separately (it is not downloaded by
+this repository and is not committed):
+
+```text
+/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+1,186,443,520 bytes
+sha256 167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805
+```
+
+Point `FORTHBRAIN_QWEN35_08B` at that file for the `/load qwen35-0.8b` alias, or pass
+the path to `/load`. The Qwen3.8-27B GGUF is inspected only to verify fail-closed
+rejection and is never executed.
 
 ### 3. Build Pinned Reference Tools and Forth-Authored Native Libraries
 

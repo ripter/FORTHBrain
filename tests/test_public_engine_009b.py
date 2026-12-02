@@ -128,7 +128,7 @@ class TestPublicEngineCLI009B(unittest.TestCase):
         self.assertEqual(rc, 0, out[-3000:])
         self.assertIn("FORTHBrain", out)
         self.assertIn("No Brain loaded", out)
-        self.assertIn("/load [PATH]", out)
+        self.assertIn("/load [NAME|PATH]", out)
         self.assertIn("Sampling", out)
         self.assertIn("Session", out)
         self.assertIn("unloaded", out)

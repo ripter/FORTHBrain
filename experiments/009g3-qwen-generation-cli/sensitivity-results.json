@@ -1,0 +1,159 @@
+{
+  "experiment": "009G.3",
+  "model": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+  },
+  "tokens": [
+    248045,
+    846,
+    198,
+    12675,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    271,
+    248069,
+    271,
+    9419,
+    0,
+    2500,
+    628,
+    353,
+    1438
+  ],
+  "perturbation": "multiply token 0 layer-0 hidden state by 1.000001 (1e-6 relative)",
+  "prefill_vs_step_19_tokens_bit_equal": true,
+  "per_token_layer23_change": [
+    {
+      "token_index": 0,
+      "input_token": 248045,
+      "layer23_max_abs_change": 9.5367431640625e-07,
+      "layer23_max_rel_change": 1.1342090258766387e-07
+    },
+    {
+      "token_index": 1,
+      "input_token": 846,
+      "layer23_max_abs_change": 0.03970837593078613,
+      "layer23_max_rel_change": 0.0421385059640386
+    },
+    {
+      "token_index": 2,
+      "input_token": 198,
+      "layer23_max_abs_change": 0.05034685134887695,
+      "layer23_max_rel_change": 0.014626439812896271
+    },
+    {
+      "token_index": 3,
+      "input_token": 12675,
+      "layer23_max_abs_change": 0.01598203182220459,
+      "layer23_max_rel_change": 0.0042044831386951
+    },
+    {
+      "token_index": 4,
+      "input_token": 248046,
+      "layer23_max_abs_change": 0.036469489336013794,
+      "layer23_max_rel_change": 0.012098642166522372
+    },
+    {
+      "token_index": 5,
+      "input_token": 198,
+      "layer23_max_abs_change": 0.029591143131256104,
+      "layer23_max_rel_change": 0.019595245959201098
+    },
+    {
+      "token_index": 6,
+      "input_token": 248045,
+      "layer23_max_abs_change": 0.07101181149482727,
+      "layer23_max_rel_change": 0.04545031608591372
+    },
+    {
+      "token_index": 7,
+      "input_token": 74455,
+      "layer23_max_abs_change": 0.029811859130859375,
+      "layer23_max_rel_change": 0.005389000130156593
+    },
+    {
+      "token_index": 8,
+      "input_token": 198,
+      "layer23_max_abs_change": 0.032140493392944336,
+      "layer23_max_rel_change": 0.00969676175185779
+    },
+    {
+      "token_index": 9,
+      "input_token": 248068,
+      "layer23_max_abs_change": 0.031161993741989136,
+      "layer23_max_rel_change": 0.012597865041375413
+    },
+    {
+      "token_index": 10,
+      "input_token": 271,
+      "layer23_max_abs_change": 0.10367590188980103,
+      "layer23_max_rel_change": 0.09225720568061417
+    },
+    {
+      "token_index": 11,
+      "input_token": 248069,
+      "layer23_max_abs_change": 0.03028249740600586,
+      "layer23_max_rel_change": 0.007824604275754987
+    },
+    {
+      "token_index": 12,
+      "input_token": 271,
+      "layer23_max_abs_change": 0.02963089942932129,
+      "layer23_max_rel_change": 0.02300765885255501
+    },
+    {
+      "token_index": 13,
+      "input_token": 9419,
+      "layer23_max_abs_change": 0.02405160665512085,
+      "layer23_max_rel_change": 0.018532652306887373
+    },
+    {
+      "token_index": 14,
+      "input_token": 0,
+      "layer23_max_abs_change": 0.018550202250480652,
+      "layer23_max_rel_change": 0.013223426593631083
+    },
+    {
+      "token_index": 15,
+      "input_token": 2500,
+      "layer23_max_abs_change": 0.020953133702278137,
+      "layer23_max_rel_change": 0.022872995446420484
+    },
+    {
+      "token_index": 16,
+      "input_token": 628,
+      "layer23_max_abs_change": 0.016468137502670288,
+      "layer23_max_rel_change": 0.017075229038015612
+    },
+    {
+      "token_index": 17,
+      "input_token": 353,
+      "layer23_max_abs_change": 0.01886892318725586,
+      "layer23_max_rel_change": 0.021851843057258995
+    },
+    {
+      "token_index": 18,
+      "input_token": 1438,
+      "layer23_max_abs_change": 0.01779945194721222,
+      "layer23_max_rel_change": 0.019310720533546436
+    }
+  ],
+  "largest_change": {
+    "token_index": 10,
+    "input_token": 271,
+    "layer23_max_abs_change": 0.10367590188980103,
+    "layer23_max_rel_change": 0.09225720568061417
+  },
+  "final_logits": {
+    "max_abs_change": 0.25262928009033203,
+    "max_rel_change": 0.010320164660741742,
+    "cosine": 0.9999405679426767,
+    "top1_baseline": 488,
+    "top1_perturbed": 488
+  },
+  "interpretation": "A 1e-6 relative perturbation at the first token produces a localized late-layer amplification spike at token index 10 while earlier tokens remain near 1e-6. The Forth-vs-llama divergence shows the same token-index spike. This is chaotic numerical sensitivity to Q8_0 activation-quantization differences, not a hybrid-state or layout defect: prefill and sequential step are bit-identical for all 19 tokens, and pinned llama.cpp batch and step are bit-identical."
+}

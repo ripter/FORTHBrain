@@ -1,0 +1,192 @@
+test_01_observation_interventions_guards_and_oracle_match (test_act_probe.TestActProbe.test_01_observation_interventions_guards_and_oracle_match) ... ok
+test_01_isolated_native_attention_stages_and_edge_cases (test_attn_007d.TestAttn007D.test_01_isolated_native_attention_stages_and_edge_cases)
+Independently test QK^T scores, V-sum, full 1h/gqa3, general hd fallback, unaligned buffers, sentinels, and real K/V. ... ok
+test_02_monotonic_brain_gen_id_and_validity_guards (test_attn_007d.TestAttn007D.test_02_monotonic_brain_gen_id_and_validity_guards)
+Verify monotonic brain-gen-id rejects stale caches even across close/reopen of the same Brain file. ... ok
+test_03_full_model_numerical_regression_seq_1_to_128 (test_attn_007d.TestAttn007D.test_03_full_model_numerical_regression_seq_1_to_128)
+Compare Native Cached (Cand B & C) vs Portable Cached vs Uncached vs Python Oracle vs llama.cpp across seq=1..128. ... ok
+test_04_complete_generation_regression_and_intervention (test_attn_007d.TestAttn007D.test_04_complete_generation_regression_and_intervention)
+Re-run all 3 greedy prompts under native cached attention + 8+N continue + seed + head-0 intervention. ... ok
+test_01_tuning_and_bad_candidate_rejection (test_autotune.TestAutotune009.test_01_tuning_and_bad_candidate_rejection) ... ok
+test_02_profile_compatibility_rejections (test_autotune.TestAutotune009.test_02_profile_compatibility_rejections) ... ok
+test_03_apply_restore_cache_and_user_binding (test_autotune.TestAutotune009.test_03_apply_restore_cache_and_user_binding) ... ok
+test_04_portable_reference_and_generation (test_autotune.TestAutotune009.test_04_portable_reference_and_generation) ... ok
+test_05_previous_archives_unchanged (test_autotune.TestAutotune009.test_05_previous_archives_unchanged) ... ok
+test_01_isolated_tree_has_no_native_libraries (test_backend_independent_009a1.TestBackendIndependentCore009A1.test_01_isolated_tree_has_no_native_libraries) ... ok
+test_02_isolated_portable_generation_and_activation (test_backend_independent_009a1.TestBackendIndependentCore009A1.test_02_isolated_portable_generation_and_activation) ... ok
+test_03_isolated_portable_matches_python_oracle (test_backend_independent_009a1.TestBackendIndependentCore009A1.test_03_isolated_portable_matches_python_oracle) ... ok
+test_04_explicit_native_load_and_restore (test_backend_independent_009a1.TestBackendIndependentCore009A1.test_04_explicit_native_load_and_restore) ... ok
+test_05_previous_archives_unchanged (test_backend_independent_009a1.TestBackendIndependentCore009A1.test_05_previous_archives_unchanged) ... ok
+test_01_catalog_and_compatibility (test_backend_modularity.TestBackendModularity009A.test_01_catalog_and_compatibility) ... ok
+test_02_portable_only_without_native_libraries (test_backend_modularity.TestBackendModularity009A.test_02_portable_only_without_native_libraries) ... ok
+test_03_independent_backend_discovered_and_benchmarked (test_backend_modularity.TestBackendModularity009A.test_03_independent_backend_discovered_and_benchmarked) ... ok
+test_04_execution_without_autotuner (test_backend_modularity.TestBackendModularity009A.test_04_execution_without_autotuner) ... ok
+test_05_previous_archives_unchanged (test_backend_modularity.TestBackendModularity009A.test_05_previous_archives_unchanged) ... ok
+test_01_template_identities_match_actual_gguf (test_chat_sessions_009g1.TestChatSessions009G1.test_01_template_identities_match_actual_gguf) ... ok
+test_02_smollm2_matches_gguf_template (test_chat_sessions_009g1.TestChatSessions009G1.test_02_smollm2_matches_gguf_template) ... ok
+test_03_qwen35_08b_matches_gguf_template (test_chat_sessions_009g1.TestChatSessions009G1.test_03_qwen35_08b_matches_gguf_template) ... ok
+test_04_qwen38_27b_matches_gguf_template (test_chat_sessions_009g1.TestChatSessions009G1.test_04_qwen38_27b_matches_gguf_template) ... ok
+test_05_capabilities_and_unsupported_settings (test_chat_sessions_009g1.TestChatSessions009G1.test_05_capabilities_and_unsupported_settings) ... ok
+test_06_selective_loading (test_chat_sessions_009g1.TestChatSessions009G1.test_06_selective_loading) ... ok
+test_07_exact_identity_selection_and_corruption (test_chat_sessions_009g1.TestChatSessions009G1.test_07_exact_identity_selection_and_corruption) ... ok
+test_08_previous_archives_present (test_chat_sessions_009g1.TestChatSessions009G1.test_08_previous_archives_present) ... ok
+test_all (test_dot.DotTest.test_all) ... ok
+test_01_invalid_dimensions_rejected (test_gemv_q4_0_q8_0.TestGemvQ4Q8Correctness.test_01_invalid_dimensions_rejected) ... ok
+test_02_all_fixtures_all_candidates (test_gemv_q4_0_q8_0.TestGemvQ4Q8Correctness.test_02_all_fixtures_all_candidates) ... ok
+test_01_synthetic_valid_fixtures (test_gguf_loader.TestGgufLoader.test_01_synthetic_valid_fixtures)
+Test valid synthetic GGUF v3 fixtures across all KV types, alignments, and tensor types. ... ok
+test_02_malformed_fixtures_isolated_processes (test_gguf_loader.TestGgufLoader.test_02_malformed_fixtures_isolated_processes)
+Every malformed fixture runs in an isolated gforth-fast process and must fail safely (no SIGSEGV). ... ok
+test_03_real_models_independent_verification (test_gguf_loader.TestGgufLoader.test_03_real_models_independent_verification)
+Independently verify Forth GGUF parser against pure-Python parser & pinned libggml-base on real models. ... ok
+test_04_real_model_tensor_execution_and_interactive_replacement (test_gguf_loader.TestGgufLoader.test_04_real_model_tensor_execution_and_interactive_replacement)
+Execute real SmolLM2-135M Q4_0 weight tensors directly from mmap and verify every row. ... ok
+test_01_single_session_replacement_user_op_wrappers_and_parallel (test_interactive_gemv.TestInteractiveGemv.test_01_single_session_replacement_user_op_wrappers_and_parallel)
+One continuous Gforth session exercising all built-ins, user op, composed wrappers, fault recovery, and parallel switching. ... ok
+test_02_quiescent_boundary_and_invalid_xt_rejection (test_interactive_gemv.TestInteractiveGemv.test_02_quiescent_boundary_and_invalid_xt_rejection)
+Verify replacement during active parallel execution and null XTs are rejected cleanly. ... ok
+test_03_repl_demo_script_verified_against_oracle (test_interactive_gemv.TestInteractiveGemv.test_03_repl_demo_script_verified_against_oracle)
+Run examples/repl-demo.fs and verify its printed outputs match independent Python oracle. ... ok
+test_01_independent_per_layer_kv_cache_correctness (test_kv_cache.TestKVCache.test_01_independent_per_layer_kv_cache_correctness)
+Verify EVERY layer's cached K and V (all 30 layers x 5 positions) + final logits vs independent Python cache oracle. ... ok
+test_02_four_way_cached_vs_uncached_equivalence_seq_1_to_128 (test_kv_cache.TestKVCache.test_02_four_way_cached_vs_uncached_equivalence_seq_1_to_128)
+Compare Cached FORTHBrain vs Uncached FORTHBrain (bit-identical!), Python oracle, and llama.cpp across seq=1,2,3,8,16,32,64,128. ... ok
+test_03_cache_lifecycle_validity_and_failure_recovery (test_kv_cache.TestKVCache.test_03_cache_lifecycle_validity_and_failure_recovery)
+Test cap=1, overflow, invalid tokens, reset zeroing, validity policy, atomic mid-token rollback, reentrancy, sentinels. ... ok
+test_04_cached_generation_regression_and_continuation (test_kv_cache.TestKVCache.test_04_cached_generation_regression_and_continuation)
+Re-run all 3 Exp 007B greedy prompts cached vs uncached vs llama.cpp cached + 8+8 continuation + fixed seed. ... ok
+test_01_catalog_is_declarative_and_selects_smollm2 (test_model_architectures_009c.TestModelArchitectures009C.test_01_catalog_is_declarative_and_selects_smollm2) ... ok
+test_02_unselected_architecture_code_is_not_loaded (test_model_architectures_009c.TestModelArchitectures009C.test_02_unselected_architecture_code_is_not_loaded) ... ok
+test_03_fixture_registers_and_dispatches_without_application_changes (test_model_architectures_009c.TestModelArchitectures009C.test_03_fixture_registers_and_dispatches_without_application_changes) ... ok
+test_04_patched_architecture_is_rejected (test_model_architectures_009c.TestModelArchitectures009C.test_04_patched_architecture_is_rejected) ... ok
+test_05_real_qwen_architecture_is_rejected_before_execution (test_model_architectures_009c.TestModelArchitectures009C.test_05_real_qwen_architecture_is_rejected_before_execution) ... ok
+test_06_previous_archives_present (test_model_architectures_009c.TestModelArchitectures009C.test_06_previous_archives_present) ... ok
+test_01_isolated_q8_0_lm_head_embedding_and_final_norm (test_model_forward.TestModelForward.test_01_isolated_q8_0_lm_head_embedding_and_final_norm)
+Independently verify Q8_0 x Q8_0 LM head (vs Python & pinned GGML), embedding, and final RMSNorm. ... ok
+test_02_three_mode_layer_divergence_investigation (test_model_forward.TestModelForward.test_02_three_mode_layer_divergence_investigation)
+Run Mode A (ref-fed per block), Mode B (chained 30 blocks), and Mode C (final logits) on seq5_france_capital. ... ok
+test_03_all_fixtures_logits_and_predictions (test_model_forward.TestModelForward.test_03_all_fixtures_logits_and_predictions)
+Validate logits & top-k token predictions across all 11 deterministic fixtures (seq=1..32 + edges). ... ok
+test_04_causal_mask_pos0_parallel_safety_and_intervention (test_model_forward.TestModelForward.test_04_causal_mask_pos0_parallel_safety_and_intervention)
+Test end-to-end causal invariance, pos0=5, 4T consistency, safety guards, and blk.15 intervention. ... ok
+test_01_q8_0_dot_and_gemv_exhaustive (test_opt_007a.TestOpt007A.test_01_q8_0_dot_and_gemv_exhaustive)
+Exhaustive edge cases, unaligned addresses, real token_embd.weight, sentinels, and parallel pool for Q8_0 x Q8_0. ... ok
+test_02_q4_1_dot_and_gemv_exhaustive (test_opt_007a.TestOpt007A.test_02_q4_1_dot_and_gemv_exhaustive)
+Exhaustive edge cases, stored-s offset contract, real blk.0/1/10 ffn_down, and parallel pool for Q4_1 x Q8_1. ... ok
+test_03_native_quantizers_bit_exact_and_edge_cases (test_opt_007a.TestOpt007A.test_03_native_quantizers_bit_exact_and_edge_cases)
+Verify Forth NEON Q8_0 and Q8_1 quantizers are BIT-EXACT vs portable Forth, C NEON, Python, and ARM64 GGML. ... ok
+test_04_complete_model_regression_and_programmability (test_opt_007a.TestOpt007A.test_04_complete_model_regression_and_programmability)
+Full 30-layer regression suite under Exp 007A native defaults + preserved portable path + intervention. ... ok
+test_01_forth_non_reentrancy_and_programmability (test_parallel_gemv.TestParallelGemv.test_01_forth_non_reentrancy_and_programmability)
+Verify pool-busy CAS rejects reentrant submission and pool-info/programmability work. ... ok
+test_02_forth_persistent_and_temp_workers_all_cases (test_parallel_gemv.TestParallelGemv.test_02_forth_persistent_and_temp_workers_all_cases)
+Test pure-Forth pool across T=1,2,4,6,8,12,16, blocking & hybrid, all kernels, sentinels, immutability. ... ok
+test_03_forth_concurrency_stress_200_rapid_dispatches (test_parallel_gemv.TestParallelGemv.test_03_forth_concurrency_stress_200_rapid_dispatches)
+Stress test: 200 rapid randomized-shape/kernel/address dispatches + repeated init/destroy with watchdog. ... ok
+test_04_c_pool_ggml_mt_and_tsan_race_check (test_parallel_gemv.TestParallelGemv.test_04_c_pool_ggml_mt_and_tsan_race_check)
+Verify independent C pool, multithreaded GGML persistent threadpool, and TSan C race detector. ... ok
+test_01_engine_loads_without_cli (test_public_engine_009b.TestPublicEngineCLI009B.test_01_engine_loads_without_cli) ... ok
+test_02_noninteractive_embedding_without_cli (test_public_engine_009b.TestPublicEngineCLI009B.test_02_noninteractive_embedding_without_cli) ... ok
+test_03_portable_engine_without_native_libraries (test_public_engine_009b.TestPublicEngineCLI009B.test_03_portable_engine_without_native_libraries) ... ok
+test_04_multi_turn_conversation_and_history (test_public_engine_009b.TestPublicEngineCLI009B.test_04_multi_turn_conversation_and_history) ... ok
+test_05_cli_commands_and_lifecycle (test_public_engine_009b.TestPublicEngineCLI009B.test_05_cli_commands_and_lifecycle) ... ok
+test_06_cli_startup_without_brain_and_eof (test_public_engine_009b.TestPublicEngineCLI009B.test_06_cli_startup_without_brain_and_eof) ... ok
+test_07_live_forth_repl_and_return (test_public_engine_009b.TestPublicEngineCLI009B.test_07_live_forth_repl_and_return) ... ok
+test_08_unsupported_architecture_rejected (test_public_engine_009b.TestPublicEngineCLI009B.test_08_unsupported_architecture_rejected) ... ok
+test_09_previous_archives_unchanged (test_public_engine_009b.TestPublicEngineCLI009B.test_09_previous_archives_unchanged) ... ok
+test_10_cli_auto_detects_native_libraries (test_public_engine_009b.TestPublicEngineCLI009B.test_10_cli_auto_detects_native_libraries) ... ok
+test_11_cli_reports_slow_portable_fallback (test_public_engine_009b.TestPublicEngineCLI009B.test_11_cli_reports_slow_portable_fallback) ... ok
+test_12_cli_chat_template_matches_verified_formatter (test_public_engine_009b.TestPublicEngineCLI009B.test_12_cli_chat_template_matches_verified_formatter) ... ok
+test_13_chat_response_starts_on_new_line (test_public_engine_009b.TestPublicEngineCLI009B.test_13_chat_response_starts_on_new_line) ... ok
+test_14_sampling_settings_are_readable_from_cli_and_forth (test_public_engine_009b.TestPublicEngineCLI009B.test_14_sampling_settings_are_readable_from_cli_and_forth) ... ok
+test_15_forth_sampling_setters_update_cli_settings (test_public_engine_009b.TestPublicEngineCLI009B.test_15_forth_sampling_setters_update_cli_settings) ... ok
+test_16_quit_and_bye_exit_cleanly (test_public_engine_009b.TestPublicEngineCLI009B.test_16_quit_and_bye_exit_cleanly) ... ok
+test_01_exhaustive_fp16_decoding_python_and_forth (test_q4_0_q8_0.TestQ4Q8Correctness.test_01_exhaustive_fp16_decoding_python_and_forth) ... ok
+test_02_exact_integer_block_dots (test_q4_0_q8_0.TestQ4Q8Correctness.test_02_exact_integer_block_dots)
+Test integer decoding and per-block integer dot products separately from FP16 scaling. ... ok
+test_03_all_finite_fixtures_and_quantization_error (test_q4_0_q8_0.TestQ4Q8Correctness.test_03_all_finite_fixtures_and_quantization_error) ... ok
+test_01_bf16_pinned_conversion_and_rounding (test_qwen_foundations_009d.TestQwenFoundations009D.test_01_bf16_pinned_conversion_and_rounding) ... ok
+test_02_bf16_real_tensor_row_dot_and_gemv (test_qwen_foundations_009d.TestQwenFoundations009D.test_02_bf16_real_tensor_row_dot_and_gemv) ... ok
+test_03_tokenizer_selection_is_metadata_driven (test_qwen_foundations_009d.TestQwenFoundations009D.test_03_tokenizer_selection_is_metadata_driven) ... ok
+test_04_qwen35_token_ids_and_decoded_bytes (test_qwen_foundations_009d.TestQwenFoundations009D.test_04_qwen35_token_ids_and_decoded_bytes) ... ok
+test_05_qwen_eog_configuration (test_qwen_foundations_009d.TestQwenFoundations009D.test_05_qwen_eog_configuration) ... ok
+test_06_qwen_text_chat_matches_gguf_template (test_qwen_foundations_009d.TestQwenFoundations009D.test_06_qwen_text_chat_matches_gguf_template) ... ok
+test_07_previous_archives_present (test_qwen_foundations_009d.TestQwenFoundations009D.test_07_previous_archives_present) ... ok
+test_01_reference_model_identity_and_inventory (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_01_reference_model_identity_and_inventory) ... ok
+test_02_full_attention_tensor_contract (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_02_full_attention_tensor_contract) ... ok
+test_03_layer_schedule_is_interval_based (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_03_layer_schedule_is_interval_based) ... ok
+test_04_block_output_matches_pinned_llama (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_04_block_output_matches_pinned_llama) ... ok
+test_05_single_and_short_sequences (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_05_single_and_short_sequences) ... ok
+test_06_absolute_and_gapped_positions (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_06_absolute_and_gapped_positions) ... ok
+test_07_intermediate_tensor_agreement (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_07_intermediate_tensor_agreement) ... ok
+test_08_persistent_kv_lifecycle (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_08_persistent_kv_lifecycle) ... ok
+test_09_activation_intervention (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_09_activation_intervention) ... ok
+test_10_modular_loading_and_no_full_generation (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_10_modular_loading_and_no_full_generation) ... ok
+test_11_q8_gemv_matches_pinned_ggml (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_11_q8_gemv_matches_pinned_ggml) ... ok
+test_12_previous_experiments_present (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_12_previous_experiments_present) ... ok
+test_01_identity_and_registration (test_qwen_generation_009g3.TestQwenGeneration009G3.test_01_identity_and_registration) ... ok
+test_02_tokenization_eog_chat (test_qwen_generation_009g3.TestQwenGeneration009G3.test_02_tokenization_eog_chat) ... ok
+test_03_greedy_generation_and_stream (test_qwen_generation_009g3.TestQwenGeneration009G3.test_03_greedy_generation_and_stream) ... ok
+test_04_lifecycle_and_hybrid_state (test_qwen_generation_009g3.TestQwenGeneration009G3.test_04_lifecycle_and_hybrid_state) ... ok
+test_05_teacher_forced_logits_match_pinned (test_qwen_generation_009g3.TestQwenGeneration009G3.test_05_teacher_forced_logits_match_pinned) ... ok
+test_06_selective_loading (test_qwen_generation_009g3.TestQwenGeneration009G3.test_06_selective_loading) ... ok
+test_07_cli_without_generation (test_qwen_generation_009g3.TestQwenGeneration009G3.test_07_cli_without_generation) ... ok
+test_08_unsupported_qwen_configuration_fails_closed (test_qwen_generation_009g3.TestQwenGeneration009G3.test_08_unsupported_qwen_configuration_fails_closed) ... ok
+test_09_hybrid_rebuild_and_pending_accounting (test_qwen_generation_009g3.TestQwenGeneration009G3.test_09_hybrid_rebuild_and_pending_accounting) ... ok
+test_10_previous_archives_present (test_qwen_generation_009g3.TestQwenGeneration009G3.test_10_previous_archives_present) ... ok
+test_01_identity_and_contract (test_qwen_model_009g2.TestQwenModel009G2.test_01_identity_and_contract) ... ok
+test_02_single_token_complete (test_qwen_model_009g2.TestQwenModel009G2.test_02_single_token_complete) ... ok
+test_03_five_token_complete (test_qwen_model_009g2.TestQwenModel009G2.test_03_five_token_complete) ... ok
+test_04_incremental_prefill_step_rebuild (test_qwen_model_009g2.TestQwenModel009G2.test_04_incremental_prefill_step_rebuild) ... ok
+test_05_hybrid_state_matches_pinned (test_qwen_model_009g2.TestQwenModel009G2.test_05_hybrid_state_matches_pinned) ... ok
+test_06_lifecycle_guards (test_qwen_model_009g2.TestQwenModel009G2.test_06_lifecycle_guards) ... ok
+test_07_intervention (test_qwen_model_009g2.TestQwenModel009G2.test_07_intervention) ... ok
+test_08_memory_and_performance (test_qwen_model_009g2.TestQwenModel009G2.test_08_memory_and_performance) ... ok
+test_09_python_full_attention_reference (test_qwen_model_009g2.TestQwenModel009G2.test_09_python_full_attention_reference) ... ok
+test_10_architecture_boundary (test_qwen_model_009g2.TestQwenModel009G2.test_10_architecture_boundary) ... ok
+test_11_forward_last_position_base (test_qwen_model_009g2.TestQwenModel009G2.test_11_forward_last_position_base) ... ok
+test_12_previous_archives_present (test_qwen_model_009g2.TestQwenModel009G2.test_12_previous_archives_present) ... ok
+test_01_reference_model_and_recurrent_tensor_contract (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_01_reference_model_and_recurrent_tensor_contract) ... ok
+test_02_block_outputs_match_pinned_llama (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_02_block_outputs_match_pinned_llama) ... ok
+test_03_intermediates_match_pinned_llama (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_03_intermediates_match_pinned_llama) ... ok
+test_04_recurrent_state_and_conv_history (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_04_recurrent_state_and_conv_history) ... ok
+test_05_batch_and_sequential_agree (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_05_batch_and_sequential_agree) ... ok
+test_06_independent_python_reference (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_06_independent_python_reference) ... ok
+test_07_state_lifecycle (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_07_state_lifecycle) ... ok
+test_08_intervention (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_08_intervention) ... ok
+test_09_modular_loading (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_09_modular_loading) ... ok
+test_10_previous_experiments_present (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_10_previous_experiments_present) ... ok
+test_11_performance_recorded (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_11_performance_recorded) ... ok
+test_01_f10_comprehensive_archive_protection (test_release_blockers_008d.TestReleaseBlockers008D.test_01_f10_comprehensive_archive_protection)
+Enumerate all active runners/tests/build scripts, verify default & opt-in outputs, and verify 0 archive changes. ... ok
+test_02_f02_no_unsupported_scientific_claim_recurrence (test_release_blockers_008d.TestReleaseBlockers008D.test_02_f02_no_unsupported_scientific_claim_recurrence)
+Verify bench/run-activation-research.py cannot recreate withdrawn all_5_criteria_met without valid multiplicity proof. ... ok
+test_03_f03_q8_1_contract_tiny_and_boundary_cases (test_release_blockers_008d.TestReleaseBlockers008D.test_03_f03_q8_1_contract_tiny_and_boundary_cases)
+Verify Q8_1 across 008A overflow/NaN, 008C 1e-37 tiny regime, FP16 underflow, mixed-scale, and ordinary distributions. ... ok
+test_04_f09_reporting_and_statistical_consistency (test_release_blockers_008d.TestReleaseBlockers008D.test_04_f09_reporting_and_statistical_consistency)
+Verify prefix vs positionwise separation and exact agreement between statistical sources and current docs. ... ok
+test_01_q8_1_boundary_contract_native_and_portable (test_remediation_008b.TestRemediation008B.test_01_q8_1_boundary_contract_native_and_portable)
+Verify portable and native Q8_1 enforce identical representability contracts. ... ok
+test_02_fully_portable_selector_and_cache_validity (test_remediation_008b.TestRemediation008B.test_02_fully_portable_selector_and_cache_validity)
+Verify `forthbrain-use-portable` selects every portable op, invalidates KV cache, and matches Python oracle bit-for-bit. ... ok
+test_01_tokenizer_and_incremental_decoder (test_text_generation.TestTextGeneration.test_01_tokenizer_and_incremental_decoder)
+Independently verify encoder, decoder (special=0/1), streaming UTF-8, and error guards. ... ok
+test_02_chat_formatting_verification (test_text_generation.TestTextGeneration.test_02_chat_formatting_verification)
+Compare SmolLM2 chat formatting bytes and token IDs against llama.cpp and exact GGUF template. ... ok
+test_03_sampling_independent_validation (test_text_generation.TestTextGeneration.test_03_sampling_independent_validation)
+Independently validate greedy, temperature, top-k, top-p, fixed variates, PRNG, and edge cases. ... ok
+test_04_generation_teacher_forced_independent_greedy_and_guards (test_text_generation.TestTextGeneration.test_04_generation_teacher_forced_independent_greedy_and_guards)
+Teacher-forced logit match, independent greedy vs llama.cpp, EOG stop, portable check, and safety guards. ... ok
+test_01_primitives_and_quantizers (test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers)
+Independently test f>f16, Q8_0/Q8_1 quantizers, Q4_1 GEMV, RMSNorm, RoPE, Softmax, SiLU, Add, Causal GQA. ... ok
+test_02_intermediate_activations_multi_seq_and_blocks (test_transformer_block.TestTransformerBlock.test_02_intermediate_activations_multi_seq_and_blocks)
+Validate ALL intermediate activations on blk.0, blk.15, blk.29 across seq=1,2,3,8,16,32 and pos0=5. ... ok
+test_03_pinned_llama_cpp_comparison_and_4t_parallel (test_transformer_block.TestTransformerBlock.test_03_pinned_llama_cpp_comparison_and_4t_parallel)
+Compare FORTHBrain (1T and 4T) directly against pinned llama.cpp cb_eval captures on real tokens. ... ok
+test_04_safety_guards_and_interactive_intervention (test_transformer_block.TestTransformerBlock.test_04_safety_guards_and_interactive_intervention)
+Test invalid block/seq rejection, sentinels, input immutability, and interactive op-silu-mul intervention. ... ok
+
+----------------------------------------------------------------------
+Ran 145 tests in 873.740s
+
+OK

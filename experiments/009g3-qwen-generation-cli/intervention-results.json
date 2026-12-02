@@ -1,0 +1,44 @@
+{
+  "experiment": "009G.3",
+  "model": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
+  },
+  "input_token": 9419,
+  "flags": {
+    "BASELINE_TOP1": 11,
+    "VALID_AFTER_HOOK_CHANGE": 0,
+    "VALID_AFTER_RESET": 1,
+    "OBS_COUNT": 24,
+    "OBS_TOP1": 11,
+    "OBS_BIT_IDENTICAL": 1,
+    "VALID_AFTER_SCALE_HOOK": 0,
+    "SCALE_TOP1": 3709,
+    "SCALE_CHANGED": 1,
+    "RESTORED_TOP1": 11,
+    "RESTORED_BIT_IDENTICAL": 1,
+    "RESTORED_VALID": 1,
+    "CLOSED": 1
+  },
+  "observation": {
+    "hook": "q35m-layer-hook",
+    "layer_calls": 24,
+    "logits_bit_identical": true,
+    "top1": 11
+  },
+  "localized_intervention": {
+    "description": "scale only the layer-6 hidden state by 0.5",
+    "logits_max_abs_change": 16.60927104949951,
+    "logits_mean_abs_change": 2.5987919859685285,
+    "logits_cosine": 0.7122154355538685,
+    "top1_baseline": 11,
+    "top1_intervened": 3709
+  },
+  "restore": {
+    "hook": "q35m-noop-layer-hook",
+    "reset": true,
+    "logits_bit_identical_to_baseline": true,
+    "top1": 11
+  },
+  "raw_log": "evidence/intervention.log"
+}

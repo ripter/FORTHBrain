@@ -1,0 +1,35 @@
+{
+  "experiment": "009G.3",
+  "entry_point": "gforth cli.fs",
+  "defaults": {
+    "thinking": "off (qwen35-0.8b serializer init)",
+    "max_tokens": 32,
+    "temperature": 0.8,
+    "top_k": 40,
+    "top_p": 0.95,
+    "seed": 12345,
+    "context_capacity": 2048
+  },
+  "qwen35_transcript": {
+    "log": "evidence/cli-qwen.log",
+    "starts_without_brain": true,
+    "load_alias": "/load qwen35-0.8b",
+    "turn1_reply_present": true,
+    "turn2_reply_present": true,
+    "thinking_switch": true,
+    "live_forth_observation": true,
+    "live_forth_restore_top1": true,
+    "unload_and_quit": true,
+    "wall_note": "gforth (not gforth-fast) took about 10 minutes for two turns"
+  },
+  "smollm2_transcript": {
+    "log": "evidence/cli-smollm2.log",
+    "turn1_reply_present": true,
+    "turn2_reply_present": true,
+    "architecture_switch_rejected": true,
+    "same_arch_reload_ok": true
+  },
+  "reproduction": [
+    "gforth cli.fs   (see tools/run_cli_transcripts.sh)"
+  ]
+}

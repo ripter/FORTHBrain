@@ -1,0 +1,58 @@
+{
+  "experiment": "009G.3",
+  "starting_commit": "a6cf578d9bee7a4b5d8b8b47c054c46a0d80ac89",
+  "final_commit": "recorded by the archive commit; see git log -1",
+  "baseline": {
+    "source": "assignment baseline",
+    "discovered_tests": 135,
+    "passed": 135
+  },
+  "focused_qwen_generation": {
+    "command": "python3 -m unittest -v tests.test_qwen_generation_009g3",
+    "tests": 10,
+    "passed": 10,
+    "failed": 0,
+    "seconds": 153.959,
+    "log": "evidence/regression-tests.log"
+  },
+  "broad_discovery": {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
+    "tests": 145,
+    "passed": 145,
+    "failed": 0,
+    "seconds": 873.74,
+    "log": "evidence/full-discover.log"
+  },
+  "intentional_expectation_updates": [
+    {
+      "test": "tests/test_model_architectures_009c.py",
+      "change": "ARCH_CATALOG=2 -> 3",
+      "reason": "qwen35-0.8b is now a registered architecture package; no assertion or tolerance was weakened."
+    },
+    {
+      "test": "tests/test_qwen_model_009g2.py",
+      "change": "catalog assertion no longer requires qwen35 to be absent",
+      "reason": "009G.2 deliberately left qwen35 unregistered; 009G.3 implements the planned registration."
+    },
+    {
+      "test": "tests/test_public_engine_009b.py",
+      "change": "/load [PATH] -> /load [NAME|PATH]",
+      "reason": "CLI help now documents named reference Brains; the /load command itself still accepts paths."
+    }
+  ],
+  "preserved": [
+    "SmolLM2 generation and CLI behavior (two-turn transcript plus 009B/007B/007C tests)",
+    "Qwen full-attention, gated delta-net, and complete-model numerical agreement",
+    "Chat serializer byte-for-byte correctness (009G.1)",
+    "Hybrid state lifecycle, reset/replay, rebuild/continuation",
+    "Backend and architecture selective loading",
+    "Existing activation observation/intervention",
+    "Historical release-blocker and archive-protection tests"
+  ],
+  "historical_archives": {
+    "tracked_experiment_files_at_start": 508,
+    "tracked_experiment_files_modified": 0,
+    "new_tree": "experiments/009g3-qwen-generation-cli/",
+    "verification": "git diff --name-only a6cf578 -- experiments is empty"
+  }
+}
