@@ -328,6 +328,25 @@ Defer pool-partitioner
   saved-xt job-kernel-xt !
   pool-release ;
 
+\ Row-byte-parameterized GEMV submission for arbitrary element-byte formats (e.g., FP16/BF16).
+\ Stack effect: ( W x y M K row-bytes kernel-xt -- )
+: pool-gemv-rowbytes ( W x y M K row-bytes kernel-xt -- )
+  pool-acquire
+  { W x y M K rb kxt }
+  M 0= if pool-release exit then
+  job-kernel-xt @ { saved-xt }
+  W job-W !
+  x job-x !
+  y job-y !
+  M job-M !
+  K job-K !
+  rb job-row-bytes !
+  kxt job-kernel-xt !
+  0 job-empty-mode !
+  pool-dispatch-and-wait
+  saved-xt job-kernel-xt !
+  pool-release ;
+
 \ Public empty-task dispatch for measuring pure synchronization overhead.
 : pool-dispatch-empty ( -- )
   pool-acquire

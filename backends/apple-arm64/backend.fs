@@ -24,6 +24,26 @@
 ' quantize-f32>q8_1-forth-neon s" apple.quant.q8_1"   s" quant.q8_1.f32" 0 apple-register drop
 ' quantize-f32>q8_1-scalar     s" apple.quant.q8_1.scalar" s" quant.q8_1.f32" 1 apple-register drop
 
+s" ../../src/f16-native.fs" included
+' f16-row>f32-forth-neon       s" apple.f16.decode"   s" decode.f16.f32" 0 apple-register drop
+' f16-row>f32                  s" apple.f16.decode.scalar" s" decode.f16.f32" 1 apple-register drop
+' dot-f16-f32-forth-neon       s" apple.f16.dot"      s" dot.f16.f32"    0 apple-register drop
+' dot-f16-f32                  s" apple.f16.dot.scalar" s" dot.f16.f32"  1 apple-register drop
+' gemv-f16-f32                 s" apple.f16.scalar"   s" gemv.f16.f32"   3 apple-register drop
+' gemv-f16-f32-forth-rowloop   s" apple.f16.rowloop"  s" gemv.f16.f32"   2 apple-register drop
+' gemv-f16-f32-forth-fused2    s" apple.f16.fused2"   s" gemv.f16.f32"   0 apple-register drop
+' gemv-f16-f32-forth-fused4    s" apple.f16.fused4"   s" gemv.f16.f32"   1 apple-register drop
+
+s" ../../src/bf16-native.fs" included
+' bf16-row>f32-forth-neon      s" apple.bf16.decode"  s" decode.bf16.f32" 0 apple-register drop
+' bf16-row>f32                 s" apple.bf16.decode.scalar" s" decode.bf16.f32" 1 apple-register drop
+' dot-bf16-f32-forth-neon      s" apple.bf16.dot"     s" dot.bf16.f32"   0 apple-register drop
+' dot-bf16-f32                 s" apple.bf16.dot.scalar" s" dot.bf16.f32" 1 apple-register drop
+' gemv-bf16-f32                s" apple.bf16.scalar"  s" gemv.bf16.f32"  3 apple-register drop
+' gemv-bf16-f32-forth-rowloop  s" apple.bf16.rowloop" s" gemv.bf16.f32"  2 apple-register drop
+' gemv-bf16-f32-forth-fused2   s" apple.bf16.fused2"  s" gemv.bf16.f32"  0 apple-register drop
+' gemv-bf16-f32-forth-fused4   s" apple.bf16.fused4"  s" gemv.bf16.f32"  1 apple-register drop
+
 \ When SmolLM2's KV core is present, use its existing native attention module;
 \ otherwise register the architecture-independent cached-attention candidates.
 s" kv-alloc" find-name 0<> [IF]

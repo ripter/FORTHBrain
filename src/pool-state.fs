@@ -4,6 +4,8 @@ s" native-backend-active" find-name 0= [IF]
 Variable job-kernel-xt    0 job-kernel-xt !
 Variable pool-q8-kernel   0 pool-q8-kernel !
 Variable pool-q41-kernel  0 pool-q41-kernel !
+Variable pool-f16-kernel  0 pool-f16-kernel !
+Variable pool-bf16-kernel 0 pool-bf16-kernel !
 Variable native-backend-active 0 native-backend-active !
 
 [THEN]
