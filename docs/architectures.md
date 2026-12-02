@@ -75,17 +75,19 @@ BF16 foundations are in `src/bf16.fs`:
 `bf16>f32`, `f>bf16`, `bf16-row>f32`, `dot-bf16-f32`, and `gemv-bf16-f32`.
 See `experiments/009d-qwen-foundations/bf16-contract.md`.
 
-### qwen35 (partial)
+### qwen35 (complete text trunk, unregistered)
 
-`architectures/qwen35/arch.fs` implements the Experiment 009C `arch-*` contract for
-the conventional full-attention blocks (`src/qwen35-block.fs`, Experiment 009E) and
-the gated delta-net recurrent blocks (`src/qwen35-recurrent.fs`, Experiment 009F),
-including their persistent FP32 KV and convolution/recurrent state. It is not listed
-in `architectures/catalog.txt`: complete hybrid generation needs the full
-embedding-to-logits loop and tokenizer/template selection (Experiment 009G), so
-`arch-select` still rejects qwen35 and `arch-prefill`/`arch-step` throw. Both block
-types are exercised directly and through the bound contract by their experiment
-tests; `qwen35-arch-alloc-hybrid` allocates both state regions.
+`src/qwen35-model.fs` (Experiment 009G.2) composes the Experiment 009E
+full-attention blocks and Experiment 009F gated delta-net blocks into the complete
+0.8B text trunk: embedding row -> 24 blocks -> final RMSNorm -> tied F16
+vocabulary projection. It owns whole-model hybrid state (KV, recurrent matrices,
+convolution histories), token history, prefill/step/rebuild/reset, and a
+model-level observation/intervention hook.
+
+`architectures/qwen35/arch.fs` binds the complete `arch-*` contract when loaded
+explicitly. It remains absent from `architectures/catalog.txt`, so `arch-select`
+still rejects qwen35; CLI integration and production registration are deferred to
+Experiment 009G.3. `qwen35-arch-alloc-hybrid` allocates the combined state.
 
 ## 5a. Tokenizers and chat templates
 

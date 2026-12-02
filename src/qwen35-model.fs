@@ -1,0 +1,379 @@
+\ FORTHBrain Experiment 009G.2 — complete qwen35 text-trunk execution.
+\
+\ Composes the independently validated full-attention blocks (009E) and gated
+\ delta-net recurrent blocks (009F) into one text-only model pass:
+\
+\   token_embd row -> blocks 0..n_layer-1 -> output_norm -> vocabulary projection
+\
+\ The model owns the whole-sequence hybrid state (full-attention KV, recurrent
+\ matrices, convolution histories) and the committed token history. Block
+\ mathematics stays in src/qwen35-block.fs and src/qwen35-recurrent.fs.
+\
+\ Interface (complete model):
+\   q35m-init                 ( -- )             metadata/tensor validation
+\   q35m-alloc                ( max-seq -- )     allocate model + hybrid state
+\   q35m-free                 ( -- )
+\   q35m-reset                ( -- )
+\   q35m-valid?               ( -- flag )
+\   q35m-len / q35m-cap / q35m-context / q35m-vocab / q35m-layers
+\   q35m-mem-bytes            ( -- n )
+\   q35m-embedding            ( tok dst -- )
+\   q35m-step                 ( tok logits-or-0 -- )
+\   q35m-prefill              ( ids n logits-or-0 -- )
+\   q35m-forward-last         ( ids logits-or-0 pos0 seq -- )
+\   q35m-rebuild              ( logits-or-0 -- )
+\   q35m-logits               ( logits -- )
+\   q35m-hidden               ( -- addr n )
+\   q35m-history              ( -- addr n )
+\   q35m-layer-hook           ( addr n layer -- )  observation only
+\
+\ The architecture package remains unregistered in architectures/catalog.txt;
+\ CLI integration is Experiment 009G.3.
+
+require qwen35-recurrent.fs
+
+Variable q35m-inited      0 q35m-inited !
+Variable q35m-ready       0 q35m-ready !
+Variable q35m-valid       0 q35m-valid !
+Variable q35m-len-v         0 q35m-len-v !
+Variable q35m-cap-v         0 q35m-cap-v !
+Variable q35m-context-v     0 q35m-context-v !
+Variable q35m-vocab-v       0 q35m-vocab-v !
+Variable q35m-pos0-v        0 q35m-pos0-v !
+Variable q35m-tok-tid    -1 q35m-tok-tid !
+Variable q35m-out-tid    -1 q35m-out-tid !
+Variable q35m-tied        0 q35m-tied !
+Variable q35m-tok-type    0 q35m-tok-type !
+Variable q35m-out-type    0 q35m-out-type !
+Variable q35m-mem-sz      0 q35m-mem-sz !
+Variable q35m-bound-map   0 q35m-bound-map !
+Variable q35m-bound-gen   0 q35m-bound-gen !
+
+0 Value q35m-tok-data
+0 Value q35m-norm-data
+0 Value q35m-x
+0 Value q35m-y
+0 Value q35m-toks
+
+Defer q35m-layer-hook ( addr n layer -- )
+: q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
+' q35m-noop-layer-hook is q35m-layer-hook
+
+Create q35m-sig 13 cells allot
+
+: q35m-snapshot ( -- )
+  brain-map-addr @            q35m-sig 0 cells + !
+  brain-gen-id @              q35m-sig 1 cells + !
+  action-of op-rmsnorm        q35m-sig 2 cells + !
+  action-of op-silu-mul       q35m-sig 3 cells + !
+  action-of op-attn-cached    q35m-sig 4 cells + !
+  action-of op-matvec-q8_0    q35m-sig 5 cells + !
+  action-of op-matvec-f16     q35m-sig 6 cells + !
+  action-of op-matvec-bf16    q35m-sig 7 cells + !
+  action-of op-matvec-f32      q35m-sig 8 cells + !
+  action-of op-quant-q8_0      q35m-sig 9 cells + !
+  action-of q35-attn-gate-hook q35m-sig 10 cells + !
+  action-of q35r-conv-hook     q35m-sig 11 cells + !
+  action-of q35m-layer-hook    q35m-sig 12 cells + ! ;
+
+: q35m-sig-matches? ( -- flag )
+  brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
+  brain-gen-id @              q35m-sig 1 cells + @ <> if false exit then
+  action-of op-rmsnorm        q35m-sig 2 cells + @ <> if false exit then
+  action-of op-silu-mul       q35m-sig 3 cells + @ <> if false exit then
+  action-of op-attn-cached    q35m-sig 4 cells + @ <> if false exit then
+  action-of op-matvec-q8_0    q35m-sig 5 cells + @ <> if false exit then
+  action-of op-matvec-f16     q35m-sig 6 cells + @ <> if false exit then
+  action-of op-matvec-bf16    q35m-sig 7 cells + @ <> if false exit then
+  action-of op-matvec-f32     q35m-sig 8 cells + @ <> if false exit then
+  action-of op-quant-q8_0     q35m-sig 9 cells + @ <> if false exit then
+  action-of q35-attn-gate-hook q35m-sig 10 cells + @ <> if false exit then
+  action-of q35r-conv-hook    q35m-sig 11 cells + @ <> if false exit then
+  action-of q35m-layer-hook   q35m-sig 12 cells + @ <> if false exit then
+  true ;
+
+: q35m-ready? ( -- flag )
+  q35m-ready @ 0<> brain-open? and
+  q35m-bound-map @ brain-map-addr @ = and
+  q35m-bound-gen @ brain-gen-id @ = and ;
+
+: q35m-valid? ( -- flag )
+  q35m-ready? q35m-valid @ 0<> and q35m-sig-matches? and
+  q35-kv-valid? and q35r-valid? and ;
+
+: ?q35m-ready ( -- )
+  q35m-ready 0= if s" q35m: call q35m-alloc first" exception throw then
+  q35m-ready? 0= if s" q35m: Brain instance changed; re-allocate model state" exception throw then ;
+
+: ?q35m-valid ( -- )
+  ?q35m-ready
+  q35m-valid? 0= if s" q35m: model state is invalid; reset or rebuild" exception throw then ;
+
+: q35m-len ( -- n ) q35m-len-v @ ;
+: q35m-cap ( -- n ) q35m-cap-v @ ;
+: q35m-context ( -- n ) q35m-context-v @ ;
+: q35m-vocab ( -- n ) q35m-vocab-v @ ;
+: q35m-layers ( -- n ) q35-n-layer @ ;
+: q35m-mem-bytes ( -- n ) q35m-mem-sz @ ;
+: q35m-state-bytes ( -- n )
+  q35-kv-mem-bytes
+  q35r-n-linear @ q35r-conv-layer-bytes * +
+  q35r-n-linear @ q35r-rec-layer-bytes * +
+  q35m-cap-v @ cells + ;
+: q35m-scratch-bytes ( -- n ) q35m-mem-bytes q35m-state-bytes - ;
+: q35m-history ( -- addr len ) q35m-toks q35m-len-v @ ;
+: q35m-hidden ( -- addr n ) q35m-x q35-d-model @ 4 * ;
+
+\ ---- metadata / tensor validation ----------------------------------------
+
+: q35m-type-embeddable? ( type -- flag )
+  dup 0 = over 1 = or over 30 = or nip ;
+
+: q35m-init ( -- )
+  ?brain-open
+  q35m-ready @ if s" q35m: free the current model state first" exception throw then
+  q35-init
+  0 q35r-inited !          \ re-validate recurrent metadata for this Brain
+  q35r-init
+
+  s" token_embd.weight" brain-tensor-find
+  dup 0< if drop s" q35m: missing token_embd.weight" exception throw then
+  q35m-tok-tid !
+  q35m-tok-tid @ 0 brain-tensor-ne q35-d-model @ <> if
+    s" q35m: token_embd K dimension mismatch" exception throw
+  then
+  q35m-tok-tid @ 1 brain-tensor-ne q35m-vocab-v !
+  q35m-tok-tid @ brain-tensor-type q35m-tok-type !
+  q35m-tok-type @ q35m-type-embeddable? 0= if
+    s" q35m: token_embd must be F32, F16 or BF16" exception throw
+  then
+
+  s" tokenizer.ggml.tokens" brain-kv-find dup 0< if
+    drop s" q35m: missing tokenizer.ggml.tokens" exception throw
+  then
+  dup brain-kv-arr-type GGUF-T-STRING <> if
+    drop s" q35m: tokenizer.ggml.tokens must be a string array" exception throw
+  then
+  brain-kv-arr-len q35m-vocab-v @ <> if
+    s" q35m: vocabulary size disagrees with tokenizer" exception throw
+  then
+
+  s" output_norm.weight" brain-tensor-find
+  dup 0< if drop s" q35m: missing output_norm.weight" exception throw then
+  dup 0 brain-tensor-ne q35-d-model @ <> if
+    drop s" q35m: output_norm shape mismatch" exception throw
+  then
+  dup brain-tensor-type 0 <> if
+    drop s" q35m: output_norm must be F32" exception throw
+  then
+  brain-tensor-data drop to q35m-norm-data
+
+  s" output.weight" brain-tensor-find
+  dup 0< if
+    drop
+    q35m-tok-tid @ q35m-out-tid !
+    q35m-tok-type @ q35m-out-type !
+    1 q35m-tied !
+  else
+    q35m-out-tid !
+    q35m-out-tid @ 0 brain-tensor-ne q35-d-model @ <> if
+      s" q35m: output.weight K dimension mismatch" exception throw
+    then
+    q35m-out-tid @ 1 brain-tensor-ne q35m-vocab-v @ <> if
+      s" q35m: output.weight vocabulary dimension mismatch" exception throw
+    then
+    q35m-out-tid @ brain-tensor-type q35m-out-type !
+    q35m-out-type @ case
+      0 of endof  1 of endof  8 of endof  30 of endof
+      s" q35m: unsupported output.weight type" exception throw
+    endcase
+    0 q35m-tied !
+  then
+
+  s" qwen35.context_length" q35-meta-u32 q35m-context-v !
+  q35m-context-v @ 0<= if s" q35m: invalid context length" exception throw then
+  q35m-tok-tid @ brain-tensor-data drop to q35m-tok-data
+  1 q35m-inited ! ;
+
+\ ---- allocation / lifecycle ----------------------------------------------
+
+: q35m-free-one ( addr -- ) ?dup if free throw then ;
+
+: q35m-free ( -- )
+  q35m-toks q35m-free-one      0 to q35m-toks
+  q35m-x q35m-free-one         0 to q35m-x
+  q35m-y q35m-free-one         0 to q35m-y
+  q35r-free
+  q35-free
+  0 to q35m-tok-data  0 to q35m-norm-data
+  0 q35m-mem-sz !  0 q35m-len-v !  0 q35m-cap-v !  0 q35m-pos0-v !
+  0 q35m-valid !  0 q35m-ready ! ;
+
+: q35m-reset ( -- )
+  ?q35m-ready
+  0 q35-kv-len-v !  0 q35r-len !  -1 q35r-last-pos !
+  0 q35m-len-v !  0 q35m-pos0-v !
+  q35-kv-reset
+  q35r-reset
+  q35m-snapshot
+  1 q35m-valid ! ;
+
+: q35m-alloc-inner ( cap -- )
+  { cap }
+  cap q35m-cap-v !
+  cap q35-alloc
+  cap q35r-alloc
+  cap cells allocate throw to q35m-toks
+  q35-d-model @ 4 * allocate throw to q35m-x
+  q35-d-model @ 4 * allocate throw to q35m-y
+  q35-kv-mem-bytes q35r-mem-bytes + q35-d-model @ 8 * + cap cells + q35m-mem-sz !
+  brain-map-addr @ q35m-bound-map !
+  brain-gen-id @ q35m-bound-gen !
+  1 q35m-ready ! ;
+
+: q35m-alloc ( max-seq -- )
+  { cap }
+  q35m-inited @ 0= if s" q35m: call q35m-init before q35m-alloc" exception throw then
+  q35m-ready @ if q35m-free then
+  cap 0<= if s" q35m: max-seq must be positive" exception throw then
+  cap ['] q35m-alloc-inner catch ?dup if q35m-free throw then
+  q35m-reset ;
+
+: q35m-invalidate ( -- )
+  0 q35m-valid !
+  0 q35-kv-valid !
+  0 q35r-valid ! ;
+
+\ ---- embedding / normalization / projection ------------------------------
+
+: q35m-check-token ( tok -- )
+  { tok }
+  tok 0< tok q35m-vocab-v @ >= or if
+    s" q35m: token id out of range" exception throw
+  then ;
+
+: q35m-row-bytes ( -- n )
+  q35m-tok-type @ case
+    0  of q35-d-model @ 4 * endof
+    1  of q35-d-model @ 2 * endof
+    30 of q35-d-model @ 2 * endof
+    s" q35m: unsupported token_embd type" exception throw
+  endcase ;
+
+: q35m-embedding ( tok dst -- )
+  { tok dst | src }
+  tok q35m-check-token
+  q35m-tok-data tok q35m-row-bytes * + to src
+  q35m-tok-type @ case
+    0  of src dst q35-d-model @ 4 * move endof
+    1  of src dst q35-d-model @ f16-row>f32 endof
+    30 of src dst q35-d-model @ bf16-row>f32 endof
+    s" q35m: unsupported token_embd type" exception throw
+  endcase ;
+
+: q35m-final-norm ( -- )
+  q35m-x q35m-norm-data q35m-x q35-d-model @ q35-eps f@ rms-norm-f32 ;
+
+: q35m-logits ( logits -- )
+  { logits }
+  ?q35m-valid
+  logits 0= if exit then
+  q35-b-q8 to q35-gemv-q8-scratch
+  q35m-out-tid @ q35m-x logits q35-gemv ;
+
+\ ---- complete text-trunk execution --------------------------------------
+
+: q35m-layer ( pos blk -- )
+  { pos blk | L }
+  q35m-len-v @ to L
+  blk q35-full? if
+    q35-b-q8 to q35-gemv-q8-scratch
+    L q35-kv-len-v !
+    q35m-x q35m-y pos blk q35-block-token
+  else
+    L q35r-len !
+    L 0= if -1 else L 1- then q35r-last-pos !
+    q35m-x q35m-y pos blk q35r-block-token
+  then
+  q35m-x q35m-y to q35m-x to q35m-y
+  q35m-x q35-d-model @ 4 * blk q35m-layer-hook ;
+
+: q35m-core-inner ( tok -- )
+  { tok | pos }
+  q35m-len-v @ q35m-pos0-v @ + to pos
+  tok q35m-x q35m-embedding
+  q35-n-layer @ 0 ?do
+    pos i q35m-layer
+  loop
+  q35m-final-norm
+  tok q35m-toks q35m-len-v @ cells + !
+  q35m-len-v @ 1+ q35m-len-v !
+  q35m-len-v @ q35-kv-len-v !
+  q35m-len-v @ q35r-len !
+  pos q35r-last-pos !
+  1 q35m-valid ! ;
+
+: q35m-core ( tok -- )
+  { tok }
+  ?q35m-valid
+  q35m-len-v @ q35m-cap-v @ >= if
+    s" q35m: model context capacity exhausted" exception throw
+  then
+  q35m-pos0-v @ q35m-len-v @ + q35m-context-v @ >= if
+    s" q35m: absolute position exceeds context length" exception throw
+  then
+  tok q35m-check-token
+  tok ['] q35m-core-inner catch ?dup if
+    q35m-invalidate
+    throw
+  then ;
+
+: q35m-step ( tok logits-or-0 -- )
+  { tok logits }
+  tok q35m-core
+  logits q35m-logits ;
+
+: q35m-prefill ( ids n logits-or-0 -- )
+  { ids n logits }
+  ?q35m-valid
+  n 1 < if s" q35m: prefill requires at least one token" exception throw then
+  q35m-len-v @ n + q35m-cap-v @ > if
+    s" q35m: prefill exceeds model capacity" exception throw
+  then
+  q35m-pos0-v @ q35m-len-v @ + n + q35m-context-v @ > if
+    s" q35m: prefill exceeds context length" exception throw
+  then
+  n 0 ?do ids i cells + @ q35m-check-token loop
+  n 1- 0 ?do ids i cells + @ q35m-core loop
+  ids n 1- cells + @ q35m-core
+  logits q35m-logits ;
+
+: q35m-forward-last ( ids logits-or-0 pos0 seq -- )
+  { ids logits pos0 seq }
+  ?q35m-ready
+  seq 1 < if s" q35m: forward-last requires at least one token" exception throw then
+  pos0 0< pos0 seq + q35m-context-v @ > or if
+    s" q35m: forward-last position range exceeds context" exception throw
+  then
+  q35m-reset
+  pos0 q35m-pos0-v !
+  ids seq logits q35m-prefill ;
+
+: q35m-rebuild ( logits-or-0 -- )
+  { logits | saved n p0 }
+  ?q35m-ready
+  q35m-len-v @ to n
+  q35m-pos0-v @ to p0
+  n 0= if
+    q35m-reset
+    exit
+  then
+  n cells allocate throw to saved
+  q35m-toks saved n cells move
+  q35m-reset
+  p0 q35m-pos0-v !
+  saved n logits ['] q35m-prefill catch ?dup if
+    saved free throw
+    throw
+  then
+  saved free throw ;

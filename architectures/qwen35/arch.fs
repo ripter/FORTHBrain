@@ -1,72 +1,55 @@
-\ FORTHBrain Experiment 009E — qwen35 architecture package (partial).
+\ FORTHBrain Experiment 009G.2 — complete qwen35 text-trunk architecture package.
 \
-\ Experiment 009E implemented the conventional full-attention blocks and their
-\ persistent FP32 KV state; Experiment 009F added the gated delta-net recurrent
-\ blocks and their convolution/recurrent state. The two block types are validated
-\ independently, but the complete hybrid forward pass (embedding -> all blocks ->
-\ final norm -> vocabulary projection), context rebuild and tokenizer/template
-\ selection are Experiment 009G. This package therefore still does NOT support
-\ complete generation and remains absent from architectures/catalog.txt, preserving
-\ Experiment 009C's rejection contract until 009G lands.
+\ Experiments 009E and 009F validated the full-attention and gated delta-net
+\ blocks. Experiment 009G.2 composes them into a complete text-trunk pass
+\ (embedding -> all trunk layers -> final norm -> vocabulary projection) with
+\ whole-model hybrid state in src/qwen35-model.fs.
 \
-\ The block/KV words are exercised directly by Experiment 009E tests, the recurrent
-\ words by Experiment 009F tests, and the arch-* contract when this file is loaded
-\ explicitly.
+\ The package is deliberately NOT listed in architectures/catalog.txt yet:
+\ Experiment 009G.3 owns CLI integration and complete-generation lifecycle
+\ validation. Explicit loading of `architectures/qwen35/arch.fs` binds the full
+\ arch-* contract for embedding/tests without making qwen35 a production-selectable
+\ architecture.
 
-require ../../src/qwen35-block.fs
-require ../../src/qwen35-recurrent.fs
+require ../../src/qwen35-model.fs
 
 : qwen35-arch-loaded ( -- ) ;
 
-: qwen35-arch-validate ( -- )
-  q35-init
-  q35r-init ;
+: qwen35-arch-validate ( -- ) q35m-init ;
+: qwen35-arch-alloc ( max-seq -- ) q35m-alloc ;
+: qwen35-arch-free ( -- ) q35m-free ;
 
-: qwen35-arch-alloc ( max-seq -- )
-  q35-alloc ;
-
-: qwen35-arch-free ( -- )
-  q35r-ready @ if q35r-free then
-  q35-ready @ if q35-free then ;
-
-: qwen35-arch-vocab ( -- n )
-  s" tokenizer.ggml.tokens" brain-kv-find dup 0< if
-    drop s" qwen35: missing tokenizer.ggml.tokens" exception throw
-  then brain-kv-arr-len ;
-
-: qwen35-arch-context ( -- n ) s" qwen35.context_length" brain-kv-find brain-kv-u32 ;
-: qwen35-arch-layers ( -- n ) q35-n-layer @ ;
+: qwen35-arch-vocab ( -- n ) q35m-vocab ;
+: qwen35-arch-context ( -- n ) q35m-context ;
+: qwen35-arch-layers ( -- n ) q35m-layers ;
 : qwen35-arch-width ( -- n ) q35-d-model @ ;
-: qwen35-arch-scratch ( -- n )
-  q35-d-model @ 4 * 9 * q35-d-ff @ 4 * 4 * + q35-b-q8-len @ +
-  q35r-mem-bytes + ;
+: qwen35-arch-scratch ( -- n ) q35m-scratch-bytes ;
 
-\ Hybrid state: full-attention KV plus per-linear-layer convolution/recurrent state.
-: qwen35-arch-alloc-hybrid ( max-seq -- )
-  { n } n q35-alloc  n q35r-alloc ;
+: qwen35-arch-alloc-hybrid ( max-seq -- ) q35m-alloc ;
 
 : qwen35-arch-recurrent-layers ( -- n ) q35r-n-linear @ ;
 : qwen35-arch-recurrent-bytes ( -- n ) q35r-mem-bytes ;
 : qwen35-arch-recurrent-valid? ( -- f ) q35r-valid? ;
 : qwen35-arch-recurrent-reset ( -- ) q35r-reset ;
-: qwen35-arch-context-used ( -- n ) q35-kv-len ;
-: qwen35-arch-history ( -- addr len ) 0 0 ;
-: qwen35-arch-context-cap ( -- n ) q35-kv-cap ;
-: qwen35-arch-context-bytes ( -- n ) q35-kv-mem-bytes ;
-: qwen35-arch-cache-valid? ( -- f ) q35-kv-valid? ;
-: qwen35-arch-reset ( -- ) q35-kv-reset ;
+: qwen35-arch-context-used ( -- n ) q35m-len ;
+: qwen35-arch-history ( -- addr len ) q35m-history ;
+: qwen35-arch-context-cap ( -- n ) q35m-cap ;
+: qwen35-arch-context-bytes ( -- n ) q35m-state-bytes ;
+: qwen35-arch-cache-valid? ( -- f ) q35m-valid? ;
+: qwen35-arch-reset ( -- ) q35m-reset ;
+: qwen35-arch-rebuild ( logits -- ) q35m-rebuild ;
+: qwen35-arch-prefill ( ids n logits -- ) q35m-prefill ;
+: qwen35-arch-forward-last ( ids logits pos0 seq -- ) q35m-forward-last ;
+: qwen35-arch-step ( tok logits -- ) q35m-step ;
 
-: q35-unsupported ( -- )
-  s" qwen35: complete generation requires gated delta-net recurrent layers (not implemented)" exception throw ;
-
-: qwen35-arch-rebuild ( logits -- ) drop q35-unsupported ;
-: qwen35-arch-prefill ( ids n logits -- ) 2drop drop q35-unsupported ;
-: qwen35-arch-forward-last ( ids logits pos0 seq -- ) 2drop 2drop q35-unsupported ;
-: qwen35-arch-step ( tok logits -- ) 2drop q35-unsupported ;
+: qwen35-arch-ops-summary ( -- )
+  ."  q8=" action-of op-matvec-q8_0 .xt-name
+  ."  f16=" action-of op-matvec-f16 .xt-name
+  ."  bf16=" action-of op-matvec-bf16 .xt-name
+  ."  attn=" action-of op-attn-cached .xt-name ;
+: qwen35-arch-ops ( -- ) qwen35-arch-ops-summary ;
 : qwen35-arch-execution-kind ( -- n ) 0 ;
 
-\ Bind the 009C architecture contract. Full-architecture selection stays disabled
-\ until 009F adds the recurrent layers and the catalog entry.
 ' qwen35-arch-validate        is arch-validate
 ' qwen35-arch-alloc           is arch-alloc
 ' qwen35-arch-free            is arch-free
@@ -85,4 +68,6 @@ require ../../src/qwen35-recurrent.fs
 ' qwen35-arch-prefill         is arch-prefill
 ' qwen35-arch-forward-last    is arch-forward-last
 ' qwen35-arch-step            is arch-step
+' qwen35-arch-ops             is arch-ops-info
+' qwen35-arch-ops-summary     is arch-ops-summary
 ' qwen35-arch-execution-kind  is arch-execution-kind

@@ -44,6 +44,9 @@ static int wanted_layer(const capture_ctx_t *cc, int il) {
 static int should_capture(const capture_ctx_t *cc, const char *name) {
     if (!name || !name[0]) return 0;
     if (strcmp(name, "model.input_embed") == 0) return 1;
+    if (strcmp(name, "result_norm") == 0) return 1;
+    if (strcmp(name, "result_output") == 0) return 1;
+    if (strcmp(name, "h_nextn") == 0) return 1;
     int il = layer_of(name);
     if (il < 0) return 0;
     if (wanted_layer(cc, il)) return 1;
