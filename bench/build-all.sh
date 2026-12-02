@@ -14,6 +14,6 @@ sh bench/build-gemv-q4_0-q8_0.sh
 sh bench/build-parallel-gemv.sh
 sh bench/build-opt-007a.sh
 sh bench/build-attn-007d.sh
-sh bench/build-f16-bf16-009h.sh
+sh backends/apple-arm64/build.sh
 
 echo "Built all FORTHBrain native libraries and reference tools in build/."

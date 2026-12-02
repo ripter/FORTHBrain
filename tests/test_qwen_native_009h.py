@@ -99,7 +99,7 @@ class TestQwenNative009H(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not (BUILD / "libforth_f16.dylib").exists() or not (BUILD / "libforth_bf16.dylib").exists():
-            subprocess.run(["sh", "bench/build-f16-bf16-009h.sh"], cwd=ROOT, check=True)
+            subprocess.run(["sh", "backends/apple-arm64/build.sh"], cwd=ROOT, check=True)
 
         cls.tmp = Path(tempfile.mkdtemp(prefix="qwen35-009h-"))
 
