@@ -2,7 +2,7 @@
 
 - **Starting commit:** `bd7099f3a42bbdcf90a79696a4771bc993aa891b`
 - **Implementation checkpoint:** `f993a84815fe8c70407523101f25cba609472d6d`
-- **Archive commit:** `FINAL_COMMIT_PLACEHOLDER`
+- **Archive commit:** `4cee26fb8a8bbf22fd6823d8f2d288769aaa5be0` (this commit-hash line is recorded in the following docs-only commit)
 - **Development duration:** ~6 hours 20 minutes (`2026-12-02T13:00Z` to `2026-12-02T19:20Z`)
 - **Model assistant used:** DeepSeek Flash Latest (`openrouter`, `~deepseek/deepseek-flash-latest`; no Claude or Anthropic model used)
 - **Pinned independent reference:** `llama.cpp` `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3` (CPU only, no Metal/BLAS)
