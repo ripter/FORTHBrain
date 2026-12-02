@@ -1,0 +1,601 @@
+\ FORTHBrain Experiment 009F — qwen35 Gated DeltaNet recurrent block.
+\
+\ Implements the conventional (non-MTP) linear-attention block of the qwen35 hybrid
+\ architecture, traced from pinned llama.cpp fe14cad5:
+\   src/models/qwen35.cpp            build_layer_attn_linear, build_qkvz, build_norm_gated
+\   src/models/delta-net-base.cpp    build_conv_state, build_recurrent_attn, build_delta_net
+\   src/models/models.h              build_gdn_l2_norm
+\   ggml/src/ggml-cpu/ops.cpp        ggml_compute_forward_gated_delta_net_one_chunk, ssm_conv
+\   ggml/src/ggml-cpu/unary-ops.cpp  softplus (x > 20 ? x : log1p(exp(x))), sigmoid
+\
+\ Block contract (one token):
+\   xnorm = RMSNorm(x, attn_norm)
+\   qkv   = attn_qkv * xnorm                    [Q(key_dim) | K(key_dim) | V(value_dim)]
+\   z     = attn_gate * xnorm                   [value_dim]
+\   beta  = sigmoid(ssm_beta * xnorm)           [n_v]
+\   alpha = ssm_alpha * xnorm                   [n_v]
+\   g     = softplus(alpha + ssm_dt) * ssm_a    [n_v]
+\   conv  = causal depthwise conv1d(kernel, ssm_conv1d) over [history | qkv], then SiLU
+\   q,k   = L2 normalised conv[0:key] and conv[key:2*key] per key head
+\   v     = conv[2*key:]                        [n_v, s_k]
+\   delta rule per value head h, key head h mod n_k:
+\       M = exp(g[h]) * M
+\       d = (v[h] - M * k) * beta[h]            (M rows are state columns: M[j][i]=S[i][j])
+\       M = M + k (x) d
+\       o[h] = (M * q) / sqrt(s_k)
+\   gated = RMSNorm(o, ssm_norm) * silu(z)      per value head
+\   out   = ssm_out * gated
+\   residual, post_attention_norm, dense SwiGLU FFN, residual
+\
+\ State per linear layer:
+\   convolution history [conv_dim, kernel-1] F32 (oldest first)
+\   recurrent state     [n_v_heads, s_k, s_k] F32 in the pinned transposed layout
+\
+\ Interface:
+\   q35r-init            ( -- )              validate metadata and linear-layer tensors
+\   q35r-alloc           ( max-seq -- )      allocate per-layer state and scratch
+\   q35r-free            ( -- )
+\   q35r-reset           ( -- )
+\   q35r-block-token     ( inp out pos blk -- )
+\   q35r-block-seq       ( inp out pos0 seq blk -- )
+\   q35r-length / q35r-capacity / q35r-valid? / q35r-mem-bytes
+\   q35r-conv-ptr        ( blk channel -- addr )
+\   q35r-state-ptr       ( blk head -- addr )
+\
+\ Replaceable boundaries: op-matvec-* / op-rmsnorm / op-silu-mul (shared with the
+\ full-attention block), the in-place hook q35r-conv-hook ( addr n -- ) and the
+\ shared q35-ffn-act-hook for the FFN activation.
+
+require qwen35-block.fs
+
+Variable q35r-inited     0 q35r-inited !
+Variable q35r-ready      0 q35r-ready !
+Variable q35r-valid      0 q35r-valid !
+Variable q35r-len        0 q35r-len !
+Variable q35r-cap        0 q35r-cap !
+Variable q35r-last-pos   -1 q35r-last-pos !
+Variable q35r-n-linear   0 q35r-n-linear !
+Variable q35r-s-k        0 q35r-s-k !
+Variable q35r-n-k        0 q35r-n-k !
+Variable q35r-n-v        0 q35r-n-v !
+Variable q35r-kernel     0 q35r-kernel !
+Variable q35r-key-dim    0 q35r-key-dim !
+Variable q35r-value-dim  0 q35r-value-dim !
+Variable q35r-conv-dim   0 q35r-conv-dim !
+Variable q35r-mem-sz     0 q35r-mem-sz !
+Variable q35r-save-len   0 q35r-save-len !
+Variable q35r-save-pos   -1 q35r-save-pos !
+FVariable q35r-eps
+
+Variable q35r-bound-map 0 q35r-bound-map !
+Variable q35r-bound-gen 0 q35r-bound-gen !
+
+Variable q35r-prof-on      0 q35r-prof-on !
+Variable q35r-prof-norm-us   0 q35r-prof-norm-us !
+Variable q35r-prof-proj-us   0 q35r-prof-proj-us !
+Variable q35r-prof-conv-us   0 q35r-prof-conv-us !
+Variable q35r-prof-gate-us   0 q35r-prof-gate-us !
+Variable q35r-prof-delta-us  0 q35r-prof-delta-us !
+Variable q35r-prof-onorm-us  0 q35r-prof-onorm-us !
+Variable q35r-prof-outproj-us 0 q35r-prof-outproj-us !
+Variable q35r-prof-ffn-us    0 q35r-prof-ffn-us !
+Variable q35r-prof-state-us  0 q35r-prof-state-us !
+
+: q35r-prof-reset ( -- )
+  0 q35r-prof-norm-us ! 0 q35r-prof-proj-us ! 0 q35r-prof-conv-us !
+  0 q35r-prof-gate-us ! 0 q35r-prof-delta-us ! 0 q35r-prof-onorm-us !
+  0 q35r-prof-outproj-us ! 0 q35r-prof-ffn-us ! 0 q35r-prof-state-us ! ;
+
+: q35r-t0 ( -- u ) q35r-prof-on @ if utime drop else 0 then ;
+: q35r-t+ ( t0 var -- ) q35r-prof-on @ if utime drop rot - swap +! else 2drop then ;
+
+0 Value q35r-conv-base
+0 Value q35r-rec-base
+0 Value q35r-b-xnorm
+0 Value q35r-b-qkv
+0 Value q35r-b-z
+0 Value q35r-b-beta
+0 Value q35r-b-alpha
+0 Value q35r-b-g
+0 Value q35r-b-conv
+0 Value q35r-b-newhist
+0 Value q35r-b-q
+0 Value q35r-b-k
+0 Value q35r-b-v
+0 Value q35r-b-attn
+0 Value q35r-b-gated
+0 Value q35r-b-out
+0 Value q35r-b-res
+0 Value q35r-b-post
+0 Value q35r-b-up
+0 Value q35r-b-gate
+0 Value q35r-b-swiglu
+0 Value q35r-b-down
+0 Value q35r-b-q8
+Variable q35r-b-q8-len 0 q35r-b-q8-len !
+
+\ Hook boundary (also snapshotted by the validity signature).
+Defer q35r-conv-hook ( addr n -- )
+' 2drop is q35r-conv-hook
+
+\ ---------------------------------------------------------------------------
+\ Layout helpers
+\ ---------------------------------------------------------------------------
+: q35r-slot ( blk -- slot )
+  { blk }
+  blk q35-full? if s" q35r: block is not a linear-attention block" exception throw then
+  blk blk 1+ q35-full-interval @ / - ;
+
+: q35r-conv-layer-bytes ( -- n ) q35r-conv-dim @ q35r-kernel @ 1- * 4 * ;
+: q35r-rec-layer-bytes  ( -- n ) q35r-n-v @ q35r-s-k @ * q35r-s-k @ * 4 * ;
+
+: q35r-conv-ptr ( blk ch -- addr )
+  { blk ch }
+  q35r-conv-base blk q35r-slot q35r-conv-layer-bytes * +  ch q35r-kernel @ 1- * 4 * + ;
+
+: q35r-state-ptr ( blk h -- addr )
+  { blk h }
+  q35r-rec-base blk q35r-slot q35r-rec-layer-bytes * +  h q35r-s-k @ * q35r-s-k @ * 4 * + ;
+
+: q35r-mem-bytes ( -- n ) q35r-mem-sz @ ;
+: q35r-capacity  ( -- n ) q35r-cap @ ;
+: q35r-length    ( -- n ) q35r-len @ ;
+
+\ ---------------------------------------------------------------------------
+\ Metadata validation
+\ ---------------------------------------------------------------------------
+ : q35r-type-ok? ( type -- flag )
+  dup 0 = if drop true exit then
+  dup 1 = if drop true exit then
+  dup 8 = if drop true exit then
+  30 = ;
+
+: q35r-check-tensor ( blk c-addr u d0 d1 mode -- )
+  { blk sa su d0 d1 mode }
+  blk sa su q35-tid
+  dup 0 brain-tensor-ne d0 <> if drop s" q35r: tensor ne0 mismatch" exception throw then
+  mode 0= if
+    dup brain-tensor-type 0 <> if drop s" q35r: expected an F32 vector" exception throw then
+    drop
+  else
+    dup 1 brain-tensor-ne d1 <> if drop s" q35r: tensor ne1 mismatch" exception throw then
+    dup brain-tensor-type q35r-type-ok? 0= if drop s" q35r: unsupported weight type" exception throw then
+    dup brain-tensor-type 8 = if
+      dup 0 brain-tensor-ne 32 mod 0<> if
+        drop s" q35r: Q8_0 weight K is not a multiple of 32" exception throw
+      then
+    then
+    drop
+  then ;
+
+: q35r-check-block ( blk -- )
+  { blk }
+  blk s" attn_norm.weight" q35-d-model @ 0 0 q35r-check-tensor
+  blk s" post_attention_norm.weight" q35-d-model @ 0 0 q35r-check-tensor
+  blk s" attn_qkv.weight" q35-d-model @ q35r-conv-dim @ 1 q35r-check-tensor
+  blk s" attn_gate.weight" q35-d-model @ q35r-value-dim @ 1 q35r-check-tensor
+  blk s" ssm_beta.weight" q35-d-model @ q35r-n-v @ 1 q35r-check-tensor
+  blk s" ssm_alpha.weight" q35-d-model @ q35r-n-v @ 1 q35r-check-tensor
+  blk s" ssm_out.weight" q35r-value-dim @ q35-d-model @ 1 q35r-check-tensor
+  blk s" ffn_gate.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor
+  blk s" ffn_up.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor
+  blk s" ffn_down.weight" q35-d-ff @ q35-d-model @ 1 q35r-check-tensor
+  blk s" ssm_conv1d.weight" q35r-kernel @ q35r-conv-dim @ 1 q35r-check-tensor
+  blk s" ssm_dt.bias" q35r-n-v @ 0 0 q35r-check-tensor
+  blk s" ssm_a" q35r-n-v @ 0 0 q35r-check-tensor
+  blk s" ssm_norm.weight" q35r-s-k @ 0 0 q35r-check-tensor ;
+
+: q35r-init ( -- )
+  ?brain-open
+  q35r-inited @ if s" q35r: already initialised" exception throw then
+  q35-inited @ 0= if q35-init then
+  s" qwen35.ssm.state_size" q35-meta-u32 q35r-s-k !
+  s" qwen35.ssm.group_count" q35-meta-u32 q35r-n-k !
+  s" qwen35.ssm.time_step_rank" q35-meta-u32 q35r-n-v !
+  s" qwen35.ssm.conv_kernel" q35-meta-u32 q35r-kernel !
+  s" qwen35.ssm.inner_size" q35-meta-u32
+  q35r-s-k @ q35r-n-v @ * <> if s" q35r: ssm_inner != state_size * dt_rank" exception throw then
+  s" qwen35.attention.layer_norm_rms_epsilon" q35-meta-f32 q35r-eps f!
+  q35r-s-k @ 0 <= if s" q35r: invalid state size" exception throw then
+  q35r-n-v @ 0 <= q35r-n-k @ 0 <= or if s" q35r: invalid head counts" exception throw then
+  q35r-n-v @ q35r-n-k @ mod 0<> if s" q35r: dt_rank is not a multiple of group_count" exception throw then
+  q35r-kernel @ 1 < if s" q35r: conv kernel must be >= 1" exception throw then
+  q35r-s-k @ q35r-n-k @ * q35r-key-dim !
+  q35r-s-k @ q35r-n-v @ * q35r-value-dim !
+  q35r-key-dim @ 2 * q35r-value-dim @ + q35r-conv-dim !
+  0 q35r-n-linear !
+  q35-n-layer @ 0 do
+    i q35-full? 0= if i q35r-check-block 1 q35r-n-linear +! then
+  loop
+  q35r-n-linear @ 0= if s" q35r: no linear-attention layers found" exception throw then
+  1 q35r-inited ! ;
+
+\ ---------------------------------------------------------------------------
+\ Validity signature, allocation, lifecycle
+\ ---------------------------------------------------------------------------
+Create q35r-sig 9 cells allot
+
+: q35r-snapshot ( -- )
+  brain-map-addr @           q35r-sig 0 cells + !
+  action-of op-rmsnorm       q35r-sig 1 cells + !
+  action-of op-silu-mul      q35r-sig 2 cells + !
+  action-of op-attn-cached   q35r-sig 3 cells + !
+  action-of op-matvec-q8_0   q35r-sig 4 cells + !
+  action-of op-matvec-f16    q35r-sig 5 cells + !
+  action-of op-matvec-bf16   q35r-sig 6 cells + !
+  action-of q35-ffn-act-hook q35r-sig 7 cells + !
+  action-of q35r-conv-hook   q35r-sig 8 cells + ! ;
+
+: q35r-sig-matches? ( -- flag )
+  brain-map-addr @           q35r-sig 0 cells + @ <> if false exit then
+  action-of op-rmsnorm       q35r-sig 1 cells + @ <> if false exit then
+  action-of op-silu-mul      q35r-sig 2 cells + @ <> if false exit then
+  action-of op-attn-cached   q35r-sig 3 cells + @ <> if false exit then
+  action-of op-matvec-q8_0   q35r-sig 4 cells + @ <> if false exit then
+  action-of op-matvec-f16    q35r-sig 5 cells + @ <> if false exit then
+  action-of op-matvec-bf16   q35r-sig 6 cells + @ <> if false exit then
+  action-of q35-ffn-act-hook q35r-sig 7 cells + @ <> if false exit then
+  action-of q35r-conv-hook   q35r-sig 8 cells + @ <> if false exit then
+  true ;
+
+: q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and ;
+
+: ?q35r-ready ( -- )
+  ?brain-open
+  q35r-ready @ 0= if s" q35r: call q35r-alloc before executing" exception throw then
+  q35r-bound-map @ brain-map-addr @ <> q35r-bound-gen @ brain-gen-id @ <> or if
+    s" q35r: Brain instance changed; re-allocate recurrent state" exception throw
+  then ;
+
+: ?q35r-valid ( -- )
+  ?q35r-ready
+  q35r-valid? 0= if s" q35r: recurrent state is invalid; call q35r-reset" exception throw then ;
+
+: q35r-free-one ( addr -- ) ?dup if free throw then ;
+: q35r-grab ( n -- addr ) allocate throw ;
+
+: q35r-free ( -- )
+  q35r-b-xnorm q35r-free-one  0 to q35r-b-xnorm
+  q35r-b-qkv q35r-free-one    0 to q35r-b-qkv
+  q35r-b-z q35r-free-one      0 to q35r-b-z
+  q35r-b-beta q35r-free-one   0 to q35r-b-beta
+  q35r-b-alpha q35r-free-one  0 to q35r-b-alpha
+  q35r-b-g q35r-free-one      0 to q35r-b-g
+  q35r-b-conv q35r-free-one   0 to q35r-b-conv
+  q35r-b-newhist q35r-free-one 0 to q35r-b-newhist
+  q35r-b-q q35r-free-one      0 to q35r-b-q
+  q35r-b-k q35r-free-one      0 to q35r-b-k
+  q35r-b-v q35r-free-one      0 to q35r-b-v
+  q35r-b-attn q35r-free-one   0 to q35r-b-attn
+  q35r-b-gated q35r-free-one  0 to q35r-b-gated
+  q35r-b-out q35r-free-one    0 to q35r-b-out
+  q35r-b-res q35r-free-one    0 to q35r-b-res
+  q35r-b-post q35r-free-one   0 to q35r-b-post
+  q35r-b-up q35r-free-one     0 to q35r-b-up
+  q35r-b-gate q35r-free-one   0 to q35r-b-gate
+  q35r-b-swiglu q35r-free-one 0 to q35r-b-swiglu
+  q35r-b-down q35r-free-one   0 to q35r-b-down
+  q35r-b-q8 q35r-free-one     0 to q35r-b-q8
+  q35r-conv-base q35r-free-one 0 to q35r-conv-base
+  q35r-rec-base q35r-free-one  0 to q35r-rec-base
+  0 q35r-mem-sz !  0 q35r-valid !  0 q35r-ready !  0 q35r-len ! ;
+
+: q35r-reset ( -- )
+  q35r-ready @ 0= if s" q35r: q35r-reset before q35r-alloc" exception throw then
+  0 q35r-len !  -1 q35r-last-pos !
+  q35r-conv-base q35r-n-linear @ q35r-conv-layer-bytes * 0 fill
+  q35r-rec-base  q35r-n-linear @ q35r-rec-layer-bytes * 0 fill
+  q35r-snapshot
+  1 q35r-valid ! ;
+
+: q35r-alloc ( max-seq -- )
+  { cap }
+  q35r-inited @ 0= if s" q35r: call q35r-init before q35r-alloc" exception throw then
+  q35r-ready @ if q35r-free then
+  cap 0 <= if s" q35r: max-seq must be positive" exception throw then
+  cap q35r-cap !
+  q35r-n-linear @ q35r-conv-layer-bytes * q35r-n-linear @ q35r-rec-layer-bytes * +
+  q35r-mem-sz !
+  q35r-n-linear @ q35r-conv-layer-bytes * q35r-grab to q35r-conv-base
+  q35r-n-linear @ q35r-rec-layer-bytes *  q35r-grab to q35r-rec-base
+  q35-d-model @ 4 * q35r-grab to q35r-b-xnorm
+  q35r-conv-dim @ 4 * q35r-grab to q35r-b-qkv
+  q35r-value-dim @ 4 * q35r-grab to q35r-b-z
+  q35r-n-v @ 4 * q35r-grab to q35r-b-beta
+  q35r-n-v @ 4 * q35r-grab to q35r-b-alpha
+  q35r-n-v @ 4 * q35r-grab to q35r-b-g
+  q35r-conv-dim @ 4 * q35r-grab to q35r-b-conv
+  q35r-conv-dim @ q35r-kernel @ 1- * 4 * q35r-grab to q35r-b-newhist
+  q35r-key-dim @ 4 * q35r-grab to q35r-b-q
+  q35r-key-dim @ 4 * q35r-grab to q35r-b-k
+  q35r-value-dim @ 4 * q35r-grab to q35r-b-v
+  q35r-value-dim @ 4 * q35r-grab to q35r-b-attn
+  q35r-value-dim @ 4 * q35r-grab to q35r-b-gated
+  q35-d-model @ 4 * q35r-grab to q35r-b-out
+  q35-d-model @ 4 * q35r-grab to q35r-b-res
+  q35-d-model @ 4 * q35r-grab to q35r-b-post
+  q35-d-ff @ 4 * q35r-grab to q35r-b-up
+  q35-d-ff @ 4 * q35r-grab to q35r-b-gate
+  q35-d-ff @ 4 * q35r-grab to q35r-b-swiglu
+  q35-d-model @ 4 * q35r-grab to q35r-b-down
+  q35-d-model @ q35r-conv-dim @ max 32 / 34 * q35r-b-q8-len !
+  q35r-b-q8-len @ q35r-grab to q35r-b-q8
+  brain-map-addr @ q35r-bound-map !
+  brain-gen-id @ q35r-bound-gen !
+  1 q35r-ready !
+  q35r-reset ;
+
+\ ---------------------------------------------------------------------------
+\ Recurrent math helpers
+\ ---------------------------------------------------------------------------
+: q35r-gemv ( blk c-addr u x y -- )
+  { blk sa su x y }
+  blk sa su q35-tid x y q35-gemv ;
+
+: q35r-sigmoid ( vec n -- )
+  { v n } n 0 ?do
+    v i 4 * + sf@ fnegate fexp 1e f+ 1e fswap f/ v i 4 * + sf!
+  loop ;
+
+\ g[h] = softplus(alpha[h] + dtb[h]) * a[h]
+: q35r-gate ( alpha dtb a g n -- )
+  { al dt a g n }
+  n 0 ?do
+    al i 4 * + sf@ dt i 4 * + sf@ f+
+    fdup 20e f> if
+    else fexp 1e f+ fln
+    then
+    a i 4 * + sf@ f* g i 4 * + sf!
+  loop ;
+
+\ in-place L2 normalisation of one head: x / sqrt(sum(x^2) + eps)
+: q35r-l2 ( x n -- )
+  { x n }
+  0e n 0 ?do x i 4 * + sf@ fdup f* f+ loop
+  q35r-eps f@ f+ fsqrt 1e fswap f/ { F: inv }
+  n 0 ?do x i 4 * + sf@ inv f* x i 4 * + sf! loop ;
+
+Variable q35r-f-wp 0 q35r-f-wp !
+Variable q35r-f-kd 0 q35r-f-kd !
+Variable q35r-f-vd 0 q35r-f-vd !
+Variable q35r-f-sk 0 q35r-f-sk !
+Variable q35r-f-nk 0 q35r-f-nk !
+Variable q35r-f-nv 0 q35r-f-nv !
+Variable q35r-f-cd 0 q35r-f-cd !
+Variable q35r-f-kk 0 q35r-f-kk !
+Variable q35r-f-nh 0 q35r-f-nh !
+Variable q35r-f-hk 0 q35r-f-hk !
+Variable q35r-f-row 0 q35r-f-row !
+Variable q35r-f-normw 0 q35r-f-normw !
+Variable q35r-f-ch 0 q35r-f-ch !
+Variable q35r-f-st 0 q35r-f-st !
+FVariable q35r-f-dj
+FVariable q35r-f-decay
+FVariable q35r-f-scale
+FVariable q35r-f-acc
+
+\ Causal depthwise convolution + SiLU + rolling history, one token.
+: q35r-conv-step ( blk qkv -- )
+  { blk qkv }
+  q35r-conv-dim @ q35r-f-cd !
+  q35r-kernel @ q35r-f-kk !
+  q35r-kernel @ 1- q35r-f-nh !
+  blk s" ssm_conv1d.weight" q35-tid brain-tensor-data drop q35r-f-wp !
+  q35r-f-cd @ 0 ?do
+    i q35r-f-ch !
+    blk i q35r-conv-ptr q35r-f-normw !
+    0e
+    q35r-f-nh @ 0 ?do
+      q35r-f-normw @ i 4 * + sf@
+      q35r-f-wp @ q35r-f-ch @ q35r-f-kk @ * i + 4 * + sf@ f*
+      f+
+    loop
+    qkv q35r-f-ch @ 4 * + sf@
+    q35r-f-wp @ q35r-f-ch @ q35r-f-kk @ * q35r-f-kk @ 1- + 4 * + sf@ f*
+    f+
+    q35r-f-acc f!
+    q35r-f-acc f@ q35r-b-conv q35r-f-ch @ 4 * + sf!
+    q35r-f-acc f@ fnegate fexp 1e f+ 1e fswap f/
+    q35r-f-acc f@ f*
+    q35r-b-conv q35r-f-ch @ 4 * + sf!
+  loop
+  \ new history: [hist[1..nh-1], qkv]
+  q35r-f-nh @ 0> if
+    q35r-f-cd @ 0 ?do
+      i q35r-f-ch !
+      blk i q35r-conv-ptr q35r-f-normw !
+      q35r-f-nh @ 0 ?do
+        i 1+ q35r-f-nh @ < if
+          q35r-f-normw @ i 1+ 4 * + sf@
+        else
+          qkv q35r-f-ch @ 4 * + sf@
+        then
+        q35r-b-newhist q35r-f-ch @ q35r-f-nh @ * i + 4 * + sf!
+      loop
+    loop
+  then
+  q35r-b-conv q35r-f-cd @ q35r-conv-hook ;
+
+: q35r-split ( -- )
+  q35r-key-dim @ q35r-f-kd !
+  q35r-value-dim @ q35r-f-vd !
+  q35r-s-k @ q35r-f-sk !
+  q35r-n-k @ q35r-f-nk !
+  q35r-b-conv q35r-b-q q35r-f-kd @ q35-copy
+  q35r-b-conv q35r-f-kd @ 4 * + q35r-b-k q35r-f-kd @ q35-copy
+  q35r-b-conv q35r-f-kd @ 2 * 4 * + q35r-b-v q35r-f-vd @ q35-copy
+  q35r-f-nk @ 0 ?do q35r-b-q i q35r-f-sk @ * 4 * + q35r-f-sk @ q35r-l2 loop
+  q35r-f-nk @ 0 ?do q35r-b-k i q35r-f-sk @ * 4 * + q35r-f-sk @ q35r-l2 loop ;
+
+: q35r-delta ( blk -- )
+  { blk }
+  q35r-s-k @ q35r-f-sk !
+  q35r-n-v @ q35r-f-nv !
+  q35r-n-k @ q35r-f-nk !
+  1e q35r-f-sk @ s>f fsqrt f/ q35r-f-scale f!
+  q35r-f-nv @ 0 ?do
+    i q35r-f-nk @ mod q35r-f-hk !
+    i q35r-f-ch !
+    blk i q35r-state-ptr q35r-f-st !
+    q35r-b-g i 4 * + sf@ fexp q35r-f-decay f!
+    q35r-f-sk @ q35r-f-sk @ * 0 ?do
+      q35r-f-st @ i 4 * + sf@ q35r-f-decay f@ f* q35r-f-st @ i 4 * + sf!
+    loop
+    q35r-f-sk @ 0 ?do
+      q35r-f-st @ i q35r-f-sk @ * 4 * + q35r-f-row !
+      0e
+      q35r-f-sk @ 0 ?do
+        q35r-f-row @ i 4 * + sf@
+        q35r-b-k q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
+      loop
+      q35r-b-v q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ fswap f-
+      q35r-b-beta q35r-f-ch @ 4 * + sf@ f*
+      q35r-b-attn q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+    loop
+    q35r-f-sk @ 0 ?do
+      q35r-f-st @ i q35r-f-sk @ * 4 * + q35r-f-row !
+      q35r-b-attn q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ q35r-f-dj f!
+      q35r-f-sk @ 0 ?do
+        q35r-f-row @ i 4 * + sf@
+        q35r-f-dj f@ q35r-b-k q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
+        q35r-f-row @ i 4 * + sf!
+      loop
+    loop
+    q35r-f-sk @ 0 ?do
+      q35r-f-st @ i q35r-f-sk @ * 4 * + q35r-f-row !
+      0e
+      q35r-f-sk @ 0 ?do
+        q35r-f-row @ i 4 * + sf@
+        q35r-b-q q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
+      loop
+      q35r-f-scale f@ f*
+      q35r-b-attn q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+    loop
+  loop ;
+
+: q35r-gate-out ( blk -- )
+  { blk }
+  q35r-s-k @ q35r-f-sk !
+  q35r-n-v @ q35r-f-nv !
+  blk s" ssm_norm.weight" q35-tid brain-tensor-data drop q35r-f-normw !
+  q35r-f-nv @ 0 ?do
+    q35r-b-attn i q35r-f-sk @ * 4 * +
+    q35r-f-normw @
+    q35r-b-gated i q35r-f-sk @ * 4 * +
+    q35r-f-sk @ q35r-eps f@ rms-norm-f32
+  loop
+  q35r-f-nv @ 0 ?do
+    i q35r-f-ch !
+    q35r-f-sk @ 0 ?do
+      q35r-b-gated q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@
+      q35r-b-z q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@
+      fdup fnegate fexp 1e f+ f/ f*
+      q35r-b-gated q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+    loop
+  loop ;
+
+\ ---------------------------------------------------------------------------
+\ Block execution
+\ ---------------------------------------------------------------------------
+: q35r-block-inner ( inp out pos blk -- )
+  { inp out pos blk }
+  blk q35-full? if s" q35r: block is not a linear-attention block" exception throw then
+  q35-d-model @ { d }
+  q35-d-ff @ { ff }
+  q35r-b-q8 to q35-gemv-q8-scratch
+
+  q35r-t0 { tn }
+  inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
+  q35r-b-xnorm d q35r-eps f@ rms-norm-f32
+  tn q35r-prof-norm-us q35r-t+
+
+  q35r-t0 { tp }
+  blk s" attn_qkv.weight"   q35r-b-xnorm q35r-b-qkv   q35r-gemv
+  blk s" attn_gate.weight"  q35r-b-xnorm q35r-b-z     q35r-gemv
+  blk s" ssm_beta.weight"   q35r-b-xnorm q35r-b-beta  q35r-gemv
+  blk s" ssm_alpha.weight"  q35r-b-xnorm q35r-b-alpha q35r-gemv
+  tp q35r-prof-proj-us q35r-t+
+
+  q35r-t0 { tg }
+  q35r-b-beta q35r-n-v @ q35r-sigmoid
+  q35r-b-alpha
+  blk s" ssm_dt.bias" q35-tid brain-tensor-data drop
+  blk s" ssm_a" q35-tid brain-tensor-data drop
+  q35r-b-g
+  q35r-n-v @
+  q35r-gate
+  tg q35r-prof-gate-us q35r-t+
+
+  q35r-t0 { tc }
+  blk q35r-b-qkv q35r-conv-step
+  q35r-split
+  tc q35r-prof-conv-us q35r-t+
+
+  q35r-t0 { td }
+  blk q35r-delta
+  td q35r-prof-delta-us q35r-t+
+
+  q35r-t0 { to }
+  blk q35r-gate-out
+  blk s" ssm_out.weight" q35r-b-gated q35r-b-out q35r-gemv
+  to q35r-prof-outproj-us q35r-t+
+
+  inp q35r-b-out q35r-b-res d vec-add-f32
+
+  q35r-b-res
+  blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
+  q35r-b-post d q35r-eps f@ rms-norm-f32
+
+  q35r-t0 { tf }
+  blk s" ffn_up.weight"   q35r-b-post q35r-b-up   q35r-gemv
+  blk s" ffn_gate.weight" q35r-b-post q35r-b-gate q35r-gemv
+  q35r-b-gate q35r-b-up q35r-b-swiglu ff silu-mul-f32
+  q35r-b-swiglu ff q35-ffn-act-hook
+  blk s" ffn_down.weight" q35r-b-swiglu q35r-b-down q35r-gemv
+  tf q35r-prof-ffn-us q35r-t+
+
+  q35r-b-res q35r-b-down out d vec-add-f32
+
+  q35r-t0 { ts }
+  q35r-kernel @ 1 > if
+    q35r-b-newhist
+    blk 0 q35r-conv-ptr
+    q35r-conv-dim @ q35r-kernel @ 1- * 4 *
+    move
+  then
+  ts q35r-prof-state-us q35r-t+ ;
+
+Variable q35r-t-in 0 q35r-t-in !
+Variable q35r-t-out 0 q35r-t-out !
+Variable q35r-t-pos 0 q35r-t-pos !
+Variable q35r-t-blk 0 q35r-t-blk !
+
+: q35r-block-token ( inp out pos blk -- )
+  q35r-t-blk ! q35r-t-pos ! q35r-t-out ! q35r-t-in !
+  ?q35r-valid
+  q35r-len @ q35r-cap @ >= if s" q35r: state capacity exhausted" exception throw then
+  q35r-t-pos @ q35r-last-pos @ > 0= if
+    s" q35r: positions must increase strictly" exception throw
+  then
+  q35r-len @ q35r-save-len !
+  q35r-last-pos @ q35r-save-pos !
+  q35r-t-pos @ q35r-last-pos !
+  q35r-t-in @ q35r-t-out @ q35r-t-pos @ q35r-t-blk @
+  ['] q35r-block-inner catch ?dup if
+    2drop 2drop
+    q35r-save-len @ q35r-len !
+    q35r-save-pos @ q35r-last-pos !
+    0 q35r-valid !
+    throw
+  then
+  q35r-len @ 1+ q35r-len ! ;
+
+: q35r-block-seq ( inp out pos0 seq blk -- )
+  { inp out pos0 seq blk }
+  seq 0 ?do
+    inp i q35-d-model @ * 4 * +
+    out i q35-d-model @ * 4 * +
+    pos0 i +
+    blk
+    q35r-block-token
+  loop ;

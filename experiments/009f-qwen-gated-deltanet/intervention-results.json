@@ -1,0 +1,23 @@
+{
+  "driver": "tests/qwen35-recurrent-intervention-009f.fs",
+  "layer": 0,
+  "checks": [
+    "baseline_state_valid",
+    "hook_install_invalidates_state",
+    "observation_preserves_output",
+    "observation_preserves_state",
+    "observation_saw_conv_activations",
+    "identity_intervention_preserves_output",
+    "identity_intervention_preserves_state",
+    "localized_intervention_changes_output",
+    "localized_intervention_changes_state",
+    "restoration_reproduces_output",
+    "restoration_reproduces_state",
+    "restored_state_valid"
+  ],
+  "passed": 12,
+  "failures": 0,
+  "scale_max_abs_diff": 0.119210213422775,
+  "boundary": "convolution activation (q35r-conv-hook); recurrent state observed through q35r-state-ptr",
+  "statement": "numerical programmability only; no claim about behaviour-associated activations"
+}

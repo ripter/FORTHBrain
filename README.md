@@ -29,6 +29,22 @@ All archived timings are hardware-, model-, and workload-specific measurements c
   - Historical 007D runs did not log actual emitted Forth token counts, and an untimed 4T-vs-4T replay of `5p / 64g` diverged between engines at token 35.
 - **Experiment 007D C-vs-Forth attention microbenchmark limitation:** As confirmed in Experiment 008A (F05), the 007D C-vs-Forth attention microbenchmark compared synthetic buffers timed via Python `ctypes` against repeated real-activation buffers timed inside Gforth, and did not validate timed Forth buffers in `benchmark-buffer-validation.json`. Those microbenchmark ratios must **not** be cited as matched-buffer C-vs-Forth kernel comparisons.
 
+## Experiment 009F — Qwen35 Gated DeltaNet Recurrent Blocks
+
+The linear-attention blocks of the qwen35 hybrid architecture now execute in portable
+Forth: qkv/gate projections, causal depthwise convolution with explicit history, L2
+normalization, decay and update gates, the delta-rule recurrent state update, gated
+RMSNorm, output projection, residuals and dense FFN, with persistent convolution and
+per-head recurrent state. See [`src/qwen35-recurrent.fs`](src/qwen35-recurrent.fs)
+and [`experiments/009f-qwen-gated-deltanet/REPORT.md`](experiments/009f-qwen-gated-deltanet/REPORT.md).
+
+```sh
+python3 -m unittest -v tests.test_qwen_recurrent_009f
+```
+
+Complete hybrid generation is still not implemented, so qwen35 remains unregistered in
+`architectures/catalog.txt`.
+
 ## Experiment 009E — Qwen35 Full-Attention Blocks
 
 The conventional full-attention block of the qwen35 hybrid architecture executes in

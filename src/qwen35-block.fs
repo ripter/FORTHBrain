@@ -296,6 +296,7 @@ Variable q35-prof-kv-us    0 q35-prof-kv-us !
 0 Value q35-b-down
 0 Value q35-b-q8
 Variable q35-b-q8-len 0 q35-b-q8-len !
+0 Value q35-gemv-q8-scratch   \ shared Q8_0 activation scratch for q35-gemv
 
 : q35-prof-reset ( -- )
   0 q35-prof-norm-us !  0 q35-prof-proj-us !  0 q35-prof-rope-us !
@@ -386,6 +387,7 @@ Create q35-sig 8 cells allot
   q35-b-swiglu q35-free-one  0 to q35-b-swiglu
   q35-b-down q35-free-one    0 to q35-b-down
   q35-b-q8 q35-free-one      0 to q35-b-q8
+  0 to q35-gemv-q8-scratch
   q35-k-base q35-free-one    0 to q35-k-base
   q35-v-base q35-free-one    0 to q35-v-base
   q35-pos-base q35-free-one  0 to q35-pos-base
@@ -423,6 +425,7 @@ Create q35-sig 8 cells allot
   q35-d-model @ 4 * q35-cell-grab to q35-b-down
   q35-d-model @ q35-d-ff @ max 32 / 34 * q35-b-q8-len !
   q35-b-q8-len @ q35-cell-grab to q35-b-q8
+  q35-b-q8 to q35-gemv-q8-scratch
   brain-map-addr @ q35-bound-map !
   brain-gen-id @ q35-bound-gen !
   1 q35-ready !
@@ -440,8 +443,8 @@ Create q35-sig 8 cells allot
     1  of tid brain-tensor-data drop x y M K op-matvec-f16  endof
     30 of tid brain-tensor-data drop x y M K op-matvec-bf16 endof
     8  of
-      x q35-b-q8 K op-quant-q8_0
-      tid brain-tensor-data drop  q35-b-q8 y M K op-matvec-q8_0
+      x q35-gemv-q8-scratch K op-quant-q8_0
+      tid brain-tensor-data drop  q35-gemv-q8-scratch y M K op-matvec-q8_0
     endof
     dup s" q35-gemv: unsupported weight type" exception throw
   endcase ;

@@ -14,6 +14,7 @@
 #include "ggml.h"
 
 #include <stdio.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -88,6 +89,7 @@ int main(int argc, char **argv) {
     const char *model_path = argv[1];
     const char *out_dir = argv[2];
     int pos0 = atoi(argv[3]);
+    const int step_mode = getenv("LLAMA_CAP_STEP") && atoi(getenv("LLAMA_CAP_STEP")) != 0;
     capture_ctx_t cc = { .out_dir = out_dir, .n_layers = 0, .captured = 0 };
     {
         char *spec = strdup(argv[4]);
@@ -115,8 +117,8 @@ int main(int argc, char **argv) {
 
     struct llama_context_params cparams = llama_context_default_params();
     cparams.n_ctx = 512;
-    cparams.n_batch = n_tok;
-    cparams.n_ubatch = n_tok;
+    cparams.n_batch = step_mode ? 1 : n_tok;
+    cparams.n_ubatch = step_mode ? 1 : n_tok;
     cparams.n_threads = 1;
     cparams.n_threads_batch = 1;
     cparams.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED;
@@ -147,18 +149,39 @@ int main(int argc, char **argv) {
         }
     }
 
-    struct llama_batch batch = llama_batch_init(n_tok, 0, 1);
-    batch.n_tokens = n_tok;
-    for (int i = 0; i < n_tok; ++i) {
-        batch.token[i] = toks[i];
-        batch.pos[i] = (i < n_explicit) ? explicit_pos[i] : pos0 + i;
-        batch.n_seq_id[i] = 1;
-        batch.seq_id[i][0] = 0;
-        batch.logits[i] = 1;
+    int rc = 0;
+    if (!step_mode) {
+        struct llama_batch batch = llama_batch_init(n_tok, 0, 1);
+        batch.n_tokens = n_tok;
+        for (int i = 0; i < n_tok; ++i) {
+            batch.token[i] = toks[i];
+            batch.pos[i] = (i < n_explicit) ? explicit_pos[i] : pos0 + i;
+            batch.n_seq_id[i] = 1;
+            batch.seq_id[i][0] = 0;
+            batch.logits[i] = 1;
+        }
+        rc = llama_decode(ctx, batch);
+        llama_batch_free(batch);
+        printf("DECODE_RC=%d CAPTURED_TOTAL=%d N_TOK=%d POS0=%d\n", rc, cc.captured, n_tok, pos0);
+    } else {
+        char step_dir[1024];
+        for (int i = 0; i < n_tok && rc == 0; ++i) {
+            snprintf(step_dir, sizeof(step_dir), "%s/t%d", out_dir, i);
+            mkdir(step_dir, 0777);
+            cc.out_dir = step_dir;
+            struct llama_batch batch = llama_batch_init(1, 0, 1);
+            batch.n_tokens = 1;
+            batch.token[0] = toks[i];
+            batch.pos[0] = (i < n_explicit) ? explicit_pos[i] : pos0 + i;
+            batch.n_seq_id[0] = 1;
+            batch.seq_id[0][0] = 0;
+            batch.logits[0] = 1;
+            rc = llama_decode(ctx, batch);
+            llama_batch_free(batch);
+            printf("STEP %d RC=%d CAPTURED=%d\n", i, rc, cc.captured);
+        }
+        printf("DECODE_RC=%d CAPTURED_TOTAL=%d N_TOK=%d POS0=%d STEP=1\n", rc, cc.captured, n_tok, pos0);
     }
-    int rc = llama_decode(ctx, batch);
-    llama_batch_free(batch);
-    printf("DECODE_RC=%d CAPTURED_TOTAL=%d N_TOK=%d POS0=%d\n", rc, cc.captured, n_tok, pos0);
 
     llama_free(ctx);
     llama_model_free(model);

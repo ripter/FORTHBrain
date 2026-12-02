@@ -1,0 +1,156 @@
+{
+  "reference": "pinned llama.cpp fe14cad5 per-token cb_eval capture, layer 0, 23 tokens",
+  "tolerances": {
+    "q8_abs": 0.01,
+    "q8_rel": 0.005,
+    "elementwise_abs": 0.0001,
+    "elementwise_rel": 1e-05
+  },
+  "stages": [
+    {
+      "stage": "attn_norm",
+      "dump_site": "attn_norm",
+      "kind": "tight",
+      "max_abs_diff": 4.76837158203125e-07,
+      "reference_max_abs": 6.478042125701904,
+      "relative_to_max": 7.360822127279067e-08
+    },
+    {
+      "stage": "linear_attn_qkv_mixed",
+      "dump_site": "qkv",
+      "kind": "q8",
+      "max_abs_diff": 2.86102294921875e-06,
+      "reference_max_abs": 28.27678680419922,
+      "relative_to_max": 1.0117920996574746e-07
+    },
+    {
+      "stage": "z",
+      "dump_site": "z",
+      "kind": "tight",
+      "max_abs_diff": 9.5367431640625e-07,
+      "reference_max_abs": 7.193840026855469,
+      "relative_to_max": 1.325681851203348e-07
+    },
+    {
+      "stage": "beta_sigmoid",
+      "dump_site": "beta",
+      "kind": "tight",
+      "max_abs_diff": 5.960464477539063e-08,
+      "reference_max_abs": 0.9952977299690247,
+      "relative_to_max": 5.988624607557944e-08
+    },
+    {
+      "stage": "alpha",
+      "dump_site": "alpha",
+      "kind": "tight",
+      "max_abs_diff": 4.76837158203125e-07,
+      "reference_max_abs": 6.1588263511657715,
+      "relative_to_max": 7.742338085451411e-08
+    },
+    {
+      "stage": "gate",
+      "dump_site": "gate",
+      "kind": "tight",
+      "max_abs_diff": 4.76837158203125e-07,
+      "reference_max_abs": 8.951778411865234,
+      "relative_to_max": 5.3267310277820986e-08
+    },
+    {
+      "stage": "conv_output_silu",
+      "dump_site": "conv_silu",
+      "kind": "q8",
+      "max_abs_diff": 9.5367431640625e-07,
+      "reference_max_abs": 5.452099323272705,
+      "relative_to_max": 1.7491873494223002e-07
+    },
+    {
+      "stage": "q_conv_predelta",
+      "dump_site": "q",
+      "kind": "q8",
+      "max_abs_diff": 5.662441253662109e-07,
+      "reference_max_abs": 0.9945294857025146,
+      "relative_to_max": 5.693588108815377e-07
+    },
+    {
+      "stage": "k_conv_predelta",
+      "dump_site": "k",
+      "kind": "q8",
+      "max_abs_diff": 2.3096799850463867e-07,
+      "reference_max_abs": 0.9909654259681702,
+      "relative_to_max": 2.330737202854314e-07
+    },
+    {
+      "stage": "v_conv_predelta",
+      "dump_site": "v",
+      "kind": "q8",
+      "max_abs_diff": 9.5367431640625e-07,
+      "reference_max_abs": 5.452099323272705,
+      "relative_to_max": 1.7491873494223002e-07
+    },
+    {
+      "stage": "attn_output",
+      "dump_site": "attn",
+      "kind": "q8",
+      "max_abs_diff": 4.470348358154297e-08,
+      "reference_max_abs": 0.16925472021102905,
+      "relative_to_max": 2.6411956798490506e-07
+    },
+    {
+      "stage": "final_output",
+      "dump_site": "gated",
+      "kind": "q8",
+      "max_abs_diff": 7.152557373046875e-07,
+      "reference_max_abs": 2.561835289001465,
+      "relative_to_max": 2.791966136056605e-07
+    },
+    {
+      "stage": "linear_attn_out",
+      "dump_site": "out",
+      "kind": "q8",
+      "max_abs_diff": 1.1920928955078125e-07,
+      "reference_max_abs": 0.866447389125824,
+      "relative_to_max": 1.3758399072683904e-07
+    },
+    {
+      "stage": "attn_residual",
+      "dump_site": "res",
+      "kind": "q8",
+      "max_abs_diff": 1.1920928955078125e-07,
+      "reference_max_abs": 0.851676881313324,
+      "relative_to_max": 1.3997008979151246e-07
+    },
+    {
+      "stage": "attn_post_norm",
+      "dump_site": "post",
+      "kind": "tight",
+      "max_abs_diff": 1.9073486328125e-06,
+      "reference_max_abs": 14.986563682556152,
+      "relative_to_max": 1.2727057871395754e-07
+    },
+    {
+      "stage": "ffn_up",
+      "dump_site": "up",
+      "kind": "q8",
+      "max_abs_diff": 0.0001703202724456787,
+      "reference_max_abs": 2.017238140106201,
+      "relative_to_max": 8.443240738880334e-05
+    },
+    {
+      "stage": "ffn_gate",
+      "dump_site": "ffngate",
+      "kind": "q8",
+      "max_abs_diff": 0.0003116130828857422,
+      "reference_max_abs": 3.0706934928894043,
+      "relative_to_max": 0.00010147970926024476
+    },
+    {
+      "stage": "ffn_swiglu",
+      "dump_site": "swiglu",
+      "kind": "q8",
+      "max_abs_diff": 6.715953350067139e-05,
+      "reference_max_abs": 1.7256077527999878,
+      "relative_to_max": 3.891935081521144e-05
+    }
+  ],
+  "passed": true
+}

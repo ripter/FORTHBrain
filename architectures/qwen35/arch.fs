@@ -1,26 +1,32 @@
 \ FORTHBrain Experiment 009E — qwen35 architecture package (partial).
 \
-\ This package implements ONLY the conventional full-attention transformer blocks of
-\ the qwen35 hybrid architecture plus their persistent FP32 KV state. The gated
-\ delta-net recurrent blocks are not implemented (Experiment 009F), so this package
-\ deliberately does NOT support complete generation and is intentionally absent from
-\ architectures/catalog.txt: `arch-select` still rejects qwen35 until the recurrent
-\ path exists (preserving Experiment 009C's rejection contract).
+\ Experiment 009E implemented the conventional full-attention blocks and their
+\ persistent FP32 KV state; Experiment 009F added the gated delta-net recurrent
+\ blocks and their convolution/recurrent state. The two block types are validated
+\ independently, but the complete hybrid forward pass (embedding -> all blocks ->
+\ final norm -> vocabulary projection), context rebuild and tokenizer/template
+\ selection are Experiment 009G. This package therefore still does NOT support
+\ complete generation and remains absent from architectures/catalog.txt, preserving
+\ Experiment 009C's rejection contract until 009G lands.
 \
-\ The block/KV words are exercised directly by Experiment 009E tests and through the
-\ arch-* contract when this file is loaded explicitly.
+\ The block/KV words are exercised directly by Experiment 009E tests, the recurrent
+\ words by Experiment 009F tests, and the arch-* contract when this file is loaded
+\ explicitly.
 
 require ../../src/qwen35-block.fs
+require ../../src/qwen35-recurrent.fs
 
 : qwen35-arch-loaded ( -- ) ;
 
 : qwen35-arch-validate ( -- )
-  q35-init ;
+  q35-init
+  q35r-init ;
 
 : qwen35-arch-alloc ( max-seq -- )
   q35-alloc ;
 
 : qwen35-arch-free ( -- )
+  q35r-ready @ if q35r-free then
   q35-ready @ if q35-free then ;
 
 : qwen35-arch-vocab ( -- n )
@@ -32,7 +38,17 @@ require ../../src/qwen35-block.fs
 : qwen35-arch-layers ( -- n ) q35-n-layer @ ;
 : qwen35-arch-width ( -- n ) q35-d-model @ ;
 : qwen35-arch-scratch ( -- n )
-  q35-d-model @ 4 * 9 * q35-d-ff @ 4 * 4 * + q35-b-q8-len @ + ;
+  q35-d-model @ 4 * 9 * q35-d-ff @ 4 * 4 * + q35-b-q8-len @ +
+  q35r-mem-bytes + ;
+
+\ Hybrid state: full-attention KV plus per-linear-layer convolution/recurrent state.
+: qwen35-arch-alloc-hybrid ( max-seq -- )
+  { n } n q35-alloc  n q35r-alloc ;
+
+: qwen35-arch-recurrent-layers ( -- n ) q35r-n-linear @ ;
+: qwen35-arch-recurrent-bytes ( -- n ) q35r-mem-bytes ;
+: qwen35-arch-recurrent-valid? ( -- f ) q35r-valid? ;
+: qwen35-arch-recurrent-reset ( -- ) q35r-reset ;
 : qwen35-arch-context-used ( -- n ) q35-kv-len ;
 : qwen35-arch-history ( -- addr len ) 0 0 ;
 : qwen35-arch-context-cap ( -- n ) q35-kv-cap ;

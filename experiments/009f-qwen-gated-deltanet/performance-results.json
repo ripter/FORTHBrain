@@ -1,0 +1,82 @@
+{
+  "host": "Apple M3 Max, gforth-fast 1.0.2 arm64, single thread, portable Forth kernels",
+  "configuration": "qwen35 Gated DeltaNet block, seq=23, one block, no dumps",
+  "sections_us": {
+    "layer_0": {
+      "NORM": 300,
+      "PROJ": 1055854,
+      "CONV": 11391,
+      "GATE": 72,
+      "DELTA": 104921,
+      "ONORM": 0,
+      "OUTPROJ": 703988,
+      "FFN": 606196,
+      "STATE": 90
+    },
+    "layer_4": {
+      "NORM": 298,
+      "PROJ": 1060759,
+      "CONV": 10357,
+      "GATE": 88,
+      "DELTA": 108599,
+      "ONORM": 0,
+      "OUTPROJ": 715252,
+      "FFN": 609293,
+      "STATE": 97
+    },
+    "layer_22": {
+      "NORM": 325,
+      "PROJ": 1057313,
+      "CONV": 10288,
+      "GATE": 190,
+      "DELTA": 106828,
+      "ONORM": 0,
+      "OUTPROJ": 702730,
+      "FFN": 594390,
+      "STATE": 79
+    }
+  },
+  "per_token_us": {
+    "layer_0": {
+      "NORM": 13.0,
+      "PROJ": 45906.7,
+      "CONV": 495.3,
+      "GATE": 3.1,
+      "DELTA": 4561.8,
+      "ONORM": 0.0,
+      "OUTPROJ": 30608.2,
+      "FFN": 26356.3,
+      "STATE": 3.9
+    },
+    "layer_4": {
+      "NORM": 13.0,
+      "PROJ": 46120.0,
+      "CONV": 450.3,
+      "GATE": 3.8,
+      "DELTA": 4721.7,
+      "ONORM": 0.0,
+      "OUTPROJ": 31097.9,
+      "FFN": 26491.0,
+      "STATE": 4.2
+    },
+    "layer_22": {
+      "NORM": 14.1,
+      "PROJ": 45970.1,
+      "CONV": 447.3,
+      "GATE": 8.3,
+      "DELTA": 4644.7,
+      "ONORM": 0.0,
+      "OUTPROJ": 30553.5,
+      "FFN": 25843.0,
+      "STATE": 3.4
+    }
+  },
+  "notes": [
+    "OUTPROJ includes the gated RMSNorm and the ssm_out GEMV.",
+    "ONORM is not separately instrumented (folded into OUTPROJ).",
+    "PROJ includes attn_qkv, attn_gate, ssm_beta and ssm_alpha projections.",
+    "DELTA is the recurrent in-place update; CONV is conv+SiLU+history staging.",
+    "utime profiling adds overhead; totals are indicative."
+  ],
+  "bottleneck": "portable scalar GEMV dominates; conv and delta are ~1-4% each at this size."
+}

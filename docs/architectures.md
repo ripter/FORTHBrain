@@ -78,11 +78,14 @@ See `experiments/009d-qwen-foundations/bf16-contract.md`.
 ### qwen35 (partial)
 
 `architectures/qwen35/arch.fs` implements the Experiment 009C `arch-*` contract for
-the conventional full-attention blocks only (`src/qwen35-block.fs`). It is not listed
-in `architectures/catalog.txt`: complete generation needs the gated delta-net
-recurrent layers, so `arch-select` still rejects qwen35 and `arch-prefill`/`arch-step`
-throw. The block and its persistent FP32 KV state are exercised directly and through
-the bound contract by Experiment 009E tests.
+the conventional full-attention blocks (`src/qwen35-block.fs`, Experiment 009E) and
+the gated delta-net recurrent blocks (`src/qwen35-recurrent.fs`, Experiment 009F),
+including their persistent FP32 KV and convolution/recurrent state. It is not listed
+in `architectures/catalog.txt`: complete hybrid generation needs the full
+embedding-to-logits loop and tokenizer/template selection (Experiment 009G), so
+`arch-select` still rejects qwen35 and `arch-prefill`/`arch-step` throw. Both block
+types are exercised directly and through the bound contract by their experiment
+tests; `qwen35-arch-alloc-hybrid` allocates both state regions.
 
 ## 5a. Tokenizers and chat templates
 
