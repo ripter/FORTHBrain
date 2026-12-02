@@ -195,7 +195,7 @@ Variable bk-meta-found
 \ ---------------------------------------------------------------------------
 \ Candidate registry
 \ ---------------------------------------------------------------------------
-64 constant BK-MAX-CAND
+128 constant BK-MAX-CAND
 Create bk-c-id-a BK-MAX-CAND cells allot
 Create bk-c-id-n BK-MAX-CAND cells allot
 Create bk-c-op-a BK-MAX-CAND cells allot
@@ -301,7 +301,7 @@ Create bk-src-buf 1024 allot
 Variable bk-src-len
 : bk-abs-source ( dir-a dir-u -- addr len )
   { da du }
-  bk-src-buf 1024 get-dir bk-src-len !
+  bk-src-buf 1024 get-dir bk-src-len ! drop
   bk-path-reset
   bk-src-buf bk-src-len @ bk-path+
   [char] / bk-path+char
@@ -315,7 +315,7 @@ Variable bk-req-start
   a n bk-trim to n to a
   n 0> if
     bk-path-reset
-    bk-src-buf 1024 get-dir bk-src-len !
+    bk-src-buf 1024 get-dir bk-src-len ! drop
     bk-src-buf bk-src-len @ bk-path+
     [char] / bk-path+char
     a n bk-path+
@@ -334,11 +334,12 @@ Variable bk-req-start
 : bk-word? ( c-addr u -- flag ) find-name 0<> ;
 : bk-load-dir ( dir-a dir-u -- flag )
   { da du }
-  da du s" package_id" bk-meta-value bk-cur-pkg-n ! bk-cur-pkg-a !
-  da du s" marker" bk-meta-value bk-word? if
+  da du bk-meta-load
+  s" package_id" bk-meta-value bk-cur-pkg-n ! bk-cur-pkg-a !
+  s" marker" bk-meta-value bk-word? if
     \ Dependency already present under its canonical name; avoid re-initializing it.
   else
-    da du s" requires" bk-meta-value bk-load-requires
+    s" requires" bk-meta-value bk-load-requires
   then
   da du bk-abs-source included
   true ;
@@ -348,7 +349,7 @@ Variable bk-req-start
   bk-load-idx @ bk-package-compatible? if
     bk-catalog-dir bk-load-dir
   else
-    false
+    drop false
   then ;
 : backend-load-first-compatible ( -- flag )
   bk-catalog-load
@@ -367,7 +368,7 @@ Variable bk-ho-i
   false bk-has-res !
   0 bk-ho-i !
   begin bk-ho-i @ bk-count @ < while
-    bk-ho-i @ bk-cand-op$ bk-ho-opn @ = if
+    bk-ho-i @ bk-cand-op$ nip bk-ho-opn @ = if
       bk-ho-opa @ bk-ho-opn @ bk-ho-i @ bk-cand-op$ compare 0= if
         true bk-has-res !
         bk-count @ bk-ho-i !
@@ -392,7 +393,7 @@ Variable bk-bo-i
   0 bk-bo-i !
   begin bk-bo-i @ bk-count @ < while
     bk-bo-i @ backend-candidate-compatible? if
-      bk-bo-i @ bk-cand-op$ bk-bo-opn @ = if
+      bk-bo-i @ bk-cand-op$ nip bk-bo-opn @ = if
         bk-bo-opa @ bk-bo-opn @ bk-bo-i @ bk-cand-op$ compare 0= if
           bk-bo-i @ backend-candidate-rank bk-best-rank @ < if
             bk-bo-i @ backend-candidate-rank bk-best-rank !

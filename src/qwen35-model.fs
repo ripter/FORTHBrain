@@ -208,6 +208,7 @@ Create q35m-sig 15 cells allot
 : q35m-free-one ( addr -- ) ?dup if free throw then ;
 
 : q35m-free ( -- )
+  ?matvec-quiescent
   q35m-toks q35m-free-one      0 to q35m-toks
   q35m-x q35m-free-one         0 to q35m-x
   q35m-y q35m-free-one         0 to q35m-y

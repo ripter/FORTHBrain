@@ -16,6 +16,7 @@
 \ Matrix convention matches the other GEMV contracts: W is row-major with
 \ ne[0]=K contiguous elements per row and ne[1]=M rows.
 
+require dot-product.fs
 require q4_0-q8_0.fs
 
 : f16>f32 ( u16 -- ) ( F: -- r ) f16>f ;

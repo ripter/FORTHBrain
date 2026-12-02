@@ -1,6 +1,7 @@
 \ Apple Silicon ARM64 backend package — registers existing native candidates.
 \ Loading this package loads the existing Apple/Gforth/POSIX implementation stack.
 
+s" apple-register" find-name 0= [IF]
 : apple-register { xt ida idu opa opu rank }
   xt ida idu opa opu s" arm64" rank backend-register ;
 
@@ -43,6 +44,7 @@ s" ../../src/bf16-native.fs" included
 ' gemv-bf16-f32-forth-rowloop  s" apple.bf16.rowloop" s" gemv.bf16.f32"  2 apple-register drop
 ' gemv-bf16-f32-forth-fused2   s" apple.bf16.fused2"  s" gemv.bf16.f32"  0 apple-register drop
 ' gemv-bf16-f32-forth-fused4   s" apple.bf16.fused4"  s" gemv.bf16.f32"  1 apple-register drop
+[THEN]
 
 \ When SmolLM2's KV core is present, use its existing native attention module;
 \ otherwise register the architecture-independent cached-attention candidates.
@@ -57,6 +59,7 @@ s" ../../src/attn-cached-native.fs" included
 s" forthbrain-use-native" find-name 0= [IF]
 : forthbrain-use-native ( -- )
   ?matvec-quiescent
+  pool-active @ if pool-destroy then
   model-use-native
   s" quant.q8_0.f32"  s" op-quant-q8_0"   backend-activate-op drop
   s" gemv.q8_0.q8_0"  s" op-matvec-q8_0"  backend-activate-op drop
@@ -68,4 +71,30 @@ s" forthbrain-use-native" find-name 0= [IF]
   s" gemv.bf16.f32"   s" op-matvec-bf16"  backend-activate-op drop
   s" attn.cached.f32" s" op-attn-cached"  backend-activate-op drop
   1 native-backend-active ! ;
+[THEN]
+
+s" forthbrain-parallel-on" find-name 0= [IF]
+: forthbrain-parallel-on ( nw -- )
+  { nw }
+  ?matvec-quiescent
+  forthbrain-use-native
+  nw 1 > if
+    5000 pool-set-spin
+    nw pool-init
+    ['] gemv-q4-q8-forth-fused4   pool-set-kernel
+    ['] gemv-q8_0-q8_0-forth-fused2 pool-q8-kernel !
+    ['] gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
+    ['] gemv-f16-f32-forth-fused2   pool-f16-kernel !
+    ['] gemv-bf16-f32-forth-fused2  pool-bf16-kernel !
+    ['] pool-gemv      is matvec-q4-q8
+    ['] pool-gemv-q8_0 is op-matvec-q8_0
+    ['] pool-gemv-q4_1 is op-matvec-q4_1
+    s" op-matvec-f16"  find-name ?dup if ['] pool-gemv-f16  swap name>interpret defer! then
+    s" op-matvec-bf16" find-name ?dup if ['] pool-gemv-bf16 swap name>interpret defer! then
+  then ;
+
+: forthbrain-parallel-off ( -- )
+  ?matvec-quiescent
+  pool-active @ if pool-destroy then
+  forthbrain-use-native ;
 [THEN]
