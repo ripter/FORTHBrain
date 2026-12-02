@@ -1,8 +1,8 @@
 # Experiment 009G.3 — Qwen3.5-0.8B Generation and CLI Integration
 
 **Starting commit:** `a6cf578d9bee7a4b5d8b8b47c054c46a0d80ac89`
-**Final commit:** recorded by the archive commit at the end of this experiment
-(see `git log -1` and `regression-results.json`).
+**Final experiment commit:** `834188f38524a386dbd5f5d30f5fe002b6b2e9f3`
+(this report hash update is the following docs-only commit).
 **Scope:** connect the validated 009G.2 complete text trunk and 009G.1 chat
 serializer to the public engine and existing CLI; validate bounded generation
 against pinned llama.cpp; keep SmolLM2 working. No 27B execution, no new kernels,
