@@ -1,0 +1,150 @@
+{
+  "experiment": "009G.2",
+  "model": {
+    "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+    "bytes": 1186443520,
+    "architecture": "qwen35",
+    "layers": 24,
+    "d_model": 1024,
+    "d_ff": 3584,
+    "vocab": 248320,
+    "full_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23
+    ],
+    "tensors": 320,
+    "token_embd_type": "f16",
+    "output_norm_type": "f32",
+    "tied_output": true
+  },
+  "criteria": {
+    "layer_max_abs": 0.05,
+    "layer_max_rel": 0.05,
+    "layer_cosine_min": 0.9995,
+    "final_max_abs": 0.5,
+    "final_max_rel": 0.02,
+    "final_cosine_min": 0.9995,
+    "logit_max_abs": 0.5,
+    "logit_max_rel": 0.03,
+    "logit_cosine_min": 0.9995,
+    "logit_top1_exact": true,
+    "logit_top5_set_exact": true,
+    "state_max_abs": 0.25,
+    "state_max_rel": 0.02,
+    "conv_max_abs": 0.5,
+    "conv_max_rel": 0.02
+  },
+  "single_token": {
+    "final": {
+      "max_abs": 0.2700037956237793,
+      "max_rel": 0.008361748324398604,
+      "cosine": 0.9998362368368509
+    },
+    "logits": {
+      "max_abs": 0.21712565422058105,
+      "max_rel": 0.017411225198748412,
+      "cosine": 0.9999461146444962,
+      "top1_got": 2614,
+      "top1_ref": 2614,
+      "top5_got": [
+        2614,
+        1414,
+        220,
+        3377,
+        7193
+      ],
+      "top5_ref": [
+        2614,
+        220,
+        1414,
+        3377,
+        7193
+      ]
+    }
+  },
+  "five_token": {
+    "tokens": [
+      760,
+      3841,
+      13477,
+      37550,
+      33075
+    ],
+    "final": {
+      "max_abs": 0.16637229919433594,
+      "max_rel": 0.0054837103118297184,
+      "cosine": 0.9999307838013902
+    },
+    "logits": {
+      "max_abs": 0.14305412769317627,
+      "max_rel": 0.008205989514495634,
+      "cosine": 0.9999398092611781,
+      "top1_got": 888,
+      "top1_ref": 888,
+      "top5_got": [
+        888,
+        220,
+        310,
+        685,
+        494
+      ],
+      "top5_ref": [
+        888,
+        220,
+        310,
+        685,
+        494
+      ]
+    }
+  },
+  "python_reference": [
+    {
+      "layer": 3,
+      "mode": "execution_matched_q8",
+      "max_abs": 0.00023649652874446758,
+      "max_rel": 0.000412566824902965,
+      "cosine": 0.9999998602299428
+    },
+    {
+      "layer": 3,
+      "mode": "mathematical",
+      "max_abs": 0.0018026496035277173,
+      "max_rel": 0.003144711794664838,
+      "cosine": 0.9999872540920917
+    },
+    {
+      "layer": 7,
+      "mode": "execution_matched_q8",
+      "max_abs": 0.0015467944932320427,
+      "max_rel": 0.0007548178186568085,
+      "cosine": 0.9999977930736013
+    },
+    {
+      "layer": 7,
+      "mode": "mathematical",
+      "max_abs": 0.007239249884356369,
+      "max_rel": 0.003532670196545429,
+      "cosine": 0.9999707888843509
+    },
+    {
+      "layer": 23,
+      "mode": "execution_matched_q8",
+      "max_abs": 0.0018248061702372809,
+      "max_rel": 0.0002974333076482508,
+      "cosine": 0.9999998310351172
+    },
+    {
+      "layer": 23,
+      "mode": "mathematical",
+      "max_abs": 0.026389546007141718,
+      "max_rel": 0.0043013499648673495,
+      "cosine": 0.9999714996136482
+    }
+  ],
+  "passed": true
+}

@@ -61,7 +61,9 @@ STATE_REL_TOL = 2e-2
 CONV_ABS_TOL = 5e-1
 CONV_REL_TOL = 2e-2
 
-OUT_DIR = BUILD / "test-reports/009g2-qwen-model-execution"
+OUT_DIR = ((ROOT / "experiments/009g2-qwen-model-execution")
+           if os.environ.get("FORTHBRAIN_UPDATE_ARCHIVES") == "1"
+           else (BUILD / "test-reports/009g2-qwen-model-execution"))
 
 
 def env(extra=None):
