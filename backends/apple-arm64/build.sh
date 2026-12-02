@@ -15,6 +15,11 @@ gforth src/arm64/generate-bf16.fs > build/bf16-forth-neon.s
 clang -c -arch arm64 build/bf16-forth-neon.s -o build/bf16-forth-neon.o
 clang -arch arm64 -dynamiclib build/bf16-forth-neon.o -o build/libforth_bf16.dylib
 
+# 2b. Forth-authored ARM64 NEON Gated DeltaNet + causal convolution kernels
+gforth src/arm64/generate-ssm.fs > build/ssm-forth-neon.s
+clang -c -arch arm64 build/ssm-forth-neon.s -o build/ssm-forth-neon.o
+clang -arch arm64 -dynamiclib build/ssm-forth-neon.o -o build/libforth_ssm.dylib
+
 # 3. Independent pinned GGML FP16/BF16 validation driver (never linked into FORTHBrain)
 GGML_INC=build/pinned-ggml-source/ggml/include
 LLAMA_INC=build/pinned-ggml-source/include

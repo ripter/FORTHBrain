@@ -63,7 +63,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 15 cells allot
+Create q35m-sig 17 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @            q35m-sig 0 cells + !
@@ -80,7 +80,9 @@ Create q35m-sig 15 cells allot
   action-of q35r-conv-hook    q35m-sig 11 cells + !
   action-of q35m-layer-hook   q35m-sig 12 cells + !
   action-of op-f16-row>f32    q35m-sig 13 cells + !
-  action-of op-bf16-row>f32   q35m-sig 14 cells + ! ;
+  action-of op-bf16-row>f32   q35m-sig 14 cells + !
+  action-of op-ssm-delta      q35m-sig 15 cells + !
+  action-of op-ssm-conv       q35m-sig 16 cells + ! ;
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
@@ -98,6 +100,8 @@ Create q35m-sig 15 cells allot
   action-of q35m-layer-hook   q35m-sig 12 cells + @ <> if false exit then
   action-of op-f16-row>f32    q35m-sig 13 cells + @ <> if false exit then
   action-of op-bf16-row>f32   q35m-sig 14 cells + @ <> if false exit then
+  action-of op-ssm-delta      q35m-sig 15 cells + @ <> if false exit then
+  action-of op-ssm-conv       q35m-sig 16 cells + @ <> if false exit then
   true ;
 
 : q35m-ready? ( -- flag )
@@ -408,6 +412,8 @@ Create q35m-sig 15 cells allot
   ['] gemv-bf16-f32             is op-matvec-bf16
   ['] gemv-f32-f32              is op-matvec-f32
   ['] causal-gqa-attn-cached-f32 is op-attn-cached
+  ['] ssm-delta-f32             is op-ssm-delta
+  ['] ssm-conv-f32              is op-ssm-conv
   ['] rms-norm-f32              is op-rmsnorm
   ['] rope-norm-f32             is op-rope
   ['] silu-mul-f32              is op-silu-mul ;
@@ -421,6 +427,8 @@ Create q35m-sig 15 cells allot
   ."   op-matvec-bf16   -> " action-of op-matvec-bf16   .xt-name cr
   ."   op-matvec-f32    -> " action-of op-matvec-f32    .xt-name cr
   ."   op-attn-cached   -> " action-of op-attn-cached   .xt-name cr
+  ."   op-ssm-delta     -> " action-of op-ssm-delta     .xt-name cr
+  ."   op-ssm-conv      -> " action-of op-ssm-conv      .xt-name cr
   ."   op-rmsnorm       -> " action-of op-rmsnorm       .xt-name cr
   ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr ;
 

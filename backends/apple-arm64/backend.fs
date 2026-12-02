@@ -56,6 +56,10 @@ s" ../../src/attn-cached-native.fs" included
 [THEN]
 [THEN]
 
+s" ../../src/ssm-native.fs" included
+' ssm-delta-f32-native   s" apple.ssm.delta" s" ssm.delta.f32" 0 apple-register drop
+' ssm-conv-f32-forth-neon  s" apple.ssm.conv"  s" ssm.conv.f32"  0 apple-register drop
+
 s" forthbrain-use-native" find-name 0= [IF]
 : forthbrain-use-native ( -- )
   ?matvec-quiescent
@@ -70,6 +74,8 @@ s" forthbrain-use-native" find-name 0= [IF]
   s" dot.bf16.f32"    s" op-dot-bf16"     backend-activate-op drop
   s" gemv.bf16.f32"   s" op-matvec-bf16"  backend-activate-op drop
   s" attn.cached.f32" s" op-attn-cached"  backend-activate-op drop
+  s" ssm.delta.f32"   s" op-ssm-delta"    backend-activate-op drop
+  s" ssm.conv.f32"    s" op-ssm-conv"     backend-activate-op drop
   1 native-backend-active ! ;
 [THEN]
 
