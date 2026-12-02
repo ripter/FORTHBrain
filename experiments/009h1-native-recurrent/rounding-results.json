@@ -1,0 +1,66 @@
+{
+  "experiment": "009H.1",
+  "workload": "archived 19-position teacher-forced chat sequence",
+  "pinned_reference": "llama_cpp fe14cad5 result_output.bin",
+  "default_portable": {
+    "top1": 19,
+    "top5_set": 18,
+    "max_rel": 0.02941515931493011,
+    "max_abs": 0.8200721740722656,
+    "min_cosine": 0.9980788326351654,
+    "abs_gt_0_5": [
+      6,
+      9,
+      10
+    ],
+    "rel_gt_0_03": [],
+    "cos_lt_0_9995": [
+      6,
+      8,
+      10
+    ]
+  },
+  "alternate_ggml_two_node": {
+    "top1": 19,
+    "top5_set": 18,
+    "max_rel": 0.028494881184502212,
+    "max_abs": 0.7651832103729248,
+    "min_cosine": 0.9989243268490658,
+    "abs_gt_0_5": [
+      6,
+      9,
+      10
+    ],
+    "rel_gt_0_03": [],
+    "cos_lt_0_9995": [
+      6,
+      10
+    ]
+  },
+  "portable_vs_alternate": {
+    "max_abs": 0.6233372688293457,
+    "byte_diffs": 4515457,
+    "per_position_max_abs": [
+      1.430511474609375e-06,
+      1.914799213409424e-06,
+      1.9073486328125e-06,
+      0.17805051803588867,
+      0.2056131362915039,
+      0.2367323637008667,
+      0.6233372688293457,
+      0.3235597610473633,
+      0.22916924953460693,
+      0.42797422409057617,
+      0.5676579475402832,
+      0.25345373153686523,
+      0.26023244857788086,
+      0.19568252563476562,
+      0.2068624496459961,
+      0.2677137851715088,
+      0.28634142875671387,
+      0.24545550346374512,
+      0.25718116760253906
+    ]
+  },
+  "conclusion": "The GGML-matched two-node rounding variant is selectable, reduces peak logit error 0.8201->0.7652 and raises min cosine 0.998079->0.998924, resolving position 8, but late-position abs breaches at [6,9,10] and cosine breaches at [6,10] remain. Default portable rounding is unchanged."
+}

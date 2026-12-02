@@ -1,0 +1,88 @@
+{
+  "experiment": "009H.1",
+  "title": "Native Gated DeltaNet and Convolution Acceleration",
+  "date": "2026-12-02",
+  "git_start_commit": "bd7099f3a42bbdcf90a79696a4771bc993aa891b",
+  "implementation_checkpoint_commit": "f993a84815fe8c70407523101f25cba609472d6d",
+  "pinned_llama_revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "development_started_utc": "2026-12-02T13:00:00Z",
+  "development_finished_utc": "2026-12-02T19:20:00Z",
+  "development_duration": "~6 hours 20 minutes",
+  "model_assistant": {
+    "name": "DeepSeek Flash Latest",
+    "provider": "openrouter",
+    "model_id": "~deepseek/deepseek-flash-latest",
+    "claude_or_anthropic_used": false
+  },
+  "hardware": {
+    "cpu": "Apple M3 Max",
+    "logical_cores": 16,
+    "performance_cores": 12,
+    "efficiency_cores": 4,
+    "memory_bytes": 137438953472,
+    "arm64_capabilities": {
+      "AdvSIMD": 1,
+      "FEAT_FP16": 1,
+      "FEAT_FHM": 1,
+      "FEAT_DotProd": 1,
+      "FEAT_BF16": 1,
+      "FEAT_EBF16": 0,
+      "FEAT_I8MM": 1,
+      "FEAT_SME": 0,
+      "FEAT_SME2": 0,
+      "SVE": 0
+    }
+  },
+  "software": {
+    "platform": "macOS 27.2.1 (26B131) arm64",
+    "python": "3.14.8",
+    "gforth": "gforth 1.0.2 arm64",
+    "clang": "Apple clang 21.0.0 (clang-2100.4.1.1)"
+  },
+  "models": {
+    "executed_reference": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "d_model": 1024,
+      "d_ff": 3584,
+      "blocks": 24,
+      "full_attention_interval": 4,
+      "linear_attention_layers": 18,
+      "ssm_state_size": 128,
+      "ssm_group_count": 16,
+      "ssm_time_step_rank": 16,
+      "ssm_conv_kernel": 4,
+      "ssm_inner_size": 2048
+    },
+    "inspected_target_27b_not_executed": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "d_model": 5120,
+      "d_ff": 17408,
+      "blocks": 65,
+      "full_attention_interval": 4,
+      "linear_attention_layers": 48,
+      "ssm_state_size": 128,
+      "ssm_group_count": 16,
+      "ssm_time_step_rank": 48,
+      "ssm_conv_kernel": 4,
+      "ssm_inner_size": 6144,
+      "complete_model_executed": false,
+      "use": "metadata and synthetic 3:1 head-expansion dimensions only"
+    }
+  },
+  "host_load": {
+    "benchmark_before": "{ 3.56 3.88 3.73 }",
+    "benchmark_after": "{ 3.92 3.90 3.74 }",
+    "isolated_before": "{ 3.69 3.85 3.73 }",
+    "isolated_after": "{ 3.55 3.82 3.72 }",
+    "background_processes": [
+      "macOS ArchiveService XPC service ~100% of one core throughout",
+      "intermittent user llama-server and browser activity; not modified",
+      "no FORTHBrain inference or training workload except the measured runs"
+    ],
+    "note": "Absolute latencies are slightly higher than the 009H archive on an idle host. All A/B/C/D and pinned comparisons were repeated in the same session, and the 009H incumbent was measured in the same run."
+  }
+}

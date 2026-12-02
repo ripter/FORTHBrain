@@ -1,0 +1,530 @@
+{
+  "experiment": "009H.1",
+  "date": "2026-12-02",
+  "host_load": {
+    "before": "{ 3.56 3.88 3.73 }",
+    "after": "{ 3.92 3.90 3.74 }",
+    "background_note": "Unrelated macOS ArchiveService (~100% of one core) and intermittent llama-server/browser activity were present; A/B/C/D were measured in the same run. See environment.json."
+  },
+  "isolated_kernel": {
+    "delta_per_layer": {
+      "portable_us": 3687,
+      "native_us": 122,
+      "speedup": 30.221311475409838,
+      "layers_per_token": 18,
+      "portable_us_per_token": 66366,
+      "native_us_per_token": 2196
+    },
+    "conv_per_layer": {
+      "portable_us": 180,
+      "native_us": 30,
+      "speedup": 6.0,
+      "layers_per_token": 18,
+      "portable_us_per_token": 3240,
+      "native_us_per_token": 540
+    },
+    "note": "Layer-22 actual Qwen3.5-0.8B buffers; delta includes the architecture-layer exp(g) precompute; conv is the op only (no split/L2)."
+  },
+  "in_context_profile_23_tokens_layer0": {
+    "delta_portable_us": 77056,
+    "delta_native_us": 2883,
+    "delta_speedup": 26.72771418661117,
+    "delta_portable_us_per_token_per_layer": 3350.2608695652175,
+    "delta_native_us_per_token_per_layer": 125.34782608695652,
+    "conv_split_portable_us": 5023,
+    "conv_split_native_us": 1830,
+    "conv_split_speedup": 2.744808743169399,
+    "state_copy_us": 38,
+    "note": "Conv profile includes causal conv + split + per-head L2 normalisation; state copy is the history commit."
+  },
+  "complete_model": {
+    "A_009h@1w": {
+      "config": "A_009h",
+      "workers": 1,
+      "repetitions": 5,
+      "prefill13_ms": 1165.971,
+      "ttft_ms": 1166.905,
+      "decode5_fwd_ms": 570.901,
+      "decode_ms_per_token": 114.1802,
+      "decode_tokens_per_s": 8.75808590280977,
+      "total6_ms": 1746.293,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 1170167,
+          "ttft_us": 1171087,
+          "decode5_fwd_us": 570369,
+          "total6_us": 1746293
+        },
+        {
+          "prefill13_us": 1165971,
+          "ttft_us": 1166905,
+          "decode5_fwd_us": 578116,
+          "total6_us": 1749774
+        },
+        {
+          "prefill13_us": 1171208,
+          "ttft_us": 1172168,
+          "decode5_fwd_us": 570901,
+          "total6_us": 1747786
+        },
+        {
+          "prefill13_us": 1163406,
+          "ttft_us": 1164330,
+          "decode5_fwd_us": 569881,
+          "total6_us": 1738967
+        },
+        {
+          "prefill13_us": 1163115,
+          "ttft_us": 1164058,
+          "decode5_fwd_us": 572649,
+          "total6_us": 1741580
+        }
+      ]
+    },
+    "B_delta_only@1w": {
+      "config": "B_delta_only",
+      "workers": 1,
+      "repetitions": 5,
+      "prefill13_ms": 417.994,
+      "ttft_ms": 418.946,
+      "decode5_fwd_ms": 282.525,
+      "decode_ms_per_token": 56.505,
+      "decode_tokens_per_s": 17.697548889478806,
+      "total6_ms": 705.879,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 418369,
+          "ttft_us": 419292,
+          "decode5_fwd_us": 283041,
+          "total6_us": 707056
+        },
+        {
+          "prefill13_us": 418936,
+          "ttft_us": 419885,
+          "decode5_fwd_us": 284937,
+          "total6_us": 709769
+        },
+        {
+          "prefill13_us": 416287,
+          "ttft_us": 417205,
+          "decode5_fwd_us": 282525,
+          "total6_us": 704435
+        },
+        {
+          "prefill13_us": 417080,
+          "ttft_us": 418030,
+          "decode5_fwd_us": 281821,
+          "total6_us": 704596
+        },
+        {
+          "prefill13_us": 417994,
+          "ttft_us": 418946,
+          "decode5_fwd_us": 282237,
+          "total6_us": 705879
+        }
+      ]
+    },
+    "C_conv_only@1w": {
+      "config": "C_conv_only",
+      "workers": 1,
+      "repetitions": 5,
+      "prefill13_ms": 1127.569,
+      "ttft_ms": 1128.533,
+      "decode5_fwd_ms": 554.876,
+      "decode_ms_per_token": 110.9752,
+      "decode_tokens_per_s": 9.0110222824559,
+      "total6_ms": 1687.169,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 1125595,
+          "ttft_us": 1126545,
+          "decode5_fwd_us": 554876,
+          "total6_us": 1686195
+        },
+        {
+          "prefill13_us": 1127040,
+          "ttft_us": 1127986,
+          "decode5_fwd_us": 554467,
+          "total6_us": 1687169
+        },
+        {
+          "prefill13_us": 1129335,
+          "ttft_us": 1130282,
+          "decode5_fwd_us": 556717,
+          "total6_us": 1691819
+        },
+        {
+          "prefill13_us": 1127569,
+          "ttft_us": 1128533,
+          "decode5_fwd_us": 552665,
+          "total6_us": 1685892
+        },
+        {
+          "prefill13_us": 1130985,
+          "ttft_us": 1131931,
+          "decode5_fwd_us": 559879,
+          "total6_us": 1696564
+        }
+      ]
+    },
+    "D_both_nw1@1w": {
+      "config": "D_both_nw1",
+      "workers": 1,
+      "repetitions": 5,
+      "prefill13_ms": 384.822,
+      "ttft_ms": 385.777,
+      "decode5_fwd_ms": 271.133,
+      "decode_ms_per_token": 54.2266,
+      "decode_tokens_per_s": 18.44113405597991,
+      "total6_ms": 662.051,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 386569,
+          "ttft_us": 387503,
+          "decode5_fwd_us": 270673,
+          "total6_us": 662909
+        },
+        {
+          "prefill13_us": 384601,
+          "ttft_us": 385545,
+          "decode5_fwd_us": 269761,
+          "total6_us": 660040
+        },
+        {
+          "prefill13_us": 384822,
+          "ttft_us": 385777,
+          "decode5_fwd_us": 271521,
+          "total6_us": 662051
+        },
+        {
+          "prefill13_us": 384461,
+          "ttft_us": 385520,
+          "decode5_fwd_us": 271133,
+          "total6_us": 661371
+        },
+        {
+          "prefill13_us": 387114,
+          "ttft_us": 388070,
+          "decode5_fwd_us": 276359,
+          "total6_us": 669289
+        }
+      ]
+    },
+    "D_both_nw2@2w": {
+      "config": "D_both_nw2",
+      "workers": 2,
+      "repetitions": 5,
+      "prefill13_ms": 256.919,
+      "ttft_ms": 257.835,
+      "decode5_fwd_ms": 160.751,
+      "decode_ms_per_token": 32.1502,
+      "decode_tokens_per_s": 31.1040055738378,
+      "total6_ms": 423.343,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 257936,
+          "ttft_us": 258858,
+          "decode5_fwd_us": 160820,
+          "total6_us": 424352
+        },
+        {
+          "prefill13_us": 255691,
+          "ttft_us": 256601,
+          "decode5_fwd_us": 160668,
+          "total6_us": 421999
+        },
+        {
+          "prefill13_us": 258994,
+          "ttft_us": 260014,
+          "decode5_fwd_us": 161779,
+          "total6_us": 426439
+        },
+        {
+          "prefill13_us": 256919,
+          "ttft_us": 257835,
+          "decode5_fwd_us": 160751,
+          "total6_us": 423343
+        },
+        {
+          "prefill13_us": 255859,
+          "ttft_us": 256753,
+          "decode5_fwd_us": 159576,
+          "total6_us": 420894
+        }
+      ]
+    },
+    "D_both_nw4@4w": {
+      "config": "D_both_nw4",
+      "workers": 4,
+      "repetitions": 5,
+      "prefill13_ms": 209.122,
+      "ttft_ms": 210.05,
+      "decode5_fwd_ms": 112.314,
+      "decode_ms_per_token": 22.4628,
+      "decode_tokens_per_s": 44.51804761650373,
+      "total6_ms": 327.007,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 209122,
+          "ttft_us": 210050,
+          "decode5_fwd_us": 112314,
+          "total6_us": 327007
+        },
+        {
+          "prefill13_us": 207952,
+          "ttft_us": 208987,
+          "decode5_fwd_us": 112438,
+          "total6_us": 326036
+        },
+        {
+          "prefill13_us": 208503,
+          "ttft_us": 209444,
+          "decode5_fwd_us": 113280,
+          "total6_us": 327333
+        },
+        {
+          "prefill13_us": 209967,
+          "ttft_us": 210895,
+          "decode5_fwd_us": 112229,
+          "total6_us": 327742
+        },
+        {
+          "prefill13_us": 209344,
+          "ttft_us": 210270,
+          "decode5_fwd_us": 111769,
+          "total6_us": 326823
+        }
+      ]
+    },
+    "D_both_nw8@8w": {
+      "config": "D_both_nw8",
+      "workers": 8,
+      "repetitions": 5,
+      "prefill13_ms": 206.326,
+      "ttft_ms": 207.244,
+      "decode5_fwd_ms": 99.714,
+      "decode_ms_per_token": 19.9428,
+      "decode_tokens_per_s": 50.14341015303769,
+      "total6_ms": 312.349,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 205474,
+          "ttft_us": 206389,
+          "decode5_fwd_us": 100372,
+          "total6_us": 311381
+        },
+        {
+          "prefill13_us": 208181,
+          "ttft_us": 209109,
+          "decode5_fwd_us": 99551,
+          "total6_us": 313233
+        },
+        {
+          "prefill13_us": 208462,
+          "ttft_us": 209382,
+          "decode5_fwd_us": 99086,
+          "total6_us": 313078
+        },
+        {
+          "prefill13_us": 206326,
+          "ttft_us": 207244,
+          "decode5_fwd_us": 100409,
+          "total6_us": 312349
+        },
+        {
+          "prefill13_us": 203952,
+          "ttft_us": 204846,
+          "decode5_fwd_us": 99714,
+          "total6_us": 309113
+        }
+      ]
+    },
+    "D_both_nw12@12w": {
+      "config": "D_both_nw12",
+      "workers": 12,
+      "repetitions": 5,
+      "prefill13_ms": 251.082,
+      "ttft_ms": 252.016,
+      "decode5_fwd_ms": 117.474,
+      "decode_ms_per_token": 23.4948,
+      "decode_tokens_per_s": 42.56260959871972,
+      "total6_ms": 374.376,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 251082,
+          "ttft_us": 252016,
+          "decode5_fwd_us": 117655,
+          "total6_us": 374376
+        },
+        {
+          "prefill13_us": 252836,
+          "ttft_us": 253751,
+          "decode5_fwd_us": 117016,
+          "total6_us": 375472
+        },
+        {
+          "prefill13_us": 254023,
+          "ttft_us": 254927,
+          "decode5_fwd_us": 117227,
+          "total6_us": 376768
+        },
+        {
+          "prefill13_us": 250769,
+          "ttft_us": 251696,
+          "decode5_fwd_us": 117474,
+          "total6_us": 373786
+        },
+        {
+          "prefill13_us": 249187,
+          "ttft_us": 250114,
+          "decode5_fwd_us": 117631,
+          "total6_us": 372402
+        }
+      ]
+    },
+    "A_009h_nw4@4w": {
+      "config": "A_009h_nw4",
+      "workers": 4,
+      "repetitions": 3,
+      "prefill13_ms": 989.077,
+      "ttft_ms": 990.0,
+      "decode5_fwd_ms": 411.575,
+      "decode_ms_per_token": 82.315,
+      "decode_tokens_per_s": 12.148454109214603,
+      "total6_ms": 1406.382,
+      "generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438
+      ],
+      "raw": [
+        {
+          "prefill13_us": 989077,
+          "ttft_us": 990000,
+          "decode5_fwd_us": 411575,
+          "total6_us": 1406252
+        },
+        {
+          "prefill13_us": 986095,
+          "ttft_us": 987030,
+          "decode5_fwd_us": 414761,
+          "total6_us": 1406708
+        },
+        {
+          "prefill13_us": 989756,
+          "ttft_us": 990672,
+          "decode5_fwd_us": 410977,
+          "total6_us": 1406382
+        }
+      ]
+    }
+  },
+  "pinned_llama_cpp": {
+    "revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "threads_1": {
+      "prefill13_ms": 157.461,
+      "ttft_ms": 157.73,
+      "decode_ms_per_token": 28.99,
+      "decode_tokens_per_s": 34.49,
+      "total6_ms": 304.87,
+      "mode": "batch prefill"
+    },
+    "threads_4": {
+      "prefill13_ms": 45.537,
+      "ttft_ms": 45.806,
+      "decode_ms_per_token": 12.865,
+      "decode_tokens_per_s": 77.73,
+      "total6_ms": 111.485,
+      "mode": "batch prefill"
+    },
+    "note": "Measured with build/llama-bench-qwen35 (pinned CPU build, no Metal/BLAS).",
+    "repetitions": 5
+  },
+  "selection": {
+    "config": "D_both_native",
+    "workers": 8,
+    "reason": "Best complete-model total6 (312.3 ms) and decode (19.94 ms/token); 12 workers regress, 4 workers is within 5%."
+  },
+  "dispatch_overhead": {
+    "forth_defer_10arg_ns": 2,
+    "pool_empty_dispatch_us_spin5000": 0.22,
+    "ssm_pool_dispatches_per_token": 0,
+    "note": "SSM kernels execute on the calling worker; the worker pool still partitions only the Q8_0/FP16/BF16 GEMVs."
+  },
+  "memory": {
+    "max_rss_bytes_A_8w": 1243873280,
+    "max_rss_bytes_D_8w": 1243873280,
+    "max_rss_mb": 1186.25,
+    "delta_bytes": 0,
+    "added_allocations": "q35r-b-decay = n_linear * n_v * 8 bytes (2304 B for 0.8B; 18432 B for 27B)",
+    "note": "Measured with /usr/bin/time -l on one 6-token generation at 8 workers; both configurations are page-identical."
+  }
+}

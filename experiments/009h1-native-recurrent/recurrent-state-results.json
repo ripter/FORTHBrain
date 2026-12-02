@@ -1,0 +1,128 @@
+{
+  "experiment": "009H.1",
+  "workload": "23-token teacher-forced sequence, actual Qwen3.5-0.8B weights",
+  "layers": [
+    {
+      "layer": 0,
+      "slot": 0,
+      "tokens": 23,
+      "state_max_abs": 0.0,
+      "conv_max_abs": 0.0,
+      "stage_max_abs": {
+        "attn_norm": 0.0,
+        "qkv": 0.0,
+        "conv_silu": 0.0,
+        "q": 0.0,
+        "k": 0.0,
+        "v": 0.0,
+        "attn": 0.0,
+        "gated": 0.0,
+        "out": 0.0,
+        "res": 0.0,
+        "post": 0.0,
+        "swiglu": 0.0,
+        "down": 0.0
+      },
+      "state_byte_diffs": 0,
+      "conv_byte_diffs": 0
+    },
+    {
+      "layer": 4,
+      "slot": 3,
+      "tokens": 23,
+      "state_max_abs": 0.0,
+      "conv_max_abs": 0.0,
+      "stage_max_abs": {
+        "attn_norm": 0.0,
+        "qkv": 0.0,
+        "conv_silu": 0.0,
+        "q": 0.0,
+        "k": 0.0,
+        "v": 0.0,
+        "attn": 0.0,
+        "gated": 0.0,
+        "out": 0.0,
+        "res": 0.0,
+        "post": 0.0,
+        "swiglu": 0.0,
+        "down": 0.0
+      },
+      "state_byte_diffs": 0,
+      "conv_byte_diffs": 0
+    },
+    {
+      "layer": 17,
+      "slot": 13,
+      "tokens": 23,
+      "state_max_abs": 0.0,
+      "conv_max_abs": 0.0,
+      "stage_max_abs": {
+        "attn_norm": 0.0,
+        "qkv": 0.0,
+        "conv_silu": 0.0,
+        "q": 0.0,
+        "k": 0.0,
+        "v": 0.0,
+        "attn": 0.0,
+        "gated": 0.0,
+        "out": 0.0,
+        "res": 0.0,
+        "post": 0.0,
+        "swiglu": 0.0,
+        "down": 0.0
+      },
+      "state_byte_diffs": 0,
+      "conv_byte_diffs": 0
+    },
+    {
+      "layer": 22,
+      "slot": 17,
+      "tokens": 23,
+      "state_max_abs": 0.0,
+      "conv_max_abs": 0.0,
+      "stage_max_abs": {
+        "attn_norm": 0.0,
+        "qkv": 0.0,
+        "conv_silu": 0.0,
+        "q": 0.0,
+        "k": 0.0,
+        "v": 0.0,
+        "attn": 0.0,
+        "gated": 0.0,
+        "out": 0.0,
+        "res": 0.0,
+        "post": 0.0,
+        "swiglu": 0.0,
+        "down": 0.0
+      },
+      "state_byte_diffs": 0,
+      "conv_byte_diffs": 0
+    }
+  ],
+  "criteria": {
+    "state_max_abs": 0.0,
+    "conv_max_abs": 0.0,
+    "stages_max_abs": 0.0
+  },
+  "synthetic_27b_3to1_multi_step": {
+    "nv": 48,
+    "nk": 16,
+    "sk": 128,
+    "steps": 8,
+    "out_max_abs": 0.0,
+    "state_max_abs": 0.0
+  },
+  "in_context_profile": {
+    "delta_portable_us": 77056,
+    "delta_native_us": 2883,
+    "delta_speedup": 26.72771418661117,
+    "delta_portable_us_per_token_per_layer": 3350.2608695652175,
+    "delta_native_us_per_token_per_layer": 125.34782608695652,
+    "conv_split_portable_us": 5023,
+    "conv_split_native_us": 1830,
+    "conv_split_speedup": 2.744808743169399,
+    "state_copy_us": 38,
+    "note": "Conv profile includes causal conv + split + per-head L2 normalisation; state copy is the history commit."
+  },
+  "all_passed": true
+}

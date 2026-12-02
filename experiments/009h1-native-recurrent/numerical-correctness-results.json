@@ -1,0 +1,79 @@
+{
+  "criteria_set_before_evaluation": {
+    "synthetic_delta_out_max_abs": 0.0,
+    "synthetic_delta_state_max_abs": 0.0,
+    "independent_delta_max_abs": 1e-06,
+    "independent_conv_out_max_abs": 1e-06,
+    "actual_model_conv_out_max_abs": 0.0,
+    "actual_model_conv_newhist_max_abs": 0.0,
+    "multi_token_state_bit_diffs": 0,
+    "multi_token_conv_bit_diffs": 0
+  },
+  "synthetic_delta_forth_driver": {
+    "DELTA_ACTIVATED": "1",
+    "DELTA_NATIVE_SELECTED": "1",
+    "DELTA_RESTORED": "1",
+    "DELTA_SMALL_OUT_MAXABS": "0.",
+    "DELTA_SMALL_STATE_MAXABS": "0.",
+    "DELTA_SMALL_STATE_SCALE": "0.0000219240009755595",
+    "DELTA_B08_OUT_MAXABS": "0.",
+    "DELTA_B08_STATE_MAXABS": "0.",
+    "DELTA_B08_STATE_SCALE": "0.000286652881186455",
+    "DELTA_B27_OUT_MAXABS": "0.",
+    "DELTA_B27_STATE_MAXABS": "0.",
+    "DELTA_B27_STATE_SCALE": "0.00028653658227995",
+    "DELTA_B27MULTI_OUT_MAXABS": "0.",
+    "DELTA_B27MULTI_STATE_MAXABS": "0.",
+    "DELTA_B27MULTI_STATE_SCALE": "0.000286652881186455"
+  },
+  "actual_model_convolution": {
+    "CONV_MODEL_CD": "6144 CONV_MODEL_K=4",
+    "CONV_MODEL_OUT_MAXABS": "0.",
+    "CONV_MODEL_NEWHIST_MAXABS": "0."
+  },
+  "backend_flags": {
+    "BACKEND_LOADED": "1",
+    "USER_DELTA_PRESERVED_ON_LOAD": "1",
+    "USER_CONV_PRESERVED_ON_LOAD": "1",
+    "PORTABLE_DELTA_NOT_ACTIVE": "1",
+    "DELTA_ACTIVATED": "1",
+    "CONV_ACTIVATED": "1",
+    "DELTA_NATIVE_SELECTED": "1",
+    "CONV_NATIVE_SELECTED": "1",
+    "DELTA_RESTORED": "1",
+    "CONV_RESTORED": "1",
+    "FINAL_DEPTH": "0"
+  },
+  "independent_python_reference": {
+    "delta_16x16x128": {
+      "state_max_abs": 0.0,
+      "out_max_abs": 0.0,
+      "byte_diffs": 0
+    },
+    "delta_48x16x128_3to1": {
+      "state_max_abs": 0.0,
+      "out_max_abs": 0.0,
+      "byte_diffs": 0
+    },
+    "conv_kernels": {
+      "1": {
+        "out_max_abs": 1e-09,
+        "newhist_byte_diffs": 0
+      },
+      "2": {
+        "out_max_abs": 1e-09,
+        "newhist_byte_diffs": 0
+      },
+      "4": {
+        "out_max_abs": 1e-09,
+        "newhist_byte_diffs": 0
+      },
+      "5": {
+        "out_max_abs": 1e-09,
+        "newhist_byte_diffs": 0
+      }
+    },
+    "note": "Python reference uses float32 storage with binary64 intermediates and libm-compatible SiLU; observed native/reference deltas were <=9.3e-10 for convolution and exactly 0 for DeltaNet."
+  },
+  "all_passed": true
+}
