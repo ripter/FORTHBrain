@@ -2,6 +2,8 @@
 
 - **Starting commit:** `efdaf222c7fa90b811d2ea89e45eb19723c081bd`
 - **Preceding implementation commit:** `834188f38524a386dbd5f5d30f5fe002b6b2e9f3`
+- **Experiment archive commit:** `baf9a482ba5c93f062430c6cd03c419490dc5c35` (this report hash/duration line is the following docs-only commit)
+- **Development duration:** ~2 hours 25 minutes (`2026-12-02T15:06:46Z` to `2026-12-02T17:32:12Z`)
 - **Model assistant used:** Gemini Carbon Latest (`openrouter`, `~google/gemini-carbon-latest`; no Claude or Anthropic model used)
 - **Pinned independent reference:** `llama.cpp` `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3` (CPU only, no Metal/BLAS)
 - **Reference Brain (executed):** `/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (`1,186,443,520` B, SHA256 `167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`)
