@@ -31,6 +31,25 @@ require dot-product.fs
   loop
   fdrop ;
 
+\ --- GGML-execution-matched RMSNorm (selectable, not the default reference) ---
+\ GGML's RMS_NORM node stores x*scale as FP32 and the following MUL node multiplies
+\ by w, so two FP32 roundings occur. The mathematical portable reference above
+\ rounds once from binary64. This variant exists only for explicit numerical
+\ experiments; op-rmsnorm defaults to rms-norm-f32.
+: rms-norm-f32-ggml ( x w y n -- ) ( F: eps -- )
+  { x w y n }
+  n 0 <= if fdrop exit then
+  0e
+  n 0 do x i 4 * + sf@ fdup f* f+ loop
+  n s>f f/ f+ fsqrt 1e fswap f/   ( F: inv )
+  n 0 do
+    x i 4 * + sf@ fover f*        ( F: inv t )
+    fdup y i 4 * + sf! fdrop      ( F: inv )
+    y i 4 * + sf@ w i 4 * + sf@ f*
+    y i 4 * + sf!
+  loop
+  fdrop ;
+
 \ --- Llama LLAMA_ROPE_TYPE_NORM (in-place): rotates consecutive pairs (2i, 2i+1) ---
 \ theta(i) = pos * freq_base^(-2*i / head_dim)
 \ x0' = x0*cos - x1*sin, x1' = x0*sin + x1*cos

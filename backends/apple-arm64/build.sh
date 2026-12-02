@@ -40,5 +40,7 @@ DIS=build/disassembly-009h.txt
     objdump --disassemble build/libforth_f16.dylib
     echo "=== FORTH-AUTHORED ARM64 NEON BF16 (libforth_bf16.dylib) ==="
     objdump --disassemble build/libforth_bf16.dylib
+    echo "=== FORTH-AUTHORED ARM64 NEON SSM (libforth_ssm.dylib) ==="
+    objdump --disassemble build/libforth_ssm.dylib
 } > "$DIS"
-echo "Built Experiment 009H FP16 and BF16 native libraries."
+echo "Built Experiment 009H/009H.1 FP16, BF16, and SSM native libraries."

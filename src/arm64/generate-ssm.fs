@@ -319,7 +319,6 @@
 
   \ advance channel state
   s" add x20, x20, #4" line
-  s" add x22, x22, #0" line
   s" add x21, x21, x27, lsl #2" line
   s" add x24, x24, x26, lsl #2" line
   s" add x19, x19, #1" line

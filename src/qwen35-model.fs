@@ -285,7 +285,7 @@ Create q35m-sig 17 cells allot
   endcase ;
 
 : q35m-final-norm ( -- )
-  q35m-x q35m-norm-data q35m-x q35-d-model @ q35-eps f@ rms-norm-f32 ;
+  q35m-x q35m-norm-data q35m-x q35-d-model @ q35-eps f@ op-rmsnorm ;
 
 : q35m-logits ( logits -- )
   { logits }
@@ -418,6 +418,12 @@ Create q35m-sig 17 cells allot
   ['] rope-norm-f32             is op-rope
   ['] silu-mul-f32              is op-silu-mul ;
 
+\ Explicit, non-default rounding-mode selection (Experiment 009H.1).  The
+\ mathematical portable reference remains the default; this only changes the
+\ deferred boundary when the caller asks for it.
+: q35m-use-rmsnorm-portable ( -- ) ['] rms-norm-f32 is op-rmsnorm ;
+: q35m-use-rmsnorm-ggml     ( -- ) ['] rms-norm-f32-ggml is op-rmsnorm ;
+
 : q35m-ops-info ( -- )
   ."   op-quant-q8_0    -> " action-of op-quant-q8_0    .xt-name cr
   ."   op-matvec-q8_0   -> " action-of op-matvec-q8_0   .xt-name cr
@@ -434,6 +440,14 @@ Create q35m-sig 17 cells allot
 
 s" forthbrain-use-portable" find-name 0= [IF]
 : forthbrain-use-portable ( -- ) q35m-use-portable ;
+[THEN]
+
+s" forthbrain-use-rmsnorm-portable" find-name 0= [IF]
+: forthbrain-use-rmsnorm-portable ( -- ) q35m-use-rmsnorm-portable ;
+[THEN]
+
+s" forthbrain-use-rmsnorm-ggml" find-name 0= [IF]
+: forthbrain-use-rmsnorm-ggml ( -- ) q35m-use-rmsnorm-ggml ;
 [THEN]
 
 s" forthbrain-ops-info" find-name 0= [IF]

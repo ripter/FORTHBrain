@@ -13,6 +13,16 @@
 
 require ../src/qwen35-recurrent.fs
 
+\ Experiment 009H.1 opt-in: exercise the same driver through the native SSM
+\ candidates.  Default behaviour is unchanged (portable boundaries).
+s" FB_SSM_NATIVE" getenv nip [IF]
+  require ../src/ssm-native.fs
+  : q35f-use-native-ssm ( -- )
+    ['] ssm-delta-f32-native    is op-ssm-delta
+    ['] ssm-conv-f32-forth-neon is op-ssm-conv ;
+  q35f-use-native-ssm
+[THEN]
+
 1 22 lshift allocate throw Value q35f-in
 1 22 lshift allocate throw Value q35f-out
 1024 allocate throw Value q35f-path

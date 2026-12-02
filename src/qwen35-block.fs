@@ -513,7 +513,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
 
   q35-t0 { tn }
   inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
-  q35-b-xnorm d q35-eps f@ rms-norm-f32
+  q35-b-xnorm d q35-eps f@ op-rmsnorm
   tn q35-prof-norm-us q35-t+
 
   \ Q + gate projection
@@ -532,7 +532,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
     q35-b-q i hd * 4 * +
     blk s" attn_q_norm.weight" q35-tid brain-tensor-data drop
     q35-b-q i hd * 4 * +
-    hd q35-eps f@ rms-norm-f32
+    hd q35-eps f@ op-rmsnorm
   loop
 
   \ K / V projections
@@ -545,7 +545,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
     q35-b-k i hd * 4 * +
     blk s" attn_k_norm.weight" q35-tid brain-tensor-data drop
     q35-b-k i hd * 4 * +
-    hd q35-eps f@ rms-norm-f32
+    hd q35-eps f@ op-rmsnorm
   loop
 
   q35-t0 { tr }
@@ -575,7 +575,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
 
   q35-b-res
   blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
-  q35-b-post d q35-eps f@ rms-norm-f32
+  q35-b-post d q35-eps f@ op-rmsnorm
 
   q35-t0 { tf }
   blk s" ffn_up.weight" q35-tid q35-b-post q35-b-up q35-gemv

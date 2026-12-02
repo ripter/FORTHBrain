@@ -98,7 +98,9 @@ def run_forth_file(path: Path, *, libdir: bool = True, portable: bool = False,
 class TestQwenNative009H(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if not (BUILD / "libforth_f16.dylib").exists() or not (BUILD / "libforth_bf16.dylib").exists():
+        if (not (BUILD / "libforth_f16.dylib").exists()
+                or not (BUILD / "libforth_bf16.dylib").exists()
+                or not (BUILD / "libforth_ssm.dylib").exists()):
             subprocess.run(["sh", "backends/apple-arm64/build.sh"], cwd=ROOT, check=True)
 
         cls.tmp = Path(tempfile.mkdtemp(prefix="qwen35-009h-"))

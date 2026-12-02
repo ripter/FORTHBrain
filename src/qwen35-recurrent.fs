@@ -515,7 +515,7 @@ FVariable q35r-f-acc
     q35r-b-attn i q35r-f-sk @ * 4 * +
     q35r-f-normw @
     q35r-b-gated i q35r-f-sk @ * 4 * +
-    q35r-f-sk @ q35r-eps f@ rms-norm-f32
+    q35r-f-sk @ q35r-eps f@ op-rmsnorm
   loop
   q35r-f-nv @ 0 ?do
     i q35r-f-ch !
@@ -539,7 +539,7 @@ FVariable q35r-f-acc
 
   q35r-t0 { tn }
   inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
-  q35r-b-xnorm d q35r-eps f@ rms-norm-f32
+  q35r-b-xnorm d q35r-eps f@ op-rmsnorm
   tn q35r-prof-norm-us q35r-t+
 
   q35r-t0 { tp }
@@ -577,7 +577,7 @@ FVariable q35r-f-acc
 
   q35r-b-res
   blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
-  q35r-b-post d q35r-eps f@ rms-norm-f32
+  q35r-b-post d q35r-eps f@ op-rmsnorm
 
   q35r-t0 { tf }
   blk s" ffn_up.weight"   q35r-b-post q35r-b-up   q35r-gemv
