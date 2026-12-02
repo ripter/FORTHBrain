@@ -1,0 +1,25 @@
+test_04_real_model_tensor_execution_and_interactive_replacement (tests.test_gguf_loader.TestGgufLoader.test_04_real_model_tensor_execution_and_interactive_replacement)
+Execute real SmolLM2-135M Q4_0 weight tensors directly from mmap and verify every row. ... FAIL
+
+======================================================================
+FAIL: test_04_real_model_tensor_execution_and_interactive_replacement (tests.test_gguf_loader.TestGgufLoader.test_04_real_model_tensor_execution_and_interactive_replacement)
+Execute real SmolLM2-135M Q4_0 weight tensors directly from mmap and verify every row.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/tests/test_gguf_loader.py", line 607, in test_04_real_model_tensor_execution_and_interactive_replacement
+    self.assertEqual(p.returncode, 0, f"Real tensor test failed:\n{p.stderr}\n{p.stdout}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Real tensor test failed:
+
+in file included from *args*:1:1: 
+/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/tmpq5y0fnlu/real.fs:18:5: error: Undefined word
+  1 >>>pool-busy<<< ! ['] brain-close catch 0 pool-busy ! 0<> if ." BUSY_CLOSE_REJECTED" cr else 1 (bye) then
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:124:35:  0 $107A99600 throw 
+
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.109s
+
+FAILED (failures=1)

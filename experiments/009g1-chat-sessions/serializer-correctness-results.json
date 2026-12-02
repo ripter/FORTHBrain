@@ -1,0 +1,183 @@
+{
+  "implementation": [
+    "src/chat-session.fs",
+    "chat/smollm2.fs",
+    "chat/qwen35-0.8b.fs",
+    "chat/qwen38-27b.fs"
+  ],
+  "reused_implementation": "src/qwen-chat.fs (Experiment 009D)",
+  "models": {
+    "smollm2": {
+      "cases": [
+        {
+          "case": "smol-user",
+          "match": true,
+          "output_bytes": 153,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "smol-multi",
+          "match": true,
+          "output_bytes": 150,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "smol-space",
+          "match": true,
+          "output_bytes": 159,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "smol-sys2-space",
+          "match": true,
+          "output_bytes": 219,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        }
+      ],
+      "matched": 4,
+      "total": 4
+    },
+    "qwen35-0.8b": {
+      "cases": [
+        {
+          "case": "q08-user-nothink",
+          "match": true,
+          "output_bytes": 83,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q08-user-think",
+          "match": true,
+          "output_bytes": 63,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q08-system",
+          "match": true,
+          "output_bytes": 120,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q08-multi-historical",
+          "match": true,
+          "output_bytes": 136,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q08-trailing-assistant",
+          "match": true,
+          "output_bytes": 125,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q08-trim",
+          "match": true,
+          "output_bytes": 124,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        }
+      ],
+      "matched": 6,
+      "total": 6
+    },
+    "qwen38-27b": {
+      "cases": [
+        {
+          "case": "q27-sys2-nothink",
+          "match": true,
+          "output_bytes": 141,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-user-nothink",
+          "match": true,
+          "output_bytes": 83,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-think-xhigh",
+          "match": true,
+          "output_bytes": 300,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-think-medium",
+          "match": true,
+          "output_bytes": 63,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-think-low",
+          "match": true,
+          "output_bytes": 229,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-sys2-space",
+          "match": true,
+          "output_bytes": 103,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-multi",
+          "match": true,
+          "output_bytes": 188,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-multi-nopreserve",
+          "match": true,
+          "output_bytes": 169,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        },
+        {
+          "case": "q27-trim",
+          "match": true,
+          "output_bytes": 124,
+          "reference": "Jinja2 render of exact GGUF tokenizer.chat_template"
+        }
+      ],
+      "matched": 9,
+      "total": 9
+    }
+  },
+  "matched": 19,
+  "total": 19,
+  "passed": true,
+  "session_flags": {
+    "CLI_ABSENT": 1,
+    "ENGINE_ABSENT": 1,
+    "NO_SELECT_BUILD_REJECT": 1,
+    "UNKNOWN_ID_REJECT": 1,
+    "ACTIVE_SMOLLM2": "smollm2",
+    "SMOLLM2_DEFAULT_CAP": 1,
+    "SMOLLM2_THINKING_CAP": 0,
+    "SMOLLM2_THINKING_REJECT": 1,
+    "ACTIVE_Q08": "qwen35-0.8b",
+    "Q08_THINKING_CAP": 1,
+    "Q08_EFFORT_CAP": 0,
+    "Q08_PRESERVE_CAP": 0,
+    "Q08_EFFORT_REJECT": 1,
+    "Q08_PRESERVE_REJECT": 1,
+    "Q08_MULTISYS_REJECT": 1,
+    "Q08_NO_USER_REJECT": 1,
+    "Q08_REASONING_REJECT": 1,
+    "QWEN27_WORD_BEFORE_SELECT": 0,
+    "ACTIVE_Q27": "qwen38-27b",
+    "Q27_THINKING_CAP": 1,
+    "Q27_EFFORT_CAP": 1,
+    "Q27_PRESERVE_CAP": 1,
+    "Q27_EFFORT_INVALID_REJECT": 1,
+    "Q27_THINKING_INVALID_REJECT": 1,
+    "SEL_BY_TEMPLATE_SMOLLM2": 1,
+    "SEL_SMOLLM2": 1,
+    "ACTIVE_BY_TEMPLATE_SMOLLM2": "smollm2",
+    "SEL_BY_TEMPLATE_Q08": 1,
+    "SEL_Q08": 1,
+    "ACTIVE_BY_TEMPLATE_Q08": "qwen35-0.8b",
+    "SEL_BY_TEMPLATE_Q27": 1,
+    "SEL_Q27": 1,
+    "ACTIVE_BY_TEMPLATE_Q27": "qwen38-27b",
+    "CORRUPT_REJECT": 1,
+    "SHORT_REJECT": 1
+  }
+}

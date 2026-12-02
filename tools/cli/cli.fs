@@ -3,7 +3,8 @@
 \ inference logic of its own.
 
 require ../../forthbrain.fs
-require smollm2-chat.fs
+\ Model-independent conversation state and on-demand chat serializers.
+require ../../src/chat-session.fs
 
 4096 constant CLI-LINE-CAP
 Create cli-line CLI-LINE-CAP allot
@@ -80,6 +81,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
     cli-yellow ." UNKNOWN" cli-color-off
   endcase ;
 : cli-init ( -- )
+  \ Default Brain family. Loading a model re-selects from its GGUF template.
+  s" smollm2" chat-select-id drop
   chat-init
   s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" { a n }
   a cli-path n move  n cli-path-len ! ;
@@ -105,12 +108,22 @@ Variable cli-forth-exit 0 cli-forth-exit !
   then
   chat-clear
   ." unloaded" cr ;
+: cli-chat-select ( -- )
+  fb-chat-template dup 0= if 2drop exit then
+  ['] chat-select-template catch ?dup if throw then
+  if chat-init then ;
 : cli-load ( a n -- )
   { a n }
   fb-loaded? if cli-unload then
   a n 2048 ['] fb-open catch if
     cli-red ." load failed" cli-color-off
     ." : missing file, unsupported model, or unavailable backend" cr
+    exit
+  then
+  ['] cli-chat-select catch ?dup if
+    drop fb-close
+    cli-red ." load failed" cli-color-off
+    ." : unsupported or missing chat template" cr
     exit
   then
   cli-apply-sampler

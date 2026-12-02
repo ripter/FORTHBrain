@@ -1,0 +1,43 @@
+test_01_primitives_and_quantizers (tests.test_transformer_block.TestTransformerBlock.test_01_primitives_and_quantizers)
+Independently test f>f16, Q8_0/Q8_1 quantizers, Q4_1 GEMV, RMSNorm, RoPE, Softmax, SiLU, Add, Causal GQA. ... ok
+test_02_intermediate_activations_multi_seq_and_blocks (tests.test_transformer_block.TestTransformerBlock.test_02_intermediate_activations_multi_seq_and_blocks)
+Validate ALL intermediate activations on blk.0, blk.15, blk.29 across seq=1,2,3,8,16,32 and pos0=5. ... ok
+test_03_pinned_llama_cpp_comparison_and_4t_parallel (tests.test_transformer_block.TestTransformerBlock.test_03_pinned_llama_cpp_comparison_and_4t_parallel)
+Compare FORTHBrain (1T and 4T) directly against pinned llama.cpp cb_eval captures on real tokens. ... FAIL
+test_04_safety_guards_and_interactive_intervention (tests.test_transformer_block.TestTransformerBlock.test_04_safety_guards_and_interactive_intervention)
+Test invalid block/seq rejection, sentinels, input immutability, and interactive op-silu-mul intervention. ... ok
+
+======================================================================
+FAIL: test_03_pinned_llama_cpp_comparison_and_4t_parallel (tests.test_transformer_block.TestTransformerBlock.test_03_pinned_llama_cpp_comparison_and_4t_parallel)
+Compare FORTHBrain (1T and 4T) directly against pinned llama.cpp cb_eval captures on real tokens.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/tests/test_transformer_block.py", line 490, in test_03_pinned_llama_cpp_comparison_and_4t_parallel
+    self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+*args*:2:509: error: Undefined word
+include /private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/src/transformer-block.fs
+s" /private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/build/models/SmolLM2-135M-Instruct-Q4_0.gguf" brain-open
+4 tb-alloc
+9216 allocate throw constant inp-buf
+9216 allocate throw constant out-buf
+s" /var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/tmp88qnfkvw/cap/embd.bin" r/o open-file throw value fdi
+inp-buf 9216 fdi read-file throw drop fdi close-file throw
+: run-b ( -- )
+  4 >>>matvec-parallel-on<<< ['] gemv-q4-q8-forth-fused4 matvec-parallel-kernel
+  inp-buf out-buf 0 4 0 op-transformer-block
+  matvec-parallel-off matvec-reset ;
+run-b
+s" /var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/tmp88qnfkvw/fb_0_4t.bin" w/o create-file throw value fdo
+out-buf 9216 fdo write-file throw fdo close-file throw
+tb-free brain-close bye
+
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:124:35:  0 $107155600 throw 
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.462s
+
+FAILED (failures=1)

@@ -94,6 +94,25 @@ machinery and SmolLM2 pre-tokenizer; `src/tokenizer-qwen35.fs` is loaded only wh
 `tokenizer.ggml.pre=qwen35`. `src/qwen-chat.fs` is a reusable text-only Qwen chat
 serializer. The application/CLI does not own model-specific template logic.
 
+## 5b. Chat sessions and serializers (Experiment 009G.1)
+
+`src/chat-session.fs` is a model-independent conversation capability: structured
+turns, a system prompt, generation settings, capability queries, and serializer
+selection. It has no CLI, tokenizer, or neural-execution dependency.
+
+Serializers are separate packages under `chat/`, listed in `chat/catalog.txt`
+(data only). Selection takes the exact `tokenizer.chat_template` bytes, requires
+an exact byte match with `chat/templates/<id>.txt`, and only then loads that
+serializer source. A 32-bit FNV-1a value is an accelerator, never the identity
+test. See `experiments/009g1-chat-sessions/chat-session-contract.md`.
+
+The CLI reads `fb-chat-template`, asks `src/chat-session.fs` to select a
+serializer, and contains no ChatML/Qwen formatting logic. `src/qwen-chat.fs`
+remains the validated Qwen3.8-27B serializer; `chat/qwen38-27b.fs` adapts session
+state to it. `chat/qwen35-0.8b.fs` implements the smaller 0.8B template
+(`enable_thinking` only). `chat/smollm2.fs` preserves the verified ChatML
+behaviour and built-in default system message.
+
 ## 6. Test
 
 Minimum focused coverage:

@@ -65,7 +65,7 @@ Variable qchat-sn
 : qchat-system$ ( -- a u ) qchat-sys qchat-sys-len @ ;
 : qchat-system! ( a n -- )
   qchat-trim qchat-rtrim dup QCHAT-SYS-CAP > if 2drop s" qchat: system too long" exception throw then
-  qchat-sys swap move  qchat-sys-len ! ;
+  dup qchat-sys-len !  qchat-sys swap move ;
 : qchat-system-append ( a n -- )
   { a n }
   qchat-sys-len @ n + 1+ QCHAT-SYS-CAP > if s" qchat: system too long" exception throw then

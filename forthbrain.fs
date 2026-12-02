@@ -41,6 +41,9 @@
 \   fb-cache-valid? ( -- flag )
 \   fb-rebuild ( -- )
 \
+\ Chat metadata (consumed by src/chat-session.fs; not a chat implementation):
+\   fb-chat-template ( -- a u )            exact tokenizer.chat_template bytes
+\
 \ Identity:
 \   fb-info ( -- )
 \   fb-model-vocab ( -- n )
@@ -130,6 +133,14 @@ Variable fb-ready 0 fb-ready !
 
 : fb-reset ( -- ) fb-loaded? if cgen-reset then ;
 : fb-rebuild ( -- ) fb-loaded? if 0 arch-rebuild then ;
+
+: fb-chat-template ( -- a u )
+  fb-loaded? 0= if 0 0 exit then
+  s" tokenizer.chat_template" brain-kv-find dup 0< if
+    drop 0 0
+  else
+    brain-kv-str
+  then ;
 
 : fb-tokenize ( text-a text-u ids max-ids -- n )
   fb-loaded? 0= if s" engine: load a Brain first" exception throw then

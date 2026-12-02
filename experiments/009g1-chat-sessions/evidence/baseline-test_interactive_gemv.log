@@ -1,0 +1,79 @@
+test_01_single_session_replacement_user_op_wrappers_and_parallel (tests.test_interactive_gemv.TestInteractiveGemv.test_01_single_session_replacement_user_op_wrappers_and_parallel)
+One continuous Gforth session exercising all built-ins, user op, composed wrappers, fault recovery, and parallel switching. ... FAIL
+test_02_quiescent_boundary_and_invalid_xt_rejection (tests.test_interactive_gemv.TestInteractiveGemv.test_02_quiescent_boundary_and_invalid_xt_rejection)
+Verify replacement during active parallel execution and null XTs are rejected cleanly. ... FAIL
+test_03_repl_demo_script_verified_against_oracle (tests.test_interactive_gemv.TestInteractiveGemv.test_03_repl_demo_script_verified_against_oracle)
+Run examples/repl-demo.fs and verify its printed outputs match independent Python oracle. ... FAIL
+
+======================================================================
+FAIL: test_01_single_session_replacement_user_op_wrappers_and_parallel (tests.test_interactive_gemv.TestInteractiveGemv.test_01_single_session_replacement_user_op_wrappers_and_parallel)
+One continuous Gforth session exercising all built-ins, user op, composed wrappers, fault recovery, and parallel switching.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/tests/test_interactive_gemv.py", line 207, in test_01_single_session_replacement_user_op_wrappers_and_parallel
+    self.assertEqual(p.returncode, 0, f"Session failed:\n{p.stderr}\n{p.stdout}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Session failed:
+
+in file included from *args*:1:1: 
+/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/tmpm23bwoa2/sess.fs:13:3: error: Undefined word
+' >>>gemv-q4-q8-opt<<< matvec-use  2 call-slot
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:119:21:  0 $1055A9580 throw 
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:119:27:  1 $1055A3B38 ?found 
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/int.fs:630:42:  2 $1055A3BE8 '-error 
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/int.fs:634:5:  3 $1055A3C28 (') 
+
+
+
+======================================================================
+FAIL: test_02_quiescent_boundary_and_invalid_xt_rejection (tests.test_interactive_gemv.TestInteractiveGemv.test_02_quiescent_boundary_and_invalid_xt_rejection)
+Verify replacement during active parallel execution and null XTs are rejected cleanly.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/tests/test_interactive_gemv.py", line 291, in test_02_quiescent_boundary_and_invalid_xt_rejection
+    self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+*args*:2:202: error: Undefined word
+include src/interactive-gemv.fs
+: test-guards ( -- )
+  \ Null XT rejected
+  0 ['] matvec-use catch 0<> if ." NULL_XT_OK" cr else 1 (bye) then
+  \ Simulate active parallel execution (pool-busy = 1)
+  1 >>>pool-busy<<< !
+  ['] gemv-q4-q8-scalar ['] matvec-use catch 0<> if ." BUSY_USE_OK" cr else 1 (bye) then
+  ['] matvec-restore catch 0<> if ." BUSY_RESTORE_OK" cr else 1 (bye) then
+  ['] matvec-reset catch 0<> if ." BUSY_RESET_OK" cr else 1 (bye) then
+  ['] gemv-q4-q8-forth-rowloop ['] matvec-parallel-kernel catch 0<> if ." BUSY_PKERNEL_OK" cr else 1 (bye) then
+  0 pool-busy ! ;
+test-guards
+bye
+
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:124:35:  0 $106BB5600 throw 
+
+
+======================================================================
+FAIL: test_03_repl_demo_script_verified_against_oracle (tests.test_interactive_gemv.TestInteractiveGemv.test_03_repl_demo_script_verified_against_oracle)
+Run examples/repl-demo.fs and verify its printed outputs match independent Python oracle.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/tests/test_interactive_gemv.py", line 315, in test_03_repl_demo_script_verified_against_oracle
+    self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+in file included from *args*:1:1: 
+/private/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/fb-start-009g1/examples/repl-demo.fs:52:1: error: Undefined word
+>>>matvec-info<<<
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:124:35:  0 $105311600 throw === 1. Define a caller compiled BEFORE any replacement or user op exists ===
+=== 2. Prepare deterministic Q4_0 matrix (8 x 64) and Q8_0 vector (64) ===
+=== 3. Execute default optimized implementation via pre-compiled run-layer ===
+
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.109s
+
+FAILED (failures=3)
