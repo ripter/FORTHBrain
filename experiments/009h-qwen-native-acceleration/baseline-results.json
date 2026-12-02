@@ -1,0 +1,197 @@
+{
+  "experiment": "009H",
+  "portable_gforth_fast": {
+    "runtime": "gforth-fast 1.0.2 (1 worker, portable Forth)",
+    "context_capacity": 64,
+    "open_us": 49259,
+    "prompt_build_tokenize_us": 27,
+    "single_token_reps": [
+      {
+        "SINGLE_REP": 0,
+        "TRUNK_US": 2259502,
+        "VOCAB_US": 2827824,
+        "FULL_US": 5020261,
+        "SAMPLE_GREEDY_US": 1057,
+        "SAMPLE_PROB_US": 1248,
+        "TOP1": 2614
+      },
+      {
+        "SINGLE_REP": 1,
+        "TRUNK_US": 2256551,
+        "VOCAB_US": 2763655,
+        "FULL_US": 4981550,
+        "SAMPLE_GREEDY_US": 1153,
+        "SAMPLE_PROB_US": 1217,
+        "TOP1": 2614
+      },
+      {
+        "SINGLE_REP": 2,
+        "TRUNK_US": 2282325,
+        "VOCAB_US": 2711853,
+        "FULL_US": 4953725,
+        "SAMPLE_GREEDY_US": 904,
+        "SAMPLE_PROB_US": 1133,
+        "TOP1": 2614
+      }
+    ],
+    "single_token_median": {
+      "trunk_us": 2259502,
+      "vocab_projection_us": 2763655,
+      "complete_token_us": 4981550,
+      "sample_greedy_us": 1057,
+      "sample_prob_us": 1217
+    },
+    "chat_generation_13prompt_6gen_reps": [
+      {
+        "GEN_REP": 0,
+        "NGEN": 6,
+        "PREFILL13_US": 32062033,
+        "TTFT_US": 32063103,
+        "DECODE5_FWD_US": 24291124,
+        "SAMPLE6_US": 5943,
+        "UTF8_US": 40,
+        "TOTAL6_US": 56359155,
+        "STEPS_US": [
+          1070,
+          4994845,
+          4847848,
+          4901711,
+          4784102,
+          4767493
+        ],
+        "GEN_IDS": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438
+        ]
+      },
+      {
+        "GEN_REP": 1,
+        "NGEN": 6,
+        "PREFILL13_US": 30953810,
+        "TTFT_US": 30954805,
+        "DECODE5_FWD_US": 23884027,
+        "SAMPLE6_US": 5897,
+        "UTF8_US": 20,
+        "TOTAL6_US": 54843758,
+        "STEPS_US": [
+          995,
+          4784777,
+          4846891,
+          4736884,
+          4820158,
+          4700220
+        ],
+        "GEN_IDS": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438
+        ]
+      }
+    ],
+    "single_token_pos18_operation_breakdown_us": {
+      "embedding_f16_decode_us": 11,
+      "trunk_total_us": 2157661,
+      "q8_0_activation_quant_us": 1122,
+      "q8_0_activation_quant_calls": 93,
+      "q8_0_gemv_projections_us": 585131,
+      "q8_0_gemv_calls": 93,
+      "f16_trunk_projections_us": 1504094,
+      "f16_trunk_calls": 93,
+      "full_attention_cached_us": 1363,
+      "full_attention_calls": 6,
+      "full_attention_rmsnorm_us": 52,
+      "full_attention_rope_us": 41,
+      "recurrent_rmsnorm_us": 159,
+      "recurrent_gate_softplus_us": 59,
+      "recurrent_conv1d_and_l2norm_us": 5309,
+      "recurrent_deltanet_update_us": 57935,
+      "recurrent_state_commit_us": 46,
+      "final_rmsnorm_us": 6,
+      "vocabulary_f16_projection_us": 2635374
+    },
+    "memory_bytes": {
+      "context_state_bytes": 21775616,
+      "full_attention_kv_bytes": 1573632,
+      "recurrent_and_conv_bytes": 20201472,
+      "model_scratch_bytes": 8192,
+      "tokenizer_bytes": 17603120,
+      "logits_buffer_bytes": 993280,
+      "max_rss_bytes": 1241776128,
+      "peak_dirty_footprint_bytes": 55018768
+    }
+  },
+  "pinned_llama_cpp_cpu": {
+    "threads_1": {
+      "threads": 1,
+      "load_us": 274014,
+      "max_rss_bytes": 1665220608,
+      "single_trunk_median_us": 16264,
+      "single_full_median_us": 29724,
+      "batch_prefill13_median_us": 153784,
+      "seq_prefill13_median_us": 214727,
+      "decode5_fwd_median_us": 141833,
+      "decode_per_token_median_us": 28366.6,
+      "total6_seq_prefill_median_us": 358262,
+      "total6_batch_prefill_median_us": 298241
+    },
+    "threads_2": {
+      "threads": 2,
+      "load_us": 252180,
+      "max_rss_bytes": 1665482752,
+      "single_trunk_median_us": 10274,
+      "single_full_median_us": 18367,
+      "batch_prefill13_median_us": 82139,
+      "seq_prefill13_median_us": 134941,
+      "decode5_fwd_median_us": 86781,
+      "decode_per_token_median_us": 17356.2,
+      "total6_seq_prefill_median_us": 223314,
+      "total6_batch_prefill_median_us": 171377
+    },
+    "threads_4": {
+      "threads": 4,
+      "load_us": 265234,
+      "max_rss_bytes": 1665613824,
+      "single_trunk_median_us": 8144,
+      "single_full_median_us": 13150,
+      "batch_prefill13_median_us": 44768,
+      "seq_prefill13_median_us": 104945,
+      "decode5_fwd_median_us": 61427,
+      "decode_per_token_median_us": 12285.4,
+      "total6_seq_prefill_median_us": 167672,
+      "total6_batch_prefill_median_us": 107886
+    },
+    "threads_8": {
+      "threads": 8,
+      "load_us": 268523,
+      "max_rss_bytes": 1665662976,
+      "single_trunk_median_us": 8221,
+      "single_full_median_us": 12885,
+      "batch_prefill13_median_us": 28045,
+      "seq_prefill13_median_us": 104201,
+      "decode5_fwd_median_us": 59569,
+      "decode_per_token_median_us": 11913.8,
+      "total6_seq_prefill_median_us": 165593,
+      "total6_batch_prefill_median_us": 90095
+    },
+    "threads_12": {
+      "threads": 12,
+      "load_us": 277072,
+      "max_rss_bytes": 1665908736,
+      "single_trunk_median_us": 14969,
+      "single_full_median_us": 12922,
+      "batch_prefill13_median_us": 23672,
+      "seq_prefill13_median_us": 125379,
+      "decode5_fwd_median_us": 70468,
+      "decode_per_token_median_us": 14093.6,
+      "total6_seq_prefill_median_us": 197345,
+      "total6_batch_prefill_median_us": 89261
+    }
+  }
+}

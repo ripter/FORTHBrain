@@ -1,0 +1,71 @@
+{
+  "experiment": "009H",
+  "title": "Native Qwen35 Numerical Acceleration",
+  "date": "2026-12-02",
+  "git_start_commit": "efdaf222c7fa90b811d2ea89e45eb19723c081bd",
+  "preceding_experiment_implementation_commit": "834188f38524a386dbd5f5d30f5fe002b6b2e9f3",
+  "pinned_llama_revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_assistant": {
+    "name": "Gemini Carbon Latest",
+    "provider": "openrouter",
+    "model_id": "~google/gemini-carbon-latest",
+    "claude_or_anthropic_used": false
+  },
+  "hardware": {
+    "cpu": "Apple M3 Max",
+    "logical_cores": 16,
+    "performance_cores": 12,
+    "efficiency_cores": 4,
+    "memory_bytes": 137438953472,
+    "arm64_capabilities": {
+      "hw.optional.arm.FEAT_FHM": 1,
+      "hw.optional.arm.FEAT_DotProd": 1,
+      "hw.optional.arm.FEAT_BF16": 1,
+      "hw.optional.arm.FEAT_EBF16": 0,
+      "hw.optional.arm.FEAT_I8MM": 1,
+      "hw.optional.arm.AdvSIMD": 1,
+      "hw.optional.arm.AdvSIMD_HPFPCvt": 1,
+      "hw.optional.arm.FEAT_FP16": 1,
+      "hw.optional.arm.FEAT_SME": 0,
+      "hw.optional.arm.FEAT_SME2": 0,
+      "hw.optional.arm.FEAT_SME2p1": 0,
+      "hw.optional.arm.FEAT_SME_F64F64": 0,
+      "hw.optional.arm.FEAT_SME_I16I64": 0,
+      "hw.optional.arm.FEAT_SME_F16F16": 0,
+      "hw.optional.arm.FEAT_SME_B16B16": 0,
+      "hw.optional.arm.FEAT_SME_LUTv2": 0,
+      "hw.optional.arm.FEAT_SME_F8F16": 0,
+      "hw.optional.arm.FEAT_SME_F8F32": 0,
+      "hw.optional.arm.FEAT_SVE_B16B16": 0
+    }
+  },
+  "software": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "python": "3.14.8",
+    "gforth": "gforth 1.0.2 arm64",
+    "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)"
+  },
+  "models": {
+    "executed_reference": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "tensors": 320,
+      "alignment_bytes": 32
+    },
+    "inspected_target_27b": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "tensors": 866,
+      "alignment_bytes": 32,
+      "complete_model_executed": false,
+      "bounded_readonly_bf16_tensors_tested": [
+        "blk.3.attn_k.weight (1024x5120)",
+        "blk.3.attn_q.weight (12288x5120)",
+        "blk.64.nextn.eh_proj.weight (5120x10240)",
+        "output.weight (248320x5120)"
+      ]
+    }
+  }
+}

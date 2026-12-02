@@ -1,0 +1,100 @@
+
+FORTHBrain
+programmable neural engine
+
+  /load qwen35-0.8b   load the Qwen3.5-0.8B reference Brain
+  /load smollm2       load the SmolLM2 reference Brain
+  /brains             show named reference models
+  /help               show every command
+  /forth              live Forth; chat-resume returns
+  /quit, /bye         exit
+
+No Brain loaded. Type /load qwen35-0.8b, /load smollm2, or /help.
+Qwen portable generation costs seconds per token; set /max-tokens 4-8.
+
+fb> /brains named reference Brains:
+  smollm2      build/models/SmolLM2-135M-Instruct-Q4_0.gguf  [present]
+  qwen35-0.8b  /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf  [present]
+  /load NAME   or   /load PATH
+fb> /load qwen35-0.8b model loaded: /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  config=0  q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+execution: NATIVE / NEON
+ready. type a message, or /help for commands
+fb> /ops   op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> gemv-q8_0-q8_0-forth-fused2
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> gemv-f16-f32-forth-fused2
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-matvec-bf16   -> gemv-bf16-f32-forth-fused2
+  op-matvec-f32    -> gemv-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-rmsnorm       -> rms-norm-f32
+  op-silu-mul      -> silu-mul-f32
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=32 
+fb> /max-tokens 12 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12 
+fb> Hi 
+Hello! How can I help you today? 😊
+fb> /context context_used=24  capacity=2048  turns=2  max_tokens=12  cache_valid=1 
+fb> /forth 
+Forth REPL — Brain and conversation retained.
+Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!
+chat-resume returns (and clears the stack); bye exits.
+forth> ." turn1_prefill_us=" cgen-prefill-us @ . ." decode_fwd_us=" cgen-decode-fwd-us @ . ." total_us=" cgen-total-us @ . cr." turn1_prefill_us=" cgen-prefill-us @ . ." decode_fwd_us=" cgen-decode-fwd-us @ . ." total_us=" cgen-total-us @ . cr turn1_prefill_us=1395718 decode_fwd_us=1450293 total_us=2859042 
+ ok
+forth> fb-use-portable  ok
+forth> ." after_portable_valid=" fb-cache-valid? . ." exec_kind=" fb-execution-kind . cr." after_portable_valid=" fb-cache-valid? . ." exec_kind=" fb-execution-kind . cr after_portable_valid=0 exec_kind=0 
+ ok
+forth> fb-rebuild  ok
+forth> ." after_portable_rebuild_valid=" fb-cache-valid? . ." used=" fb-context-used . cr." after_portable_rebuild_valid=" fb-cache-valid? . ." used=" fb-context-used . cr after_portable_rebuild_valid=-1 used=24 
+ ok
+forth> fb-use-native  ok
+forth> ." after_native_valid=" fb-cache-valid? . ." exec_kind=" fb-execution-kind . cr." after_native_valid=" fb-cache-valid? . ." exec_kind=" fb-execution-kind . cr after_native_valid=0 exec_kind=2 
+ ok
+forth> fb-rebuild  ok
+forth> ." after_native_rebuild_valid=" fb-cache-valid? . ." used=" fb-context-used . cr." after_native_rebuild_valid=" fb-cache-valid? . ." used=" fb-context-used . cr after_native_rebuild_valid=-1 used=24 
+ ok
+forth> chat-resume returned to chat
+fb> /portable portable execution selected
+fb> /max-tokens 2 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=2 
+fb> /info status: loaded
+model:  /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+execution: PORTABLE / CPU
+chat:   qwen35-0.8b  thinking=off
+fb_loaded=1  layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  config=1  q8=gemv-q8_0-q8_0-scalar f16=gemv-f16-f32 bf16=gemv-bf16-f32 attn=causal-gqa-attn-cached-f32
+system: []
+turns:  2 
+temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=2 
+fb> Say hi 
+Hey there
+fb> /native native execution selected
+fb> /max-tokens 12 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12 
+fb> /info status: loaded
+model:  /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+execution: NATIVE / NEON
+chat:   qwen35-0.8b  thinking=off
+fb_loaded=1  layers=24  width=1024  vocab=248320  context=262144  cache=37 /2048  config=2  q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+system: []
+turns:  4 
+temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12 
+fb> What can you help me with? 
+I can help you with a wide range of tasks! Here
+fb> /forth 
+Forth REPL — Brain and conversation retained.
+Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!
+chat-resume returns (and clears the stack); bye exits.
+forth> ." turn3_prefill_us=" cgen-prefill-us @ . ." decode_fwd_us=" cgen-decode-fwd-us @ . ." total_us=" cgen-total-us @ . cr." turn3_prefill_us=" cgen-prefill-us @ . ." decode_fwd_us=" cgen-decode-fwd-us @ . ." total_us=" cgen-total-us @ . cr turn3_prefill_us=6624809 decode_fwd_us=1708138 total_us=8348126 
+ ok
+forth> 4 forthbrain-parallel-on  ok
+forth> chat-resume returned to chat
+fb> Summarize that in five words. 
+I can help you with a wide range of tasks.
+fb> /forth 
+Forth REPL — Brain and conversation retained.
+Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!
+chat-resume returns (and clears the stack); bye exits.
+forth> ." turn4_4w_prefill_us=" cgen-prefill-us @ . ." decode_fwd_us=" cgen-decode-fwd-us @ . ." total_us=" cgen-total-us @ . cr." turn4_4w_prefill_us=" cgen-prefill-us @ . ." decode_fwd_us=" cgen-decode-fwd-us @ . ." total_us=" cgen-total-us @ . cr turn4_4w_prefill_us=9578725 decode_fwd_us=1323263 total_us=10917837 
+ ok
+forth> forthbrain-parallel-off  ok
+forth> chat-resume returned to chat
+fb> /unload unloaded
+fb> /quit unloaded
