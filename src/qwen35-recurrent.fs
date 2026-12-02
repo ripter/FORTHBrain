@@ -97,6 +97,7 @@ Variable q35r-prof-state-us  0 q35r-prof-state-us !
 0 Value q35r-b-beta
 0 Value q35r-b-alpha
 0 Value q35r-b-g
+0 Value q35r-b-decay
 0 Value q35r-b-conv
 0 Value q35r-b-newhist
 0 Value q35r-b-q
@@ -117,6 +118,26 @@ Variable q35r-b-q8-len 0 q35r-b-q8-len !
 \ Hook boundary (also snapshotted by the validity signature).
 Defer q35r-conv-hook ( addr n -- )
 ' 2drop is q35r-conv-hook
+
+\ Replaceable numerical boundaries for the two accelerated recurrent operations.
+\ Contracts (see experiments/009h1-native-recurrent/*-native-contract.md):
+\   op-ssm-delta ( state q k v decay beta out n-v n-k s-k -- )
+\     state  : F32 [n-v][s-k][s-k], M[i][j] = S[j][i] (pinned transposed layout)
+\     q,k    : F32 [n-k][s-k]        v,out : F32 [n-v][s-k]
+\     decay  : F64 [n-v]             beta  : F32 [n-v]
+\     decay[h] is exp(g[h]) evaluated in binary64 by the architecture layer.
+\     Decay, prediction, correction and output in that order; per value head h
+\     the key head is h mod n-k.  The portable reference accumulates in binary64.
+\   op-ssm-conv ( x hist out newhist w conv-dim kernel -- )
+\     x      : F32 [conv-dim]                   current projection
+\     hist   : F32 [conv-dim][kernel-1]         oldest-first rolling history
+\     out    : F32 [conv-dim]                   SiLU(conv) result
+\     newhist: F32 [conv-dim][kernel-1]         window[1:]
+\     w      : F32 [conv-dim][kernel]           tap t applies to window[t]
+\     Tap kernel-1 applies to x, taps 0..kernel-2 to hist oldest-first.
+\     kernel = 1 has no history and writes no newhist element.
+Defer op-ssm-delta ( state q k v decay beta out n-v n-k s-k -- )
+Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
 
 \ ---------------------------------------------------------------------------
 \ Layout helpers
@@ -213,7 +234,7 @@ Defer q35r-conv-hook ( addr n -- )
 \ ---------------------------------------------------------------------------
 \ Validity signature, allocation, lifecycle
 \ ---------------------------------------------------------------------------
-Create q35r-sig 9 cells allot
+Create q35r-sig 11 cells allot
 
 : q35r-snapshot ( -- )
   brain-map-addr @           q35r-sig 0 cells + !
@@ -224,7 +245,9 @@ Create q35r-sig 9 cells allot
   action-of op-matvec-f16    q35r-sig 5 cells + !
   action-of op-matvec-bf16   q35r-sig 6 cells + !
   action-of q35-ffn-act-hook q35r-sig 7 cells + !
-  action-of q35r-conv-hook   q35r-sig 8 cells + ! ;
+  action-of q35r-conv-hook   q35r-sig 8 cells + !
+  action-of op-ssm-delta     q35r-sig 9 cells + !
+  action-of op-ssm-conv      q35r-sig 10 cells + ! ;
 
 : q35r-sig-matches? ( -- flag )
   brain-map-addr @           q35r-sig 0 cells + @ <> if false exit then
@@ -236,6 +259,8 @@ Create q35r-sig 9 cells allot
   action-of op-matvec-bf16   q35r-sig 6 cells + @ <> if false exit then
   action-of q35-ffn-act-hook q35r-sig 7 cells + @ <> if false exit then
   action-of q35r-conv-hook   q35r-sig 8 cells + @ <> if false exit then
+  action-of op-ssm-delta     q35r-sig 9 cells + @ <> if false exit then
+  action-of op-ssm-conv      q35r-sig 10 cells + @ <> if false exit then
   true ;
 
 : q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and ;
@@ -261,6 +286,7 @@ Create q35r-sig 9 cells allot
   q35r-b-beta q35r-free-one   0 to q35r-b-beta
   q35r-b-alpha q35r-free-one  0 to q35r-b-alpha
   q35r-b-g q35r-free-one      0 to q35r-b-g
+  q35r-b-decay q35r-free-one  0 to q35r-b-decay
   q35r-b-conv q35r-free-one   0 to q35r-b-conv
   q35r-b-newhist q35r-free-one 0 to q35r-b-newhist
   q35r-b-q q35r-free-one      0 to q35r-b-q
@@ -304,6 +330,7 @@ Create q35r-sig 9 cells allot
   q35r-n-v @ 4 * q35r-grab to q35r-b-beta
   q35r-n-v @ 4 * q35r-grab to q35r-b-alpha
   q35r-n-v @ 4 * q35r-grab to q35r-b-g
+  q35r-n-v @ 8 * q35r-grab to q35r-b-decay
   q35r-conv-dim @ 4 * q35r-grab to q35r-b-conv
   q35r-conv-dim @ q35r-kernel @ 1- * 4 * q35r-grab to q35r-b-newhist
   q35r-key-dim @ 4 * q35r-grab to q35r-b-q
@@ -369,52 +396,47 @@ Variable q35r-f-row 0 q35r-f-row !
 Variable q35r-f-normw 0 q35r-f-normw !
 Variable q35r-f-ch 0 q35r-f-ch !
 Variable q35r-f-st 0 q35r-f-st !
+Variable q35r-f-oh 0 q35r-f-oh !
 FVariable q35r-f-dj
 FVariable q35r-f-decay
 FVariable q35r-f-scale
 FVariable q35r-f-acc
 
-\ Causal depthwise convolution + SiLU + rolling history, one token.
+\ Portable causal depthwise convolution + SiLU + rolling history, one token.
+: ssm-conv-f32 ( x hist out newhist w conv-dim kernel -- )
+  { xp hp outp nhp wp cd kk | nh ch hrow wrow }
+  kk 1- to nh
+  cd 0 ?do
+    i to ch
+    hp ch nh * 4 * + to hrow
+    wp ch kk * 4 * + to wrow
+    0e
+    nh 0 ?do
+      hrow i 4 * + sf@  wrow i 4 * + sf@ f*  f+
+    loop
+    xp ch 4 * + sf@  wrow nh 4 * + sf@ f*  f+
+    \ SiLU is evaluated from the binary64 accumulator, then rounded once to FP32
+    \ (matching the established portable contract).
+    fdup fnegate fexp 1e f+ 1e fswap f/ f*
+    outp ch 4 * + sf!
+    nh 0 ?do
+      i 1+ nh < if hrow i 1+ 4 * + sf@ else xp ch 4 * + sf@ then
+      nhp ch nh * i + 4 * + sf!
+    loop
+  loop ;
+
 : q35r-conv-step ( blk qkv -- )
   { blk qkv }
-  q35r-conv-dim @ q35r-f-cd !
-  q35r-kernel @ q35r-f-kk !
-  q35r-kernel @ 1- q35r-f-nh !
-  blk s" ssm_conv1d.weight" q35-tid brain-tensor-data drop q35r-f-wp !
-  q35r-f-cd @ 0 ?do
-    i q35r-f-ch !
-    blk i q35r-conv-ptr q35r-f-normw !
-    0e
-    q35r-f-nh @ 0 ?do
-      q35r-f-normw @ i 4 * + sf@
-      q35r-f-wp @ q35r-f-ch @ q35r-f-kk @ * i + 4 * + sf@ f*
-      f+
-    loop
-    qkv q35r-f-ch @ 4 * + sf@
-    q35r-f-wp @ q35r-f-ch @ q35r-f-kk @ * q35r-f-kk @ 1- + 4 * + sf@ f*
-    f+
-    q35r-f-acc f!
-    q35r-f-acc f@ q35r-b-conv q35r-f-ch @ 4 * + sf!
-    q35r-f-acc f@ fnegate fexp 1e f+ 1e fswap f/
-    q35r-f-acc f@ f*
-    q35r-b-conv q35r-f-ch @ 4 * + sf!
-  loop
-  \ new history: [hist[1..nh-1], qkv]
-  q35r-f-nh @ 0> if
-    q35r-f-cd @ 0 ?do
-      i q35r-f-ch !
-      blk i q35r-conv-ptr q35r-f-normw !
-      q35r-f-nh @ 0 ?do
-        i 1+ q35r-f-nh @ < if
-          q35r-f-normw @ i 1+ 4 * + sf@
-        else
-          qkv q35r-f-ch @ 4 * + sf@
-        then
-        q35r-b-newhist q35r-f-ch @ q35r-f-nh @ * i + 4 * + sf!
-      loop
-    loop
-  then
-  q35r-b-conv q35r-f-cd @ q35r-conv-hook ;
+  qkv
+  blk 0 q35r-conv-ptr
+  q35r-b-conv
+  q35r-b-newhist
+  blk s" ssm_conv1d.weight" q35-tid brain-tensor-data drop
+  q35r-conv-dim @ q35r-kernel @
+  op-ssm-conv
+  q35r-b-conv q35r-conv-dim @ q35r-conv-hook ;
+
+' ssm-conv-f32 is op-ssm-conv
 
 : q35r-split ( -- )
   q35r-key-dim @ q35r-f-kd !
@@ -427,17 +449,16 @@ FVariable q35r-f-acc
   q35r-f-nk @ 0 ?do q35r-b-q i q35r-f-sk @ * 4 * + q35r-f-sk @ q35r-l2 loop
   q35r-f-nk @ 0 ?do q35r-b-k i q35r-f-sk @ * 4 * + q35r-f-sk @ q35r-l2 loop ;
 
-: q35r-delta ( blk -- )
-  { blk }
-  q35r-s-k @ q35r-f-sk !
-  q35r-n-v @ q35r-f-nv !
-  q35r-n-k @ q35r-f-nk !
-  1e q35r-f-sk @ s>f fsqrt f/ q35r-f-scale f!
-  q35r-f-nv @ 0 ?do
+\ Portable DeltaNet state update (decay -> prediction -> correction -> output).
+: ssm-delta-f32 ( state q k v decay beta out n-v n-k s-k -- )
+  { st qp kp vp dv bp outp nvh nkh skh }
+  skh q35r-f-sk !  nvh q35r-f-nv !  nkh q35r-f-nk !
+  1e skh s>f fsqrt f/ q35r-f-scale f!
+  nvh 0 ?do
     i q35r-f-nk @ mod q35r-f-hk !
     i q35r-f-ch !
-    blk i q35r-state-ptr q35r-f-st !
-    q35r-b-g i 4 * + sf@ fexp q35r-f-decay f!
+    st i q35r-f-sk @ * q35r-f-sk @ * 4 * + q35r-f-st !
+    dv i 8 * + df@ q35r-f-decay f!
     q35r-f-sk @ q35r-f-sk @ * 0 ?do
       q35r-f-st @ i 4 * + sf@ q35r-f-decay f@ f* q35r-f-st @ i 4 * + sf!
     loop
@@ -446,18 +467,18 @@ FVariable q35r-f-acc
       0e
       q35r-f-sk @ 0 ?do
         q35r-f-row @ i 4 * + sf@
-        q35r-b-k q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
+        kp q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
       loop
-      q35r-b-v q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ fswap f-
-      q35r-b-beta q35r-f-ch @ 4 * + sf@ f*
-      q35r-b-attn q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+      vp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ fswap f-
+      bp q35r-f-ch @ 4 * + sf@ f*
+      outp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
     loop
     q35r-f-sk @ 0 ?do
       q35r-f-st @ i q35r-f-sk @ * 4 * + q35r-f-row !
-      q35r-b-attn q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ q35r-f-dj f!
+      outp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ q35r-f-dj f!
       q35r-f-sk @ 0 ?do
         q35r-f-row @ i 4 * + sf@
-        q35r-f-dj f@ q35r-b-k q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
+        q35r-f-dj f@ kp q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
         q35r-f-row @ i 4 * + sf!
       loop
     loop
@@ -466,12 +487,24 @@ FVariable q35r-f-acc
       0e
       q35r-f-sk @ 0 ?do
         q35r-f-row @ i 4 * + sf@
-        q35r-b-q q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
+        qp q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f* f+
       loop
       q35r-f-scale f@ f*
-      q35r-b-attn q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+      outp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
     loop
   loop ;
+
+: q35r-delta ( blk -- )
+  { blk }
+  q35r-n-v @ 0 ?do
+    q35r-b-g i 4 * + sf@ fexp q35r-b-decay i 8 * + df!
+  loop
+  blk 0 q35r-state-ptr
+  q35r-b-q q35r-b-k q35r-b-v q35r-b-decay q35r-b-beta q35r-b-attn
+  q35r-n-v @ q35r-n-k @ q35r-s-k @
+  op-ssm-delta ;
+
+' ssm-delta-f32 is op-ssm-delta
 
 : q35r-gate-out ( blk -- )
   { blk }
