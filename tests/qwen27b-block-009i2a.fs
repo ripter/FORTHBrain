@@ -139,6 +139,16 @@ Variable q27-n-positions 0 q27-n-positions !
   else
     2drop bf16-act-preserve
   then
+  s" FB_RMSNORM" getenv dup if
+    s" ggml" compare 0= if ['] rms-norm-f32-ggml is op-rmsnorm else ['] rms-norm-f32 is op-rmsnorm then
+  else
+    2drop
+  then
+  s" FB_Q8_GEMV" getenv dup if
+    s" ggml" compare 0= if ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 else ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 then
+  else
+    2drop
+  then
   s" FB_LAYER" q27-env-n q27-layer !
   s" FB_POS0" getenv dup 0= if 2drop 0 else 2drop s" FB_POS0" q27-env-n then q27-pos0 !
   q27-open-input
@@ -165,6 +175,7 @@ Variable q27-n-positions 0 q27-n-positions !
   ." SCRATCH=" q27-layer @ q35-full? if q35-scratch-bytes else q35r-scratch-bytes then . cr
   ." OP_BF16=" action-of op-matvec-bf16 .xt-name cr
   ." OP_Q8=" action-of op-matvec-q8_0 .xt-name cr
+  ." OP_RMSNORM=" action-of op-rmsnorm .xt-name cr
   ." OP_ATTN=" action-of op-attn-cached .xt-name cr
   ." OP_SSM_DELTA=" action-of op-ssm-delta .xt-name cr
   ." OP_SSM_CONV=" action-of op-ssm-conv .xt-name cr

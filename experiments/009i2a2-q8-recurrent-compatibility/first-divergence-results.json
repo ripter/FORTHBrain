@@ -1,0 +1,54 @@
+{
+  "schema": "forthbrain.009i2a2.first-divergence.v1",
+  "layers": {
+    "30": {
+      "earliest_detectable_fp32": {
+        "stage": "attn_norm",
+        "token": 0,
+        "max_abs": 7.62939453125e-06,
+        "cause": "rms-norm-f32 (single binary64 rounding) vs GGML RMS_NORM+MUL (two FP32 roundings)"
+      },
+      "earliest_quantization_flip_baseline": {
+        "stage": "attn_norm -> qkv/gate",
+        "token": 5,
+        "block": 94,
+        "elem": 13,
+        "qs_fb": 64,
+        "qs_ggml": 63,
+        "gate_max_abs": 0.002796173,
+        "resolved_by_ggml_rmsnorm": true
+      },
+      "remaining_flip_after_rmsnorm_and_q8": {
+        "stage": "gated (final_output) -> ssm_out",
+        "token": 4,
+        "block": 17,
+        "amax_idx": 572,
+        "d_fb_hex": "0x1d4f",
+        "d_ggml_hex": "0x1d50",
+        "gated_diff_at_amax": -5.96e-08,
+        "ssm_out_max_abs": 6.06e-05,
+        "block_output_max_abs": 0.00238
+      }
+    },
+    "62": {
+      "earliest_detectable_fp32": {
+        "stage": "attn_norm",
+        "token": 1,
+        "max_abs": 3.814697265625e-06,
+        "cause": "rms-norm-f32 vs GGML RMS_NORM+MUL"
+      },
+      "earliest_quantization_flip_baseline": {
+        "stage": "gated (final_output) -> ssm_out",
+        "token": 7,
+        "block": 81,
+        "amax_idx": 2595,
+        "d_fb_hex": "0x277d",
+        "d_ggml_hex": "0x277c",
+        "ssm_out_max_abs": 0.00049734,
+        "ffn_swiglu_max_abs": 0.0121,
+        "block_output_max_abs": 0.010258
+      },
+      "note": "With GGML RMSNorm + GGML Q8 GEMV, tokens 0..6 are bit-identical (0.00) and token 7 remains at 1.026e-2 due to 1-ULP DeltaNet+ssm_norm difference at blk 81 amax_idx=2595."
+    }
+  }
+}

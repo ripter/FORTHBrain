@@ -652,6 +652,8 @@ Create q35m-sig 18 cells allot
 \ deferred boundary when the caller asks for it.
 : q35m-use-rmsnorm-portable ( -- ) ['] rms-norm-f32 is op-rmsnorm ;
 : q35m-use-rmsnorm-ggml     ( -- ) ['] rms-norm-f32-ggml is op-rmsnorm ;
+: q35m-use-q8-portable      ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 ;
+: q35m-use-q8-ggml          ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 ;
 
 : q35m-ops-info ( -- )
   ."   op-quant-q8_0    -> " action-of op-quant-q8_0    .xt-name cr

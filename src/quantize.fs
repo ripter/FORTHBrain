@@ -278,6 +278,30 @@ s" q8_1: unrepresentable input" exception constant EX-Q8_1-INVALID
     y 4 + to y
   loop ;
 
+\ --- GGML-execution-matched Q8_0 x Q8_0 dot/GEMV (selectable, not default) ---
+\ Matches pinned GGML ARM64 NEON Q8_0 accumulation (e.g. ggml_gemv_q8_0_4x8_q8_0):
+\ per-block FP32 scale product (d_w * d_x) and per-block FP32 FMA accumulation
+\ rounded to binary32 at each block step.
+: dot-q8_0-q8_0-ggml ( w x n -- ) ( F: -- result )
+  5 rshift { w x nb }
+  0e
+  nb 0 ?do
+    w x q8_0-q8_0-block-idot s>f
+    w u16@ f16-fast >f32  x u16@ f16-fast >f32  f* >f32
+    f* f+ >f32
+    w 34 + to w
+    x 34 + to x
+  loop ;
+
+: gemv-q8_0-q8_0-ggml ( W x-q8 y-f32 M K -- )
+  dup 5 rshift 34 * { W x y M K row-bytes }
+  M 0 ?do
+    W x K dot-q8_0-q8_0-ggml
+    y sf!
+    W row-bytes + to W
+    y 4 + to y
+  loop ;
+
 \ --- Replaceable deferred operation boundaries ---
 Defer op-quant-q8_0   ( src-f32 dst-q8_0 n -- )
 Defer op-quant-q8_1   ( src-f32 dst-q8_1 n -- )

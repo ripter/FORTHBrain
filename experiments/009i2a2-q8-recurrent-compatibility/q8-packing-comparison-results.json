@@ -1,0 +1,94 @@
+{
+  "schema": "forthbrain.009i2a2.q8-packing.v1",
+  "identical_input_packing": [
+    {
+      "case": "l30_t5_attn_norm",
+      "K": 5120,
+      "bytes": 5440,
+      "byte_diffs": 0
+    },
+    {
+      "case": "l30_t4_gated",
+      "K": 6144,
+      "bytes": 6528,
+      "byte_diffs": 0
+    },
+    {
+      "case": "l62_t7_gated",
+      "K": 6144,
+      "bytes": 6528,
+      "byte_diffs": 0
+    },
+    {
+      "case": "l62_t7_ffn_swiglu",
+      "K": 17408,
+      "bytes": 18496,
+      "byte_diffs": 0
+    }
+  ],
+  "gemv_on_identical_input": [
+    {
+      "case": "l30_t4_ssmout",
+      "scalar_vs_capture": {
+        "max_abs": 1.1920928955078125e-06,
+        "max_rel": 3.5857536572894427e-07,
+        "cosine": 0.9999999999999672,
+        "bit_equal": false
+      },
+      "ggml_mode_vs_capture": {
+        "max_abs": 0.0,
+        "max_rel": 0.0,
+        "cosine": 0.9999999999999998,
+        "bit_equal": true
+      },
+      "ggml_mode_vs_unrepacked_probe": {
+        "max_abs": 9.5367431640625e-07,
+        "max_rel": 2.868603748720065e-07,
+        "cosine": 0.9999999999999549,
+        "bit_equal": false
+      }
+    },
+    {
+      "case": "l62_t7_ssmout",
+      "scalar_vs_capture": {
+        "max_abs": 5.7220458984375e-06,
+        "max_rel": 3.2684655502096776e-07,
+        "cosine": 0.9999999999999707,
+        "bit_equal": false
+      },
+      "ggml_mode_vs_capture": {
+        "max_abs": 0.0,
+        "max_rel": 0.0,
+        "cosine": 1.0000000000000002,
+        "bit_equal": true
+      },
+      "ggml_mode_vs_unrepacked_probe": {
+        "max_abs": 5.7220458984375e-06,
+        "max_rel": 3.2684644819233214e-07,
+        "cosine": 0.9999999999999565,
+        "bit_equal": false
+      }
+    },
+    {
+      "case": "l62_t7_ffndown",
+      "scalar_vs_capture": {
+        "max_abs": 4.76837158203125e-06,
+        "max_rel": 4.130327358181493e-07,
+        "cosine": 0.999999999999916,
+        "bit_equal": false
+      },
+      "ggml_mode_vs_capture": {
+        "max_abs": 0.0,
+        "max_rel": 0.0,
+        "cosine": 1.0,
+        "bit_equal": true
+      },
+      "ggml_mode_vs_unrepacked_probe": {
+        "max_abs": 4.76837158203125e-06,
+        "max_rel": 4.130328040565769e-07,
+        "cosine": 0.9999999999998757,
+        "bit_equal": false
+      }
+    }
+  ]
+}
