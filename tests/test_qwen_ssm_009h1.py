@@ -6,12 +6,15 @@ Validates:
   2. Independent Python binary64 references for DeltaNet and depthwise causal
      convolution (kernels 1, 2, 4, 5).
   3. Actual Qwen3.5-0.8B convolution weights are reproduced bit-for-bit.
-  4. Multi-token recurrent state and convolution history match portable
-     execution bit-for-bit on real captured inputs (layers 0 and 4).
+  4. Multi-token recurrent state and the complete convolution history match
+     portable execution byte-for-byte on real captured inputs (layers 0 and 4,
+     each fed its actual preceding-layer hidden state).
   5. Modular backend registration never silently replaces a user operation;
      explicit activation and portable restoration work.
   6. Complete-model A/B/C/D configurations satisfy the unchanged 009G.2
-     bounds against pinned llama.cpp and are bit-identical to each other.
+     bounds against pinned llama.cpp at every selected position and are
+     byte-identical to each other.  Intermediate final-hidden metrics are
+     recorded; the final-hidden 009G.2 bound is asserted at the final position.
   7. Historical experiment archives are unchanged.
 """
 from __future__ import annotations
@@ -122,27 +125,36 @@ class TestQwenSSM009H1(unittest.TestCase):
         )
         if p.returncode != 0:
             raise AssertionError(f"pinned capture failed:\n{p.stderr[-3000:]}")
-        cls.ref_final = np.fromfile(cls.cap / "result_norm.bin", dtype="<f4").reshape(5, 1024)[-1]
-        cls.ref_logits = np.fromfile(cls.cap / "result_output.bin", dtype="<f4").reshape(5, 248320)[-1]
+        cls.ref_hidden_all = np.fromfile(cls.cap / "result_norm.bin", dtype="<f4").reshape(5, 1024)
+        cls.ref_logits_all = np.fromfile(cls.cap / "result_output.bin", dtype="<f4").reshape(5, 248320)
 
-        # 8-token captured input for multi-token block comparisons.
+        # 9-token captured inputs for multi-token block comparisons.  The extra
+        # token exposes the convolution history after the eighth real token.
+        # Requesting layers 0 and 4 also captures l_out-3, the actual input to
+        # layer 4 (never substitute embeddings at later layers).
         cls.cap8 = cls.tmp / "cap8"
         cls.cap8.mkdir()
         env = dict(os.environ)
         env["LLAMA_CAP_STEP"] = "1"
         p = subprocess.run(
-            [str(CAPTURE), str(SMALL), str(cls.cap8), "0", "0",
-             *[str(t) for t in TOKENS_5], "888", "279", "15217"],
+            [str(CAPTURE), str(SMALL), str(cls.cap8), "0", "0,4",
+             *[str(t) for t in TOKENS_5], "888", "279", "15217", "13"],
             cwd=ROOT, env=env, capture_output=True, text=True, timeout=600,
         )
         if p.returncode != 0:
-            raise AssertionError(f"8-token capture failed:\n{p.stderr[-3000:]}")
+            raise AssertionError(f"9-token capture failed:\n{p.stderr[-3000:]}")
         cls.inp8 = np.stack([
             np.fromfile(cls.cap8 / f"t{t}" / "model.input_embed.bin", dtype="<f4")
             for t in range(8)
         ]).astype("<f4")
         cls.inp8_path = cls.tmp / "in8.f32"
         cls.inp8.tofile(cls.inp8_path)
+        cls.inp8_layer4 = np.stack([
+            np.fromfile(cls.cap8 / f"t{t}" / "l_out-3.bin", dtype="<f4")
+            for t in range(8)
+        ]).astype("<f4")
+        cls.inp8_layer4_path = cls.tmp / "in8-layer4.f32"
+        cls.inp8_layer4.tofile(cls.inp8_layer4_path)
 
         cls.complete = cls._run_complete_configs()
 
@@ -150,8 +162,11 @@ class TestQwenSSM009H1(unittest.TestCase):
     def _run_complete_configs(cls):
         sets = "\n".join(f"{t} ids {i} cells + !" for i, t in enumerate(TOKENS_5))
         results = {}
-        for name, dp, cp, nw in [("A", True, True, 1), ("B", True, False, 1),
-                                 ("C", False, True, 1), ("D", False, False, 1),
+        # Labels follow the 009H.1 benchmark contract exactly:
+        # A portable/portable, B native DeltaNet/portable conv,
+        # C portable DeltaNet/native conv, D native/native.
+        for name, dp, cp, nw in [("A", True, True, 1), ("B", False, True, 1),
+                                 ("C", True, False, 1), ("D", False, False, 1),
                                  ("D4w", False, False, 4)]:
             d = cls.tmp / f"model-{name}"
             d.mkdir()
@@ -162,20 +177,25 @@ class TestQwenSSM009H1(unittest.TestCase):
                 portable += "s\" FB_SSM_CONV_PORTABLE\"  getenv nip [IF] ' ssm-conv-f32  is op-ssm-conv  [THEN]\n"
             pool_on = f"{nw} forthbrain-parallel-on\n" if nw > 1 else ""
             pool_off = "forthbrain-parallel-off\n" if nw > 1 else ""
+            steps = "\n".join(
+                f"{tok} ids {i} cells + @ lbuf q35m-step\n"
+                f"q35m-hidden hfd @ write-file throw\n"
+                f"lbuf q35m-vocab 4 * lfd @ write-file throw"
+                for i, tok in enumerate(TOKENS_5))
             script = f"""
 require {ROOT / 'src/qwen35-model.fs'}
-: dump-f ( addr n c-addr u -- ) w/o create-file throw {{ fd }} fd write-file throw fd close-file throw ;
 s" {SMALL}" brain-open
 q35m-init
 16 q35m-alloc
 q35m-vocab 4 * allocate throw Constant lbuf
 Create ids 5 cells allot
 {sets}
-{pool_on}{portable}
-q35m-reset
-ids 5 lbuf q35m-prefill
-q35m-hidden s" {d / 'final.bin'}" dump-f
-lbuf q35m-vocab 4 * s" {d / 'logits.bin'}" dump-f
+Variable hfd Variable lfd
+s" {d / 'hidden.bin'}" w/o create-file throw hfd !
+s" {d / 'logits.bin'}" w/o create-file throw lfd !
+{pool_on}{portable}q35m-reset
+{steps}
+hfd @ close-file throw lfd @ close-file throw
 {pool_off}q35m-free brain-close
 ." DONE" cr
 bye
@@ -188,17 +208,31 @@ bye
             text = p.stdout + p.stderr
             if p.returncode != 0 or "error:" in text or "Backtrace" in text:
                 raise AssertionError(f"complete config {name} failed\n{text[-4000:]}")
-            final = np.fromfile(d / "final.bin", dtype="<f4")
-            logits = np.fromfile(d / "logits.bin", dtype="<f4")
-            mf = metrics(final, cls.ref_final)
-            ml = metrics(logits, cls.ref_logits)
-            ok = (mf["max_abs"] <= FINAL_ABS_TOL and mf["max_rel"] <= FINAL_REL_TOL
-                  and mf["cosine"] >= COS_TOL and ml["max_abs"] <= LOGIT_ABS_TOL
-                  and ml["max_rel"] <= LOGIT_REL_TOL and ml["cosine"] >= COS_TOL
-                  and int(np.argmax(logits)) == int(np.argmax(cls.ref_logits))
-                  and set(topk(logits)) == set(topk(cls.ref_logits)))
-            results[name] = {"ok": bool(ok), "final": mf, "logits": ml,
-                             "final_bytes": final.tobytes(), "logits_bytes": logits.tobytes()}
+            hidden = np.fromfile(d / "hidden.bin", dtype="<f4").reshape(5, 1024)
+            logits = np.fromfile(d / "logits.bin", dtype="<f4").reshape(5, 248320)
+            positions = []
+            for t in range(5):
+                mh = metrics(hidden[t], cls.ref_hidden_all[t])
+                ml = metrics(logits[t], cls.ref_logits_all[t])
+                positions.append({
+                    "hidden": mh, "logits": ml,
+                    "top1": int(np.argmax(logits[t])),
+                    "ref_top1": int(np.argmax(cls.ref_logits_all[t])),
+                    "top5_set_equal": set(topk(logits[t])) == set(topk(cls.ref_logits_all[t])),
+                })
+            final = positions[-1]
+            ok = (final["hidden"]["max_abs"] <= FINAL_ABS_TOL
+                  and final["hidden"]["max_rel"] <= FINAL_REL_TOL
+                  and all(m["logits"]["max_abs"] <= LOGIT_ABS_TOL
+                          and m["logits"]["max_rel"] <= LOGIT_REL_TOL
+                          and m["logits"]["cosine"] >= COS_TOL
+                          and m["top1"] == m["ref_top1"]
+                          and m["top5_set_equal"] for m in positions))
+            results[name] = {
+                "ok": bool(ok), "positions": positions,
+                "final": final["hidden"], "logits": final["logits"],
+                "hidden_bytes": hidden.tobytes(), "logits_bytes": logits.tobytes(),
+            }
         return results
 
     @classmethod
@@ -281,9 +315,9 @@ bye
                 for t in range(nh):
                     acc += np.float64(hist[ch * nh + t]) * np.float64(w[ch * kk + t])
                 acc += np.float64(x[ch]) * np.float64(w[ch * kk + nh])
-                raw = np.float32(acc)
-                y = np.float64(raw) / (1.0 + math.exp(-np.float64(raw)))
-                ref[ch] = np.float32(y)
+                # The portable contract evaluates SiLU from the binary64
+                # accumulator and rounds once to F32.  Do not round `raw` first.
+                ref[ch] = np.float32(acc / (np.float64(1.0) + math.exp(-acc)))
                 for t in range(nh - 1):
                     ref_new[ch * nh + t] = hist[ch * nh + t + 1]
                 if nh:
@@ -295,21 +329,30 @@ bye
     def test_05_multitoken_recurrent_state_bit_exact(self):
         info = parse_gguf_independent(SMALL)
         kv = {k: v[1] for k, v in info.kv.items()}
-        per = kv["qwen35.ssm.state_size"] ** 2 * kv["qwen35.ssm.time_step_rank"]
-        conv_per = (kv["qwen35.ssm.conv_kernel"] - 1) * kv["qwen35.ssm.inner_size"]
+        sk = kv["qwen35.ssm.state_size"]
+        nk = kv["qwen35.ssm.group_count"]
+        nv = kv["qwen35.ssm.time_step_rank"]
+        per = sk * sk * nv
+        conv_dim = 2 * nk * sk + nv * sk
+        conv_per = (kv["qwen35.ssm.conv_kernel"] - 1) * conv_dim
+        stages = ("attn_norm", "qkv", "z", "beta", "alpha", "gate", "conv_silu",
+                  "q", "k", "v", "attn", "gated", "out", "post", "swiglu", "down")
         for layer in (0, 4):
             slot = layer - (layer + 1) // 4
+            inp = self.inp8_path if layer == 0 else self.inp8_layer4_path
             dp = self.tmp / f"p{layer}"
             dn = self.tmp / f"n{layer}"
             dp.mkdir(); dn.mkdir()
-            run_driver("tests/qwen35-recurrent-009f.fs", layer, self.inp8_path,
+            run_driver("tests/qwen35-recurrent-009f.fs", layer, inp,
                        self.tmp / f"p{layer}.bin", dp, native=False)
-            run_driver("tests/qwen35-recurrent-009f.fs", layer, self.inp8_path,
+            run_driver("tests/qwen35-recurrent-009f.fs", layer, inp,
                        self.tmp / f"n{layer}.bin", dn, native=True)
-            for s in ("attn", "out", "gated", "down"):
-                a = np.fromfile(dp / f"{s}-7.bin", dtype="<f4")
-                b = np.fromfile(dn / f"{s}-7.bin", dtype="<f4")
-                self.assertEqual(int(np.count_nonzero(a != b)), 0, f"layer {layer} {s}")
+            for s in stages:
+                for t in range(8):
+                    a = np.fromfile(dp / f"{s}-{t}.bin", dtype="<f4")
+                    b = np.fromfile(dn / f"{s}-{t}.bin", dtype="<f4")
+                    self.assertEqual(int(np.count_nonzero(a != b)), 0,
+                                     f"layer {layer} {s}/{t}")
             for t in range(8):
                 a = np.fromfile(dp / f"state-{t}.bin", dtype="<f4")[slot * per:(slot + 1) * per]
                 b = np.fromfile(dn / f"state-{t}.bin", dtype="<f4")[slot * per:(slot + 1) * per]
@@ -318,21 +361,35 @@ bye
                     a = np.fromfile(dp / f"conv_state-{t-1}.bin", dtype="<f4")[slot * conv_per:(slot + 1) * conv_per]
                     b = np.fromfile(dn / f"conv_state-{t-1}.bin", dtype="<f4")[slot * conv_per:(slot + 1) * conv_per]
                     self.assertEqual(int(np.count_nonzero(a != b)), 0, f"conv {layer}/{t}")
+            # Final committed history after token 7: t8 is the extra capture token.
+            a = np.fromfile(dp / "conv_state-7.bin", dtype="<f4")[slot * conv_per:(slot + 1) * conv_per]
+            b = np.fromfile(dn / "conv_state-7.bin", dtype="<f4")[slot * conv_per:(slot + 1) * conv_per]
+            self.assertEqual(int(np.count_nonzero(a != b)), 0, f"final conv {layer}")
+            ref = np.fromfile(self.cap8 / "t8" / f"conv_states-{layer}.bin", dtype="<f4")
+            self.assertEqual(ref.size, conv_per, f"final capture size {layer}")
+            self.assertLessEqual(
+                float(np.max(np.abs(a.astype(np.float64) - ref.astype(np.float64)))),
+                1e-3, f"final conv vs pinned {layer}")
 
     # --- 4. Complete model A/B/C/D -----------------------------------------
     def test_06_complete_model_configs(self):
         for name, rec in self.complete.items():
             self.assertTrue(rec["ok"], name)
-            self.assertLessEqual(rec["final"]["max_abs"], FINAL_ABS_TOL, name)
-            self.assertLessEqual(rec["final"]["max_rel"], FINAL_REL_TOL, name)
-            self.assertGreaterEqual(rec["final"]["cosine"], COS_TOL, name)
-            self.assertLessEqual(rec["logits"]["max_abs"], LOGIT_ABS_TOL, name)
-            self.assertLessEqual(rec["logits"]["max_rel"], LOGIT_REL_TOL, name)
-            self.assertGreaterEqual(rec["logits"]["cosine"], COS_TOL, name)
+            for pos in rec["positions"]:
+                ml = pos["logits"]
+                self.assertLessEqual(ml["max_abs"], LOGIT_ABS_TOL, name)
+                self.assertLessEqual(ml["max_rel"], LOGIT_REL_TOL, name)
+                self.assertGreaterEqual(ml["cosine"], COS_TOL, name)
+                self.assertEqual(pos["top1"], pos["ref_top1"], name)
+                self.assertTrue(pos["top5_set_equal"], name)
+            final = rec["positions"][-1]
+            self.assertLessEqual(final["hidden"]["max_abs"], FINAL_ABS_TOL, name)
+            self.assertLessEqual(final["hidden"]["max_rel"], FINAL_REL_TOL, name)
+            self.assertGreaterEqual(final["hidden"]["cosine"], COS_TOL, name)
         ref = self.complete["A"]
         for name in ("B", "C", "D", "D4w"):
             self.assertEqual(self.complete[name]["logits_bytes"], ref["logits_bytes"], name)
-            self.assertEqual(self.complete[name]["final_bytes"], ref["final_bytes"], name)
+            self.assertEqual(self.complete[name]["hidden_bytes"], ref["hidden_bytes"], name)
 
     # --- 5. Selectable RMSNorm rounding variant ----------------------------
     def test_07_rmsnorm_rounding_variant_selectable(self):

@@ -58,6 +58,7 @@ PY_EMU_ABS_TOL = 2e-3
 TOKENS = [760, 3841, 13477, 37550, 33075, 888, 279, 15217, 5388, 13, 21251, 1814,
           11, 411, 369, 264, 1228, 314, 279, 1167, 16451, 1558, 13]
 LAYERS = [0, 1, 2, 4, 17, 22]
+EXTRA_TOKEN = 13  # captured only to expose the final committed convolution history
 
 
 def have_reference() -> bool:
@@ -118,7 +119,7 @@ class TestQwenRecurrent009F(unittest.TestCase):
             env = dict(os.environ)
             env["LLAMA_CAP_STEP"] = "1"
             subprocess.run([str(CAPTURE), str(SMALL), str(d), "0", str(layer),
-                            *[str(t) for t in TOKENS]], check=True,
+                            *[str(t) for t in TOKENS + [EXTRA_TOKEN]]], check=True,
                            capture_output=True, env=env)
             cls.caps[layer] = d
         # Batch-mode reference for layer 0 (llama.cpp batch and step paths).
@@ -244,9 +245,13 @@ class TestQwenRecurrent009F(unittest.TestCase):
     def test_04_recurrent_state_and_conv_history(self):
         per_layer = (self.kv["qwen35.ssm.state_size"] ** 2
                      * self.kv["qwen35.ssm.time_step_rank"])
-        conv_layer = (4 - 1) * (self.kv["qwen35.ssm.inner_size"]
-                                + 2 * self.kv["qwen35.ssm.group_count"]
-                                * self.kv["qwen35.ssm.state_size"])
+        # Actual convolution dimension and layout: [conv_dim, kernel-1], where
+        # conv_dim = 2 * key_dim + value_dim.  Do not derive this stride from
+        # ssm.inner_size (which happens to equal value_dim for qwen35).
+        state_size = self.kv["qwen35.ssm.state_size"]
+        conv_dim = (2 * self.kv["qwen35.ssm.group_count"] * state_size
+                    + self.kv["qwen35.ssm.time_step_rank"] * state_size)
+        conv_layer = (self.kv["qwen35.ssm.conv_kernel"] - 1) * conv_dim
         for layer in (0, 4, 17, 22):
             name = "model.input_embed" if layer == 0 else f"l_out-{layer - 1}"
             inp = np.stack([self.cap(layer, t, name) for t in range(23)]).astype("<f4")
@@ -272,6 +277,15 @@ class TestQwenRecurrent009F(unittest.TestCase):
                     gc = gc[slot * conv_layer:(slot + 1) * conv_layer]
                     conv_err = max(conv_err, np.max(np.abs(rc - gc)))
                     conv_scale = max(conv_scale, np.max(np.abs(rc)))
+            # The final committed history after the last token is not visible in
+            # the t=1..22 pre-step captures.  t=23 (an extra reference token)
+            # carries the state after token 22.
+            rc_final = self.cap(layer, len(TOKENS), f"conv_states-{layer}")
+            gc_final = np.fromfile(dump / f"conv_state-{len(TOKENS) - 1}.bin",
+                                   dtype="<f4").astype(np.float64)
+            gc_final = gc_final[slot * conv_layer:(slot + 1) * conv_layer]
+            conv_err = max(conv_err, np.max(np.abs(rc_final - gc_final)))
+            conv_scale = max(conv_scale, np.max(np.abs(rc_final)))
             self.assertLessEqual(st_err, STATE_ABS_TOL, f"state layer {layer}")
             self.assertLessEqual(st_err / st_scale, STATE_REL_TOL, f"state layer {layer}")
             self.assertLessEqual(conv_err, CONV_ABS_TOL, f"conv layer {layer}")
@@ -279,13 +293,18 @@ class TestQwenRecurrent009F(unittest.TestCase):
 
     # -- 5. batch vs sequential -----------------------------------------
     def test_05_batch_and_sequential_agree(self):
-        # llama.cpp's own batch and per-token paths are bit-identical here.
+        # Separate numerical equality from byte equality.  The archived claim was
+        # "bit-identical", so compare the actual byte representations too.
         batch = np.fromfile(self.batch / "l_out-0.bin", dtype="<f4").reshape(23, 1024)
-        step = np.stack([self.cap(0, t, "l_out-0") for t in range(23)])
-        self.assertEqual(float(np.max(np.abs(batch - step))), 0.0)
+        step = np.stack([self.cap(0, t, "l_out-0") for t in range(23)]).astype("<f4")
+        self.assertEqual(float(np.max(np.abs(batch.astype(np.float64)
+                                             - step.astype(np.float64)))), 0.0)
+        self.assertEqual(batch.tobytes(), step.tobytes())
         bstate = np.fromfile(self.batch / "new_state-0.bin", dtype="<f4")
-        sstate = self.cap(0, 22, "new_state-0")
-        self.assertEqual(float(np.max(np.abs(bstate - sstate))), 0.0)
+        sstate = self.cap(0, 22, "new_state-0").astype("<f4")
+        self.assertEqual(float(np.max(np.abs(bstate.astype(np.float64)
+                                             - sstate.astype(np.float64)))), 0.0)
+        self.assertEqual(bstate.tobytes(), sstate.tobytes())
         # FORTHBrain's sequential run matches the batch reference.
         inp = np.stack([self.cap(0, t, "model.input_embed") for t in range(23)]).astype("<f4")
         inp_path = self.tmp / "bin0.f32"
