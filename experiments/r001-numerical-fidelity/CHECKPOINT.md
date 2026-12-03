@@ -1,18 +1,21 @@
 # Checkpoint — Experiment R001: Numerical Fidelity, Precision and Reference Compatibility
 
-- **Completed milestones:** R001.1 (Independent mathematical ground truth), R001.2 (DeltaNet execution contracts & Stage-D resolution)
-- **Current milestone:** R001.3 — Quantization sensitivity
-- **Latest validated commit:** R001.2 commit (pending commit right after this checkpoint update; R001.1 at `194d281095dbca8494f5d0fcc082886f7a361b91`)
-- **Active hypothesis:** H3 & quantization-sensitivity propagation mechanisms across Q8_0 boundaries, scale midpoints, integer lane thresholds, RMSNorm amplification, and depth.
+- **Completed milestones:** R001.1 (Oracle), R001.2 (DeltaNet & Stage D resolved 48/48 bit-exact), R001.3 (Quantization sensitivity)
+- **Current milestone:** R001.4 — Resolve or bound F03 (0.8B 19-position discrepancy)
+- **Latest validated commit:** R001.3 commit (pending commit right after this checkpoint update; R001.2 at `d7100f658b4af02abb1116873987c7ed2bc9c749`)
+- **Active hypothesis:** H4 (Testing our newly implemented portable `q35m-use-reference-compatible` contract and controlled subsets on the exact 0.8B 19-position F03 workload will either satisfy all unchanged F03 criteria or pinpoint the exact remaining non-Q8/non-DeltaNet source such as F16 GEMV/attention/RoPE).
 - **Tests already performed:**
-  - R001.1: 9-suite independent exact Fraction / 60-digit Decimal oracle (`r001_1_results.json`).
-  - R001.2: Complete Stage-C & Stage-D 27B re-evaluation (`r001_2_results.json`): **48/48 bit-identical (`0.000e+00`)** token-layer outputs across Layers `0, 3, 30, 31, 62, 63`; `24/24` conv_silu exact; recurrent state `<= 5.96e-8`; state/hook check `R001_2_STATE_FAILS=0`; focused regressions 22/22 passed (`test_r001_2_deltanet_contracts.py`, `test_qwen_recurrent_009f.py`, `test_qwen_ssm_009h1.py`).
+  - R001.1: 9-suite exact oracle (`194d281`).
+  - R001.2: 48/48 bit-exact 27B Stage-C/D + 22/22 focused tests (`d7100f6`).
+  - R001.3: 5-part controlled quantization-sensitivity analysis (`r001_3_results.json`).
 - **Rejected approaches:**
-  - Replacing `op-ssm-delta` alone (keeping binary64 `ssm-conv`, `ssm-l2`, `ssm-sigmoid`, and non-exact `rms-norm-f32-ggml`): insufficient to resolve Stage D because upstream 1-ULP differences also cross the Layer 30 t4 and Layer 62 t7 binary16 midpoints.
+  - Replacing `op-ssm-delta` alone for Stage D (insufficient without upstream GGML-matched recurrent ops).
+  - `exact_stored_scale` Q8_0 quantizer (H3 refuted: worsens perturbation stability up to `7.4x`).
+  - `mse_optimal_scale` Q8_0 quantizer (`1%–3%` Regime-A gain at ~30x cost, breaks GGML compatibility).
 - **Known blockers:** None.
 - **Exact commands needed to resume:**
   ```sh
   cd /Users/<user>/dev/FORTHBrain-r001
-  python3 -m unittest -v tests/test_r001_2_deltanet_contracts.py
+  git status
   ```
-- **Recommended next action:** Commit R001.2, then conduct Milestone R001.3 (controlled quantization-sensitivity experiments on actual 0.8B/27B activations and synthetic blocks, including scale-only vs lane-only flips, midpoint proximity, normalization amplification, and exact-stored-scale Q8_0 quantizer evaluation).
+- **Recommended next action:** Commit R001.3, then evaluate F03 on the exact 0.8B 19-position workload across bounded numerical configurations (R001.4).
