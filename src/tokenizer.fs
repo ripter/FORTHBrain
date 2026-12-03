@@ -73,6 +73,17 @@ Create gpt2-u2b     324 cells allot
 : tok-grab ( n -- addr ) dup tok-mem-bytes +! allocate throw ;
 : tok-free-one ( addr -- ) ?dup if free throw then ;
 
+: tok-map-end ( -- addr ) brain-map-addr @ brain-map-size @ + ;
+: tok-string-in-map? ( addr len -- flag )
+  { a u }
+  a brain-map-addr @ u>=
+  a u + tok-map-end u<= and
+  a u + a u>= and ;
+: tok-check-id ( id -- )
+  dup 0< if drop exit then
+  dup tok-n-vocab @ u>= if s" tok: token id out of range" exception throw then
+  drop ;
+
 : ?tok-ready ( -- )
   ?brain-open
   tok-ready @ 0= if s" tok: call tok-init before using tokenizer" exception throw then
@@ -261,8 +272,14 @@ Defer tok-encode-raw-span-mode
 
   \ Scan tokenizer.ggml.tokens once in O(vocab) directly from mmap
   s" tokenizer.ggml.tokens" brain-kv-find dup 0< if drop s" tok: missing tokenizer.ggml.tokens" exception throw then
+  dup brain-kv-arr-type GGUF-T-STRING <> if drop s" tok: tokenizer.ggml.tokens must be a string array" exception throw then
   dup brain-kv-arr-len { nv }
+  nv 0= if drop s" tok: tokenizer.ggml.tokens is empty" exception throw then
   nv tok-n-vocab !
+  tok-bos-id @ tok-check-id
+  tok-eos-id @ tok-check-id
+  tok-unk-id @ tok-check-id
+  tok-pad-id @ tok-check-id
   nv cells tok-grab to tok-str-addr
   nv cells tok-grab to tok-str-len
   nv 4 *   tok-grab to tok-type-arr
@@ -272,6 +289,9 @@ Defer tok-encode-raw-span-mode
   ?kv-idx KV-DATA-ADDR + @ { ptr }
   nv 0 do
     ptr @ { slen }
+    ptr 8 + slen tok-string-in-map? 0= if
+      s" tok: token string extends beyond mapped file" exception throw
+    then
     ptr 8 + tok-str-addr i cells + !
     slen    tok-str-len  i cells + !
     i tok-vocab-ht-put
@@ -283,6 +303,8 @@ Defer tok-encode-raw-span-mode
   0 tok-n-special !
   -1 tok-eog-extra1 !  -1 tok-eog-extra2 !
   s" tokenizer.ggml.token_type" brain-kv-find dup 0>= if
+    dup brain-kv-arr-type GGUF-T-INT32 <> if drop s" tok: token_type must be an int32 array" exception throw then
+    dup brain-kv-arr-len nv <> if drop s" tok: token_type length mismatch" exception throw then
     ?kv-idx KV-DATA-ADDR + @ { tptr }
     tptr tok-type-arr nv 4 * move
     nv 0 do
@@ -313,6 +335,7 @@ Defer tok-encode-raw-span-mode
 
   \ Scan tokenizer.ggml.merges once in O(merges) directly from mmap
   s" tokenizer.ggml.merges" brain-kv-find dup 0< if drop s" tok: missing tokenizer.ggml.merges" exception throw then
+  dup brain-kv-arr-type GGUF-T-STRING <> if drop s" tok: tokenizer.ggml.merges must be a string array" exception throw then
   dup brain-kv-arr-len { nm }
   nm tok-n-merges !
   nm cells tok-grab to tok-mrg-addr
@@ -323,6 +346,9 @@ Defer tok-encode-raw-span-mode
   ?kv-idx KV-DATA-ADDR + @ to ptr
   nm 0 do
     ptr @ { mlen }
+    ptr 8 + mlen tok-string-in-map? 0= if
+      s" tok: merge string extends beyond mapped file" exception throw
+    then
     ptr 8 + tok-mrg-addr i cells + !
     mlen    tok-mrg-len  i cells + !
     i tok-mrg-ht-put

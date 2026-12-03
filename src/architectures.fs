@@ -224,9 +224,8 @@ Defer arch-execution-kind
 : arch-load-package ( c-addr u -- flag )
   { ida idu }
   idu 128 > if s" arch: package id too long" exception throw then
-  ida arch-sel-buf idu move
   arch-catalog-load
-  arch-sel-buf idu arch-find-package dup 0< if drop false exit then
+  ida idu arch-find-package dup 0< if drop false exit then
   arch-load-index ;
 
 : arch-select ( -- )

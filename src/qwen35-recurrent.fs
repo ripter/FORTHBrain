@@ -180,13 +180,18 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
     drop
   else
     dup 1 brain-tensor-ne d1 <> if drop s" q35r: tensor ne1 mismatch" exception throw then
-    dup brain-tensor-type q35r-type-ok? 0= if drop s" q35r: unsupported weight type" exception throw then
-    dup brain-tensor-type 8 = if
-      dup 0 brain-tensor-ne 32 mod 0<> if
-        drop s" q35r: Q8_0 weight K is not a multiple of 32" exception throw
+    mode 2 = if
+      dup brain-tensor-type 0 <> if drop s" q35r: expected F32 weights" exception throw then
+      drop
+    else
+      dup brain-tensor-type q35r-type-ok? 0= if drop s" q35r: unsupported weight type" exception throw then
+      dup brain-tensor-type 8 = if
+        dup 0 brain-tensor-ne 32 mod 0<> if
+          drop s" q35r: Q8_0 weight K is not a multiple of 32" exception throw
+        then
       then
+      drop
     then
-    drop
   then ;
 
 : q35r-check-block ( blk -- )
@@ -201,7 +206,7 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
   blk s" ffn_gate.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor
   blk s" ffn_up.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor
   blk s" ffn_down.weight" q35-d-ff @ q35-d-model @ 1 q35r-check-tensor
-  blk s" ssm_conv1d.weight" q35r-kernel @ q35r-conv-dim @ 1 q35r-check-tensor
+  blk s" ssm_conv1d.weight" q35r-kernel @ q35r-conv-dim @ 2 q35r-check-tensor
   blk s" ssm_dt.bias" q35r-n-v @ 0 0 q35r-check-tensor
   blk s" ssm_a" q35r-n-v @ 0 0 q35r-check-tensor
   blk s" ssm_norm.weight" q35r-s-k @ 0 0 q35r-check-tensor ;
@@ -224,6 +229,9 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
   q35r-s-k @ q35r-n-k @ * q35r-key-dim !
   q35r-s-k @ q35r-n-v @ * q35r-value-dim !
   q35r-key-dim @ 2 * q35r-value-dim @ + q35r-conv-dim !
+  q35r-key-dim @ 0<= q35r-value-dim @ 0<= or q35r-conv-dim @ 0<= or if
+    s" q35r: invalid projection dimensions" exception throw
+  then
   0 q35r-n-linear !
   q35-n-layer @ 0 do
     i q35-full? 0= if i q35r-check-block 1 q35r-n-linear +! then
@@ -314,7 +322,7 @@ Create q35r-sig 11 cells allot
   q35r-snapshot
   1 q35r-valid ! ;
 
-: q35r-alloc ( max-seq -- )
+: q35r-alloc-inner ( max-seq -- )
   { cap }
   q35r-inited @ 0= if s" q35r: call q35r-init before q35r-alloc" exception throw then
   q35r-ready @ if q35r-free then
@@ -345,12 +353,18 @@ Create q35r-sig 11 cells allot
   q35-d-ff @ 4 * q35r-grab to q35r-b-gate
   q35-d-ff @ 4 * q35r-grab to q35r-b-swiglu
   q35-d-model @ 4 * q35r-grab to q35r-b-down
-  q35-d-model @ q35r-conv-dim @ max 32 / 34 * q35r-b-q8-len !
+  q35-d-model @ q35-d-ff @ max q35r-conv-dim @ max q35r-value-dim @ max
+  q35-q8-scratch-bytes q35r-b-q8-len !
   q35r-b-q8-len @ q35r-grab to q35r-b-q8
   brain-map-addr @ q35r-bound-map !
   brain-gen-id @ q35r-bound-gen !
   1 q35r-ready !
   q35r-reset ;
+
+: q35r-alloc ( max-seq -- )
+  ['] q35r-alloc-inner catch ?dup if
+    nip q35r-free throw
+  then ;
 
 \ ---------------------------------------------------------------------------
 \ Recurrent math helpers
@@ -530,26 +544,32 @@ FVariable q35r-f-acc
 \ ---------------------------------------------------------------------------
 \ Block execution
 \ ---------------------------------------------------------------------------
+: q35r-require-linear ( blk -- )
+  q35-full? if s" q35r: block is not a linear-attention block" exception throw then ;
+
 : q35r-block-inner ( inp out pos blk -- )
   { inp out pos blk }
-  blk q35-full? if s" q35r: block is not a linear-attention block" exception throw then
+  blk q35r-require-linear
   q35-d-model @ { d }
   q35-d-ff @ { ff }
+  \ Keep the locals frame small: Gforth's catch/throw can corrupt the
+  \ exception value when a word with a large locals frame throws.
+  { | t }
   q35r-b-q8 to q35-gemv-q8-scratch
 
-  q35r-t0 { tn }
+  q35r-t0 to t
   inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
   q35r-b-xnorm d q35r-eps f@ op-rmsnorm
-  tn q35r-prof-norm-us q35r-t+
+  t q35r-prof-norm-us q35r-t+
 
-  q35r-t0 { tp }
+  q35r-t0 to t
   blk s" attn_qkv.weight"   q35r-b-xnorm q35r-b-qkv   q35r-gemv
   blk s" attn_gate.weight"  q35r-b-xnorm q35r-b-z     q35r-gemv
   blk s" ssm_beta.weight"   q35r-b-xnorm q35r-b-beta  q35r-gemv
   blk s" ssm_alpha.weight"  q35r-b-xnorm q35r-b-alpha q35r-gemv
-  tp q35r-prof-proj-us q35r-t+
+  t q35r-prof-proj-us q35r-t+
 
-  q35r-t0 { tg }
+  q35r-t0 to t
   q35r-b-beta q35r-n-v @ q35r-sigmoid
   q35r-b-alpha
   blk s" ssm_dt.bias" q35-tid brain-tensor-data drop
@@ -557,21 +577,21 @@ FVariable q35r-f-acc
   q35r-b-g
   q35r-n-v @
   q35r-gate
-  tg q35r-prof-gate-us q35r-t+
+  t q35r-prof-gate-us q35r-t+
 
-  q35r-t0 { tc }
+  q35r-t0 to t
   blk q35r-b-qkv q35r-conv-step
   q35r-split
-  tc q35r-prof-conv-us q35r-t+
+  t q35r-prof-conv-us q35r-t+
 
-  q35r-t0 { td }
+  q35r-t0 to t
   blk q35r-delta
-  td q35r-prof-delta-us q35r-t+
+  t q35r-prof-delta-us q35r-t+
 
-  q35r-t0 { to }
+  q35r-t0 to t
   blk q35r-gate-out
   blk s" ssm_out.weight" q35r-b-gated q35r-b-out q35r-gemv
-  to q35r-prof-outproj-us q35r-t+
+  t q35r-prof-outproj-us q35r-t+
 
   inp q35r-b-out q35r-b-res d vec-add-f32
 
@@ -579,24 +599,24 @@ FVariable q35r-f-acc
   blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
   q35r-b-post d q35r-eps f@ op-rmsnorm
 
-  q35r-t0 { tf }
+  q35r-t0 to t
   blk s" ffn_up.weight"   q35r-b-post q35r-b-up   q35r-gemv
   blk s" ffn_gate.weight" q35r-b-post q35r-b-gate q35r-gemv
   q35r-b-gate q35r-b-up q35r-b-swiglu ff silu-mul-f32
   q35r-b-swiglu ff q35-ffn-act-hook
   blk s" ffn_down.weight" q35r-b-swiglu q35r-b-down q35r-gemv
-  tf q35r-prof-ffn-us q35r-t+
+  t q35r-prof-ffn-us q35r-t+
 
   q35r-b-res q35r-b-down out d vec-add-f32
 
-  q35r-t0 { ts }
+  q35r-t0 to t
   q35r-kernel @ 1 > if
     q35r-b-newhist
     blk 0 q35r-conv-ptr
     q35r-conv-dim @ q35r-kernel @ 1- * 4 *
     move
   then
-  ts q35r-prof-state-us q35r-t+ ;
+  t q35r-prof-state-us q35r-t+ ;
 
 Variable q35r-t-in 0 q35r-t-in !
 Variable q35r-t-out 0 q35r-t-out !
@@ -615,11 +635,13 @@ Variable q35r-t-blk 0 q35r-t-blk !
   q35r-t-pos @ q35r-last-pos !
   q35r-t-in @ q35r-t-out @ q35r-t-pos @ q35r-t-blk @
   ['] q35r-block-inner catch ?dup if
-    2drop 2drop
+    \ Stack: inp out pos blk code. Preserve the original exception code
+    \ while discarding the four restored arguments.
+    >r 2drop 2drop
     q35r-save-len @ q35r-len !
     q35r-save-pos @ q35r-last-pos !
     0 q35r-valid !
-    throw
+    r> throw
   then
   q35r-len @ 1+ q35r-len ! ;
 

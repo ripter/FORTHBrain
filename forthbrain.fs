@@ -76,7 +76,11 @@ Variable fb-ready 0 fb-ready !
 : fb-model-layers ( -- n ) fb-loaded? if arch-model-layers else 0 then ;
 : fb-model-width ( -- n ) fb-loaded? if arch-model-width else 0 then ;
 : fb-last-token-count ( -- n ) fb-loaded? if cgen-n-gen @ else 0 then ;
-: fb-last-token-id ( i -- tok-id ) cgen-out-ids swap cells + @ ;
+: fb-last-token-id ( i -- tok-id )
+  dup 0< over cgen-n-gen @ >= or if
+    drop s" fb: last-token index out of range" exception throw
+  then
+  cgen-out-ids swap cells + @ ;
 : fb-stop-reason ( -- n ) cgen-stop-reason @ ;
 
 : fb-run-word? ( a u -- flag )

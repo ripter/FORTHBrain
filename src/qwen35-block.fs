@@ -210,6 +210,9 @@ Variable q35-nu 0 q35-nu !
   s" qwen35.rope.dimension_count" q35-meta-u32 q35-n-rot !
   s" qwen35.attention.layer_norm_rms_epsilon" q35-meta-f32 q35-eps f!
   s" qwen35.rope.freq_base" q35-meta-f32 q35-rope-base f!
+  q35-n-layer @ 0<= q35-d-model @ 0<= or q35-d-ff @ 0<= or if
+    s" q35: invalid model dimensions" exception throw
+  then
 
   \ Text-only M-RoPE sections: all position axes carry the same text position, so
   \ the four section sizes must cover exactly n_rot/2 frequencies.
@@ -359,6 +362,10 @@ Create q35-sig 8 cells allot
 
 : q35-kv-invalidate ( -- ) 0 q35-kv-valid ! ;
 
+: q35-q8-scratch-bytes ( max-dim -- n )
+  dup 0<= if s" q35: Q8 scratch dimension must be positive" exception throw then
+  31 + 5 rshift 34 * ;
+
 : q35-cell-grab ( n -- addr ) allocate throw ;
 
 : q35-free-one ( addr -- ) ?dup if free throw then ;
@@ -389,7 +396,7 @@ Create q35-sig 8 cells allot
   0 q35-kv-valid !
   0 q35-ready ! ;
 
-: q35-alloc ( max-seq -- )
+: q35-alloc-inner ( max-seq -- )
   { cap }
   q35-inited @ 0= if s" q35: call q35-init before q35-alloc" exception throw then
   q35-ready @ if q35-free then
@@ -416,13 +423,18 @@ Create q35-sig 8 cells allot
   q35-d-ff @ 4 * q35-cell-grab to q35-b-ffngate
   q35-d-ff @ 4 * q35-cell-grab to q35-b-swiglu
   q35-d-model @ 4 * q35-cell-grab to q35-b-down
-  q35-d-model @ q35-d-ff @ max 32 / 34 * q35-b-q8-len !
+  q35-d-model @ q35-d-ff @ max q35-q8-scratch-bytes q35-b-q8-len !
   q35-b-q8-len @ q35-cell-grab to q35-b-q8
   q35-b-q8 to q35-gemv-q8-scratch
   brain-map-addr @ q35-bound-map !
   brain-gen-id @ q35-bound-gen !
   1 q35-ready !
   q35-kv-reset ;
+
+: q35-alloc ( max-seq -- )
+  ['] q35-alloc-inner catch ?dup if
+    nip q35-free throw
+  then ;
 
 \ ---------------------------------------------------------------------------
 \ Numerical helpers
@@ -500,9 +512,15 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   pos q35-pos-base slot cells + !
   slot 1+ q35-kv-len-v ! ;
 
+: q35-require-full ( blk -- )
+  q35-full? 0= if s" q35: block is not a full-attention block" exception throw then ;
+
+: q35-require-positions ( nvalid -- )
+  0= if s" q35: no valid cached positions" exception throw then ;
+
 : q35-block-inner ( inp out pos blk -- )
   { inp out pos blk }
-  blk q35-full? 0= if s" q35: block is not a full-attention block" exception throw then
+  blk q35-require-full
   pos q35-cur-pos !
   blk q35-cur-blk !
   q35-d-model @ { d }
@@ -510,16 +528,19 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   q35-n-head @ { nh }
   q35-n-kv @ { nkv }
   q35-hd @ { hd }
+  \ Keep the locals frame small: Gforth's catch/throw can corrupt the
+  \ exception value when a word with a large locals frame throws.
+  { | t }
 
-  q35-t0 { tn }
+  q35-t0 to t
   inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
   q35-b-xnorm d q35-eps f@ op-rmsnorm
-  tn q35-prof-norm-us q35-t+
+  t q35-prof-norm-us q35-t+
 
   \ Q + gate projection
-  q35-t0 { tp }
+  q35-t0 to t
   blk s" attn_q.weight" q35-tid q35-b-xnorm q35-b-qg q35-gemv
-  tp q35-prof-proj-us q35-t+
+  t q35-prof-proj-us q35-t+
 
   \ split per head: [q(hd), gate(hd)] interleaved
   nh 0 ?do
@@ -536,10 +557,10 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   loop
 
   \ K / V projections
-  q35-t0 { tk }
+  q35-t0 to t
   blk s" attn_k.weight" q35-tid q35-b-xnorm q35-b-k q35-gemv
   blk s" attn_v.weight" q35-tid q35-b-xnorm q35-b-v q35-gemv
-  tk q35-prof-proj-us q35-t+
+  t q35-prof-proj-us q35-t+
 
   nkv 0 ?do
     q35-b-k i hd * 4 * +
@@ -548,28 +569,28 @@ Variable q35-cur-pos  -1 q35-cur-pos !
     hd q35-eps f@ op-rmsnorm
   loop
 
-  q35-t0 { tr }
+  q35-t0 to t
   q35-b-q  nh  hd pos q35-n-rot @ q35-rope-neox
   q35-b-k  nkv hd pos q35-n-rot @ q35-rope-neox
-  tr q35-prof-rope-us q35-t+
+  t q35-prof-rope-us q35-t+
 
-  q35-t0 { tkv }
+  q35-t0 to t
   blk pos q35-write-kv
-  tkv q35-prof-kv-us q35-t+
+  t q35-prof-kv-us q35-t+
 
-  q35-t0 { ta }
+  q35-t0 to t
   pos q35-nvalid { nvalid }
-  nvalid 0= if s" q35: no valid cached positions" exception throw then
+  nvalid q35-require-positions
   q35-b-q blk 0 q35-kv-k-ptr blk 0 q35-kv-v-ptr
   q35-b-attn nvalid 1- nh nkv hd q35-scores
   op-attn-cached
-  ta q35-prof-attn-us q35-t+
+  t q35-prof-attn-us q35-t+
 
-  q35-t0 { tg }
+  q35-t0 to t
   q35-b-attn q35-b-gate q35-b-gated nh hd * q35-sigmoid-mul
   q35-b-gated nh hd * q35-attn-gate-hook
   blk s" attn_output.weight" q35-tid q35-b-gated q35-b-attnout q35-gemv
-  tg q35-prof-proj-us q35-t+
+  t q35-prof-proj-us q35-t+
 
   inp q35-b-attnout q35-b-res d vec-add-f32
 
@@ -577,13 +598,13 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
   q35-b-post d q35-eps f@ op-rmsnorm
 
-  q35-t0 { tf }
+  q35-t0 to t
   blk s" ffn_up.weight" q35-tid q35-b-post q35-b-up q35-gemv
   blk s" ffn_gate.weight" q35-tid q35-b-post q35-b-ffngate q35-gemv
   q35-b-ffngate q35-b-up q35-b-swiglu ff silu-mul-f32
   q35-b-swiglu ff q35-ffn-act-hook
   blk s" ffn_down.weight" q35-tid q35-b-swiglu q35-b-down q35-gemv
-  tf q35-prof-ffn-us q35-t+
+  t q35-prof-ffn-us q35-t+
 
   q35-b-res q35-b-down out d vec-add-f32 ;
 
@@ -591,9 +612,11 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   ?q35-kv-valid
   q35-kv-len-v @ q35-save-len !
   ['] q35-block-inner catch ?dup if
+    \ Stack: inp out pos blk code. Preserve the exception code.
+    >r 2drop 2drop
     q35-save-len @ q35-kv-len-v !
     0 q35-kv-valid !
-    throw
+    r> throw
   then ;
 
 \ Sequence helper: run `seq` consecutive tokens of one full-attention block.

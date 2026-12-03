@@ -46,6 +46,7 @@ Variable q35m-vocab-v       0 q35m-vocab-v !
 Variable q35m-pos0-v        0 q35m-pos0-v !
 Variable q35m-tok-tid    -1 q35m-tok-tid !
 Variable q35m-out-tid    -1 q35m-out-tid !
+Variable q35m-norm-tid   -1 q35m-norm-tid !
 Variable q35m-tied        0 q35m-tied !
 Variable q35m-tok-type    0 q35m-tok-type !
 Variable q35m-out-type    0 q35m-out-type !
@@ -104,14 +105,28 @@ Create q35m-sig 17 cells allot
   action-of op-ssm-conv       q35m-sig 16 cells + @ <> if false exit then
   true ;
 
+: q35m-bind-data ( -- )
+  q35m-tok-tid @ 0< if s" q35m: token embedding is not initialized" exception throw then
+  q35m-norm-tid @ 0< if s" q35m: output norm is not initialized" exception throw then
+  q35m-tok-tid @ brain-tensor-data drop to q35m-tok-data
+  q35m-norm-tid @ brain-tensor-data drop to q35m-norm-data ;
+
 : q35m-ready? ( -- flag )
   q35m-ready @ 0<> brain-open? and
+  q35m-tok-data 0<> and q35m-norm-data 0<> and
   q35m-bound-map @ brain-map-addr @ = and
   q35m-bound-gen @ brain-gen-id @ = and ;
 
+: q35m-lengths-consistent? ( -- flag )
+  q35m-len-v @ q35-kv-len-v @ <> if false exit then
+  q35m-len-v @ q35r-len @ <> if false exit then
+  q35m-len-v @ 0= if true exit then
+  q35r-n-linear @ 0= if true exit then
+  q35m-pos0-v @ q35m-len-v @ + 1- q35r-last-pos @ = ;
+
 : q35m-valid? ( -- flag )
   q35m-ready? q35m-valid @ 0<> and q35m-sig-matches? and
-  q35-kv-valid? and q35r-valid? and ;
+  q35-kv-valid? and q35r-valid? and q35m-lengths-consistent? and ;
 
 : ?q35m-ready ( -- )
   q35m-ready 0= if s" q35m: call q35m-alloc first" exception throw then
@@ -178,7 +193,7 @@ Create q35m-sig 17 cells allot
   dup brain-tensor-type 0 <> if
     drop s" q35m: output_norm must be F32" exception throw
   then
-  brain-tensor-data drop to q35m-norm-data
+  q35m-norm-tid !
 
   s" output.weight" brain-tensor-find
   dup 0< if
@@ -204,7 +219,7 @@ Create q35m-sig 17 cells allot
 
   s" qwen35.context_length" q35-meta-u32 q35m-context-v !
   q35m-context-v @ 0<= if s" q35m: invalid context length" exception throw then
-  q35m-tok-tid @ brain-tensor-data drop to q35m-tok-data
+  q35m-bind-data
   1 q35m-inited ! ;
 
 \ ---- allocation / lifecycle ----------------------------------------------
@@ -240,6 +255,7 @@ Create q35m-sig 17 cells allot
   q35-d-model @ 4 * allocate throw to q35m-x
   q35-d-model @ 4 * allocate throw to q35m-y
   q35-kv-mem-bytes q35r-mem-bytes + q35-d-model @ 8 * + cap cells + q35m-mem-sz !
+  q35m-bind-data
   brain-map-addr @ q35m-bound-map !
   brain-gen-id @ q35m-bound-gen !
   1 q35m-ready ! ;
@@ -249,13 +265,24 @@ Create q35m-sig 17 cells allot
   q35m-inited @ 0= if s" q35m: call q35m-init before q35m-alloc" exception throw then
   q35m-ready @ if q35m-free then
   cap 0<= if s" q35m: max-seq must be positive" exception throw then
-  cap ['] q35m-alloc-inner catch ?dup if q35m-free throw then
+  cap ['] q35m-alloc-inner catch ?dup if q35m-free nip throw then
   q35m-reset ;
 
 : q35m-invalidate ( -- )
   0 q35m-valid !
   0 q35-kv-valid !
   0 q35r-valid ! ;
+
+\ Restore the committed-history boundary after a failed token transaction and
+\ explicitly invalidate the numerical hybrid state. The committed token IDs
+\ remain available for a deterministic rebuild.
+: q35m-txn-rollback ( before -- )
+  { before }
+  before q35m-len-v !
+  before q35-kv-len-v !
+  before q35r-len !
+  q35m-pos0-v @ before + 1- q35r-last-pos !
+  q35m-invalidate ;
 
 \ ---- embedding / normalization / projection ------------------------------
 
@@ -338,16 +365,31 @@ Create q35m-sig 17 cells allot
   tok q35m-check-token
   tok ['] q35m-core-inner catch ?dup if
     q35m-invalidate
-    throw
+    nip throw
   then ;
 
 : q35m-step ( tok logits-or-0 -- )
-  { tok logits }
-  tok q35m-core
+  { tok logits | before }
+  q35m-len-v @ to before
+  tok ['] q35m-core catch ?dup if
+    nip throw
+  then
+  logits 0<> if
+    logits ['] q35m-logits catch ?dup if
+      nip
+      before q35m-txn-rollback
+      throw
+    then
+  then ;
+
+: q35m-prefill-exec ( ids n logits-or-0 -- )
+  { ids n logits }
+  n 1- 0 ?do ids i cells + @ q35m-core loop
+  ids n 1- cells + @ q35m-core
   logits q35m-logits ;
 
 : q35m-prefill ( ids n logits-or-0 -- )
-  { ids n logits }
+  { ids n logits | before }
   ?q35m-valid
   n 1 < if s" q35m: prefill requires at least one token" exception throw then
   q35m-len-v @ n + q35m-cap-v @ > if
@@ -357,9 +399,12 @@ Create q35m-sig 17 cells allot
     s" q35m: prefill exceeds context length" exception throw
   then
   n 0 ?do ids i cells + @ q35m-check-token loop
-  n 1- 0 ?do ids i cells + @ q35m-core loop
-  ids n 1- cells + @ q35m-core
-  logits q35m-logits ;
+  q35m-len-v @ to before
+  ids n logits ['] q35m-prefill-exec catch ?dup if
+    >r 2drop drop
+    before q35m-txn-rollback
+    r> throw
+  then ;
 
 : q35m-forward-last ( ids logits-or-0 pos0 seq -- )
   { ids logits pos0 seq }
@@ -373,7 +418,7 @@ Create q35m-sig 17 cells allot
   ids seq logits q35m-prefill ;
 
 : q35m-rebuild ( logits-or-0 -- )
-  { logits | saved n p0 }
+  { logits | saved n p0 code }
   ?q35m-ready
   q35m-len-v @ to n
   q35m-pos0-v @ to p0
@@ -385,9 +430,17 @@ Create q35m-sig 17 cells allot
   q35m-toks saved n cells move
   q35m-reset
   p0 q35m-pos0-v !
-  saved n logits ['] q35m-prefill catch ?dup if
+  saved n logits ['] q35m-prefill catch to code
+  code if
+    2drop drop
+    \ q35m-prefill rolled back and invalidated numerical state. Restore the
+    \ original committed token history so the caller can retry deterministically.
+    saved q35m-toks n cells move
+    n q35m-len-v !
+    p0 q35m-pos0-v !
+    q35m-invalidate
     saved free throw
-    throw
+    code throw
   then
   saved free throw ;
 

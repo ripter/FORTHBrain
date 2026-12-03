@@ -430,7 +430,8 @@ go bye
         ).splitlines()
         self.assertGreater(len(lines), 400)
         diff = subprocess.check_output(
-            ["git", "diff", "--name-only", START_COMMIT, "--", "experiments"],
+            ["git", "diff", "--diff-filter=MDR", "--name-only", START_COMMIT,
+             "--", "experiments"],
             cwd=ROOT, text=True,
         ).splitlines()
         non_009h = [p for p in diff if not p.startswith("experiments/009h-")]

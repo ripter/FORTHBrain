@@ -201,7 +201,7 @@
   s" fcvt d16, s16" line
   s" ldr s17, [x10], #4" line
   s" fcvt d17, s17" line
-  s" fmadd d16, d16, d17, d26" line       \ corrected = row + dj*k
+  s" fmadd d16, d26, d17, d16" line       \ corrected = row + delta*k
   s" fcvt s16, d16" line
   s" str s16, [x9], #4" line
   s" fcvt d16, s16" line
@@ -292,6 +292,9 @@
   s" fmov d8, d0" line
   s" fneg d0, d8" line
   s" bl _exp" line
+  \ x11 is caller-saved across the external exp call: restore the history
+  \ cursor from the preserved base (x21) and tap count (x27).
+  s" add x11, x21, x27, lsl #2" line
   s" fmov d1, #1.0" line
   s" fadd d0, d1, d0" line
   s" fdiv d0, d1, d0" line
