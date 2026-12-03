@@ -20,6 +20,8 @@
 // forced: decodes the whole sequence and prints the top-1 token and margin at
 //         every position; writes F32 logits [n_tokens, n_vocab] when out.bin is
 //         not "-".
+// LLAMA_GEN_STEP=1 decodes prompt/forced tokens individually at explicit
+// positions. LLAMA_GEN_LOGITS=<path> saves the greedy sampling rows as F32.
 //
 // Execution settings match the FORTHBrain portable acceptance configuration:
 // CPU only, one thread, no flash attention, F32 K/V cache, batch = sequence.
@@ -135,7 +137,7 @@ static int mode_tokenize(const char *text) {
     return 0;
 }
 
-static int mode_greedy(int max_new, int argc, char **argv) {
+static int mode_greedy(int max_new, int argc, char **argv, int step) {
     int n_prompt = argc;
     if (n_prompt < 1) {
         fprintf(stderr, "greedy needs at least one prompt token\n");
@@ -144,8 +146,25 @@ static int mode_greedy(int max_new, int argc, char **argv) {
     llama_token *prompt = malloc((size_t) n_prompt * sizeof(llama_token));
     llama_token *gen = malloc((size_t) (max_new > 0 ? max_new : 1) * sizeof(llama_token));
     for (int i = 0; i < n_prompt; ++i) prompt[i] = (llama_token) atoi(argv[i]);
-    if (decode_batch(prompt, NULL, n_prompt, 0) != 0) {
+    int rc = 0;
+    if (step) {
+        for (int pos = 0; pos < n_prompt; ++pos) {
+            rc = decode_batch(prompt + pos, &pos, 1, 0);
+            if (rc) break;
+        }
+    } else {
+        rc = decode_batch(prompt, NULL, n_prompt, 0);
+    }
+    if (rc) {
         fprintf(stderr, "prompt decode failed\n");
+        free(prompt);
+        free(gen);
+        return 1;
+    }
+    const char *logits_path = getenv("LLAMA_GEN_LOGITS");
+    FILE *logits = NULL;
+    if (logits_path && !(logits = fopen(logits_path, "wb"))) {
+        perror(logits_path);
         free(prompt);
         free(gen);
         return 1;
@@ -155,6 +174,11 @@ static int mode_greedy(int max_new, int argc, char **argv) {
     int tok = 0, eog = 0;
     for (int i = 0; i < max_new; ++i) {
         const float *l = llama_get_logits_ith(g_ctx, -1);
+        if (logits && fwrite(l, sizeof(float), (size_t) g_n_vocab, logits) != (size_t) g_n_vocab) {
+            perror(logits_path);
+            rc = 1;
+            break;
+        }
         float top, second;
         tok = argmax_logits(l, g_n_vocab, &top, &second);
         eog = llama_vocab_is_eog(g_vocab, tok) ? 1 : 0;
@@ -167,6 +191,7 @@ static int mode_greedy(int max_new, int argc, char **argv) {
         int pos = n_past;
         if (decode_batch(&tok, &pos, 1, 0) != 0) {
             fprintf(stderr, "decode failed at generation step %d\n", i);
+            rc = 1;
             break;
         }
         n_past++;
@@ -174,12 +199,16 @@ static int mode_greedy(int max_new, int argc, char **argv) {
     printf("GEN_TOKENS=");
     for (int i = 0; i < n_gen; ++i) printf("%s%d", i ? "," : "", gen[i]);
     printf("\nGEN_COUNT=%d\n", n_gen);
+    if (logits && fclose(logits) != 0) {
+        perror(logits_path);
+        rc = 1;
+    }
     free(prompt);
     free(gen);
-    return 0;
+    return rc;
 }
 
-static int mode_forced(const char *out_path, int argc, char **argv) {
+static int mode_forced(const char *out_path, int argc, char **argv, int step) {
     int n = argc;
     if (n < 1) {
         fprintf(stderr, "forced needs at least one token\n");
@@ -187,14 +216,20 @@ static int mode_forced(const char *out_path, int argc, char **argv) {
     }
     llama_token *tok = malloc((size_t) n * sizeof(llama_token));
     for (int i = 0; i < n; ++i) tok[i] = (llama_token) atoi(argv[i]);
-    if (decode_batch(tok, NULL, n, 1) != 0) {
+    if (!step && decode_batch(tok, NULL, n, 1) != 0) {
         fprintf(stderr, "forced decode failed\n");
         free(tok);
         return 1;
     }
     float *all = malloc((size_t) n * (size_t) g_n_vocab * sizeof(float));
     for (int i = 0; i < n; ++i) {
-        const float *l = llama_get_logits_ith(g_ctx, i);
+        if (step && decode_batch(tok + i, &i, 1, 1) != 0) {
+            fprintf(stderr, "forced decode failed at position %d\n", i);
+            free(all);
+            free(tok);
+            return 1;
+        }
+        const float *l = llama_get_logits_ith(g_ctx, step ? -1 : i);
         float top, second;
         int best = argmax_logits(l, g_n_vocab, &top, &second);
         printf("POS=%d TOP1=%d LOGIT=%.9g MARGIN=%.9g\n", i, best, top, top - second);
@@ -229,6 +264,8 @@ int main(int argc, char **argv) {
     }
     const char *model_path = argv[1];
     const char *mode = argv[2];
+    const char *step_env = getenv("LLAMA_GEN_STEP");
+    int step = step_env && strcmp(step_env, "1") == 0;
     if (strcmp(mode, "tokenize") == 0) {
         if (!load_model(model_path, 512, 512)) { cleanup(); return 1; }
         int rc = mode_tokenize(argc >= 4 ? argv[3] : "");
@@ -237,15 +274,15 @@ int main(int argc, char **argv) {
     }
     if (strcmp(mode, "greedy") == 0) {
         if (argc < 5) { fprintf(stderr, "greedy needs max_new and tokens\n"); return 2; }
-        if (!load_model(model_path, 512, 512)) { cleanup(); return 1; }
-        int rc = mode_greedy(atoi(argv[3]), argc - 4, argv + 4);
+        if (!load_model(model_path, 512, step ? 1 : 512)) { cleanup(); return 1; }
+        int rc = mode_greedy(atoi(argv[3]), argc - 4, argv + 4, step);
         cleanup();
         return rc;
     }
     if (strcmp(mode, "forced") == 0) {
         if (argc < 5) { fprintf(stderr, "forced needs out path and tokens\n"); return 2; }
-        if (!load_model(model_path, 512, 512)) { cleanup(); return 1; }
-        int rc = mode_forced(argv[3], argc - 4, argv + 4);
+        if (!load_model(model_path, 512, step ? 1 : 512)) { cleanup(); return 1; }
+        int rc = mode_forced(argv[3], argc - 4, argv + 4, step);
         cleanup();
         return rc;
     }

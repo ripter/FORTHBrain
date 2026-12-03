@@ -1,0 +1,52 @@
+MAP_BYTES=31457991680 ALLOC_BYTES=166598976 LOGITS_BYTES=993280
+CAP=64 LAYERS=64 REC=48 FULL=16
+WORKERS=1 BF16_ACT=1
+  op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> gemv-q8_0-q8_0-forth-fused2
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> gemv-f16-f32-forth-fused2
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-matvec-bf16   -> gemv-bf16-f32-forth-fused2
+  op-matvec-f32    -> gemv-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> ssm-delta-f32-native
+  op-ssm-conv      -> ssm-conv-f32-forth-neon
+  op-rmsnorm       -> rms-norm-f32-ggml
+  op-silu-mul      -> silu-mul-f32
+  op-bf16-prepare -> bf16-prepare-bf16
+RESET len=0 last_pos=-1 recurrent=valid kv=valid state_zero=1 depth=0 fdepth=0
+FIXED replay=0 token=760 pos=0 len=1 history=760 layers=64 recurrent=valid kv=valid finite=1 depth=0 fdepth=0 us=2803978
+FIXED replay=0 token=3841 pos=1 len=2 history=760 3841 layers=64 recurrent=valid kv=valid finite=1 depth=0 fdepth=0 us=2241224
+FIXED replay=0 token=13477 pos=2 len=3 history=760 3841 13477 layers=64 recurrent=valid kv=valid finite=1 depth=0 fdepth=0 us=911325
+RESET len=0 last_pos=-1 recurrent=valid kv=valid state_zero=1 depth=0 fdepth=0
+FIXED replay=1 token=760 pos=0 len=1 history=760 layers=64 recurrent=valid kv=valid finite=1 depth=0 fdepth=0 us=909784
+FIXED replay=1 token=3841 pos=1 len=2 history=760 3841 layers=64 recurrent=valid kv=valid finite=1 depth=0 fdepth=0 us=907216
+FIXED replay=1 token=13477 pos=2 len=3 history=760 3841 13477 layers=64 recurrent=valid kv=valid finite=1 depth=0 fdepth=0 us=910073
+REPLAY_OK equal_hidden_rows=3 equal_logits_rows=3 equal_persistent_state_bytes=165282304
+RESET len=0 last_pos=-1 recurrent=valid kv=valid state_zero=1 depth=0 fdepth=0
+CHAT_ID=qwen38-27b
+THINKING=0 PROMPT_BYTES=71
+PROMPT_IDS=248045 846 198 12675 248046 198 248045 74455 198 248068 271 248069 271
+PREFILL pos=0 us=774732
+PREFILL pos=1 us=775753
+PREFILL pos=2 us=773798
+PREFILL pos=3 us=775864
+PREFILL pos=4 us=775376
+PREFILL pos=5 us=773852
+PREFILL pos=6 us=774200
+PREFILL pos=7 us=775525
+PREFILL pos=8 us=772372
+PREFILL pos=9 us=775308
+PREFILL pos=10 us=778546
+PREFILL pos=11 us=779000
+PREFILL pos=12 us=912811
+PREFILL_MODEL_US=10217137
+TEXT_BEGIN
+Hello! How can I help you today?
+TEXT_END
+GEN_IDS=9419 0 2500 628 353 1438 488 3242 30 248046
+STOP=EOG
+DECODE_STEP_US=913143 917518 910098 915088 913342 911664 916373 911524 918100
+DECODE_MODEL_US=8226850
+COMMITTED_LEN=22 SAMPLED_NOT_COMMITTED=248046
+Q27B_GENERATE_OK depth=0 fdepth=0
