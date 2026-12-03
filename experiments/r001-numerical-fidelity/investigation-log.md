@@ -28,3 +28,13 @@
   - Pinned GGML's ARM64 NEON `ggml_v_silu` uses a polynomial `ggml_v_expf` approximation (`max_ulp=3` in SwiGLU, `max_ulp=4` in gated norm).
   - On BOTH Stage-D trigger blocks (`blk 17` in L30 t4 and `blk 81` in L62 t7), the 60-digit exact mathematical oracle yields `fp16(d) = 0x1d4f` and `0x277d`, proving FORTHBrain's precision-preserving side of the midpoint is mathematically closer to ground truth than GGML's (`0x1d50` and `0x277c`).
 - Updated `r001_1_oracle/summary.md`, `findings.md`, `claim-verification-matrix.md`, and `CHECKPOINT.md`. Ready to commit Milestone R001.1 and begin R001.2.
+
+## 2026-12-03 — Milestone R001.2 Complete (DeltaNet Execution Contracts & Stage-D Resolution)
+- Committed R001.1 at `194d281095dbca8494f5d0fcc082886f7a361b91`.
+- Performed controlled single-stage substitutions on actual 27B Layer 30 token 4 (`blk 17`) and Layer 62 token 7 (`blk 81`):
+  - Confirmed substituting GGML `o_GG` into FORTHBrain `q35r-gate-out` flips both trigger blocks bit-identically to GGML.
+  - Implemented `dot-f32-ggml-neon16` and `ssm-delta-f32-ggml` in pure portable Forth (`src/qwen35-recurrent.fs`), verified **0/786,432 state diffs and 0/6,144 output diffs** vs pinned GGML on Layer 62 token 7, and **47/48 heads bit-exact** on Layer 30 token 4 (head 24 differs by 1 ULP due to macOS `libm` `expf`).
+  - Discovered that replacing `op-ssm-delta` alone does NOT resolve Stage D because upstream 1-ULP differences in `ssm-conv` (unfused FP32 + NEON polynomial `ggml_v_silu`), `ssm-l2` (`ggml_scale(ggml_rms_norm)`), `ssm-sigmoid/gate` (FP32), and `rms-norm-f32-ggml` (binary64 `x^2` and `inv_rms`) also shift the trigger blocks across the same binary16 midpoints.
+- Implemented selectable portable Forth `rms-norm-f32-ggml-exact`, `ggml-v-expf`, `silu-f32-ggml`, `silu-mul-f32-ggml` (`src/nn-ops.fs`), `ssm-conv-f32-ggml`, `ssm-l2-f32-ggml`, `ssm-sigmoid-f32-ggml`, `ssm-gate-f32-ggml` (`src/qwen35-recurrent.fs`), and `q35m-use-reference-compatible` (`src/qwen35-model.fs`), preserving all binary64 defaults and historical `rms-norm-f32-ggml`.
+- Re-evaluated actual 27B Stage-C and Stage-D workloads across Layers `0, 3, 30, 31, 62, 63`: **48 of 48 token-layer outputs are 100% bit-identical (`0.000e+00`) to pinned `llama-capture-qwen35`**, **24/24 conv_silu outputs bit-identical**, and recurrent states agree within `5.96e-8` (`<= 5e-3`). Stage D passes under unchanged acceptance bounds.
+- Verified state invalidation, replay, hooks (`R001_2_STATE_FAILS=0`), and 22/22 focused tests (`test_r001_2_deltanet_contracts.py`, `test_qwen_recurrent_009f.py`, `test_qwen_ssm_009h1.py`). Ready to commit Milestone R001.2 and begin R001.3.

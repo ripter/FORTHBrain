@@ -137,8 +137,11 @@ Defer q35r-conv-hook ( addr n -- )
 \     w      : F32 [conv-dim][kernel]           tap t applies to window[t]
 \     Tap kernel-1 applies to x, taps 0..kernel-2 to hist oldest-first.
 \     kernel = 1 has no history and writes no newhist element.
-Defer op-ssm-delta ( state q k v decay beta out n-v n-k s-k -- )
-Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
+Defer op-ssm-delta   ( state q k v decay beta out n-v n-k s-k -- )
+Defer op-ssm-conv    ( x hist out newhist w conv-dim kernel -- )
+Defer op-ssm-l2      ( x n -- ) ( F: eps -- )
+Defer op-ssm-sigmoid ( vec n -- )
+Defer op-ssm-gate    ( alpha dtb a g n -- )
 
 \ ---------------------------------------------------------------------------
 \ Layout helpers
@@ -263,7 +266,7 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
 \ ---------------------------------------------------------------------------
 \ Validity signature, allocation, lifecycle
 \ ---------------------------------------------------------------------------
-Create q35r-sig 12 cells allot
+Create q35r-sig 15 cells allot
 
 : q35r-snapshot ( -- )
   brain-map-addr @           q35r-sig 0 cells + !
@@ -277,7 +280,10 @@ Create q35r-sig 12 cells allot
   action-of q35r-conv-hook   q35r-sig 8 cells + !
   action-of op-ssm-delta     q35r-sig 9 cells + !
   action-of op-ssm-conv      q35r-sig 10 cells + !
-  action-of op-bf16-prepare  q35r-sig 11 cells + ! ;
+  action-of op-bf16-prepare  q35r-sig 11 cells + !
+  action-of op-ssm-l2        q35r-sig 12 cells + !
+  action-of op-ssm-sigmoid   q35r-sig 13 cells + !
+  action-of op-ssm-gate      q35r-sig 14 cells + ! ;
 
 : q35r-sig-matches? ( -- flag )
   brain-map-addr @           q35r-sig 0 cells + @ <> if false exit then
@@ -292,6 +298,9 @@ Create q35r-sig 12 cells allot
   action-of op-ssm-delta     q35r-sig 9 cells + @ <> if false exit then
   action-of op-ssm-conv      q35r-sig 10 cells + @ <> if false exit then
   action-of op-bf16-prepare  q35r-sig 11 cells + @ <> if false exit then
+  action-of op-ssm-l2        q35r-sig 12 cells + @ <> if false exit then
+  action-of op-ssm-sigmoid   q35r-sig 13 cells + @ <> if false exit then
+  action-of op-ssm-gate      q35r-sig 14 cells + @ <> if false exit then
   true ;
 
 : q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and ;
@@ -409,13 +418,22 @@ Create q35r-sig 12 cells allot
   q35r-bf16-act-bytes q35r-grab to q35r-b-bf16
   q35r-b-bf16 to q35-gemv-bf16-scratch ;
 
-: q35r-sigmoid ( vec n -- )
+: ssm-sigmoid-f32 ( vec n -- )
   { v n } n 0 ?do
     v i 4 * + sf@ fnegate fexp 1e f+ 1e fswap f/ v i 4 * + sf!
   loop ;
 
+\ Selectable GGML-matched FP32 sigmoid: 1.0f / (1.0f + expf(-x))
+: ssm-sigmoid-f32-ggml ( vec n -- )
+  { v n } n 0 ?do
+    v i 4 * + sf@ fnegate fexp >f32 1e f+ >f32 1e fswap f/ v i 4 * + sf!
+  loop ;
+
+' ssm-sigmoid-f32 is op-ssm-sigmoid
+: q35r-sigmoid ( vec n -- ) op-ssm-sigmoid ;
+
 \ g[h] = softplus(alpha[h] + dtb[h]) * a[h]
-: q35r-gate ( alpha dtb a g n -- )
+: ssm-gate-f32 ( alpha dtb a g n -- )
   { al dt a g n }
   n 0 ?do
     al i 4 * + sf@ dt i 4 * + sf@ f+
@@ -425,12 +443,44 @@ Create q35r-sig 12 cells allot
     a i 4 * + sf@ f* g i 4 * + sf!
   loop ;
 
+\ Selectable GGML-matched FP32 softplus gate: ((x>20) ? x : log1pf(expf(x))) * a
+: ssm-gate-f32-ggml ( alpha dtb a g n -- )
+  { al dt a g n }
+  n 0 ?do
+    al i 4 * + sf@ dt i 4 * + sf@ f+ >f32
+    fdup 20e f> if
+    else fexp >f32 flnp1 >f32
+    then
+    a i 4 * + sf@ f* g i 4 * + sf!
+  loop ;
+
+' ssm-gate-f32 is op-ssm-gate
+: q35r-gate ( alpha dtb a g n -- ) op-ssm-gate ;
+
 \ in-place L2 normalisation of one head: x / sqrt(sum(x^2) + eps)
-: q35r-l2 ( x n -- )
+: ssm-l2-f32 ( x n -- ) ( F: eps -- )
   { x n }
   0e n 0 ?do x i 4 * + sf@ fdup f* f+ loop
-  q35r-eps f@ f+ fsqrt 1e fswap f/ { F: inv }
+  f+ fsqrt 1e fswap f/ { F: inv }
   n 0 ?do x i 4 * + sf@ inv f* x i 4 * + sf! loop ;
+
+\ Selectable GGML-execution-matched L2 norm (`models.h:17`):
+\ ggml_scale(ggml_rms_norm(x, eps / n), 1.0f / sqrtf(n))
+: ssm-l2-f32-ggml ( x n -- ) ( F: eps -- )
+  { x n }
+  >f32 n s>f >f32 f/ >f32 { F: epsn }
+  0e n 0 ?do x i 4 * + sf@ fdup f* >f32 f+ loop
+  n s>f f/ >f32 epsn f+ >f32 fsqrt >f32
+  1e fswap f/ >f32 { F: scale }
+  1e n s>f >f32 fsqrt >f32 f/ >f32 { F: invsn }
+  n 0 ?do
+    x i 4 * + sf@ scale f* >f32 invsn f* >f32
+    x i 4 * + sf!
+  loop ;
+
+' ssm-l2-f32 is op-ssm-l2
+
+: q35r-l2 ( x n -- ) q35r-eps f@ op-ssm-l2 ;
 
 Variable q35r-f-wp 0 q35r-f-wp !
 Variable q35r-f-kd 0 q35r-f-kd !
@@ -468,6 +518,29 @@ FVariable q35r-f-acc
     \ SiLU is evaluated from the binary64 accumulator, then rounded once to FP32
     \ (matching the established portable contract).
     fdup fnegate fexp 1e f+ 1e fswap f/ f*
+    outp ch 4 * + sf!
+    nh 0 ?do
+      i 1+ nh < if hrow i 1+ 4 * + sf@ else xp ch 4 * + sf@ then
+      nhp ch nh * i + 4 * + sf!
+    loop
+  loop ;
+
+\ Selectable GGML-execution-matched causal depthwise conv + NEON-matched SiLU.
+\ Matches pinned GGML `ggml_compute_forward_ssm_conv_f32` (ops.cpp:9900-9907)
+\ unfused FP32 accumulation followed by `ggml_v_silu` (`silu-f32-ggml`).
+: ssm-conv-f32-ggml ( x hist out newhist w conv-dim kernel -- )
+  { xp hp outp nhp wp cd kk | nh ch hrow wrow }
+  kk 1- to nh
+  cd 0 ?do
+    i to ch
+    hp ch nh * 4 * + to hrow
+    wp ch kk * 4 * + to wrow
+    0e
+    nh 0 ?do
+      hrow i 4 * + sf@  wrow i 4 * + sf@ f* >f32  f+ >f32
+    loop
+    xp ch 4 * + sf@  wrow nh 4 * + sf@ f* >f32  f+ >f32
+    silu-f32-ggml
     outp ch 4 * + sf!
     nh 0 ?do
       i 1+ nh < if hrow i 1+ 4 * + sf@ else xp ch 4 * + sf@ then
@@ -544,6 +617,77 @@ FVariable q35r-f-acc
     loop
   loop ;
 
+\ Portable GGML-execution-matched DeltaNet state update (selectable, not default).
+\ Matches pinned GGML ARM64 NEON `ggml_compute_forward_gated_delta_net_one_chunk`
+\ (ops.cpp:11051) and `ggml_vec_dot_f32` (GGML_F32_STEP=16, 4x4 FP32 FMA lanes with
+\ binary-tree + pairwise vaddvq_f32 reduction), FP32 expf decay, FP32 (v-sum)*beta,
+\ FP32 FMA ggml_vec_mad_f32, and FP32 1/sqrtf(s_k) output scaling.
+\ The default precision-preserving binary64 reference `ssm-delta-f32` above is unchanged.
+Create ssm-ggml-acc 64 allot
+
+: dot-f32-ggml-neon16 ( x y n -- ) ( F: -- r )
+  { xp yp n | np }
+  ssm-ggml-acc 64 0 fill
+  n -16 and to np
+  np 0 ?do
+    16 0 do
+      xp j i + 4 * + sf@  yp j i + 4 * + sf@ f*
+      ssm-ggml-acc i 4 * + sf@ f+
+      ssm-ggml-acc i 4 * + sf!
+    loop
+  16 +loop
+  4 0 do
+    ssm-ggml-acc i 4 * + sf@      ssm-ggml-acc i 8 + 4 * + sf@  f+ ssm-ggml-acc i 4 * + sf!
+    ssm-ggml-acc i 4 + 4 * + sf@  ssm-ggml-acc i 12 + 4 * + sf@ f+ ssm-ggml-acc i 4 + 4 * + sf!
+  loop
+  4 0 do
+    ssm-ggml-acc i 4 * + sf@  ssm-ggml-acc i 4 + 4 * + sf@ f+ ssm-ggml-acc i 4 * + sf!
+  loop
+  ssm-ggml-acc      sf@ ssm-ggml-acc 4 +  sf@ f+ >f32
+  ssm-ggml-acc 8 +  sf@ ssm-ggml-acc 12 + sf@ f+ >f32
+  f+ >f32
+  n np ?do
+    xp i 4 * + sf@  yp i 4 * + sf@ f*  f+ >f32
+  loop ;
+
+: ssm-delta-f32-ggml ( state q k v decay beta out n-v n-k s-k -- )
+  { st qp kp vp dv bp outp nvh nkh skh }
+  skh q35r-f-sk !  nvh q35r-f-nv !  nkh q35r-f-nk !
+  1e skh s>f fsqrt >f32 f/ >f32 q35r-f-scale f!
+  nvh 0 ?do
+    i q35r-f-nk @ mod q35r-f-hk !
+    i q35r-f-ch !
+    st i q35r-f-sk @ * q35r-f-sk @ * 4 * + q35r-f-st !
+    dv i 8 * + df@ >f32 q35r-f-decay f!
+    q35r-f-sk @ q35r-f-sk @ * 0 ?do
+      q35r-f-st @ i 4 * + sf@ q35r-f-decay f@ f* q35r-f-st @ i 4 * + sf!
+    loop
+    q35r-f-sk @ 0 ?do
+      q35r-f-st @ i q35r-f-sk @ * 4 * +
+      kp q35r-f-hk @ q35r-f-sk @ * 4 * +
+      q35r-f-sk @ dot-f32-ggml-neon16
+      vp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ fswap f- >f32
+      bp q35r-f-ch @ 4 * + sf@ f*
+      outp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+    loop
+    q35r-f-sk @ 0 ?do
+      q35r-f-st @ i q35r-f-sk @ * 4 * + q35r-f-row !
+      outp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@ q35r-f-dj f!
+      q35r-f-sk @ 0 ?do
+        q35r-f-dj f@ kp q35r-f-hk @ q35r-f-sk @ * 4 * + i 4 * + sf@ f*
+        q35r-f-row @ i 4 * + sf@ f+
+        q35r-f-row @ i 4 * + sf!
+      loop
+    loop
+    q35r-f-sk @ 0 ?do
+      q35r-f-st @ i q35r-f-sk @ * 4 * +
+      qp q35r-f-hk @ q35r-f-sk @ * 4 * +
+      q35r-f-sk @ dot-f32-ggml-neon16
+      q35r-f-scale f@ f*
+      outp q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
+    loop
+  loop ;
+
 : q35r-delta ( blk -- )
   { blk }
   q35r-n-v @ 0 ?do
@@ -567,15 +711,7 @@ FVariable q35r-f-acc
     q35r-b-gated i q35r-f-sk @ * 4 * +
     q35r-f-sk @ q35r-eps f@ op-rmsnorm
   loop
-  q35r-f-nv @ 0 ?do
-    i q35r-f-ch !
-    q35r-f-sk @ 0 ?do
-      q35r-b-gated q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@
-      q35r-b-z q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf@
-      fdup fnegate fexp 1e f+ f/ f*
-      q35r-b-gated q35r-f-ch @ q35r-f-sk @ * 4 * + i 4 * + sf!
-    loop
-  loop ;
+  q35r-b-z q35r-b-gated q35r-b-gated q35r-value-dim @ op-silu-mul ;
 
 \ ---------------------------------------------------------------------------
 \ Block execution
@@ -642,7 +778,7 @@ FVariable q35r-f-acc
   q35r-t0 to t
   blk s" ffn_up.weight"   q35r-b-post q35r-b-up   q35r-gemv
   blk s" ffn_gate.weight" q35r-b-post q35r-b-gate q35r-gemv
-  q35r-b-gate q35r-b-up q35r-b-swiglu ff silu-mul-f32
+  q35r-b-gate q35r-b-up q35r-b-swiglu ff op-silu-mul
   q35r-b-swiglu ff q35-ffn-act-hook
   blk s" ffn_down.weight" q35r-b-swiglu q35r-b-down q35r-gemv
   t q35r-prof-ffn-us q35r-t+

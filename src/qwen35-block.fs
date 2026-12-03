@@ -723,7 +723,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   q35-t0 to t
   blk s" ffn_up.weight" q35-tid q35-b-post q35-b-up q35-gemv
   blk s" ffn_gate.weight" q35-tid q35-b-post q35-b-ffngate q35-gemv
-  q35-b-ffngate q35-b-up q35-b-swiglu ff silu-mul-f32
+  q35-b-ffngate q35-b-up q35-b-swiglu ff op-silu-mul
   q35-b-swiglu ff q35-ffn-act-hook
   blk s" ffn_down.weight" q35-tid q35-b-swiglu q35-b-down q35-gemv
   t q35-prof-ffn-us q35-t+

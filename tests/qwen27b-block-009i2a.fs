@@ -140,12 +140,47 @@ Variable q27-n-positions 0 q27-n-positions !
     2drop bf16-act-preserve
   then
   s" FB_RMSNORM" getenv dup if
-    s" ggml" compare 0= if ['] rms-norm-f32-ggml is op-rmsnorm else ['] rms-norm-f32 is op-rmsnorm then
+    2dup s" ggml-exact" compare 0= if
+      2drop ['] rms-norm-f32-ggml-exact is op-rmsnorm
+    else
+      s" ggml" compare 0= if ['] rms-norm-f32-ggml is op-rmsnorm else ['] rms-norm-f32 is op-rmsnorm then
+    then
   else
     2drop
   then
   s" FB_Q8_GEMV" getenv dup if
     s" ggml" compare 0= if ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 else ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 then
+  else
+    2drop
+  then
+  s" FB_SSM_DELTA" getenv dup if
+    s" ggml" compare 0= if ['] ssm-delta-f32-ggml is op-ssm-delta else ['] ssm-delta-f32 is op-ssm-delta then
+  else
+    2drop
+  then
+  s" FB_SSM_CONV" getenv dup if
+    s" ggml" compare 0= if ['] ssm-conv-f32-ggml is op-ssm-conv else ['] ssm-conv-f32 is op-ssm-conv then
+  else
+    2drop
+  then
+  s" FB_SSM_L2" getenv dup if
+    s" ggml" compare 0= if ['] ssm-l2-f32-ggml is op-ssm-l2 else ['] ssm-l2-f32 is op-ssm-l2 then
+  else
+    2drop
+  then
+  s" FB_SILU" getenv dup if
+    s" ggml" compare 0= if ['] silu-mul-f32-ggml is op-silu-mul else ['] silu-mul-f32 is op-silu-mul then
+  else
+    2drop
+  then
+  s" FB_SSM_GATES" getenv dup if
+    s" ggml" compare 0= if
+      ['] ssm-sigmoid-f32-ggml is op-ssm-sigmoid
+      ['] ssm-gate-f32-ggml is op-ssm-gate
+    else
+      ['] ssm-sigmoid-f32 is op-ssm-sigmoid
+      ['] ssm-gate-f32 is op-ssm-gate
+    then
   else
     2drop
   then
