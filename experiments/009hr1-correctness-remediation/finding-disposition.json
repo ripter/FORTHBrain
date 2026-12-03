@@ -1,0 +1,177 @@
+{
+  "experiment": "009hr1-correctness-remediation",
+  "review_archive": "experiments/009hr-independent-engineering-review",
+  "starting_commit": "c14e0469e19b8b86c3fc4c35f597ef056a38e5f5",
+  "policy_commit": "e0320631ecdd6a2bfd6f1ceeedf15abbc2b5b8a8",
+  "implementation_commit": "11258d95552268f85d1ef3f65fff713b8b015bbd",
+  "findings": [
+    {
+      "id": "F01",
+      "status": "corrected",
+      "summary": "Continuation retry duplicated an already-appended pending token after a projection failure.",
+      "correction": "q35m-step and q35m-prefill are now transactions. A failed projection restores the committed length/position boundary, invalidates the numerical state, and rethrows; the pending token remains uncommitted. Rebuild then reconstructs deterministically.",
+      "reproduction": "tests/qwen-remediation-009hr1.fs F01_* lines",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_01_public_state_transactions",
+      "evidence": "evidence/public-state-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F02",
+      "status": "corrected",
+      "summary": "A failed rebuild cleared the committed token history.",
+      "correction": "q35m-rebuild copies the committed IDs, restores them with the length and position base after a failed replay, invalidates numerical state, and rethrows the original exception.",
+      "reproduction": "tests/qwen-remediation-009hr1.fs F02_* lines",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_01_public_state_transactions",
+      "evidence": "evidence/public-state-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F03",
+      "status": "deferred",
+      "summary": "Saved 19-position logits breach absolute-error and cosine checks despite top-1 agreement.",
+      "reason": "Numerical parity attribution is outside this remediation scope; checks and tolerances were not relaxed. Reserved for Experiment 009HR.2.",
+      "commit": null
+    },
+    {
+      "id": "F04",
+      "status": "corrected",
+      "summary": "Native DeltaNet scalar tail computed row*k+delta instead of row+delta*k at unaligned widths.",
+      "correction": "Changed the tail fmadd operand order to fmadd d16, d26, d17, d16.",
+      "reproduction": "Review delta.log widths 1, 3, 5, 7; new analytic widths 1,2,3,5,6,7,9,13,17,31,33,127,129.",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Native::test_01_delta_unaligned_analytic_tail and test_02_delta_unaligned_multistep_reference",
+      "evidence": "evidence/focused-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F05",
+      "status": "corrected",
+      "summary": "Component reset left whole-model cache validity true.",
+      "correction": "q35m-valid? now requires q35m-len == q35-kv-len == q35r-len and recurrent last-position consistency.",
+      "reproduction": "tests/qwen-remediation-009hr1.fs F05_* lines",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_01_public_state_transactions",
+      "evidence": "evidence/public-state-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F06",
+      "status": "corrected",
+      "summary": "Low-level reallocation reported ready with null token/norm pointers.",
+      "correction": "q35m-alloc-inner re-binds the token embedding and output norm pointers; q35m-ready? requires both to be non-null.",
+      "reproduction": "tests/qwen-remediation-009hr1.fs F06_* lines",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_01_public_state_transactions",
+      "evidence": "evidence/public-state-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F07",
+      "status": "corrected",
+      "summary": "A failed architecture lookup overwrote the selected ID.",
+      "correction": "arch-load-package no longer copies the requested ID into arch-sel-buf before lookup; only a successful load writes the selected ID.",
+      "reproduction": "Review registry.log probe; existing architecture fixture tests.",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_06_failed_architecture_lookup_preserves_selection and existing architecture fixture tests",
+      "evidence": "evidence/focused-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F08",
+      "status": "corrected",
+      "summary": "Legacy archive assertion treated later experiment additions as modifications.",
+      "correction": "009H and 009H.1 archive tests use git diff --diff-filter=MDR; independent byte verification covers 610 historical files and 30 stored 009H.1 hashes.",
+      "reproduction": "Review focused.log failure listing 32 later 009H.1 paths.",
+      "regression": "tests.test_qwen_native_009h::test_08 and tests.test_qwen_ssm_009h1::test_08",
+      "evidence": "evidence/archive-integrity.json",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "F09",
+      "status": "deferred",
+      "summary": "Sampled generation path made no calls to the installed SiLU operation hook.",
+      "reason": "Instrumentation-coverage question, not a demonstrated numerical defect; document the seam in a later experiment.",
+      "commit": null
+    },
+    {
+      "id": "CONV-ABI",
+      "status": "corrected",
+      "summary": "Convolution used caller-saved x11 as the history cursor across bl _exp.",
+      "correction": "Reconstruct x11 from callee-saved x21 and x27 immediately after the exp call.",
+      "reproduction": "Static inspection of generated ssm.s; dynamic convolution shapes.",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Native::test_03_convolution_abi_shapes and test_04_generated_assembly_abi_guard",
+      "evidence": "evidence/focused-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "EXC-PROP",
+      "status": "corrected",
+      "summary": "Recurrent block catch discarded the original exception code; large locals frames also corrupted caught values in Gforth 1.0.2.",
+      "correction": "Preserve the code while discarding restored arguments in q35r-block-token/q35-block-token; reduce timing locals to one and move inline diagnostics into helper words.",
+      "reproduction": "Review state.fs -888 path; direct exception probe.",
+      "regression": "tests/qwen-exception-009hr1.fs and tests/test_009hr1_remediation.py::Test009HR1Forth::test_02_exception_identity_and_stack_hygiene",
+      "evidence": "evidence/exception-propagation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "Q8-SCRATCH",
+      "status": "corrected",
+      "summary": "Recurrent Q8 activation scratch omitted d_ff, under-allocating the 27B ffn_down path by 7,616 bytes.",
+      "correction": "Shared q35-q8-scratch-bytes helper; recurrent allocation uses max(d_model,d_ff,conv_dim,value_dim) with checked rounding.",
+      "reproduction": "27B metadata d_ff=17408 vs conv_dim=10240; old formula 10880 bytes vs required 18496.",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_03_q8_scratch_sizing",
+      "evidence": "evidence/scratch-arithmetic.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "CONV-TYPE",
+      "status": "corrected",
+      "summary": "Convolution weight validation accepted non-F32 storage that the consumer reads as F32.",
+      "correction": "q35r-check-tensor mode 2 requires ssm_conv1d.weight to be F32 with the expected 2D shape.",
+      "reproduction": "Source inspection of q35r-conv-step and q35r-check-block.",
+      "regression": "Existing 0.8B q35r-init path; source-level type contract",
+      "evidence": "evidence/focused-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "TOKENIZER-EXTENT",
+      "status": "corrected",
+      "summary": "Tokenizer metadata arrays were read without type, length or mapped-extent validation.",
+      "correction": "Validate token/merge string arrays, token_type int32 length, string extents and special-token ID bounds before reading.",
+      "reproduction": "tests/qwen-tokenizer-extent-009hr1.fs boundary predicates",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_05_tokenizer_extent_helpers",
+      "evidence": "evidence/focused-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "ACCESSOR-BOUNDS",
+      "status": "corrected",
+      "summary": "fb-last-token-id read cgen-out-ids without bounds checks.",
+      "correction": "Reject negative and >= count indices.",
+      "reproduction": "tests/qwen-remediation-009hr1.fs ACCESSOR_* lines",
+      "regression": "tests/test_009hr1_remediation.py::Test009HR1Forth::test_01_public_state_transactions",
+      "evidence": "evidence/public-state-remediation.log",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "ALLOC-CLEANUP",
+      "status": "corrected",
+      "summary": "Direct q35-alloc/q35r-alloc failures could leak partially allocated buffers.",
+      "correction": "Allocation bodies are wrapped; failures call the corresponding free routine before rethrowing.",
+      "reproduction": "Source inspection; q35m-alloc already used the same pattern.",
+      "regression": "Existing allocation/lifecycle tests",
+      "evidence": "evidence/regression-results.json",
+      "commit": "11258d95552268f85d1ef3f65fff713b8b015bbd"
+    },
+    {
+      "id": "WORKER-ERROR",
+      "status": "deferred",
+      "summary": "Worker-pool kernel exceptions lack a pool-wide abort/release protocol.",
+      "reason": "Requires a shared worker error protocol, barrier release and join semantics; deferred to a separate experiment.",
+      "commit": null
+    },
+    {
+      "id": "HOOK-POLICY",
+      "status": "deferred",
+      "summary": "A mutable parameter read by an unchanged hook is not observable.",
+      "reason": "Not detectable from hook identity; callers must rebuild explicitly. Documented in the state-transaction contract.",
+      "commit": null
+    }
+  ]
+}

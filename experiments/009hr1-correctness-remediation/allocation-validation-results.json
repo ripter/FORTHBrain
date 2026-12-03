@@ -1,0 +1,67 @@
+{
+  "formula": "ceil(max_dim / 32) * 34",
+  "source": "src/qwen35-block.fs:q35-q8-scratch-bytes",
+  "recurrent_max_dimensions": [
+    "d_model",
+    "d_ff",
+    "conv_dim",
+    "value_dim"
+  ],
+  "full_attention_max_dimensions": [
+    "d_model",
+    "d_ff"
+  ],
+  "checked_dimensions": {
+    "SCRATCH_1": 34,
+    "SCRATCH_2": 34,
+    "SCRATCH_31": 34,
+    "SCRATCH_32": 34,
+    "SCRATCH_33": 68,
+    "SCRATCH_1024": 1088,
+    "SCRATCH_3584": 3808,
+    "SCRATCH_4096": 4352,
+    "SCRATCH_5120": 5440,
+    "SCRATCH_6144": 6528,
+    "SCRATCH_10240": 10880,
+    "SCRATCH_17408": 18496
+  },
+  "invalid_dimensions": [
+    -2081,
+    -2082
+  ],
+  "qwen35_0_8b": {
+    "d_model": 1024,
+    "d_ff": 3584,
+    "conv_dim": 6144,
+    "value_dim": 2048,
+    "required": 6144,
+    "scratch_bytes": 6528,
+    "note": "conv_dim exceeds d_ff; the old max(d_model,conv_dim) was sufficient"
+  },
+  "qwen35_27b": {
+    "d_model": 5120,
+    "d_ff": 17408,
+    "conv_dim": 10240,
+    "value_dim": 6144,
+    "required": 17408,
+    "scratch_bytes": 18496,
+    "old_formula_bytes": 10880,
+    "underallocated_bytes": 7616
+  },
+  "conv_dim_exceeds_d_ff_case": {
+    "d_model": 1024,
+    "d_ff": 2048,
+    "conv_dim": 4096,
+    "required": 4096,
+    "scratch_bytes": 4352
+  },
+  "d_ff_exceeds_conv_dim_case": {
+    "d_model": 5120,
+    "d_ff": 17408,
+    "conv_dim": 10240,
+    "required": 17408,
+    "scratch_bytes": 18496
+  },
+  "conv_weight_type_contract": "ssm_conv1d.weight must be F32",
+  "invalid_dimension_rejection": "zero and negative dimensions throw"
+}

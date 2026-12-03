@@ -1,0 +1,43 @@
+{
+  "experiment": "009hr1-correctness-remediation",
+  "date_utc": "2026-12-03",
+  "starting_commit": "c14e0469e19b8b86c3fc4c35f597ef056a38e5f5",
+  "policy_commit": "e0320631ecdd6a2bfd6f1ceeedf15abbc2b5b8a8",
+  "implementation_commit": "11258d95552268f85d1ef3f65fff713b8b015bbd",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest); no Claude or Anthropic model used",
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "cpu": "Apple M3 Max",
+    "gforth": "1.0.2 arm64",
+    "clang": "Apple clang 21.0.0 (clang-2100.4.1.1)"
+  },
+  "models": {
+    "executed_reference": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "use": "public state, tokenizer, native and complete-model regression"
+    },
+    "metadata_only_target": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "use": "metadata, allocation arithmetic and fail-closed guard only; not executed"
+    }
+  },
+  "review_archive": "experiments/009hr-independent-engineering-review",
+  "numerical_modes": {
+    "public_state_driver": "portable core (FORTHBRAIN_PORTABLE_CORE=1)",
+    "native_kernel_tests": "Forth-authored ARM64 NEON dylib built from src/arm64/generate-ssm.fs",
+    "existing_model_tests": "unchanged repository test modes and tolerances"
+  },
+  "scope": {
+    "full_27b_execution": false,
+    "gpu": false,
+    "api_server": false,
+    "brainware": false,
+    "training": false,
+    "new_hardware_targets": false
+  }
+}
