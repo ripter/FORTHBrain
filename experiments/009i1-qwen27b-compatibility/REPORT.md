@@ -3,8 +3,8 @@
 - **Starting commit:** `73cab21278a74be298352cb11341a62da6452f4a`
 - **Implementation commits:** `6d9a5d7ebffec812128a1d335a5329e3049ed9a5`,
   `f54777b`
-- **Final commit:** the archive commit containing this report (hash recorded in
-  `environment.json` after commit)
+- **Archive commit:** `a0f88d8` (the contract, evidence and acceptance plan)
+- **Final commit:** the commit containing this report
 - **Model assistant used:** DeepSeek Flash Latest (`openrouter`,
   `~deepseek/deepseek-flash-latest`); no Claude or Anthropic model was used
 - **Target (metadata and isolated tensors only):**
