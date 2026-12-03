@@ -1,0 +1,59 @@
+{
+  "experiment": "009i1-qwen27b-compatibility",
+  "date_utc": "2026-12-03",
+  "starting_commit": "73cab21278a74be298352cb11341a62da6452f4a",
+  "implementation_commits": [
+    "6d9a5d7ebffec812128a1d335a5329e3049ed9a5",
+    "f54777b"
+  ],
+  "final_commit": "recorded in the archive commit that contains this file",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest); no Claude or Anthropic model used",
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "cpu": "Apple M3 Max",
+    "gforth": "1.0.2 arm64",
+    "clang": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "python": "3.14.8",
+    "numpy": "present; CPU double-precision reference accumulation"
+  },
+  "models": {
+    "target_metadata_and_isolated_tensors": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "use": "identity, metadata, tensor directory, selected Q8_0 embedding rows, one final norm and one untied BF16 vocabulary projection; no transformer layer executed"
+    },
+    "executed_reference": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "use": "0.8B execution regression and layer-schedule preservation"
+    }
+  },
+  "reference_source": {
+    "path": "/Users/<user>/dev/llama.cpp",
+    "revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "use": "source inspection for trunk/MTP separation and modulo head mapping; no target execution"
+  },
+  "numerical_modes": {
+    "public_state_and_isolated_ops": "portable core (FORTHBRAIN_PORTABLE_CORE=1)",
+    "native_kernel_tests": "existing Forth-authored ARM64 NEON dylib tests",
+    "target_transformer_execution": false
+  },
+  "scope": {
+    "complete_27b_execution": false,
+    "target_transformer_layer_execution": false,
+    "public_27b_registration": false,
+    "mtp_or_speculative_decoding": false,
+    "gpu": false,
+    "api_server": false,
+    "brainware": false,
+    "training": false,
+    "new_native_performance_kernels": false
+  },
+  "output_paths": {
+    "build": "build/009i1 (generated, ignored)",
+    "archive": "experiments/009i1-qwen27b-compatibility"
+  }
+}
