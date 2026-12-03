@@ -1,0 +1,75 @@
+{
+  "experiment": "009i1-qwen27b-compatibility",
+  "target": {
+    "file": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "acceptance_fixed_before_evaluation": true,
+  "criteria": {
+    "row_bytes": 5440,
+    "row_offsets": "token_id * row_bytes",
+    "decoded_values": "bit-identical to independent Python Q8_0 decode",
+    "invalid_ids": "-1, 248320, 1000000000 must raise",
+    "synthetic_blocks": "bit-identical; must include zero, negative and positive signed lanes"
+  },
+  "rows": [
+    {
+      "token": 0,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 1,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 760,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 3841,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 13477,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 37550,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 33075,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 248044,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 248046,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 248055,
+      "bit_equal": true,
+      "max_abs": 0.0
+    },
+    {
+      "token": 248319,
+      "bit_equal": true,
+      "max_abs": 0.0
+    }
+  ],
+  "synthetic_bit_equal": true,
+  "outcome": "pass"
+}

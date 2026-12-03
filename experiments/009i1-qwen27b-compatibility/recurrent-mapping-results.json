@@ -1,0 +1,35 @@
+{
+  "experiment": "009i1-qwen27b-compatibility",
+  "target": {
+    "file": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "acceptance_fixed_before_evaluation": true,
+  "criteria": {
+    "value_heads": 48,
+    "key_heads": 16,
+    "state_size": 128,
+    "mapping": "key_head = value_head mod 16",
+    "output_and_state": "bit-identical to independent sequential reference",
+    "alternative_mapping": "mod 4 must disagree by > 1e-3"
+  },
+  "nv": 48,
+  "nk": 16,
+  "sk": 128,
+  "out": {
+    "max_abs": 0.0,
+    "max_row_relative": 0.0,
+    "cosine": 1.0,
+    "bit_equal": true
+  },
+  "state": {
+    "max_abs": 0.0,
+    "max_row_relative": 0.0,
+    "cosine": 1.0,
+    "bit_equal": true
+  },
+  "modulo_mapping_bit_equal": true,
+  "alternative_mod4_max_abs": 1.5742308497428894,
+  "outcome": "pass"
+}

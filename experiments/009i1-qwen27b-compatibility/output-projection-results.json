@@ -1,0 +1,46 @@
+{
+  "experiment": "009i1-qwen27b-compatibility",
+  "target": {
+    "file": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "acceptance_fixed_before_evaluation": true,
+  "criteria": {
+    "untied": true,
+    "output_type": "bf16",
+    "output_shape": [
+      5120,
+      248320
+    ],
+    "logits_bytes": 993280,
+    "norm_max_abs": 1e-06,
+    "logits_max_abs": 0.0001,
+    "logits_cosine_min": 0.999999,
+    "top1": "exact",
+    "top5": "set equality"
+  },
+  "norm": {
+    "max_abs": 0.0,
+    "max_row_relative": 0.0,
+    "cosine": 0.9999999999999998,
+    "bit_equal": true
+  },
+  "logits": {
+    "max_abs": 0.0,
+    "max_row_relative": 0.0,
+    "cosine": 0.9999999999999999,
+    "bit_equal": true
+  },
+  "top1": 98709,
+  "top5": [
+    95870,
+    98709,
+    108080,
+    159985,
+    207081
+  ],
+  "out_tid": 0,
+  "tok_tid": 2,
+  "outcome": "pass"
+}

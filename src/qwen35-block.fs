@@ -422,11 +422,11 @@ Create q35-sig 8 cells allot
 : q35-kv-dim-size ( -- n ) q35-kv-dim @ ;
 : q35-kv-pos ( slot -- n ) q35-pos-base swap cells + @ ;
 
-\ Full-attention block scratch, excluding the KV/position state already counted
-\ by q35-kv-mem-bytes. Valid after q35-alloc (q35-b-q8-len is set there).
+\ Full-attention block scratch, excluding the KV/position state and the
+\ attention score buffer already counted by q35-kv-mem-bytes. Valid after
+\ q35-alloc (q35-b-q8-len is set there).
 : q35-scratch-bytes ( -- n )
-  q35-kv-cap-v @ 4 *
-  q35-d-model @ 4 * +
+  q35-d-model @ 4 *
   q35-n-head @ q35-hd @ * 2 * 4 * +
   q35-n-head @ q35-hd @ * 4 * 4 * +
   q35-n-kv @ q35-hd @ * 4 * 2 * +

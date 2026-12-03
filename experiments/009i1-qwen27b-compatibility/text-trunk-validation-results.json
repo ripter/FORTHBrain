@@ -1,0 +1,67 @@
+{
+  "experiment": "009i1-qwen27b-compatibility",
+  "target": {
+    "file": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "acceptance_fixed_before_evaluation": true,
+  "criteria": {
+    "trunk_layers": 64,
+    "nextn_layers": 1,
+    "full_attention_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23,
+      27,
+      31,
+      35,
+      39,
+      43,
+      47,
+      51,
+      55,
+      59,
+      63
+    ],
+    "recurrent_layers": 48,
+    "mtp_tensors": 15,
+    "mtp_execution": "must raise outside the trunk",
+    "inconsistent_metadata": "must raise before kernel entry"
+  },
+  "separation": {
+    "PROFILE": "-1",
+    "PROFILE_VALIDATED": "1",
+    "TRUNK": "64",
+    "ALL": "65",
+    "NEXTN": "1",
+    "NFULL": "16",
+    "NLINEAR": "48",
+    "LAYERS_ACCESSOR": "64",
+    "MTP_TENSORS": "15",
+    "FULL0": "1",
+    "FULL1": "1",
+    "REC62": "0",
+    "S_K": "128",
+    "N_K": "16",
+    "N_V": "48",
+    "KEY_DIM": "2048",
+    "VALUE_DIM": "6144",
+    "CONV_DIM": "10240",
+    "KERNEL": "4",
+    "Q8_FFN_DOWN_SCRATCH": "18496",
+    "MTP_FULL_EXC": "-2081",
+    "MTP_REC_EXC": "-2082",
+    "PROFILE_DONE": "1"
+  },
+  "inconsistent_metadata_exceptions": {
+    "no_trunk": -2081,
+    "missing_mtp_tensor": -2082,
+    "nextn_inside_trunk": -2083,
+    "undeclared_nextn": -2084
+  },
+  "outcome": "pass"
+}

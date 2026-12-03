@@ -387,6 +387,60 @@ class Test009I1(unittest.TestCase):
         self.assertEqual(f["BADMETA_DONE"], "1")
         self.results["badmeta"] = {k: int(f[f"BAD_{k}"]) for k in cases}
 
+    def test_09_target_recurrent_head_mapping(self):
+        prof = json.loads(PROFILE_JSON.read_text())
+        self.assertEqual(prof["recurrent"]["time_step_rank_value_heads"], 48)
+        self.assertEqual(prof["recurrent"]["group_count_key_heads"], 16)
+        self.assertEqual(prof["recurrent"]["state_size"], 128)
+        out = run_forth(ROOT / "tests/qwen27b-recurrent-mapping-009i1.fs", timeout=300)
+        self.assertEqual(parse_flags(out)["RECURRENT_DONE"], "1")
+        nv, nk, sk = 48, 16, 128
+        st_in = np.fromfile(BUILD / "rec-state-in.bin", dtype="<f4").reshape(nv, sk, sk)
+        q = np.fromfile(BUILD / "rec-q.bin", dtype="<f4").reshape(nk, sk)
+        k = np.fromfile(BUILD / "rec-k.bin", dtype="<f4").reshape(nk, sk)
+        v = np.fromfile(BUILD / "rec-v.bin", dtype="<f4").reshape(nv, sk)
+        decay = np.fromfile(BUILD / "rec-decay.bin", dtype="<f8")
+        beta = np.fromfile(BUILD / "rec-beta.bin", dtype="<f4")
+        got_out = np.fromfile(BUILD / "rec-out.bin", dtype="<f4").reshape(nv, sk)
+        got_state = np.fromfile(BUILD / "rec-state-out.bin", dtype="<f4").reshape(nv, sk, sk)
+
+        def reference(mod: int):
+            M = st_in.astype(np.float64).copy()
+            o = np.zeros((nv, sk), dtype=np.float32)
+            scale = 1.0 / np.sqrt(sk)
+            for h in range(nv):
+                hk = h % mod
+                Mh = (M[h] * decay[h]).astype(np.float32).astype(np.float64)
+                for i in range(sk):
+                    acc = 0.0
+                    for j in range(sk):
+                        acc += Mh[i, j] * float(k[hk, j])
+                    d = np.float32((float(v[h, i]) - acc) * float(beta[h]))
+                    for j in range(sk):
+                        Mh[i, j] = np.float32(Mh[i, j] + float(d) * float(k[hk, j]))
+                M[h] = Mh
+                for i in range(sk):
+                    acc = 0.0
+                    for j in range(sk):
+                        acc += Mh[i, j] * float(q[hk, j])
+                    o[h, i] = np.float32(acc * scale)
+            return M.astype(np.float32), o
+
+        ref_state, ref_out = reference(nk)
+        alt_state, alt_out = reference(4)
+        out_m = metrics(got_out.ravel(), ref_out.ravel())
+        state_m = metrics(got_state.ravel(), ref_state.ravel())
+        self.assertTrue(np.array_equal(got_out.view(np.uint32), ref_out.view(np.uint32)))
+        self.assertTrue(np.array_equal(got_state.view(np.uint32), ref_state.view(np.uint32)))
+        self.assertGreater(float(np.abs(alt_out.astype(np.float64) -
+                                        got_out.astype(np.float64)).max()), 1e-3)
+        self.results["recurrent"] = {
+            "nv": nv, "nk": nk, "sk": sk, "out": out_m, "state": state_m,
+            "modulo_mapping_bit_equal": True,
+            "alternative_mod4_max_abs": float(np.abs(
+                alt_out.astype(np.float64) - got_out.astype(np.float64)).max()),
+        }
+
     def test_08_public_guard_and_small_model_preserved(self):
         if not SMALL.exists():
             self.skipTest("0.8B fixture not present")
