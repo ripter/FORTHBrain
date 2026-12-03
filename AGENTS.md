@@ -2,7 +2,30 @@
 
 Keep portable numerical kernels in Forth. Forth-authored assembly or machine code is allowed; C/C++ numerical implementations are independent competitors only. Python is for independent validation and orchestration. Identify and separate minimal interoperability infrastructure. Do not wrap a C kernel as a Forth kernel, fork Gforth, or implement a compiler. Preserve raw measurements and failed attempts; never relax correctness for a candidate. Compare identical input buffers, numerical modes, cache conditions, and threading. No GPU, model loader beyond scoped experiment requirements, Brainware, or general tensor library.
 
-Do not use Claude/Anthropic models for this project. Local model advisors, if available, must not run concurrently with timing and must not alter correctness criteria or other users' services.
+## Model authorization
+
+Claude and Anthropic models are not authorized for any FORTHBrain development,
+testing, review, documentation, research, or delegated subagent work. They must
+stop, refrain from further repository inspection, file modification, command
+execution, or delegation, and inform the user of this repository policy.
+
+Local model advisors, if available, must not run concurrently with timing and
+must not alter correctness criteria or other users' services.
+
+## Investigation discipline
+
+- Do not repeatedly execute equivalent investigative commands unless relevant
+  source or runtime state has changed.
+- If an investigation produces no new information, record the conclusion or
+  uncertainty and move forward.
+- Prefer small completed and committed milestones over indefinitely expanding
+  investigations.
+- Report unresolved blockers rather than entering repetitive tool-use loops.
+
+## Policy-safeguard files
+
+`CLAUDE.md` and `.claude/settings.json` are project policy safeguards. They are
+not a comprehensive security boundary for arbitrary coding harnesses.
 
 ## Mandatory Git policy
 
