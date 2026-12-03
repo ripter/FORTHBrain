@@ -60,7 +60,9 @@ Defer q35-ffn-act-hook   ( addr n -- )
 \ ---------------------------------------------------------------------------
 Variable q35-inited      0 q35-inited !
 Variable q35-ready       0 q35-ready !
-Variable q35-n-layer     0 q35-n-layer !
+Variable q35-n-layer     0 q35-n-layer !      \ executable text-trunk layers
+Variable q35-n-layer-all 0 q35-n-layer-all !  \ block_count, including MTP
+Variable q35-n-nextn     0 q35-n-nextn !      \ trailing auxiliary MTP blocks
 Variable q35-d-model     0 q35-d-model !
 Variable q35-d-ff        0 q35-d-ff !
 Variable q35-n-head      0 q35-n-head !
@@ -83,6 +85,11 @@ Create q35-sections 4 cells allot
   brain-kv-find dup 0< if drop s" q35: missing float metadata" exception throw
   then brain-kv-f32 ;
 
+: q35-meta-u32-or ( c-addr u default -- n )
+  { na nu dflt }
+  na nu brain-kv-find dup 0< if drop dflt exit then
+  brain-kv-u32 ;
+
 : q35-string= ( a u b v -- flag )
   { a u b v } u v = if a u b v compare 0= else false then ;
 
@@ -90,16 +97,25 @@ Create q35-name-buf 128 allot
 Variable q35-na 0 q35-na !
 Variable q35-nu 0 q35-nu !
 
-\ Compose "blk.<blk>.<suffix>" and return the tensor id (throws when absent).
-: q35-tid ( blk c-addr u -- tid )
+\ Compose "blk.<blk>.<suffix>" into q35-name-buf.
+: q35-name ( blk c-addr u -- c-addr u )
   { blk sa su }
   s" blk." q35-name-buf swap move
   blk s>d <# #s #> q35-nu ! q35-na !
   q35-na @ q35-name-buf 4 + q35-nu @ move
   [char] . q35-name-buf 4 q35-nu @ + + c!
   sa q35-name-buf 5 q35-nu @ + + su move
-  q35-name-buf 5 q35-nu @ + su + brain-tensor-find
-  dup 0< if drop s" q35: required tensor missing: " q35-name-buf 5 q35-nu @ + su + type cr
+  q35-name-buf 5 q35-nu @ + su + ;
+
+: q35-tensor-present? ( blk c-addr u -- flag )
+  q35-name brain-tensor-find 0>= ;
+
+\ Return the tensor id for "blk.<blk>.<suffix>" (throws when absent).
+: q35-tid ( blk c-addr u -- tid )
+  { blk sa su | na nu }
+  blk sa su q35-name to nu to na
+  na nu brain-tensor-find
+  dup 0< if drop s" q35: required tensor missing: " na nu type cr
     s" q35: required tensor missing" exception throw
   then ;
 
@@ -118,6 +134,10 @@ Variable q35-nu 0 q35-nu !
   drop s" q35: unsupported tensor type: " na nu type cr
   s" q35: tensor type mismatch" exception throw ;
 
+: q35-layers-all ( -- n ) q35-n-layer-all @ ;
+: q35-nextn-layers ( -- n ) q35-n-nextn @ ;
+
+\ Full-attention schedule is defined over the executable text trunk only.
 : q35-full? ( blk -- flag )
   { b } b 1+ q35-full-interval @ mod 0= ;
 
@@ -193,13 +213,61 @@ Variable q35-nu 0 q35-nu !
     dup s" q35: ffn_down type" exception throw
   endcase drop ;
 
+: q35-mtp-type-ok? ( type -- flag )
+  dup 0 = over 1 = or over 8 = or over 30 = or nip ;
+
+\ The trailing NextN/MTP block is dense full attention plus auxiliary tensors.
+\ Validate its actual form; never infer its existence by subtracting one.
+: q35-check-mtp-block ( blk -- )
+  { blk }
+  q35-d-model @ { d }
+  blk q35-check-full-block
+  blk s" nextn.eh_proj.weight" q35-tid
+  dup 0 brain-tensor-ne 2 d * <> if drop s" q35: nextn.eh_proj K" exception throw then
+  dup 1 brain-tensor-ne d <> if drop s" q35: nextn.eh_proj M" exception throw then
+  dup brain-tensor-type q35-mtp-type-ok? 0= if
+    drop s" q35: nextn.eh_proj type" exception throw
+  then drop
+  blk s" nextn.enorm.weight" q35-tid
+  dup 0 brain-tensor-ne d <> if drop s" q35: nextn.enorm shape" exception throw then
+  dup brain-tensor-type 0 <> if drop s" q35: nextn.enorm must be F32" exception throw then drop
+  blk s" nextn.hnorm.weight" q35-tid
+  dup 0 brain-tensor-ne d <> if drop s" q35: nextn.hnorm shape" exception throw then
+  dup brain-tensor-type 0 <> if drop s" q35: nextn.hnorm must be F32" exception throw then drop
+  blk s" nextn.shared_head_norm.weight" q35-tid
+  dup 0 brain-tensor-ne d <> if drop s" q35: nextn.shared_head_norm shape" exception throw then
+  dup brain-tensor-type 0 <> if drop s" q35: nextn.shared_head_norm must be F32" exception throw then drop ;
+
+\ A NextN marker outside the declared trailing range is inconsistent metadata.
+: q35-check-nextn-placement ( -- )
+  { | trunk all nxt }
+  q35-n-layer @ to trunk
+  q35-n-layer-all @ to all
+  q35-n-nextn @ to nxt
+  all 0 ?do
+    i s" nextn.eh_proj.weight" q35-tensor-present?
+    if
+      i trunk >= 0= if
+        s" q35: NextN tensors appear inside the text trunk" exception throw
+      then
+      i all nxt - < if
+        s" q35: NextN tensor count exceeds declared nextn_predict_layers" exception throw
+      then
+    else
+      i trunk >= if
+        s" q35: declared MTP block lacks nextn.eh_proj.weight" exception throw
+      then
+    then
+  loop ;
+
 : q35-init ( -- )
   ?brain-open
   q35-ready @ if s" q35: free the current q35 state first" exception throw then
   s" general.architecture" brain-kv-find dup 0< if drop s" q35: missing general.architecture" exception throw then
   brain-kv-str s" qwen35" q35-string= 0= if s" q35: architecture is not qwen35" exception throw then
 
-  s" qwen35.block_count" q35-meta-u32 q35-n-layer !
+  s" qwen35.block_count" q35-meta-u32 q35-n-layer-all !
+  s" qwen35.nextn_predict_layers" 0 q35-meta-u32-or q35-n-nextn !
   s" qwen35.embedding_length" q35-meta-u32 q35-d-model !
   s" qwen35.feed_forward_length" q35-meta-u32 q35-d-ff !
   s" qwen35.attention.head_count" q35-meta-u32 q35-n-head !
@@ -210,8 +278,17 @@ Variable q35-nu 0 q35-nu !
   s" qwen35.rope.dimension_count" q35-meta-u32 q35-n-rot !
   s" qwen35.attention.layer_norm_rms_epsilon" q35-meta-f32 q35-eps f!
   s" qwen35.rope.freq_base" q35-meta-f32 q35-rope-base f!
-  q35-n-layer @ 0<= q35-d-model @ 0<= or q35-d-ff @ 0<= or if
+  q35-n-layer-all @ 0<= q35-d-model @ 0<= or q35-d-ff @ 0<= or if
     s" q35: invalid model dimensions" exception throw
+  then
+  q35-n-nextn @ 0< if s" q35: negative nextn_predict_layers" exception throw then
+  q35-n-nextn @ q35-n-layer-all @ >= if
+    s" q35: nextn_predict_layers leaves no text-trunk layers" exception throw
+  then
+  q35-n-layer-all @ q35-n-nextn @ - q35-n-layer !
+  q35-check-nextn-placement
+  q35-n-nextn @ 0> if
+    q35-n-layer-all @ q35-n-layer @ ?do i q35-check-mtp-block loop
   then
 
   \ Text-only M-RoPE sections: all position axes carry the same text position, so
@@ -344,6 +421,18 @@ Create q35-sig 8 cells allot
 : q35-kv-mem-bytes ( -- n ) q35-kv-mem @ ;
 : q35-kv-dim-size ( -- n ) q35-kv-dim @ ;
 : q35-kv-pos ( slot -- n ) q35-pos-base swap cells + @ ;
+
+\ Full-attention block scratch, excluding the KV/position state already counted
+\ by q35-kv-mem-bytes. Valid after q35-alloc (q35-b-q8-len is set there).
+: q35-scratch-bytes ( -- n )
+  q35-kv-cap-v @ 4 *
+  q35-d-model @ 4 * +
+  q35-n-head @ q35-hd @ * 2 * 4 * +
+  q35-n-head @ q35-hd @ * 4 * 4 * +
+  q35-n-kv @ q35-hd @ * 4 * 2 * +
+  q35-d-model @ 4 * 4 * +
+  q35-d-ff @ 4 * 3 * +
+  q35-b-q8-len @ + ;
 
 : q35-kv-layer-bytes ( -- n ) q35-kv-cap-v @ q35-kv-dim @ * 4 * ;
 : q35-kv-offset ( blk slot -- off )
@@ -513,6 +602,9 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   slot 1+ q35-kv-len-v ! ;
 
 : q35-require-full ( blk -- )
+  dup q35-n-layer @ >= if
+    s" q35: block is outside the executable text trunk" exception throw
+  then
   q35-full? 0= if s" q35: block is not a full-attention block" exception throw then ;
 
 : q35-require-positions ( nvalid -- )

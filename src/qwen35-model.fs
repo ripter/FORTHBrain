@@ -49,6 +49,7 @@ Variable q35m-out-tid    -1 q35m-out-tid !
 Variable q35m-norm-tid   -1 q35m-norm-tid !
 Variable q35m-tied        0 q35m-tied !
 Variable q35m-tok-type    0 q35m-tok-type !
+Variable q35m-tok-row-bytes 0 q35m-tok-row-bytes !
 Variable q35m-out-type    0 q35m-out-type !
 Variable q35m-mem-sz      0 q35m-mem-sz !
 Variable q35m-bound-map   0 q35m-bound-map !
@@ -148,13 +149,45 @@ Create q35m-sig 17 cells allot
   q35r-n-linear @ q35r-rec-layer-bytes * +
   q35m-cap-v @ cells + ;
 : q35m-scratch-bytes ( -- n ) q35m-mem-bytes q35m-state-bytes - ;
+
+\ Accurate post-allocation accounting. q35m-mem-bytes retains its historical
+\ meaning (KV + recurrent state + two activation vectors + token history) for
+\ archive compatibility; this word adds both block-scratch pools that the
+\ original 009G.2 figure omitted.
+: q35m-alloc-bytes ( -- n )
+  q35-kv-mem-bytes
+  q35r-mem-bytes +
+  q35-scratch-bytes +
+  q35r-scratch-bytes +
+  q35-d-model @ 8 * +
+  q35m-cap-v @ cells + ;
+
+: q35m-block-scratch-bytes ( -- n ) q35-scratch-bytes ;
+: q35m-recurrent-scratch-bytes ( -- n ) q35r-scratch-bytes ;
 : q35m-history ( -- addr len ) q35m-toks q35m-len-v @ ;
 : q35m-hidden ( -- addr n ) q35m-x q35-d-model @ 4 * ;
 
 \ ---- metadata / tensor validation ----------------------------------------
 
+\ F32=0, F16=1, Q8_0=8, BF16=30.  Q8_0 embedding rows are stored as 34-byte
+\ blocks of 32 elements, so the row width must be an exact multiple of 32.
 : q35m-type-embeddable? ( type -- flag )
-  dup 0 = over 1 = or over 30 = or nip ;
+  dup 0 = over 1 = or over 8 = or over 30 = or nip ;
+
+\ Checked row size for a contiguous embedding row of `d` elements.
+: q35m-emb-row-bytes ( type d -- n )
+  { type d }
+  d 0<= if s" q35m: invalid embedding width" exception throw then
+  type case
+    0  of d 4 * endof
+    1  of d 2 * endof
+    30 of d 2 * endof
+    8  of
+      d 32 mod 0<> if s" q35m: Q8_0 embedding width is not a multiple of 32" exception throw then
+      d 32 / 34 *
+    endof
+    s" q35m: unsupported token_embd type" exception throw
+  endcase ;
 
 : q35m-init ( -- )
   ?brain-open
@@ -166,13 +199,21 @@ Create q35m-sig 17 cells allot
   s" token_embd.weight" brain-tensor-find
   dup 0< if drop s" q35m: missing token_embd.weight" exception throw then
   q35m-tok-tid !
+  q35m-tok-tid @ brain-tensor-ndims 2 <> if
+    s" q35m: token_embd must be a rank-2 matrix" exception throw
+  then
   q35m-tok-tid @ 0 brain-tensor-ne q35-d-model @ <> if
     s" q35m: token_embd K dimension mismatch" exception throw
   then
   q35m-tok-tid @ 1 brain-tensor-ne q35m-vocab-v !
+  q35m-vocab-v @ 0<= if s" q35m: invalid embedding row count" exception throw then
   q35m-tok-tid @ brain-tensor-type q35m-tok-type !
   q35m-tok-type @ q35m-type-embeddable? 0= if
-    s" q35m: token_embd must be F32, F16 or BF16" exception throw
+    s" q35m: token_embd must be F32, F16, Q8_0 or BF16" exception throw
+  then
+  q35m-tok-type @ q35-d-model @ q35m-emb-row-bytes q35m-tok-row-bytes !
+  q35m-vocab-v @ q35m-tok-row-bytes @ * q35m-tok-tid @ brain-tensor-nbytes <> if
+    s" q35m: token_embd extent does not match rows * row bytes" exception throw
   then
 
   s" tokenizer.ggml.tokens" brain-kv-find dup 0< if
@@ -203,6 +244,9 @@ Create q35m-sig 17 cells allot
     1 q35m-tied !
   else
     q35m-out-tid !
+    q35m-out-tid @ brain-tensor-ndims 2 <> if
+      s" q35m: output.weight must be a rank-2 matrix" exception throw
+    then
     q35m-out-tid @ 0 brain-tensor-ne q35-d-model @ <> if
       s" q35m: output.weight K dimension mismatch" exception throw
     then
@@ -221,6 +265,118 @@ Create q35m-sig 17 cells allot
   q35m-context-v @ 0<= if s" q35m: invalid context length" exception throw then
   q35m-bind-data
   1 q35m-inited ! ;
+
+\ ---- experimental target profile (not public registration) ----------------
+\ These predicates validate the exact Qwen3.8-27B text-trunk profile without
+\ reading weight payloads or allocating state. The public architecture guard in
+\ architectures/qwen35/arch.fs still rejects this target; only an explicit probe
+\ may call this word.
+
+: q35m-meta-u32-is? ( c-addr u expect -- flag )
+  { na nu exp }
+  na nu brain-kv-find dup 0< if drop false exit then
+  brain-kv-u32 exp = ;
+
+: q35m-meta-f32-close? ( c-addr u -- ) ( F: expect -- flag )
+  { na nu F: exp }
+  na nu brain-kv-find dup 0< if drop false exit then
+  brain-kv-f32 exp f- fabs
+  exp fabs 1e-6 f* 1e-9 fmax f< ;
+
+: q35m-tensor-shape-is? ( na nu type nd ne0 ne1 -- flag )
+  { na nu ty nd n0 n1 }
+  na nu brain-tensor-find dup 0< if drop false exit then
+  dup brain-tensor-type ty <> if drop false exit then
+  dup brain-tensor-ndims nd <> if drop false exit then
+  dup 0 brain-tensor-ne n0 <> if drop false exit then
+  nd 2 = if 1 brain-tensor-ne n1 = else drop true then ;
+
+: q35m-tensor-nbytes-is? ( na nu bytes -- flag )
+  { na nu exp }
+  na nu brain-tensor-find dup 0< if drop false exit then
+  brain-tensor-nbytes exp = ;
+
+: q35m-name-prefix? ( ta tu na nu -- flag )
+  { ta tu na nu }
+  tu nu >= if ta nu na nu compare 0= else false then ;
+
+: q35m-count-prefix ( c-addr u -- n )
+  { na nu | n }
+  0 to n
+  brain-n-tensors 0 ?do
+    i brain-tensor-name na nu q35m-name-prefix? if n 1+ to n then
+  loop
+  n ;
+
+: q35m-target-27b-profile? ( -- flag )
+  brain-open? 0= if false exit then
+  s" general.architecture" brain-kv-find dup 0< if drop false exit then
+  brain-kv-str s" qwen35" compare 0<> if false exit then
+  s" qwen35.block_count" 65 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.nextn_predict_layers" 1 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.embedding_length" 5120 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.feed_forward_length" 17408 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.attention.head_count" 24 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.attention.head_count_kv" 4 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.attention.key_length" 256 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.attention.value_length" 256 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.full_attention_interval" 4 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.ssm.state_size" 128 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.ssm.group_count" 16 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.ssm.time_step_rank" 48 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.ssm.inner_size" 6144 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.ssm.conv_kernel" 4 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.rope.dimension_count" 64 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.rope.freq_base" 1e7 q35m-meta-f32-close? 0= if false exit then
+  s" qwen35.attention.layer_norm_rms_epsilon" 1e-6 q35m-meta-f32-close? 0= if false exit then
+  s" qwen35.context_length" 262144 q35m-meta-u32-is? 0= if false exit then
+  s" qwen35.rope.dimension_sections" brain-kv-find dup 0< if drop false exit then
+  dup brain-kv-arr-type GGUF-T-INT32 <> if drop false exit then
+  dup brain-kv-arr-len 4 <> if drop false exit then
+  { si }
+  si 0 brain-kv-arr-i32 11 <> if false exit then
+  si 1 brain-kv-arr-i32 11 <> if false exit then
+  si 2 brain-kv-arr-i32 10 <> if false exit then
+  si 3 brain-kv-arr-i32 0 <> if false exit then
+  \ Schedule: trunk full attention at 3,7,...,63; block 64 is the dense MTP block.
+  62 1+ 4 mod 0<> 63 1+ 4 mod 0= and 0= if false exit then
+  \ Tokenizer arrays and special IDs.
+  s" tokenizer.ggml.tokens" brain-kv-find dup 0< if drop false exit then
+  dup brain-kv-arr-type GGUF-T-STRING <> if drop false exit then
+  dup brain-kv-arr-len 248320 <> if drop false exit then
+  drop
+  s" tokenizer.ggml.token_type" brain-kv-find dup 0< if drop false exit then
+  dup brain-kv-arr-type GGUF-T-INT32 <> if drop false exit then
+  dup brain-kv-arr-len 248320 <> if drop false exit then
+  drop
+  s" tokenizer.ggml.merges" brain-kv-find dup 0< if drop false exit then
+  dup brain-kv-arr-type GGUF-T-STRING <> if drop false exit then
+  dup brain-kv-arr-len 247587 <> if drop false exit then
+  drop
+  s" tokenizer.ggml.bos_token_id" 248044 q35m-meta-u32-is? 0= if false exit then
+  s" tokenizer.ggml.eos_token_id" 248046 q35m-meta-u32-is? 0= if false exit then
+  s" tokenizer.ggml.padding_token_id" 248055 q35m-meta-u32-is? 0= if false exit then
+  \ Tensor contracts: Q8_0 untied embedding, BF16 untied projection, F32 norm.
+  s" token_embd.weight" 8 2 5120 248320 q35m-tensor-shape-is? 0= if false exit then
+  s" token_embd.weight" 1350860800 q35m-tensor-nbytes-is? 0= if false exit then
+  s" output.weight" 30 2 5120 248320 q35m-tensor-shape-is? 0= if false exit then
+  s" output.weight" 2542796800 q35m-tensor-nbytes-is? 0= if false exit then
+  s" output_norm.weight" 0 1 5120 0 q35m-tensor-shape-is? 0= if false exit then
+  \ Trunk samples and the trailing MTP block.
+  s" blk.0.ssm_conv1d.weight" 0 2 4 10240 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.63.attn_q.weight" 30 2 5120 12288 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.64.attn_q.weight" 30 2 5120 12288 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.64.nextn.eh_proj.weight" 30 2 10240 5120 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.64.nextn.enorm.weight" 0 1 5120 0 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.64.nextn.hnorm.weight" 0 1 5120 0 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.64.nextn.shared_head_norm.weight" 0 1 5120 0 q35m-tensor-shape-is? 0= if false exit then
+  s" blk.64." q35m-count-prefix 15 <> if false exit then
+  true ;
+
+: q35m-validate-target-27b ( -- )
+  q35m-target-27b-profile? 0= if
+    s" q35m: GGUF does not match the exact experimental Qwen3.8-27B profile" exception throw
+  then ;
 
 \ ---- allocation / lifecycle ----------------------------------------------
 
@@ -293,26 +449,37 @@ Create q35m-sig 17 cells allot
   then ;
 
 : q35m-row-bytes ( -- n )
-  q35m-tok-type @ case
-    0  of q35-d-model @ 4 * endof
-    1  of q35-d-model @ 2 * endof
-    30 of q35-d-model @ 2 * endof
+  q35m-tok-row-bytes @ dup 0<= if
+    drop s" q35m: token_embd row size is not initialized" exception throw
+  then ;
+
+\ Decode one row of `d` elements from storage `type` into F32 activations.
+\ Q8_0 reuses the architecture-independent block decoder.
+: q35m-decode-row ( src type d dst -- )
+  { src type d dst }
+  type case
+    0  of src dst d 4 * move endof
+    1  of src dst d op-f16-row>f32 endof
+    30 of src dst d op-bf16-row>f32 endof
+    8  of src dst d dequant-q8_0-row endof
     s" q35m: unsupported token_embd type" exception throw
   endcase ;
 
+\ Copy one embedding row into the F32 activation representation.
 : q35m-embedding ( tok dst -- )
-  { tok dst | src }
+  { tok dst }
   tok q35m-check-token
-  q35m-tok-data tok q35m-row-bytes * + to src
-  q35m-tok-type @ case
-    0  of src dst q35-d-model @ 4 * move endof
-    1  of src dst q35-d-model @ op-f16-row>f32 endof
-    30 of src dst q35-d-model @ op-bf16-row>f32 endof
-    s" q35m: unsupported token_embd type" exception throw
-  endcase ;
+  q35m-tok-data tok q35m-row-bytes * +
+  q35m-tok-type @ q35-d-model @ dst
+  q35m-decode-row ;
 
 : q35m-final-norm ( -- )
   q35m-x q35m-norm-data q35m-x q35-d-model @ q35-eps f@ op-rmsnorm ;
+
+: q35m-logits-bytes ( -- n )
+  q35m-vocab-v @ 4 * dup 0<= if
+    drop s" q35m: invalid vocabulary logits size" exception throw
+  then ;
 
 : q35m-logits ( logits -- )
   { logits }
@@ -325,6 +492,9 @@ Create q35m-sig 17 cells allot
 
 : q35m-layer ( pos blk -- )
   { pos blk | L }
+  blk q35-n-layer @ >= if
+    s" q35m: block is outside the executable text trunk" exception throw
+  then
   q35m-len-v @ to L
   blk q35-full? if
     q35-b-q8 to q35-gemv-q8-scratch

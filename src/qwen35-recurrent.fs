@@ -162,6 +162,19 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
 : q35r-capacity  ( -- n ) q35r-cap @ ;
 : q35r-length    ( -- n ) q35r-len @ ;
 
+\ Recurrent block scratch, excluding the per-layer convolution history and
+\ delta-net state counted by q35r-mem-bytes. Valid after q35r-alloc.
+: q35r-scratch-bytes ( -- n )
+  q35r-b-q8-len @
+  q35-d-model @ 4 * 5 * +
+  q35r-conv-dim @ 4 * 2 * +
+  q35r-value-dim @ 4 * 4 * +
+  q35r-n-v @ 4 * 3 * +
+  q35r-n-v @ 8 * +
+  q35r-conv-dim @ q35r-kernel @ 1- * 4 * +
+  q35r-key-dim @ 4 * 2 * +
+  q35-d-ff @ 4 * 3 * + ;
+
 \ ---------------------------------------------------------------------------
 \ Metadata validation
 \ ---------------------------------------------------------------------------
@@ -545,6 +558,9 @@ FVariable q35r-f-acc
 \ Block execution
 \ ---------------------------------------------------------------------------
 : q35r-require-linear ( blk -- )
+  dup q35-n-layer @ >= if
+    s" q35r: block is outside the executable text trunk" exception throw
+  then
   q35-full? if s" q35r: block is not a linear-attention block" exception throw then ;
 
 : q35r-block-inner ( inp out pos blk -- )

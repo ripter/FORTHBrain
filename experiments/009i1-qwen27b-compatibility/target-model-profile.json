@@ -1,0 +1,496 @@
+{
+  "schema": "forthbrain.target-profile.v1",
+  "experiment": "009i1-qwen27b-compatibility",
+  "identity": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "file": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "file_bytes": 31457991680,
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "expected_sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "expected_file_bytes": 31457991680,
+    "sha256_matches": true,
+    "bytes_match": true,
+    "gguf_version": 3,
+    "alignment": 32,
+    "data_offset": 10996736,
+    "n_kv": 51,
+    "n_tensors": 866
+  },
+  "architecture": {
+    "general.architecture": "qwen35",
+    "general.name": "Qwen3.8-27B",
+    "general.type": "model",
+    "general.size_label": "27B",
+    "general.file_type": 15,
+    "quantized_by": "Unsloth"
+  },
+  "text_trunk": {
+    "block_count_all": 65,
+    "nextn_predict_layers": 1,
+    "trunk_layers": 64,
+    "full_attention_interval": 4,
+    "full_attention_layers": [
+      3,
+      7,
+      11,
+      15,
+      19,
+      23,
+      27,
+      31,
+      35,
+      39,
+      43,
+      47,
+      51,
+      55,
+      59,
+      63
+    ],
+    "recurrent_layers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      28,
+      29,
+      30,
+      32,
+      33,
+      34,
+      36,
+      37,
+      38,
+      40,
+      41,
+      42,
+      44,
+      45,
+      46,
+      48,
+      49,
+      50,
+      52,
+      53,
+      54,
+      56,
+      57,
+      58,
+      60,
+      61,
+      62
+    ],
+    "full_attention_count": 16,
+    "recurrent_count": 48,
+    "mtp_block_index": 64,
+    "mtp_executed": false,
+    "derivation": "trunk = block_count - nextn_predict_layers; full = (i+1) % interval == 0 for i < trunk"
+  },
+  "dimensions": {
+    "hidden_size": 5120,
+    "feed_forward_size": 17408,
+    "attention_head_count": 24,
+    "attention_head_count_kv": 4,
+    "key_length": 256,
+    "value_length": 256,
+    "query_heads": 24,
+    "kv_heads": 4,
+    "query_head_dim": 256,
+    "kv_head_dim": 256,
+    "attention_scale_denominator": "sqrt(key_length) = sqrt(256) = 16",
+    "vocab_size": 248320,
+    "context_length_advertised": 262144
+  },
+  "recurrent": {
+    "state_size": 128,
+    "group_count_key_heads": 16,
+    "time_step_rank_value_heads": 48,
+    "inner_size": 6144,
+    "conv_kernel": 4,
+    "key_dim": 2048,
+    "value_dim": 6144,
+    "conv_dim": 10240,
+    "value_to_key_head_mapping": "key_head = value_head mod group_count (16)",
+    "inner_size_relation": "inner_size == state_size * time_step_rank"
+  },
+  "rope": {
+    "dimension_count": 64,
+    "dimension_sections": [
+      11,
+      11,
+      10,
+      0
+    ],
+    "freq_base": 10000000.0,
+    "rms_epsilon": 9.999999974752427e-07,
+    "text_only_interpretation": "single text axis => NEOX RoPE over first dimension_count dims"
+  },
+  "tensor_contracts": {
+    "token_embd.weight": {
+      "type": "q8_0",
+      "ggml_type": 8,
+      "dims": [
+        5120,
+        248320
+      ],
+      "nbytes": 1350860800,
+      "row_bytes": 5440,
+      "file_offset": 2553814016
+    },
+    "output.weight": {
+      "type": "bf16",
+      "ggml_type": 30,
+      "dims": [
+        5120,
+        248320
+      ],
+      "nbytes": 2542796800,
+      "row_bytes": 10240,
+      "file_offset": 10996736
+    },
+    "output_norm.weight": {
+      "type": "f32",
+      "ggml_type": 0,
+      "dims": [
+        5120
+      ],
+      "nbytes": 20480,
+      "row_bytes": 20480,
+      "file_offset": 2553793536
+    },
+    "tied_embeddings": false,
+    "untied_projection": true,
+    "embedding_row_addressable": true,
+    "output_row_addressable": true,
+    "block_samples": {
+      "blk.0.attn_qkv.weight": {
+        "type": "q8_0",
+        "ggml_type": 8,
+        "dims": [
+          5120,
+          10240
+        ],
+        "nbytes": 55705600,
+        "row_bytes": 5440,
+        "file_offset": 3938118656
+      },
+      "blk.0.attn_gate.weight": {
+        "type": "q8_0",
+        "ggml_type": 8,
+        "dims": [
+          5120,
+          6144
+        ],
+        "nbytes": 33423360,
+        "row_bytes": 5440,
+        "file_offset": 3904674816
+      },
+      "blk.0.ssm_conv1d.weight": {
+        "type": "f32",
+        "ggml_type": 0,
+        "dims": [
+          4,
+          10240
+        ],
+        "nbytes": 163840,
+        "row_bytes": 16,
+        "file_offset": 4278465728
+      },
+      "blk.0.ssm_a": {
+        "type": "f32",
+        "ggml_type": 0,
+        "dims": [
+          48
+        ],
+        "nbytes": 192,
+        "row_bytes": 192,
+        "file_offset": 4277943296
+      },
+      "blk.3.attn_q.weight": {
+        "type": "bf16",
+        "ggml_type": 30,
+        "dims": [
+          5120,
+          12288
+        ],
+        "nbytes": 125829120,
+        "row_bytes": 10240,
+        "file_offset": 5170741888
+      },
+      "blk.3.attn_k.weight": {
+        "type": "bf16",
+        "ggml_type": 30,
+        "dims": [
+          5120,
+          1024
+        ],
+        "nbytes": 10485760,
+        "row_bytes": 10240,
+        "file_offset": 5126811264
+      },
+      "blk.3.attn_v.weight": {
+        "type": "bf16",
+        "ggml_type": 30,
+        "dims": [
+          5120,
+          1024
+        ],
+        "nbytes": 10485760,
+        "row_bytes": 10240,
+        "file_offset": 5296572032
+      },
+      "blk.3.attn_output.weight": {
+        "type": "q8_0",
+        "ggml_type": 8,
+        "dims": [
+          6144,
+          5120
+        ],
+        "nbytes": 33423360,
+        "row_bytes": 6528,
+        "file_offset": 5137318528
+      },
+      "blk.63.attn_q.weight": {
+        "type": "bf16",
+        "ggml_type": 30,
+        "dims": [
+          5120,
+          12288
+        ],
+        "nbytes": 125829120,
+        "row_bytes": 10240,
+        "file_offset": 30468272128
+      },
+      "blk.63.ffn_down.weight": {
+        "type": "q8_0",
+        "ggml_type": 8,
+        "dims": [
+          17408,
+          5120
+        ],
+        "nbytes": 94699520,
+        "row_bytes": 18496,
+        "file_offset": 30604588032
+      }
+    }
+  },
+  "mtp": {
+    "block_index": 64,
+    "tensor_count": 15,
+    "types": {
+      "bf16": 4,
+      "f32": 7,
+      "q8_0": 4
+    },
+    "tensor_bytes": 569284608,
+    "tensors": {
+      "blk.64.attn_k.weight": {
+        "type": "bf16",
+        "dims": [
+          5120,
+          1024
+        ],
+        "nbytes": 10485760
+      },
+      "blk.64.attn_k_norm.weight": {
+        "type": "f32",
+        "dims": [
+          256
+        ],
+        "nbytes": 1024
+      },
+      "blk.64.attn_norm.weight": {
+        "type": "f32",
+        "dims": [
+          5120
+        ],
+        "nbytes": 20480
+      },
+      "blk.64.attn_output.weight": {
+        "type": "q8_0",
+        "dims": [
+          6144,
+          5120
+        ],
+        "nbytes": 33423360
+      },
+      "blk.64.attn_q.weight": {
+        "type": "bf16",
+        "dims": [
+          5120,
+          12288
+        ],
+        "nbytes": 125829120
+      },
+      "blk.64.attn_q_norm.weight": {
+        "type": "f32",
+        "dims": [
+          256
+        ],
+        "nbytes": 1024
+      },
+      "blk.64.attn_v.weight": {
+        "type": "bf16",
+        "dims": [
+          5120,
+          1024
+        ],
+        "nbytes": 10485760
+      },
+      "blk.64.ffn_down.weight": {
+        "type": "q8_0",
+        "dims": [
+          17408,
+          5120
+        ],
+        "nbytes": 94699520
+      },
+      "blk.64.ffn_gate.weight": {
+        "type": "q8_0",
+        "dims": [
+          5120,
+          17408
+        ],
+        "nbytes": 94699520
+      },
+      "blk.64.ffn_up.weight": {
+        "type": "q8_0",
+        "dims": [
+          5120,
+          17408
+        ],
+        "nbytes": 94699520
+      },
+      "blk.64.nextn.eh_proj.weight": {
+        "type": "bf16",
+        "dims": [
+          10240,
+          5120
+        ],
+        "nbytes": 104857600
+      },
+      "blk.64.nextn.enorm.weight": {
+        "type": "f32",
+        "dims": [
+          5120
+        ],
+        "nbytes": 20480
+      },
+      "blk.64.nextn.hnorm.weight": {
+        "type": "f32",
+        "dims": [
+          5120
+        ],
+        "nbytes": 20480
+      },
+      "blk.64.nextn.shared_head_norm.weight": {
+        "type": "f32",
+        "dims": [
+          5120
+        ],
+        "nbytes": 20480
+      },
+      "blk.64.post_attention_norm.weight": {
+        "type": "f32",
+        "dims": [
+          5120
+        ],
+        "nbytes": 20480
+      }
+    },
+    "has_nextn_eh_proj": true,
+    "has_nextn_enorm": true,
+    "has_nextn_hnorm": true,
+    "has_nextn_shared_head_norm": true,
+    "auxiliary_only": true
+  },
+  "tokenizer": {
+    "model": "gpt2",
+    "pre": "qwen35",
+    "tokens": 248320,
+    "merges": 247587,
+    "token_type_entries": 248320,
+    "token_type_element_type": 5,
+    "special_ids": {
+      "tokenizer.ggml.bos_token_id": 248044,
+      "tokenizer.ggml.eos_token_id": 248046,
+      "tokenizer.ggml.padding_token_id": 248055
+    },
+    "special_tokens": {
+      "tokenizer.ggml.bos_token_id": {
+        "id": 248044,
+        "text": "<|endoftext|>",
+        "token_type": 3
+      },
+      "tokenizer.ggml.eos_token_id": {
+        "id": 248046,
+        "text": "<|im_end|>",
+        "token_type": 3
+      },
+      "tokenizer.ggml.padding_token_id": {
+        "id": 248055,
+        "text": "<|vision_pad|>",
+        "token_type": 3
+      }
+    },
+    "add_bos_token": false
+  },
+  "chat_template": {
+    "sha256": "12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce",
+    "bytes": 9993,
+    "matches_repo_template": true,
+    "repo_template": "chat/templates/qwen38-27b.txt"
+  },
+  "tensor_summary": {
+    "all_types": {
+      "bf16": 53,
+      "f32": 360,
+      "q8_0": 453
+    },
+    "trunk_types": {
+      "q8_0": 448,
+      "f32": 352,
+      "bf16": 48
+    },
+    "global_types": {
+      "bf16": 1,
+      "f32": 1,
+      "q8_0": 1
+    },
+    "trunk_tensor_count": 848,
+    "global_tensor_count": 3,
+    "trunk_tensor_bytes": 26984032256,
+    "global_tensor_bytes": 3893678080,
+    "all_tensor_bytes": 31446994944
+  },
+  "size_reconciliation": {
+    "file_bytes": 31457991680,
+    "file_gib": 29.297537804,
+    "file_gb_decimal": 31.45799168,
+    "tensor_payload_bytes": 31446994944,
+    "tensor_payload_gib": 29.287296295,
+    "tensor_payload_gb_decimal": 31.446994944,
+    "header_and_alignment_bytes": 10996736,
+    "data_offset": 10996736,
+    "sum_aligned_tensor_bytes": 31446994944,
+    "data_offset_plus_aligned": 31457991680,
+    "byte_units_note": "Historical '26.29 GB' is decimal GB for the 64-layer trunk payload; '32 GiB' for KV at the advertised context is binary. All values here are labelled explicitly."
+  }
+}
