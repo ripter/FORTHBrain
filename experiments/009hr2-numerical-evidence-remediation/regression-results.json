@@ -1,0 +1,172 @@
+{
+  "experiment": "009HR.2",
+  "start_commit": "a352cfc12086337b237591f63db38dcdf71bb469",
+  "software_tests": {
+    "baseline_reported": {
+      "passed": 171,
+      "failed": 0
+    },
+    "focused": {
+      "tests.test_009hr2_numerical_validation": {
+        "passed": 4,
+        "failed": 0,
+        "log": "evidence/tests_test_009hr2_numerical_validation.log"
+      },
+      "tests.test_qwen_recurrent_009f": {
+        "passed": 11,
+        "failed": 0,
+        "log": "evidence/tests_test_qwen_recurrent_009f.log"
+      },
+      "tests.test_qwen_ssm_009h1": {
+        "passed": 8,
+        "failed": 0,
+        "log": "evidence/tests_test_qwen_ssm_009h1.log"
+      },
+      "tests.test_qwen_model_009g2": {
+        "passed": 12,
+        "failed": 0,
+        "log": "evidence/tests_test_qwen_model_009g2.log"
+      },
+      "tests.test_qwen_native_009h": {
+        "passed": 8,
+        "failed": 0,
+        "log": "evidence/tests_test_qwen_native_009h.log"
+      },
+      "tests.test_qwen_generation_009g3": {
+        "passed": 10,
+        "failed": 0,
+        "log": "evidence/tests_test_qwen_generation_009g3.log"
+      },
+      "subtotal_passed": 53,
+      "subtotal_failed": 0,
+      "command": "python3 -m unittest -v <module>"
+    },
+    "broad_discovery": {
+      "command": "python3 -m unittest discover -s tests -v",
+      "passed": 175,
+      "failed": 0,
+      "errors": 0,
+      "duration_seconds": 799.388,
+      "log": "evidence/broad-discovery.log",
+      "note": "175 = 171 prior baseline + 4 new 009HR.2 focused tests. The corrected active tests replace prior checks rather than adding methods."
+    }
+  },
+  "numerical_acceptance_is_separate": {
+    "warning": "Passing software tests is not proof that every numerical acceptance criterion passed.",
+    "complete_model_all_positions": {
+      "all_configs_all_position_logits_bounds": true,
+      "all_configs_final_hidden_bounds": true,
+      "intermediate_hidden_breach_observed": {
+        "position": 2,
+        "max_abs": 0.5436677932739258,
+        "max_rel": 0.025061348048072602,
+        "cosine": 0.9995436203148909,
+        "bound_applied": "The 009G.2 final-hidden bound (0.5 abs, 0.02 rel) was established for the final position only; this observation is reported, not retroactively turned into a new test bound."
+      }
+    },
+    "extended_19_position_workload": {
+      "fully_portable_default": {
+        "top1": "19/19",
+        "top5_set": "18/19",
+        "max_abs": 0.8200721740722656,
+        "min_cosine": 0.9980788326351654,
+        "abs_gt_0_5_positions": [
+          6,
+          9,
+          10
+        ],
+        "cos_lt_0_9995_positions": [
+          6,
+          8,
+          10
+        ],
+        "acceptance": "FAIL on the saved absolute/cosine checks"
+      },
+      "fully_portable_ggml_rmsnorm": {
+        "top1": "19/19",
+        "top5_set": "18/19",
+        "max_abs": 0.7651832103729248,
+        "min_cosine": 0.9989243268490658,
+        "abs_gt_0_5_positions": [
+          6,
+          9,
+          10
+        ],
+        "cos_lt_0_9995_positions": [
+          6,
+          10
+        ],
+        "acceptance": "FAIL on absolute error at 6, 9, 10"
+      },
+      "native_default": {
+        "top1": "19/19",
+        "top5_set": "17/19",
+        "max_abs": 0.7105584144592285,
+        "per_position_max_rel": 0.03229216887887079,
+        "max_rel_global_denominator": 0.023108369026765996,
+        "min_cosine": 0.9984039510167538,
+        "abs_gt_0_5_positions": [
+          6,
+          7,
+          9,
+          10
+        ],
+        "rel_gt_0_03_positions": [
+          9
+        ],
+        "cos_lt_0_9995_positions": [
+          6,
+          10
+        ],
+        "acceptance": "FAIL on absolute error and per-position relative error; top-5 set also fails at positions 12 and 16"
+      },
+      "native_ggml_rmsnorm": {
+        "top1": "19/19",
+        "top5_set": "17/19",
+        "max_abs": 0.7409896850585938,
+        "per_position_max_rel": 0.03367515402041077,
+        "max_rel_global_denominator": 0.024098037176004214,
+        "min_cosine": 0.9988668623767933,
+        "abs_gt_0_5_positions": [
+          6,
+          7,
+          9,
+          10
+        ],
+        "rel_gt_0_03_positions": [
+          9
+        ],
+        "cos_lt_0_9995_positions": [
+          6,
+          10
+        ],
+        "acceptance": "FAIL on absolute and per-position relative error"
+      }
+    },
+    "recurrent_block_acceptance": {
+      "portable_vs_pinned_layers": [
+        0,
+        4,
+        17,
+        22
+      ],
+      "state_max_abs_worst": 4.76837158203125e-06,
+      "conv_history_max_abs_worst": 1.52587890625e-05,
+      "block_output_max_abs_worst": 0.0001592598855495453,
+      "tolerances": {
+        "state_abs": 0.005,
+        "conv_abs": 0.001,
+        "block_abs": 0.002
+      },
+      "result": "all sampled recurrent layers pass the established block tolerances"
+    }
+  },
+  "archive_integrity": {
+    "script": "tools/archive_integrity_009hr2.py",
+    "result": "evidence/archive-integrity.json",
+    "historical_files": 630,
+    "blob_mismatches": 0,
+    "h1_stored_hash_mismatches": 0,
+    "manifest_sha256": "bf54460fc2d0cc33dcb3c6d1073c828fc219bd82e1a0d569ea6dbc366b4a8ca5"
+  }
+}

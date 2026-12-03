@@ -1,0 +1,40 @@
+# Claim verification matrix
+
+This matrix covers important claims from Experiments 009F, 009H and 009H.1. It
+supersedes unsupported or over-broad wording in those reports; it does not
+rewrite the historical files. Classifications are limited to the models, inputs,
+modes and checks named in the evidence column.
+
+| # | Claim | Classification | Corrected evidence and qualification |
+|---:|---|---|---|
+| 1 | Pinned llama.cpp batch and per-token paths are bit-identical for the sampled Qwen3.5-0.8B workload | Independently reproduced | `llama_batch_vs_step_logits` in `extended-numerical-discrepancy-results.json`: 4,718,080 logit elements, zero byte differences. Active 009F test now checks both numeric and raw-byte equality. |
+| 2 | FORTHBrain recurrent block outputs match pinned llama.cpp at sampled layers | Supported by corrected validation | Layers 0, 4, 17, 22; 23 positions each; worst block-output `max_abs` `1.593e-4` against a `2e-3` bound. `recurrent-state-results.json`. |
+| 3 | Recurrent state matches pinned llama.cpp at sampled layers | Supported by corrected validation | Worst state `max_abs` `4.768e-6` against a `5e-3` bound, all 23 positions and final state; `recurrent-state-results.json`. |
+| 4 | Convolution history, including the final committed state, matches pinned llama.cpp | Supported by corrected validation | Full `conv_dim*(kernel-1)` stride, actual preceding-layer inputs, extra token for the final state. Worst history `max_abs` `1.526e-5` against a `1e-3` bound; final-state worst `3.815e-6`. `convolution-history-results.json`. |
+| 5 | The execution-matched Python reference is a valid independent reference | Supported only under narrower conditions | The corrected oracle uses binary64 convolution accumulation and single F32 rounding and matches portable Forth exactly on synthetic cases. The historical oracle rounded before SiLU (error up to `2.384e-7`). The full 23-token execution-matched model reference was not re-derived end to end. `independent-oracle-results.json`. |
+| 6 | Token-by-token replay, reset and rebuild are bit-identical | Supported by corrected validation | Existing 009F lifecycle/intervention tests pass with byte-level replay checks; 009HR.2 did not change state code. |
+| 7 | Native FP16/BF16 kernels are bit-exact to portable Forth | Supported only under narrower conditions | Exhaustive 65,536-pattern decode and actual-tensor fixtures pass. This is not a universal equivalence claim for all shapes or future kernels. |
+| 8 | Portable/native/ARM64-GGML Q8_0 packing agree on the two saved row sets | Independently reproduced | 29,184 blocks at width 1024: portable-vs-NEON 0 bytes, portable-vs-GGML 1 byte; 51,072 blocks at width 3584: 0 bytes. Generic scalar `roundf` differs at one tie. `extended-numerical-discrepancy-results.json`. |
+| 9 | The five-token complete model meets the unchanged 009G.2 bounds | Supported by corrected validation | All five positions pass logit bounds, top-1 and top-5 set; the final hidden state passes the final-position bound. See row 19 for an intermediate-hidden observation. `complete-model-comparison-results.json`. |
+| 10 | The 19-position workload has 19/19 top-1 while failing absolute/cosine checks | Independently reproduced | Fully portable: `max_abs 0.8201`, `min_cos 0.998079`, abs failures at 6/9/10, cosine failures at 6/8/10. Native: `0.7106`, `0.998404`, abs 6/7/9/10, cosine 6/10. Rerun bytes equal the archived s19 files. |
+| 11 | The first divergent operation is layer-0 RMSNorm, before any matmul | Independently reproduced | Embedding is byte-identical; `blk.0.attn_norm` differs by `4.768e-7` at token 0 / 445 lanes. `extended-numerical-discrepancy-results.json`. |
+| 12 | Token-9 block-21 element 672 is the block amax and its one-ULP change flips the fp16 scale, causally seeding position 10 | Contradicted by corrected evidence | The fp16 scale flip `0x25f4 -> 0x25f5` is real, but the block amax is global index **679** (lane 7), not 672. Element 672 differs by one ULP but is not the amax. Re-quantizing the reference block with either scale changes **0** int8 lanes; no block at token 9 changes quants. The causal link to position 10 is not demonstrated. |
+| 13 | Native execution reduces the 19-position peak absolute logit error by 13.4% | Independently reproduced | `0.8200722 -> 0.7105584` is `13.354%`. |
+| 14 | GGML-matched RMSNorm removes 13.4% of the peak absolute error | Contradicted by corrected evidence | Fully portable default `0.8200722 -> 0.7651832` is **6.693%**, not 13.4%. With native execution the GGML-matched norm is worse than native default (`0.7105584 -> 0.7409897`, +4.283%). The 13.4% figure belongs to native execution, not the norm variant. |
+| 15 | Native DeltaNet is bit-identical to the portable boundary on synthetic 0.8B, 27B and 48:16 dimensions | Supported by corrected validation | Corrected oracle cases include unaligned `s_k` 5/7/9, nonzero initial state, multiple steps, `16:16:128`, `48:16:128`, and analytic one-step `6.0`; portable/oracle differences are exactly zero. `independent-oracle-results.json`. |
+| 16 | Actual Qwen3.5-0.8B convolution weights are reproduced byte-for-byte | Supported by corrected validation | `test_02_actual_model_convolution_bit_exact` passes; output and new history byte differences are zero. |
+| 17 | Multi-token recurrent state and convolution history are byte-identical between native and portable | Supported by corrected validation | Layers 0 and 4, 8 tokens, actual preceding-layer input, full conv stride, final history. Every stage, state token and history token has zero byte differences. `native-equivalence-results.json`. |
+| 18 | Complete-model A/B/C/D/D4w configurations are byte-identical to each other at all selected positions | Supported by corrected validation | Labels corrected to A portable/portable, B native-delta/portable-conv, C portable-delta/native-conv, D native/native. Hidden and logits bytes are equal across all five positions. `complete-model-comparison-results.json`. |
+| 19 | Every intermediate, recurrent state, convolution history, final hidden state and logit is bit-identical to portable execution | Supported only under narrower conditions | Byte equality is established for sampled recurrent layers (0, 4, 17, 22), their states/history, and the five-position complete-model hidden/logits. It is not a proof for every intermediate tensor of every layer. At intermediate position 2 the final hidden metric exceeds the final-position 009G.2 bound (`0.5437` abs, `0.0251` rel) in every configuration; logits still pass. |
+| 20 | The 27B `48:16` head expansion uses the pinned modulo mapping | Independently reproduced | Pinned source uses `iq1 = iv1 % neq1` and `ik1 = iv1 % nek1`; local `head_map(h,n_k)=h%n_k`. Synthetic `48:16:128` arithmetic matches the oracle exactly. The 27B model was not executed. |
+| 21 | Historical archives are unchanged | Independently reproduced | 630 tracked experiment files at the starting commit match their Git blobs; all 30 stored 009H.1 SHA-256 values match. `evidence/archive-integrity.json`. |
+| 22 | Native 19-position maximum relative error is 0.0289 and top-5 set is 18/19 | Contradicted by corrected evidence | Archived and rerun native logits give per-position `max_rel 0.032292` and top-5 set **17/19** (failures at positions 12 and 16). `0.0289` is only obtained with a global denominator across all positions (`0.023108` with the current reference). |
+| 23 | The installed SiLU operation hook covers the sampled generation path | Not evaluated | The 009H.R observer still recorded zero calls on the sampled path. No coverage conclusion is drawn. |
+
+## Overall disposition
+
+- Claims that remain fully supported: 1, 2, 3, 4, 8, 10, 11, 13, 15, 16, 17, 18, 20, 21.
+- Claims needing qualification: 5, 6, 7, 9, 19.
+- Claims contradicted or corrected: 12, 14, 22.
+- Not evaluated: 23.
+- The recurring theme is that top-1 agreement and final-position-only comparisons are not numerical parity. The corrected evidence keeps absolute, relative, cosine, top-1, top-5 set, numeric-difference and byte-difference results separate.

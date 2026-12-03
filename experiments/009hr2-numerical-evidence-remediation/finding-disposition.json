@@ -1,0 +1,109 @@
+{
+  "experiment": "009HR.2",
+  "start_commit": "a352cfc12086337b237591f63db38dcdf71bb469",
+  "review_source": "experiments/009hr-independent-engineering-review/findings.md",
+  "review_findings": {
+    "F01": {
+      "title": "Continuation retry duplicates an already-appended pending token",
+      "status": "closed_by_prior_experiment_not_reexecuted",
+      "disposition": "Corrected in 009HR.1 with transactional step/prefill rollback and focused F01 tests. 009HR.2 did not re-run the fault-injection probe because implementation code was not changed.",
+      "evidence": "experiments/009hr1-correctness-remediation/REPORT.md"
+    },
+    "F02": {
+      "title": "Failed rebuild clears the committed context",
+      "status": "closed_by_prior_experiment_not_reexecuted",
+      "disposition": "Corrected in 009HR.1 by restoring copied token IDs, length and position base and rethrowing the original exception.",
+      "evidence": "experiments/009hr1-correctness-remediation/REPORT.md"
+    },
+    "F03": {
+      "title": "Saved 19-position logits breach numerical checks despite top-1 agreement",
+      "status": "reproduced_and_partially_corrected_but_unresolved",
+      "disposition": "Reproduced byte-for-byte against the archived s19 logits in four modes. Top-1 19/19 remains. Absolute and cosine checks still fail at extended positions. The claimed first divergent operation (layer-0 RMSNorm) is confirmed. The claimed block-21 activation element index is corrected: the block amax is global index 679 (lane 7), not element 672; element 672 differs by one FP32 ULP but is not the amax. The claimed causal effect of the fp16 scale flip is not demonstrated: the reference block's int8 quants are unchanged under the two scales, and no block at token 9 changes quants. The 009H.1 percentage claim of 13.4% for GGML-matched RMSNorm is corrected to 6.69%; 13.35% belongs to native execution. The archived native run has per-position max relative error 0.032292 and top-5 set 17/19, not the reported 0.0289/18-of-19; 0.0289 used a global denominator. See extended-numerical-discrepancy-results.json.",
+      "evidence": [
+        "extended-numerical-discrepancy-results.json",
+        "evidence/extended-discrepancy.log",
+        "regression-results.json"
+      ]
+    },
+    "F04": {
+      "title": "Native DeltaNet updates wrong at sampled unaligned widths",
+      "status": "closed_by_prior_experiment_and_supported_by_corrected_oracle",
+      "disposition": "009HR.1 corrected the scalar tail. The corrected 009HR.2 oracle now exercises unaligned sk values 5, 7 and 9 with nonzero initial state and multiple steps; portable results are bit-identical to the oracle.",
+      "evidence": ["independent-oracle-results.json"]
+    },
+    "F05": {
+      "title": "Cache validity stays true after component reset or mutable hook policy change",
+      "status": "closed_by_prior_experiment_for_observed_paths",
+      "disposition": "009HR.1 made whole-model validity require subordinate length/last-position consistency and covered component reset. Arbitrary mutable hook-internal policy tracking remains a deferred contract question.",
+      "evidence": "experiments/009hr1-correctness-remediation/REPORT.md"
+    },
+    "F06": {
+      "title": "Low-level reallocation reports ready with missing pointers",
+      "status": "closed_by_prior_experiment",
+      "disposition": "009HR.1 re-binds embedding/norm pointers and requires both in q35m-ready?.",
+      "evidence": "experiments/009hr1-correctness-remediation/REPORT.md"
+    },
+    "F07": {
+      "title": "Failed architecture lookup overwrites selected ID",
+      "status": "closed_by_prior_experiment",
+      "disposition": "009HR.1 writes the selected ID only after successful load.",
+      "evidence": "experiments/009hr1-correctness-remediation/REPORT.md"
+    },
+    "F08": {
+      "title": "Legacy archive assertion flags later archive additions",
+      "status": "closed_by_prior_experiment",
+      "disposition": "009HR.1 changed the assertion to diff only MDR changes. 009HR.2 independently verified 630 historical files and the 30 stored 009H.1 hashes.",
+      "evidence": ["evidence/archive-integrity.json"]
+    },
+    "F09": {
+      "title": "Installation SiLU hook coverage unverified",
+      "status": "deferred_not_evaluated",
+      "disposition": "No new coverage claim is made. The sampled 0.8B generation path still does not exercise op-silu-mul in the reviewed probe.",
+      "evidence": ["remaining-findings.md"]
+    }
+  },
+  "validation_defects": {
+    "V01": {
+      "title": "Convolution-history stride derived from ssm.inner_size",
+      "status": "confirmed_and_corrected",
+      "detail": "The active 009H.1 multi-token test and the archived compare-layers helper used (kernel-1)*ssm.inner_size, which is three times too small for 0.8B (6144 vs 2048 floats per channel plane). The archived helper compared only one third of each layer's conv history and the wrong slots. The 009F test's expression happened to equal conv_dim for qwen35 but was not derived from it. Corrected active tests now use conv_dim = 2*n_k*s_k + n_v*s_k.",
+      "evidence": ["convolution-history-results.json", "corrected-validation-contract.md"]
+    },
+    "V02": {
+      "title": "Final committed convolution-history state not compared",
+      "status": "confirmed_and_corrected",
+      "detail": "Pre-step captures t=1..N only cover post-step 0..N-1. An extra reference token now exposes t=N, the history after the last real token. Active tests and the new evidence compare it.",
+      "evidence": ["convolution-history-results.json", "tests/test_qwen_recurrent_009f.py", "tests/test_qwen_ssm_009h1.py"]
+    },
+    "V03": {
+      "title": "Layer-4 validation substituted token embeddings for the preceding layer output",
+      "status": "confirmed_and_corrected",
+      "detail": "The archived compare-layers helper and the 009H.1 multi-token test fed model.input_embed to layer 4. The corrected tooling captures l_out-3 and feeds that actual preceding-layer hidden state.",
+      "evidence": ["recurrent-state-results.json", "native-equivalence-results.json"]
+    },
+    "V04": {
+      "title": "Floating-point numerical equality described as bit-identical",
+      "status": "confirmed_and_corrected",
+      "detail": "Where a bit-identical claim is made, the corrected tests compare raw IEEE bytes. Numerical equality, nonzero-difference counts and byte differences are reported separately.",
+      "evidence": ["native-equivalence-results.json", "tests/test_qwen_recurrent_009f.py"]
+    },
+    "V05": {
+      "title": "Complete-model comparisons limited to the final position",
+      "status": "confirmed_and_corrected",
+      "detail": "The 009H.1 complete-model test/helper compared only the last hidden row and last logits row. The corrected active test and new evidence compare all five selected positions. Logits pass all positions; the final hidden bound passes at the final position. An intermediate hidden observation at position 2 exceeds the final-position bound (0.5437 abs, 0.0251 rel) and is reported separately rather than hidden.",
+      "evidence": ["complete-model-comparison-results.json", "regression-results.json"]
+    },
+    "V06": {
+      "title": "Incorrect intermediate rounding in the independent convolution oracle",
+      "status": "confirmed_and_corrected",
+      "detail": "The 009H.1 synthetic conv reference rounded the binary64 accumulator to F32 before evaluating SiLU. The corrected oracle evaluates SiLU from binary64 and rounds once. The legacy error reaches 2.384e-7; the corrected oracle matches portable Forth exactly for kernels 1,2,3,4,5,8 and conv_dim 5,7,13,31,33,640,10240.",
+      "evidence": ["independent-oracle-results.json"]
+    },
+    "V07": {
+      "title": "Inconsistent A/B/C/D configuration labels",
+      "status": "confirmed_and_corrected",
+      "detail": "The 009H.1 active test and archived check-complete helper labelled B as portable-delta/native-conv and C as native-delta/portable-conv, the reverse of the benchmark/report labels. Corrected labels: A portable/portable, B native-delta/portable-conv, C portable-delta/native-conv, D native/native.",
+      "evidence": ["complete-model-comparison-results.json", "tests/test_qwen_ssm_009h1.py"]
+    }
+  }
+}

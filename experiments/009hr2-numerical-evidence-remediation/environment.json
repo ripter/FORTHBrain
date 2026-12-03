@@ -1,0 +1,51 @@
+{
+  "experiment": "009HR.2",
+  "title": "Numerical validation and evidence remediation",
+  "date_utc": "2026-12-03",
+  "starting_commit": "a352cfc12086337b237591f63db38dcdf71bb469",
+  "host": {
+    "os": "macOS 27.2.1 (build 26B131)",
+    "cpu": "Apple M3 Max",
+    "arch": "arm64",
+    "python": "3.14.8",
+    "gforth": "gforth 1.0.2 arm64",
+    "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)"
+  },
+  "reference_brain_executed": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "bytes": 1186443520,
+    "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
+  },
+  "target_brain_metadata_only": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "bytes": 31457991680,
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "executed": false,
+    "note": "Only existing metadata and synthetic 27B dimensions were used. No 27B model pass was run."
+  },
+  "pinned_reference": {
+    "project": "llama.cpp",
+    "revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "binary": "build/llama-capture-qwen35",
+    "mode": "CPU only, no Metal/BLAS, F32 K/V cache, flash attention disabled"
+  },
+  "native_backend": {
+    "library": "build/libforth_ssm.dylib",
+    "built_from": "backends/apple-arm64/build.sh",
+    "threads_during_numerical_runs": 1,
+    "note": "Native equivalence runs used identical inputs and one worker."
+  },
+  "output_policy": {
+    "committed": "experiments/009hr2-numerical-evidence-remediation/ (text, JSON, logs, scripts)",
+    "temporary": "build/scratch-009hr2/ (captures, tensors, model outputs; not committed)",
+    "model_weights_committed": false,
+    "generated_binaries_committed": false
+  },
+  "development_duration_estimate": "approximately 6 hours 5 minutes",
+  "model_assistant": {
+    "name": "DeepSeek Flash Latest",
+    "provider": "openrouter",
+    "model_id": "~deepseek/deepseek-flash-latest",
+    "claude_or_anthropic_used": false
+  }
+}
