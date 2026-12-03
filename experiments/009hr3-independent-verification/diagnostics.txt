@@ -1,0 +1,92 @@
+009HR.3 focused checks on arm64 macOS
+
+python3 -m unittest -v \
+  tests.test_009hr1_remediation.Test009HR1Forth.test_01_public_state_transactions \
+  tests.test_009hr1_remediation.Test009HR1Forth.test_02_exception_identity_and_stack_hygiene \
+  tests.test_009hr1_remediation.Test009HR1Native.test_01_delta_unaligned_analytic_tail \
+  tests.test_009hr1_remediation.Test009HR1Native.test_03_convolution_abi_shapes \
+  tests.test_009hr1_remediation.Test009HR1Native.test_04_generated_assembly_abi_guard \
+  tests.test_009hr2_numerical_validation
+
+test_01_public_state_transactions ... ok
+test_02_exception_identity_and_stack_hygiene ... ok
+test_01_delta_unaligned_analytic_tail ... ok
+test_03_convolution_abi_shapes ... ok
+test_04_generated_assembly_abi_guard ... ok
+test_metrics_keep_numeric_equality_separate_from_bytes ... ok
+test_modulo_head_mapping ... ok
+test_pinned_source_uses_modulo_head_mapping ... ok
+test_synthetic_oracle_matches_portable_kernels ... ok
+Ran 9 tests in 109.166s
+OK
+
+Allocation failure probe (FORTHBRAIN_PORTABLE_CORE=1 gforth-fast -e, no model):
+
+variable fail-after
+variable injected
+: allocate ( u -- addr ior )
+  fail-after @ if
+    -1 fail-after +!
+    fail-after @ 0= if 1 injected +! drop 0 -778 exit then
+  then
+  allocate ;
+require src/qwen35-model.fs
+1 q35-inited ! 1 q35r-inited !
+32 q35-d-model ! 32 q35-d-ff ! 4 q35-hd !
+2 q35-n-head ! 1 q35-n-kv ! 1 q35-n-full !
+1 q35r-n-linear ! 4 q35r-s-k ! 1 q35r-n-k ! 1 q35r-n-v !
+4 q35r-key-dim ! 4 q35r-value-dim ! 12 q35r-conv-dim ! 4 q35r-kernel !
+: try-full 2 q35-alloc ;
+: try-recurrent 2 q35r-alloc ;
+2 fail-after ! ' try-full catch . q35-k-base . q35-v-base . q35-ready @ . q35-kv-valid @ . depth . cr
+try-full q35-ready @ . q35-free cr
+2 fail-after ! ' try-recurrent catch . q35r-conv-base . q35r-rec-base . q35r-ready @ . q35r-valid @ . depth . cr
+try-recurrent q35r-ready @ . q35r-free cr
+injected @ . cr bye
+
+Output (expected Gforth notice: redefined allocate):
+  exception, first pointer, second pointer, ready, valid, depth: -778 0 0 0 0 0
+  ready on full-attention retry: 1
+  exception, first pointer, second pointer, ready, valid, depth: -778 0 0 0 0 0
+  ready on recurrent retry: 1
+  injected failures: 2
+
+Binding probe: five fresh gforth-fast processes; FORTHBRAIN_LIBDIR=$PWD/build,
+FORTHBRAIN_PORTABLE_CORE unset. After require src/qwen35-model.fs, apply the
+009HR.2 portable overrides and, for D4w, 4 forthbrain-parallel-on before
+inspection. Print ACTION-OF/.xt-name for DeltaNet, convolution and Q8 GEMV.
+
+A   ssm-delta-f32        | ssm-conv-f32            | gemv-q8_0-q8_0-forth-fused2
+B   ssm-delta-f32-native | ssm-conv-f32            | gemv-q8_0-q8_0-forth-fused2
+C   ssm-delta-f32        | ssm-conv-f32-forth-neon | gemv-q8_0-q8_0-forth-fused2
+D   ssm-delta-f32-native | ssm-conv-f32-forth-neon | gemv-q8_0-q8_0-forth-fused2
+D4w ssm-delta-f32-native | ssm-conv-f32-forth-neon | pool-gemv-q8_0
+
+Independent capture rescoring (read-only, build/scratch-009h/discrepancy):
+Read F32 logits as 19 x 248320, accumulate differences and cosine in F64, and
+compare top-1 and top-5 sets per row. Reference llama_cap19/result_output.bin
+SHA-256: 096d05327a18a41fa4ed6b8eef14748118fa24bda0088c6a01128671ec98636e.
+Columns: top1 matches, top5 sets, max abs, max row-rel, min cosine, abs fails,
+rel fails, cosine fails (zero-based).
+
+s19_A_portable        19 18 0.8200721740722656 0.02941515931493011 0.9980788326351653 [6, 9, 10] [] [6, 8, 10]
+s19_B_q8_native       19 17 0.7105584144592285 0.03229216887887079 0.9984039510167537 [6, 7, 9, 10] [9] [6, 10]
+s19_C_q8_f16_native_1w 19 17 0.7105584144592285 0.03229216887887079 0.9984039510167537 [6, 7, 9, 10] [9] [6, 10]
+s19_D_q8_f16_native_4w 19 17 0.7105584144592285 0.03229216887887079 0.9984039510167537 [6, 7, 9, 10] [9] [6, 10]
+
+Read l0_embed_{port,nat}.bin and l0_xnorm_{port,nat}.bin and compare against
+the corresponding batch reference tensors. Saved embedding bytes matched
+positions [0, 6] (same token) in each mode; norm max abs was
+4.76837158203125e-07 at both matches in each mode.
+
+Reconstruction: use model.input_embed.bin, attn_norm-0.bin and the F32 GGUF
+norm weight. Compare a serial binary64 sum of squares, scale and one F32
+store with the saved capture. For the CPU-source reconstruction, square each
+lane in F32, sum in F64, round the mean to F32, then take epsilon addition,
+sqrt, reciprocal and both multiplications in F32.
+
+norm scaled single-store vs capture max abs: 4.7683716e-07 CPU-source reconstruction bytes equal: True
+position 9: changed scale blocks: [21] changed reconstructed lanes (two own-input packings): 0
+block 21: amax lanes: 7 7 scale bits: 0x25f4 0x25f5 reference block changed lanes under isolated scale substitution: 0
+stored scales, delta, relative %, abs delta q=127:
+0.02325439453125 0.0232696533203125 1.52587890625e-05 0.06561679790026247 0.0019378662109375
