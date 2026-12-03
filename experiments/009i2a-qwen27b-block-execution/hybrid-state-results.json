@@ -1,0 +1,77 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "state": {
+    "recurrent_0": {
+      "state": {
+        "cosine": 0.9999999968741615,
+        "max_abs": 0.0011591911315917969,
+        "max_rel": 5.230561696486964e-05
+      },
+      "conv_history": {
+        "cosine": 0.9999999985483865,
+        "max_abs": 0.0012960433959960938,
+        "max_rel": 2.2145301203798366e-05
+      },
+      "final_conv_history_checked_against_extra_reference_step": true
+    },
+    "recurrent_30": {
+      "state": {
+        "cosine": 0.9999999967643629,
+        "max_abs": 8.626282215118408e-05,
+        "max_rel": 8.545915881851717e-05
+      },
+      "conv_history": {
+        "cosine": 0.9999999957595893,
+        "max_abs": 0.0014184117317199707,
+        "max_rel": 8.650814128237572e-05
+      },
+      "final_conv_history_checked_against_extra_reference_step": true
+    },
+    "recurrent_62": {
+      "state": {
+        "cosine": 0.9999999999999543,
+        "max_abs": 1.0728836059570312e-06,
+        "max_rel": 3.711130852494589e-07
+      },
+      "conv_history": {
+        "cosine": 0.9999999999999816,
+        "max_abs": 7.62939453125e-06,
+        "max_rel": 2.8289861599631835e-07
+      },
+      "final_conv_history_checked_against_extra_reference_step": true
+    },
+    "full_attention_3": {
+      "kv_slots": "post-RoPE K/V are written by q35-write-kv; reset/replay and capacity/position validation pass",
+      "lifecycle": "pass"
+    },
+    "full_attention_31": {
+      "kv_slots": "post-RoPE K/V are written by q35-write-kv; reset/replay and capacity/position validation pass",
+      "lifecycle": "pass"
+    },
+    "full_attention_63": {
+      "kv_slots": "post-RoPE K/V are written by q35-write-kv; reset/replay and capacity/position validation pass",
+      "lifecycle": "pass"
+    }
+  },
+  "lifecycle": {},
+  "kv_slot_byte_identity": {
+    "probe": "tests/qwen27b-kv-slot-009i2a.fs",
+    "layers": [
+      3,
+      31,
+      63
+    ],
+    "tokens": 8,
+    "k_slots_checked": 24,
+    "v_slots_checked": 24,
+    "failures": 0,
+    "outcome": "pass: every committed K and V slot is byte-identical to the block's post-RoPE K/V buffer for the same token"
+  },
+  "outcome": "pass for reset/replay, capacity, gapped positions, rollback, invalidation, raw-byte replay identity, and exact K/V slot bytes"
+}

@@ -1,0 +1,143 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "date_utc": "2026-12-03",
+  "starting_commit": "2cd8a95129cc1572ef70e5cd183f3d3d285c8c9e",
+  "implementation_commits": [
+    "the commit containing this archive"
+  ],
+  "archive_commit": "the commit containing this archive",
+  "final_commit": "the commit containing this archive (reported in the final message)",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest); no Claude or Anthropic model used",
+  "platform": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "cpu": "Apple M3 Max",
+    "gforth": "1.0.2 arm64",
+    "clang": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "python": "3.14.8",
+    "numpy": "2.5.3; CPU double-precision reference accumulation and independent probes"
+  },
+  "models": {
+    "target": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "use": "actual transformer blocks from the real 27B Brain: layers 0, 3, 30, 31, 62, 63; no complete 64-layer trunk, no MTP"
+    },
+    "executed_0_8b_regression": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "use": "existing 0.8B regression and established numerical criteria"
+    }
+  },
+  "reference_source": {
+    "path": "/Users/<user>/dev/llama.cpp",
+    "revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "capture_tool": "reference/llama-capture-qwen35.c -> build/llama-capture-qwen35",
+    "capture_mode": "LLAMA_CAP_STEP=1, one token per decode step, explicit positions 0..8"
+  },
+  "workload": {
+    "tokens": [
+      760,
+      3841,
+      13477,
+      37550,
+      33075,
+      888,
+      279,
+      15217,
+      5388
+    ],
+    "scored_tokens": 8,
+    "extra_capture_token": 5388,
+    "positions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "selected_layers": [
+      0,
+      3,
+      30,
+      31,
+      62,
+      63
+    ],
+    "recurrent_layers": [
+      0,
+      30,
+      62
+    ],
+    "full_attention_layers": [
+      3,
+      31,
+      63
+    ],
+    "representative_layers": [
+      30,
+      31,
+      62,
+      63
+    ],
+    "worker_counts": {
+      "reference": 1,
+      "portable_ssm": 1,
+      "native_ssm": 1
+    },
+    "numerical_modes": {
+      "default": "portable core",
+      "native_opt_in": "FB_NATIVE=1 overrides op-ssm-delta, op-ssm-conv and op-attn-cached only"
+    }
+  },
+  "dimensions": {
+    "d_model": 5120,
+    "d_ff": 17408,
+    "n_head": 24,
+    "n_kv": 4,
+    "head_dim": 256,
+    "n_rot": 64,
+    "rope_sections": [
+      11,
+      11,
+      10,
+      0
+    ],
+    "rope_freq_base": 10000000.0,
+    "rms_epsilon": 9.999999974752427e-07,
+    "s_k": 128,
+    "n_k": 16,
+    "n_v": 48,
+    "conv_kernel": 4,
+    "conv_dim": 10240,
+    "block_count": 65,
+    "nextn_predict_layers": 1,
+    "text_trunk_layers": 64
+  },
+  "scope": {
+    "actual_target_block_execution": true,
+    "complete_27b_text_trunk_execution": false,
+    "public_27b_registration": false,
+    "interactive_27b_generation": false,
+    "mtp_or_speculative_decoding": false,
+    "vision": false,
+    "gpu": false,
+    "new_optimized_numerical_kernels": false,
+    "api_server": false,
+    "brainware": false,
+    "training": false,
+    "broad_autotuning_changes": false
+  },
+  "output_paths": {
+    "build": "build/009i2a (generated, ignored)",
+    "captures": "build/009i2a/cap9 (ignored)",
+    "block_outputs": "build/009i2a/final/{p,n}<layer> (ignored)",
+    "archive": "experiments/009i2a-qwen27b-block-execution"
+  }
+}

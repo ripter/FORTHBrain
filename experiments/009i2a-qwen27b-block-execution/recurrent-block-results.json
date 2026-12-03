@@ -1,0 +1,932 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "scope": {},
+  "criteria": {
+    "block": [
+      0.002,
+      0.001,
+      0.9999
+    ],
+    "state": [
+      0.005,
+      0.001,
+      0.9999
+    ],
+    "conv_history": [
+      0.001,
+      0.001,
+      0.9999
+    ],
+    "intermediate": [
+      0.002,
+      0.001,
+      0.9999
+    ],
+    "stage_b_dynamic_range_scale": 6.07846176970027
+  },
+  "dynamic_range": {
+    "ratio": 6.07846176970027,
+    "reference_0_8b_layer0_block_rms": 0.04748873882387099,
+    "stage_b_absolute_scale": 6.07846176970027,
+    "target_layer0_block_rms": 0.28865848343218076
+  },
+  "layers": {
+    "0": {
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999999516532209,
+        "max_abs": 0.00093841552734375,
+        "max_rel": 4.680161385662611e-05,
+        "pass": true
+      },
+      "state": {
+        "cosine": 0.9999999968741615,
+        "max_abs": 0.0011591911315917969,
+        "max_rel": 5.230561696486964e-05,
+        "pass": true
+      },
+      "conv_history": {
+        "cosine": 0.9999999985483865,
+        "max_abs": 0.0012960433959960938,
+        "max_rel": 2.2145301203798366e-05,
+        "pass": true
+      },
+      "intermediates": {
+        "attn_norm": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999988,
+          "max_abs": 3.814697265625e-06,
+          "max_rel": 7.592814949584468e-08,
+          "ref_name": "attn_norm",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "qkv": {
+          "bit_equal": false,
+          "cosine": 0.9999999996254687,
+          "max_abs": 0.0012960433959960938,
+          "max_rel": 2.2145301203798366e-05,
+          "ref_name": "linear_attn_qkv_mixed",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "z": {
+          "bit_equal": false,
+          "cosine": 0.9999999990985523,
+          "max_abs": 0.0010390281677246094,
+          "max_rel": 4.337119372493069e-05,
+          "ref_name": "z",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "beta": {
+          "bit_equal": false,
+          "cosine": 0.9999999998967807,
+          "max_abs": 6.896257400512695e-05,
+          "max_rel": 6.906448778653928e-05,
+          "ref_name": "beta_sigmoid",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "alpha": {
+          "bit_equal": false,
+          "cosine": 0.9999999993589264,
+          "max_abs": 0.0010688304901123047,
+          "max_rel": 6.457770073077239e-05,
+          "ref_name": "alpha",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "gate": {
+          "bit_equal": false,
+          "cosine": 0.9999999999707566,
+          "max_abs": 0.00010347366333007812,
+          "max_rel": 1.3471674810407906e-05,
+          "ref_name": "gate",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "conv_silu": {
+          "bit_equal": false,
+          "cosine": 0.9999999999858111,
+          "max_abs": 0.0003528594970703125,
+          "max_rel": 1.09603597557392e-05,
+          "ref_name": "conv_output_silu",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "q": {
+          "bit_equal": false,
+          "cosine": 0.9999999992522434,
+          "max_abs": 0.00012117624282836914,
+          "max_rel": 0.0001219054426312867,
+          "ref_name": "q_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "k": {
+          "bit_equal": false,
+          "cosine": 0.9999999990228361,
+          "max_abs": 7.164478302001953e-05,
+          "max_rel": 7.737360760496305e-05,
+          "ref_name": "k_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "v": {
+          "bit_equal": false,
+          "cosine": 0.9999999999923882,
+          "max_abs": 0.0002803802490234375,
+          "max_rel": 8.7090426167225e-06,
+          "ref_name": "v_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "attn": {
+          "bit_equal": false,
+          "cosine": 0.9999999999211779,
+          "max_abs": 4.184246063232422e-05,
+          "max_rel": 1.7105029755929257e-05,
+          "ref_name": "attn_output",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "gated": {
+          "bit_equal": false,
+          "cosine": 0.9999999996179985,
+          "max_abs": 5.218014121055603e-05,
+          "max_rel": 2.081287756494533e-05,
+          "ref_name": "final_output",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "out": {
+          "bit_equal": false,
+          "cosine": 0.9999999955271386,
+          "max_abs": 0.0005435943603515625,
+          "max_rel": 3.335869764835227e-05,
+          "ref_name": "linear_attn_out",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "res": {
+          "bit_equal": false,
+          "cosine": 0.9999999955545393,
+          "max_abs": 0.0005435943603515625,
+          "max_rel": 3.3330955335350346e-05,
+          "ref_name": "attn_residual",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "post": {
+          "bit_equal": false,
+          "cosine": 0.9999998487479582,
+          "max_abs": 0.0005759634077548981,
+          "max_rel": 0.00026938657813961153,
+          "ref_name": "attn_post_norm",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "up": {
+          "bit_equal": false,
+          "cosine": 0.9999979022009801,
+          "max_abs": 0.0021629855036735535,
+          "max_rel": 0.000520410698656315,
+          "ref_name": "ffn_up",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "ffngate": {
+          "bit_equal": false,
+          "cosine": 0.9999980405000621,
+          "max_abs": 0.002315029501914978,
+          "max_rel": 0.0010692612073281093,
+          "ref_name": "ffn_gate",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "swiglu": {
+          "bit_equal": false,
+          "cosine": 0.9999991181479617,
+          "max_abs": 0.0012153387069702148,
+          "max_rel": 0.00035945687494151553,
+          "ref_name": "ffn_swiglu",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "down": {
+          "bit_equal": false,
+          "cosine": 0.9999986497437978,
+          "max_abs": 0.0013072490692138672,
+          "max_rel": 0.00022927432064049285,
+          "ref_name": "ffn_out",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        }
+      },
+      "strict_unscaled_failures": [
+        "up",
+        "ffngate"
+      ],
+      "accepted_under_dynamic_range_clause": false
+    },
+    "30": {
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999998531984842,
+        "max_abs": 0.007593929767608643,
+        "max_rel": 3.7000926462191345e-05,
+        "pass": false
+      },
+      "state": {
+        "cosine": 0.9999999967643629,
+        "max_abs": 8.626282215118408e-05,
+        "max_rel": 8.545915881851717e-05,
+        "pass": true
+      },
+      "conv_history": {
+        "cosine": 0.9999999957595893,
+        "max_abs": 0.0014184117317199707,
+        "max_rel": 8.650814128237572e-05,
+        "pass": true
+      },
+      "intermediates": {
+        "attn_norm": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999986,
+          "max_abs": 7.62939453125e-06,
+          "max_rel": 9.58967782422485e-08,
+          "ref_name": "attn_norm",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "qkv": {
+          "bit_equal": false,
+          "cosine": 0.9999999986031788,
+          "max_abs": 0.0014184117317199707,
+          "max_rel": 8.650814128237572e-05,
+          "ref_name": "linear_attn_qkv_mixed",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "z": {
+          "bit_equal": false,
+          "cosine": 0.9999999992121963,
+          "max_abs": 0.0006832778453826904,
+          "max_rel": 1.62743114518909e-05,
+          "ref_name": "z",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "beta": {
+          "bit_equal": false,
+          "cosine": 0.9999999999349417,
+          "max_abs": 5.117058753967285e-05,
+          "max_rel": 5.11946450818673e-05,
+          "ref_name": "beta_sigmoid",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "alpha": {
+          "bit_equal": false,
+          "cosine": 0.9999999994086307,
+          "max_abs": 0.0005948543548583984,
+          "max_rel": 9.173320234542863e-05,
+          "ref_name": "alpha",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "gate": {
+          "bit_equal": false,
+          "cosine": 0.9999999954042866,
+          "max_abs": 0.002796173095703125,
+          "max_rel": 0.0002562258870641582,
+          "ref_name": "gate",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "conv_silu": {
+          "bit_equal": false,
+          "cosine": 0.9999999989462399,
+          "max_abs": 0.00011867284774780273,
+          "max_rel": 5.062562182299432e-05,
+          "ref_name": "conv_output_silu",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "q": {
+          "bit_equal": false,
+          "cosine": 0.9999999990753682,
+          "max_abs": 6.160140037536621e-05,
+          "max_rel": 6.913260818233082e-05,
+          "ref_name": "q_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "k": {
+          "bit_equal": false,
+          "cosine": 0.9999999982023552,
+          "max_abs": 8.478015661239624e-05,
+          "max_rel": 8.910129888223012e-05,
+          "ref_name": "k_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "v": {
+          "bit_equal": false,
+          "cosine": 0.9999999991523245,
+          "max_abs": 5.7190656661987305e-05,
+          "max_rel": 2.4397430506862405e-05,
+          "ref_name": "v_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "attn": {
+          "bit_equal": false,
+          "cosine": 0.9999999992190949,
+          "max_abs": 2.623535692691803e-06,
+          "max_rel": 0.00011211467297300094,
+          "ref_name": "attn_output",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "gated": {
+          "bit_equal": false,
+          "cosine": 0.9999999958777092,
+          "max_abs": 0.0004192367196083069,
+          "max_rel": 0.00014275921718800576,
+          "ref_name": "final_output",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "out": {
+          "bit_equal": false,
+          "cosine": 0.9999996223188683,
+          "max_abs": 0.0022667646408081055,
+          "max_rel": 0.0006291647213791264,
+          "ref_name": "linear_attn_out",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "res": {
+          "bit_equal": false,
+          "cosine": 0.9999999973728996,
+          "max_abs": 0.0022668838500976562,
+          "max_rel": 1.1084602160431397e-05,
+          "ref_name": "attn_residual",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "post": {
+          "bit_equal": false,
+          "cosine": 0.9999999909065218,
+          "max_abs": 0.0010576248168945312,
+          "max_rel": 3.0292941760959026e-05,
+          "ref_name": "attn_post_norm",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "up": {
+          "bit_equal": false,
+          "cosine": 0.9999990550194445,
+          "max_abs": 0.0063915252685546875,
+          "max_rel": 0.0011092907069096547,
+          "ref_name": "ffn_up",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "ffngate": {
+          "bit_equal": false,
+          "cosine": 0.9999993854875109,
+          "max_abs": 0.006447553634643555,
+          "max_rel": 0.0020410056241429615,
+          "ref_name": "ffn_gate",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "swiglu": {
+          "bit_equal": false,
+          "cosine": 0.9999984323579951,
+          "max_abs": 0.010852813720703125,
+          "max_rel": 0.0021004475356010167,
+          "ref_name": "ffn_swiglu",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "down": {
+          "bit_equal": false,
+          "cosine": 0.9999915056909393,
+          "max_abs": 0.008006729185581207,
+          "max_rel": 0.0014328986385894224,
+          "ref_name": "ffn_out",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        }
+      },
+      "strict_unscaled_failures": [
+        "gate",
+        "out",
+        "res",
+        "up",
+        "ffngate",
+        "swiglu",
+        "down"
+      ],
+      "accepted_under_dynamic_range_clause": false
+    },
+    "62": {
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999999830221477,
+        "max_abs": 0.010257720947265625,
+        "max_rel": 5.9767397469240794e-05,
+        "pass": false
+      },
+      "state": {
+        "cosine": 0.9999999999999543,
+        "max_abs": 1.0728836059570312e-06,
+        "max_rel": 3.711130852494589e-07,
+        "pass": true
+      },
+      "conv_history": {
+        "cosine": 0.9999999999999816,
+        "max_abs": 7.62939453125e-06,
+        "max_rel": 2.8289861599631835e-07,
+        "pass": true
+      },
+      "intermediates": {
+        "attn_norm": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999981,
+          "max_abs": 3.814697265625e-06,
+          "max_rel": 1.1719726949113649e-07,
+          "ref_name": "attn_norm",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "qkv": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999828,
+          "max_abs": 7.62939453125e-06,
+          "max_rel": 2.8289861599631835e-07,
+          "ref_name": "linear_attn_qkv_mixed",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "z": {
+          "bit_equal": false,
+          "cosine": 0.999999999999984,
+          "max_abs": 6.67572021484375e-06,
+          "max_rel": 3.7028259968007583e-07,
+          "ref_name": "z",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "beta": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999982,
+          "max_abs": 1.7881393432617188e-07,
+          "max_rel": 1.7909017178209883e-07,
+          "ref_name": "beta_sigmoid",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "alpha": {
+          "bit_equal": false,
+          "cosine": 0.999999999999984,
+          "max_abs": 2.384185791015625e-06,
+          "max_rel": 2.3221241305386725e-07,
+          "ref_name": "alpha",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "gate": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999954,
+          "max_abs": 4.76837158203125e-07,
+          "max_rel": 1.1195979120842457e-07,
+          "ref_name": "gate",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "conv_silu": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999817,
+          "max_abs": 3.814697265625e-06,
+          "max_rel": 3.9929396840506616e-07,
+          "ref_name": "conv_output_silu",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "q": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999859,
+          "max_abs": 2.384185791015625e-07,
+          "max_rel": 2.4642130046007474e-07,
+          "ref_name": "q_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "k": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999775,
+          "max_abs": 2.384185791015625e-07,
+          "max_rel": 2.957013233299547e-07,
+          "ref_name": "k_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "v": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999818,
+          "max_abs": 1.1920928955078125e-06,
+          "max_rel": 1.9626653938127366e-07,
+          "ref_name": "v_conv_predelta",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "attn": {
+          "bit_equal": false,
+          "cosine": 0.99999999999997,
+          "max_abs": 2.9802322387695312e-08,
+          "max_rel": 5.419085300399203e-07,
+          "ref_name": "attn_output",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "gated": {
+          "bit_equal": false,
+          "cosine": 0.9999999999999513,
+          "max_abs": 1.33514404296875e-05,
+          "max_rel": 2.1837626267494825e-07,
+          "ref_name": "final_output",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "out": {
+          "bit_equal": false,
+          "cosine": 0.9999999998407909,
+          "max_abs": 0.0004973411560058594,
+          "max_rel": 1.080998211367715e-05,
+          "ref_name": "linear_attn_out",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "res": {
+          "bit_equal": false,
+          "cosine": 0.9999999999914788,
+          "max_abs": 0.0004973411560058594,
+          "max_rel": 2.9540160025985823e-06,
+          "ref_name": "attn_residual",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "post": {
+          "bit_equal": false,
+          "cosine": 0.9999999999898798,
+          "max_abs": 0.00014865398406982422,
+          "max_rel": 4.426166125465219e-06,
+          "ref_name": "attn_post_norm",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "up": {
+          "bit_equal": false,
+          "cosine": 0.9999999955876746,
+          "max_abs": 0.0018949508666992188,
+          "max_rel": 0.00010253396676310123,
+          "ref_name": "ffn_up",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "ffngate": {
+          "bit_equal": false,
+          "cosine": 0.999999997530071,
+          "max_abs": 0.0019521713256835938,
+          "max_rel": 0.00016970716353254206,
+          "ref_name": "ffn_gate",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": true
+          },
+          "scaled_abs_pass": true
+        },
+        "swiglu": {
+          "bit_equal": false,
+          "cosine": 0.9999999883107702,
+          "max_abs": 0.0121002197265625,
+          "max_rel": 0.0003067874795503223,
+          "ref_name": "ffn_swiglu",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        },
+        "down": {
+          "bit_equal": false,
+          "cosine": 0.9999997289796837,
+          "max_abs": 0.010222554206848145,
+          "max_rel": 0.0004223904855396684,
+          "ref_name": "ffn_out",
+          "classification": {
+            "max_abs_tol": 0.002,
+            "max_rel_tol": 0.001,
+            "min_cosine": 0.9999,
+            "pass": false
+          },
+          "scaled_abs_pass": true
+        }
+      },
+      "strict_unscaled_failures": [
+        "swiglu",
+        "down"
+      ],
+      "accepted_under_dynamic_range_clause": false
+    }
+  },
+  "outcome": {
+    "layer0": "pass under the 009I.1 stage-B dynamic-range clause; strict unscaled projection bounds are exceeded by ffn_up/ffn_gate",
+    "layers30_62": "diagnostic only; execution stopped at stage C"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "dimensions": {
+    "d_model": 5120,
+    "d_ff": 17408,
+    "n_head": 24,
+    "n_kv": 4,
+    "head_dim": 256,
+    "n_rot": 64,
+    "s_k": 128,
+    "n_k": 16,
+    "n_v": 48,
+    "conv_dim": 10240,
+    "conv_kernel": 4,
+    "q8_scratch_bytes": 18496,
+    "q8_row_blocks": "K/32 * 34"
+  },
+  "measured": {
+    "recurrent_scratch_bytes": 650240,
+    "recurrent_state_bytes_all_layers": 156893184,
+    "recurrent_conv_history_bytes_all_layers": 5898240,
+    "recurrent_delta_state_bytes_all_layers": 150994944,
+    "full_attention_kv_and_scratch_cap8": 1048672,
+    "full_attention_scratch_cap8": 485440,
+    "full_attention_kv_payload_per_position": 131072
+  },
+  "checked": {
+    "d_ff_is_17408": true,
+    "conv_dim_is_10240": true,
+    "q8_scratch_is_max(d_model,d_ff)": true,
+    "recursive_state_layout": "[n_v=48][s_k=128][s_k=128] F32 transposed M[i][j]=S[j][i]",
+    "conv_history_layout": "[conv_dim=10240][kernel-1=3] F32 oldest first",
+    "full_attention_head_geometry": "24 query / 4 KV / 256 head dim / 64 RoPE dims",
+    "shared_scratch_reuse": "one Q8 activation scratch shared across projections inside a block",
+    "native_buffers": "native SSM/conv and cached attention use the same caller buffers"
+  },
+  "outcome": "pass: all tested blocks ran within the 009I.1 checked allocations and released cleanly (VALID=1, FINAL_DEPTH=0)"
+}

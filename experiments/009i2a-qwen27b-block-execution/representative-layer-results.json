@@ -1,0 +1,67 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "status": "diagnostic-not-accepted",
+  "reason": "execution stopped at the first mandatory stage-C gate failure",
+  "layers_executed": [
+    30,
+    31,
+    62,
+    63
+  ],
+  "layers": {
+    "30": {
+      "kind": "recurrent",
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999998531984842,
+        "max_abs": 0.007593929767608643,
+        "max_rel": 3.7000926462191345e-05
+      },
+      "relative_and_cosine_pass": true,
+      "absolute_block_bound_pass": false,
+      "abs_bound_exceeded_by": 3.7969648838043213
+    },
+    "31": {
+      "kind": "full_attention",
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999991843349312,
+        "max_abs": 0.01806640625,
+        "max_rel": 8.824170356571011e-05
+      },
+      "relative_and_cosine_pass": true,
+      "absolute_block_bound_pass": false,
+      "abs_bound_exceeded_by": 9.033203125
+    },
+    "62": {
+      "kind": "recurrent",
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999999830221477,
+        "max_abs": 0.010257720947265625,
+        "max_rel": 5.9767397469240794e-05
+      },
+      "relative_and_cosine_pass": true,
+      "absolute_block_bound_pass": false,
+      "abs_bound_exceeded_by": 5.1288604736328125
+    },
+    "63": {
+      "kind": "full_attention",
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999969412743874,
+        "max_abs": 0.336212158203125,
+        "max_rel": 0.0010850434972733568
+      },
+      "relative_and_cosine_pass": false,
+      "absolute_block_bound_pass": false,
+      "abs_bound_exceeded_by": 168.1060791015625
+    }
+  }
+}

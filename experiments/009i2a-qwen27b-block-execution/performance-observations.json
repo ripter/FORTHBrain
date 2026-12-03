@@ -1,0 +1,63 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "method": "single CPU run, eight tokens, one worker; per-section microseconds from the driver; wall time includes process startup and mmap setup",
+  "wall_seconds_8_tokens": {
+    "recurrent_0_portable": 5.38,
+    "recurrent_0_native": 5.12,
+    "recurrent_30_portable": 5.23,
+    "recurrent_62_portable": 5.32,
+    "full_3_portable": 5.53,
+    "full_3_native": 5.5,
+    "full_31_portable": 5.64,
+    "full_63_portable": 5.66
+  },
+  "sections_microseconds": {
+    "recurrent_0_portable": {
+      "norm": 241,
+      "projections": 1113794,
+      "conv": 2749,
+      "gate": 22,
+      "delta": 77045,
+      "outproj": 414651,
+      "ffn": 3585537,
+      "state": 23
+    },
+    "recurrent_0_native": {
+      "norm": 271,
+      "projections": 1096155,
+      "conv": 913,
+      "gate": 21,
+      "delta": 2976,
+      "outproj": 409253,
+      "ffn": 3557247,
+      "state": 24
+    },
+    "full_3_portable": {
+      "norm": 263,
+      "projections": 2020925,
+      "rope": 80,
+      "attention": 1278,
+      "ffn": 3371556,
+      "kv": 13
+    },
+    "full_3_native": {
+      "norm": 254,
+      "projections": 2022296,
+      "rope": 81,
+      "attention": 103,
+      "ffn": 3564969,
+      "kv": 12
+    }
+  },
+  "notes": [
+    "The native DeltaNet update reduced the 0.077 s portable DeltaNet section to 0.0030 s on the same eight-token workload.",
+    "Native cached attention reduced 1.278 ms to 0.103 ms; projections and FFN dominate the full-attention block.",
+    "These are bounded block observations, not complete-model token throughput."
+  ]
+}

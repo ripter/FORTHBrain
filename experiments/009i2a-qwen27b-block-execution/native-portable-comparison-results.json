@@ -1,0 +1,98 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "comparison": "portable versus native on identical input buffers",
+  "recurrent": {
+    "0": {
+      "block_output": {
+        "bit_equal": true,
+        "cosine": 1.0,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "state_bit_equal": true,
+      "conv_history_bit_equal": true,
+      "all_intermediates_bit_equal": true,
+      "outcome": "pass (bit-identical)"
+    },
+    "30": {
+      "block_output": {
+        "bit_equal": true,
+        "cosine": 1.0000000000000002,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "state_bit_equal": true,
+      "conv_history_bit_equal": true,
+      "all_intermediates_bit_equal": true,
+      "outcome": "pass (bit-identical)"
+    },
+    "62": {
+      "block_output": {
+        "bit_equal": true,
+        "cosine": 1.0000000000000002,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "state_bit_equal": true,
+      "conv_history_bit_equal": true,
+      "all_intermediates_bit_equal": true,
+      "outcome": "pass (bit-identical)"
+    }
+  },
+  "full_attention": {
+    "3": {
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999999962302443,
+        "max_abs": 0.000377655029296875,
+        "max_rel": 7.3189843290195435e-06
+      },
+      "q_k_v_bit_equal": true,
+      "attention_difference": {
+        "bit_equal": false,
+        "cosine": 0.9999999999999555,
+        "max_abs": 3.0994415283203125e-06,
+        "max_rel": 6.33166816954493e-07
+      },
+      "outcome": "pass (numerically bounded, not bit-identical)"
+    },
+    "31": {
+      "block_output": {
+        "bit_equal": false,
+        "cosine": 0.9999999864574074,
+        "max_abs": 0.0031287670135498047,
+        "max_rel": 1.5281810798088616e-05
+      },
+      "q_k_v_bit_equal": true,
+      "attention_difference": {
+        "bit_equal": false,
+        "cosine": 0.9999999999999521,
+        "max_abs": 2.86102294921875e-05,
+        "max_rel": 6.937955528815133e-07
+      },
+      "outcome": "pass (numerically bounded, not bit-identical)"
+    },
+    "63": {
+      "block_output": {
+        "bit_equal": true,
+        "cosine": 1.0,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "q_k_v_bit_equal": true,
+      "attention_difference": {
+        "bit_equal": false,
+        "cosine": 0.999999999999993,
+        "max_abs": 2.47955322265625e-05,
+        "max_rel": 4.5805382653938503e-07
+      },
+      "outcome": "pass (numerically bounded, not bit-identical)"
+    }
+  }
+}

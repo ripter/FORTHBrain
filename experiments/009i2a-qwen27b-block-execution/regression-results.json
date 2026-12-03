@@ -1,0 +1,55 @@
+{
+  "experiment": "009i2a-qwen27b-block-execution",
+  "target": {
+    "file": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "file_bytes": 31457991680
+  },
+  "reference": "pinned llama.cpp fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+  "model_used": "DeepSeek Flash Latest (openrouter, ~deepseek/deepseek-flash-latest)",
+  "starting_baseline": {
+    "tests": 184,
+    "outcome": "pass",
+    "source": "009I.1 broad discovery baseline"
+  },
+  "focused_009i2a": {
+    "command": "python3 -m unittest -v tests.test_qwen27b_block_execution_009i2a",
+    "tests": 8,
+    "outcome": "pass",
+    "seconds": 265.957
+  },
+  "existing_focused_regressions": {
+    "modules": [
+      "tests.test_qwen_recurrent_009f",
+      "tests.test_qwen_full_attention_009e",
+      "tests.test_qwen_ssm_009h1",
+      "tests.test_qwen27b_compatibility_009i1"
+    ],
+    "command": "python3 -m unittest tests.test_qwen_recurrent_009f tests.test_qwen_full_attention_009e tests.test_qwen_ssm_009h1 tests.test_qwen27b_compatibility_009i1",
+    "tests": 40,
+    "outcome": "pass",
+    "seconds": 131.627
+  },
+  "broad_discovery": {
+    "command": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
+    "tests": 192,
+    "outcome": "pass",
+    "seconds": 1064.673,
+    "log": "build/009i2a/broad.log (generated, ignored)"
+  },
+  "archive_integrity": {
+    "command": "python3 experiments/009i2a-qwen27b-block-execution/tools/archive_integrity.py",
+    "files_checked": 694,
+    "mismatches": [],
+    "combined_sha256": "8df63a0bf6083ce44c2bfb7384a72584d8fa6a6b02f2e1705144a6d92c4105d5",
+    "outcome": "pass"
+  },
+  "numerical_tolerances_relaxed": false,
+  "baseline_to_final": {
+    "before": "184/184 pass",
+    "after": "192/192 pass",
+    "delta_tests": 8,
+    "delta_source": "tests/test_qwen27b_block_execution_009i2a.py"
+  },
+  "outcome": "pass: broad discovery, all focused suites, and archive integrity are clean; the stage-C numerical blocker is recorded independently of regression status"
+}
