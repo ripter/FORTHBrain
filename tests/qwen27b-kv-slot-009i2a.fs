@@ -31,6 +31,11 @@ Variable ks-fails 0 ks-fails !
 : run ( -- )
   s" FB_QWEN_MODEL" ks-env-str brain-open
   q35-init q35r-init
+  s" FB_BF16_ACT" getenv dup if
+    s" reference" compare 0= if bf16-act-reference else bf16-act-preserve then
+  else
+    2drop bf16-act-preserve
+  then
   s" FB_LAYER" ks-env-n ks-layer !
   s" FB_INP" ks-env-str r/o open-file throw ks-fd !
   ks-fd @ file-size throw drop ks-n !

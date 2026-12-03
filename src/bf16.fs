@@ -50,6 +50,64 @@ Create bf16-tmp 4 allot
 
 : bf16-embed-row ( src dst n -- ) bf16-row>f32 ;
 
+\ ---------------------------------------------------------------------------
+\ Selectable BF16 activation contract (Experiment 009I.2A.1)
+\
+\ Two independent, explicitly selectable contracts are provided for
+\ BF16-weight matrix-vector products:
+\
+\   bf16-act-preserve   A. precision-preserving: F32 activations, BF16 weights.
+\                          This is the historical 009D/009H contract.  It is the
+\                          default and is not redefined here.
+\   bf16-act-reference  B. execution-matched: F32 activations are rounded to
+\                          BF16 and expanded back to F32 before the existing
+\                          BF16-weight GEMV.  This matches pinned GGML
+\                          `ggml_mul_mat(GGML_TYPE_BF16)`, whose
+\                          `vec_dot_type` is BF16 and which therefore converts
+\                          the activation with round-to-nearest-even.
+\
+\ The selected contract is the deferred operation `op-bf16-prepare`, not a
+\ hidden branch inside an existing kernel.  Model validity signatures include
+\ its action, so changing the contract invalidates persistent state.
+\
+\ A. and B. share the same weight decode and GEMV kernel.  The only difference
+\ is the activation preparation performed once per matrix call (never per row).
+\ ---------------------------------------------------------------------------
+
+\ round one F32 vector through BF16 and expand it back to F32
+: bf16-act-vector-round ( src dst n -- )
+  { src dst n }
+  n 0 ?do
+    src i 4 * + sf@ f>bf16 bf16>f32
+    dst i 4 * + sf!
+  loop ;
+
+\ Mode A: pass the activation through unchanged.
+: bf16-prepare-f32 ( x scratch n -- x' ) 2drop ;
+
+\ Mode B: round to BF16 once, then hand the prepared vector to the kernel.
+: bf16-prepare-bf16 ( x scratch n -- x' )
+  { x scratch n }
+  scratch 0= if s" bf16: reference-compatible activation needs scratch" exception throw then
+  x scratch n bf16-act-vector-round
+  scratch ;
+
+Defer op-bf16-prepare ( x scratch n -- x' )
+' bf16-prepare-f32 is op-bf16-prepare
+
+0 Value bf16-act-mode   \ 0 = preserve (A), 1 = reference-compatible (B)
+
+: bf16-act-preserve ( -- )
+  ['] bf16-prepare-f32 is op-bf16-prepare
+  0 to bf16-act-mode ;
+
+: bf16-act-reference ( -- )
+  ['] bf16-prepare-bf16 is op-bf16-prepare
+  1 to bf16-act-mode ;
+
+: bf16-act-reference? ( -- flag )
+  action-of op-bf16-prepare ['] bf16-prepare-bf16 = ;
+
 [defined] op-matvec-bf16 [IF] [ELSE]
 Defer op-bf16-row>f32 ( src-u16 dst-f32 n -- )
 Defer op-dot-bf16     ( x-u16 y-f32 n -- ) ( F: -- r )

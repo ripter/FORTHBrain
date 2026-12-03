@@ -1,0 +1,64 @@
+{
+  "experiment": "009i2a1-bf16-activation-contract",
+  "model_assistant": "DeepSeek Flash Latest (openrouter ~deepseek/deepseek-flash-latest)",
+  "platform": {
+    "cpu": "Apple M3 Max",
+    "machine": "arm64",
+    "memory_bytes": 137438953472,
+    "release": "27.2.0",
+    "system": "Darwin"
+  },
+  "reference": {
+    "effective_bf16_path": "ggml_cpu_fp32_to_bf16 -> ggml_vec_dot_bf16 (scalar ARM64 tail)",
+    "ggml_defines": [
+      "GGML_USE_LLAMAFILE",
+      "GGML_USE_CPU_REPACK"
+    ],
+    "mode": "CPU one thread, n_batch=1, F32 K/V, flash attention disabled",
+    "revision": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "runner": "build/llama-capture-qwen35"
+  },
+  "schema": "forthbrain.009i2a1.environment.v1",
+  "scope": {
+    "complete_27b_trunk": false,
+    "generation": false,
+    "gpu": false,
+    "mtp": false,
+    "public_27b_registration": false,
+    "training": false,
+    "vision": false
+  },
+  "starting_commit": "b1479ffe8118c893b46aa727dc8f2e41e947fc62",
+  "target": {
+    "bytes": 31457991680,
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
+  },
+  "toolchain": {
+    "clang": "Apple clang 21.0.0 (clang-2100.4.1.1)",
+    "gforth": "1.0.2 arm64",
+    "python": "3.14.8"
+  },
+  "workload": {
+    "layers": [
+      0,
+      3,
+      30,
+      31,
+      62,
+      63
+    ],
+    "scored_tokens": 8,
+    "tokens": [
+      760,
+      3841,
+      13477,
+      37550,
+      33075,
+      888,
+      279,
+      15217,
+      5388
+    ]
+  }
+}

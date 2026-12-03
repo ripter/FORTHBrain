@@ -31,6 +31,12 @@ s" FB_NATIVE" getenv nip [IF]
   q27-use-native
 [THEN]
 
+\ Optional native BF16 GEMV selection for the affected projections.
+s" FB_NATIVE_BF16" getenv nip [IF]
+  require ../src/bf16-native.fs
+  ' gemv-bf16-f32-forth-fused2 is op-matvec-bf16
+[THEN]
+
 1 22 lshift allocate throw Value q27-in
 1 22 lshift allocate throw Value q27-out
 1024 allocate throw Value q27-path
@@ -128,6 +134,11 @@ Variable q27-n-positions 0 q27-n-positions !
   s" FB_QWEN_MODEL" q27-env-str brain-open
   q35-init
   q35r-init
+  s" FB_BF16_ACT" getenv dup if
+    s" reference" compare 0= if bf16-act-reference else bf16-act-preserve then
+  else
+    2drop bf16-act-preserve
+  then
   s" FB_LAYER" q27-env-n q27-layer !
   s" FB_POS0" getenv dup 0= if 2drop 0 else 2drop s" FB_POS0" q27-env-n then q27-pos0 !
   q27-open-input
@@ -140,6 +151,7 @@ Variable q27-n-positions 0 q27-n-positions !
   ." POS0=" q27-pos0 @ . cr
   ." LAYER=" q27-layer @ . cr
   ." FULL=" q27-layer @ q35-full? if 1 else 0 then . cr
+  ." BF16_ACT=" bf16-act-mode . cr
   ." D_MODEL=" q35-d-model @ . cr
   ." D_FF=" q35-d-ff @ . cr
   ." N_HEAD=" q35-n-head @ . cr
@@ -151,6 +163,11 @@ Variable q27-n-positions 0 q27-n-positions !
   ." KV_MEM=" q35-kv-mem-bytes . cr
   ." REC_MEM=" q35r-mem-bytes . cr
   ." SCRATCH=" q27-layer @ q35-full? if q35-scratch-bytes else q35r-scratch-bytes then . cr
+  ." OP_BF16=" action-of op-matvec-bf16 .xt-name cr
+  ." OP_Q8=" action-of op-matvec-q8_0 .xt-name cr
+  ." OP_ATTN=" action-of op-attn-cached .xt-name cr
+  ." OP_SSM_DELTA=" action-of op-ssm-delta .xt-name cr
+  ." OP_SSM_CONV=" action-of op-ssm-conv .xt-name cr
   s" FB_PROFILE" getenv dup 0= if 2drop else 2drop 1 q35r-prof-on ! 1 q35-prof-on ! then
   q35r-prof-reset
   q35-prof-reset

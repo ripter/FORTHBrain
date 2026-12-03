@@ -1,0 +1,265 @@
+{
+  "bounds": {
+    "attention_abs": 0.002,
+    "block_abs": 0.002,
+    "block_cos": 0.9999,
+    "block_rel": 0.001,
+    "rope_abs": 0.001,
+    "rope_cos": 0.99995,
+    "rope_rel": 0.001
+  },
+  "layer": 3,
+  "mode_a_preserve": {
+    "first_meaningful_divergence": "Qcur_full (BF16 QG projection)",
+    "outcome": "fail (historical 009I.2A failure reproduced)",
+    "stages": {
+      "attn": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999987146745529,
+        "max_abs": 0.011133432388305664,
+        "max_rel": 0.002273172908736418
+      },
+      "attnout": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.999997722038508,
+        "max_abs": 0.05021190643310547,
+        "max_rel": 0.003509544914322737
+      },
+      "block_output": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999996204055666,
+        "max_abs": 0.0461883544921875,
+        "max_rel": 0.0008949845606293276
+      },
+      "ffngate": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999917324936003,
+        "max_abs": 0.0070679932832717896,
+        "max_rel": 0.002840818164255726
+      },
+      "gate": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999997703601732,
+        "max_abs": 0.012352466583251953,
+        "max_rel": 0.001270983618171695
+      },
+      "gated": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999975343046563,
+        "max_abs": 0.004032492637634277,
+        "max_rel": 0.0019695077098247386
+      },
+      "k": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999990198702855,
+        "max_abs": 0.012152910232543945,
+        "max_rel": 0.0010885170917662639
+      },
+      "post": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999990627173261,
+        "max_abs": 0.003810882568359375,
+        "max_rel": 0.0009112140901609402
+      },
+      "q": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999991375821665,
+        "max_abs": 0.01145315170288086,
+        "max_rel": 0.0010995678637409313
+      },
+      "qg": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999997439075763,
+        "max_abs": 0.020856857299804688,
+        "max_rel": 0.00137348368845245
+      },
+      "res": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999997206229093,
+        "max_abs": 0.050212860107421875,
+        "max_rel": 0.000978305592254299
+      },
+      "swiglu": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999933288571089,
+        "max_abs": 0.024112701416015625,
+        "max_rel": 0.004100794824992856
+      },
+      "up": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999908014394072,
+        "max_abs": 0.007253706455230713,
+        "max_rel": 0.0028338470554834824
+      },
+      "v": {
+        "bit_equal": false,
+        "classification": "fail",
+        "cosine": 0.9999990837371535,
+        "max_abs": 0.005626201629638672,
+        "max_rel": 0.0010720725509357125
+      },
+      "xnorm": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999983,
+        "max_abs": 7.62939453125e-06,
+        "max_rel": 8.476729216734115e-08
+      }
+    }
+  },
+  "mode_b_reference": {
+    "outcome": "pass",
+    "qg_v_bit_equal_to_capture": [
+      true,
+      true
+    ],
+    "stages": {
+      "attn": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999776,
+        "max_abs": 2.6226043701171875e-06,
+        "max_rel": 5.354712721609653e-07
+      },
+      "attnout": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999757,
+        "max_abs": 4.76837158203125e-06,
+        "max_rel": 3.332837851439419e-07
+      },
+      "block_output": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999990693411,
+        "max_abs": 0.00021526217460632324,
+        "max_rel": 4.171101674400212e-06
+      },
+      "ffngate": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999957600935,
+        "max_abs": 0.0001891106367111206,
+        "max_rel": 7.600869303235001e-05
+      },
+      "gate": {
+        "bit_equal": true,
+        "classification": "pass",
+        "cosine": 1.0,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "gated": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999825,
+        "max_abs": 6.854534149169922e-07,
+        "max_rel": 3.347819591300513e-07
+      },
+      "k": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999989,
+        "max_abs": 9.5367431640625e-07,
+        "max_rel": 8.541911143281847e-08
+      },
+      "post": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999931,
+        "max_abs": 4.76837158203125e-07,
+        "max_rel": 1.1401577704716468e-07
+      },
+      "q": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.999999999999998,
+        "max_abs": 9.5367431640625e-07,
+        "max_rel": 9.155817175910167e-08
+      },
+      "qg": {
+        "bit_equal": true,
+        "classification": "pass",
+        "cosine": 1.0000000000000002,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "res": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999946,
+        "max_abs": 7.62939453125e-06,
+        "max_rel": 1.486447758496238e-07
+      },
+      "swiglu": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999975598505,
+        "max_abs": 9.185075759887695e-05,
+        "max_rel": 1.562085910386507e-05
+      },
+      "up": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999948075724,
+        "max_abs": 0.00018914788961410522,
+        "max_rel": 7.389548961514989e-05
+      },
+      "v": {
+        "bit_equal": true,
+        "classification": "pass",
+        "cosine": 0.9999999999999999,
+        "max_abs": 0.0,
+        "max_rel": 0.0
+      },
+      "xnorm": {
+        "bit_equal": false,
+        "classification": "pass",
+        "cosine": 0.9999999999999983,
+        "max_abs": 7.62939453125e-06,
+        "max_rel": 8.476729216734115e-08
+      }
+    }
+  },
+  "normalization_independent_reference": {
+    "description": "Python RMSNorm with the real attn_q_norm/attn_k_norm weights applied to the captured bit-identical QG/K projection, compared with the captured normed Q/K.",
+    "layers": {
+      "3": {
+        "k_norm_bit_equal": false,
+        "k_norm_independent_max_abs": 4.4716911506981205e-07,
+        "q_norm_bit_equal": false,
+        "q_norm_independent_max_abs": 7.425907515568042e-07
+      },
+      "31": {
+        "k_norm_bit_equal": false,
+        "k_norm_independent_max_abs": 1.3505577882710895e-06,
+        "q_norm_bit_equal": false,
+        "q_norm_independent_max_abs": 9.550927799750752e-07
+      },
+      "63": {
+        "k_norm_bit_equal": false,
+        "k_norm_independent_max_abs": 6.412327149263319e-07,
+        "q_norm_bit_equal": false,
+        "q_norm_independent_max_abs": 1.0149684710469842e-06
+      }
+    }
+  },
+  "schema": "forthbrain.009i2a1.stage-c.v1",
+  "scratch_bytes": {
+    "mode_a": "485440",
+    "mode_b": "555072"
+  }
+}

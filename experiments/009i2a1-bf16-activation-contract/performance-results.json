@@ -1,0 +1,110 @@
+{
+  "block_profiles": {
+    "bench_preserve_p": {
+      "backend": "gemv-bf16-f32",
+      "gemv_us_avg": "173385",
+      "native": "0",
+      "workers": null
+    },
+    "bench_reference_n1": {
+      "backend": "gemv-bf16-f32-forth-fused2",
+      "gemv_us_avg": "7194",
+      "native": "1",
+      "workers": "1"
+    },
+    "bench_reference_n4": {
+      "backend": "pool-gemv-bf16",
+      "gemv_us_avg": "1768",
+      "native": "1",
+      "workers": "4"
+    },
+    "bench_reference_n8": {
+      "backend": "pool-gemv-bf16",
+      "gemv_us_avg": "1091",
+      "native": "1",
+      "workers": "8"
+    },
+    "bench_reference_p": {
+      "backend": "gemv-bf16-f32",
+      "gemv_us_avg": "194084",
+      "native": "0",
+      "workers": null
+    },
+    "block_0_preserve": {
+      "OP_ATTN": "causal-gqa-attn-cached-f32",
+      "OP_BF16": "gemv-bf16-f32",
+      "OP_Q8": "gemv-q8_0-q8_0-scalar",
+      "PROF_ATTN_US": null,
+      "PROF_FFN_US": "3022823",
+      "PROF_KV_US": null,
+      "PROF_NORM_US": "278",
+      "PROF_PROJ_US": "916274",
+      "PROF_ROPE_US": null,
+      "SCRATCH": "650240"
+    },
+    "block_0_reference": {
+      "OP_ATTN": "causal-gqa-attn-cached-f32",
+      "OP_BF16": "gemv-bf16-f32",
+      "OP_Q8": "gemv-q8_0-q8_0-scalar",
+      "PROF_ATTN_US": null,
+      "PROF_FFN_US": "3318280",
+      "PROF_KV_US": null,
+      "PROF_NORM_US": "261",
+      "PROF_PROJ_US": "1043122",
+      "PROF_ROPE_US": null,
+      "SCRATCH": "719872"
+    },
+    "block_3_preserve": {
+      "OP_ATTN": "causal-gqa-attn-cached-f32",
+      "OP_BF16": "gemv-bf16-f32",
+      "OP_Q8": "gemv-q8_0-q8_0-scalar",
+      "PROF_ATTN_US": "1282",
+      "PROF_FFN_US": "3357535",
+      "PROF_KV_US": "15",
+      "PROF_NORM_US": "271",
+      "PROF_PROJ_US": "1999727",
+      "PROF_ROPE_US": "82",
+      "SCRATCH": "485440"
+    },
+    "block_3_reference": {
+      "OP_ATTN": "causal-gqa-attn-cached-f32",
+      "OP_BF16": "gemv-bf16-f32",
+      "OP_Q8": "gemv-q8_0-q8_0-scalar",
+      "PROF_ATTN_US": "1272",
+      "PROF_FFN_US": "3661953",
+      "PROF_KV_US": "12",
+      "PROF_NORM_US": "258",
+      "PROF_PROJ_US": "2160447",
+      "PROF_ROPE_US": "81",
+      "SCRATCH": "555072"
+    },
+    "block_3_reference_native_bf16": {
+      "OP_ATTN": "causal-gqa-attn-cached-f32",
+      "OP_BF16": "gemv-bf16-f32-forth-fused2",
+      "OP_Q8": "gemv-q8_0-q8_0-scalar",
+      "PROF_ATTN_US": "1317",
+      "PROF_FFN_US": "3221980",
+      "PROF_KV_US": "13",
+      "PROF_NORM_US": "255",
+      "PROF_PROJ_US": "455849",
+      "PROF_ROPE_US": "75",
+      "SCRATCH": "555072"
+    }
+  },
+  "measurement_scope": "single process, focused block/projection observations; not complete-model throughput",
+  "note": "Mode B adds one K-element portable activation round per GEMV call; it does not change the selected weight kernel.",
+  "projection_benchmark": {
+    "active_implementations": {
+      "native_1w": "gemv-bf16-f32-forth-fused2",
+      "native_4w_8w": "pool-gemv-bf16 (fused2 row kernel)",
+      "portable": "gemv-bf16-f32"
+    },
+    "native_fused2_1w_us": "7194",
+    "native_pool_4w_us": "1768",
+    "native_pool_8w_us": "1091",
+    "portable_mode_a_us": "173385",
+    "portable_mode_b_us": "194084",
+    "tensor": "blk.3.attn_q.weight [12288 x 5120]"
+  },
+  "schema": "forthbrain.009i2a1.performance.v1"
+}

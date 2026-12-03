@@ -1,0 +1,146 @@
+{
+  "additional_workload": {
+    "k": 5120,
+    "m": 4096,
+    "mode_a_vs_ggml_max_abs": 0.009928703308105469,
+    "mode_b_vs_ggml_bit": true,
+    "tensor": "output.weight first 4096 rows"
+  },
+  "mode_a": "precision-preserving F32 activation (historical)",
+  "mode_b": "reference-compatible BF16-rounded activation",
+  "pinned_harness": {
+    "commands": [
+      "round",
+      "mulmat",
+      "vecgemv"
+    ],
+    "note": "mulmat executes the real ggml_mul_mat CPU graph path",
+    "source": "experiments/009i2a1-bf16-activation-contract/tools/ggml_bf16_activation_check.c"
+  },
+  "schema": "forthbrain.009i2a1.projections.v1",
+  "tensors": {
+    "blk.3.attn_k.weight": {
+      "k": 5120,
+      "m": 1024,
+      "mode_a_t0_vs_capture_max_abs": 0.0049779415130615234,
+      "mode_b_all_tokens_bit_equal_capture": true,
+      "mode_b_all_tokens_bit_equal_ggml": true,
+      "tokens": {
+        "0": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "1": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "2": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "3": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "4": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "5": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "6": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "7": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        }
+      }
+    },
+    "blk.3.attn_q.weight": {
+      "k": 5120,
+      "m": 12288,
+      "mode_a_t0_vs_capture_max_abs": 0.008113861083984375,
+      "mode_b_all_tokens_bit_equal_capture": true,
+      "mode_b_all_tokens_bit_equal_ggml": true,
+      "tokens": {
+        "0": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "1": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "2": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "3": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "4": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "5": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "6": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "7": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        }
+      }
+    },
+    "blk.3.attn_v.weight": {
+      "k": 5120,
+      "m": 1024,
+      "mode_a_t0_vs_capture_max_abs": 0.0032633692026138306,
+      "mode_b_all_tokens_bit_equal_capture": true,
+      "mode_b_all_tokens_bit_equal_ggml": true,
+      "tokens": {
+        "0": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "1": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "2": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "3": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "4": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "5": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "6": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        },
+        "7": {
+          "mode_b_vs_capture_bit": true,
+          "mode_b_vs_ggml_bit": true
+        }
+      }
+    }
+  }
+}

@@ -44,6 +44,11 @@ Variable kv-infd 0 kv-infd !
 : run ( -- )
   s" FB_QWEN_MODEL" env-str brain-open
   q35-init
+  s" FB_BF16_ACT" getenv dup if
+    s" reference" compare 0= if bf16-act-reference else bf16-act-preserve then
+  else
+    2drop bf16-act-preserve
+  then
   s" FB_LAYER" env-n kv-layer !
   s" FB_INP" env-str kv-in read-all  q35-d-model @ 4 * / kv-seq !
   ." SEQ=" kv-seq @ . cr

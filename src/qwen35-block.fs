@@ -369,7 +369,9 @@ Variable q35-prof-kv-us    0 q35-prof-kv-us !
 0 Value q35-b-down
 0 Value q35-b-q8
 Variable q35-b-q8-len 0 q35-b-q8-len !
+0 Value q35-b-bf16            \ prepared BF16-activation scratch (mode B only)
 0 Value q35-gemv-q8-scratch   \ shared Q8_0 activation scratch for q35-gemv
+0 Value q35-gemv-bf16-scratch \ shared BF16-activation scratch for q35-gemv
 
 : q35-prof-reset ( -- )
   0 q35-prof-norm-us !  0 q35-prof-proj-us !  0 q35-prof-rope-us !
@@ -379,7 +381,7 @@ Variable q35-b-q8-len 0 q35-b-q8-len !
 : q35-t0 ( -- u ) q35-prof-on @ if utime drop else 0 then ;
 : q35-t+ ( t0 var -- ) q35-prof-on @ if utime drop rot - swap +! else 2drop then ;
 
-Create q35-sig 8 cells allot
+Create q35-sig 9 cells allot
 
 : q35-snapshot ( -- )
   brain-map-addr @          q35-sig 0 cells + !
@@ -389,7 +391,8 @@ Create q35-sig 8 cells allot
   action-of op-matvec-q8_0  q35-sig 4 cells + !
   action-of op-matvec-f16   q35-sig 5 cells + !
   action-of op-matvec-bf16  q35-sig 6 cells + !
-  action-of q35-ffn-act-hook q35-sig 7 cells + ! ;
+  action-of q35-ffn-act-hook q35-sig 7 cells + !
+  action-of op-bf16-prepare q35-sig 8 cells + ! ;
 
 : q35-sig-matches? ( -- flag )
   brain-map-addr @          q35-sig 0 cells + @ <> if false exit then
@@ -400,6 +403,7 @@ Create q35-sig 8 cells allot
   action-of op-matvec-f16   q35-sig 5 cells + @ <> if false exit then
   action-of op-matvec-bf16  q35-sig 6 cells + @ <> if false exit then
   action-of q35-ffn-act-hook q35-sig 7 cells + @ <> if false exit then
+  action-of op-bf16-prepare q35-sig 8 cells + @ <> if false exit then
   true ;
 
 : q35-kv-valid? ( -- flag )
@@ -422,6 +426,13 @@ Create q35-sig 8 cells allot
 : q35-kv-dim-size ( -- n ) q35-kv-dim @ ;
 : q35-kv-pos ( slot -- n ) q35-pos-base swap cells + @ ;
 
+\ Activation scratch needed by the reference-compatible BF16 contract.  Mode A
+\ allocates nothing here, preserving the historical 009I.2A scratch accounting
+\ exactly; mode B adds the prepared-activation vector once per block.
+: q35-bf16-act-bytes ( -- n ) q35-d-model @ q35-d-ff @ max 4 * ;
+: q35-bf16-scratch-bytes ( -- n )
+  q35-b-bf16 0<> if q35-bf16-act-bytes else 0 then ;
+
 \ Full-attention block scratch, excluding the KV/position state and the
 \ attention score buffer already counted by q35-kv-mem-bytes. Valid after
 \ q35-alloc (q35-b-q8-len is set there).
@@ -432,7 +443,8 @@ Create q35-sig 8 cells allot
   q35-n-kv @ q35-hd @ * 4 * 2 * +
   q35-d-model @ 4 * 4 * +
   q35-d-ff @ 4 * 3 * +
-  q35-b-q8-len @ + ;
+  q35-b-q8-len @ +
+  q35-bf16-scratch-bytes + ;
 
 : q35-kv-layer-bytes ( -- n ) q35-kv-cap-v @ q35-kv-dim @ * 4 * ;
 : q35-kv-offset ( blk slot -- off )
@@ -476,7 +488,9 @@ Create q35-sig 8 cells allot
   q35-b-swiglu q35-free-one  0 to q35-b-swiglu
   q35-b-down q35-free-one    0 to q35-b-down
   q35-b-q8 q35-free-one      0 to q35-b-q8
+  q35-b-bf16 q35-free-one    0 to q35-b-bf16
   0 to q35-gemv-q8-scratch
+  0 to q35-gemv-bf16-scratch
   q35-k-base q35-free-one    0 to q35-k-base
   q35-v-base q35-free-one    0 to q35-v-base
   q35-pos-base q35-free-one  0 to q35-pos-base
@@ -515,6 +529,10 @@ Create q35-sig 8 cells allot
   q35-d-model @ q35-d-ff @ max q35-q8-scratch-bytes q35-b-q8-len !
   q35-b-q8-len @ q35-cell-grab to q35-b-q8
   q35-b-q8 to q35-gemv-q8-scratch
+  bf16-act-reference? if
+    q35-bf16-act-bytes q35-cell-grab to q35-b-bf16
+  then
+  q35-b-bf16 to q35-gemv-bf16-scratch
   brain-map-addr @ q35-bound-map !
   brain-gen-id @ q35-bound-gen !
   1 q35-ready !
@@ -528,6 +546,14 @@ Create q35-sig 8 cells allot
 \ ---------------------------------------------------------------------------
 \ Numerical helpers
 \ ---------------------------------------------------------------------------
+\ Lazy allocation keeps mode A's historical allocation accounting unchanged.
+\ Mode B allocates the prepared-activation vector once per block state.
+: q35-ensure-bf16-scratch ( -- )
+  bf16-act-reference? 0= if exit then
+  q35-gemv-bf16-scratch 0<> if exit then
+  q35-bf16-act-bytes q35-cell-grab to q35-b-bf16
+  q35-b-bf16 to q35-gemv-bf16-scratch ;
+
 : q35-gemv ( tid x y -- )
   { tid x y }
   tid 0 brain-tensor-ne { K }
@@ -535,7 +561,11 @@ Create q35-sig 8 cells allot
   tid brain-tensor-type case
     0  of tid brain-tensor-data drop x y M K op-matvec-f32  endof
     1  of tid brain-tensor-data drop x y M K op-matvec-f16  endof
-    30 of tid brain-tensor-data drop x y M K op-matvec-bf16 endof
+    30 of
+      tid brain-tensor-data drop
+      x q35-gemv-bf16-scratch K op-bf16-prepare
+      y M K op-matvec-bf16
+    endof
     8  of
       x q35-gemv-q8-scratch K op-quant-q8_0
       tid brain-tensor-data drop  q35-gemv-q8-scratch y M K op-matvec-q8_0
@@ -702,6 +732,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
 
 : q35-block-token ( inp out pos blk -- )
   ?q35-kv-valid
+  q35-ensure-bf16-scratch
   q35-kv-len-v @ q35-save-len !
   ['] q35-block-inner catch ?dup if
     \ Stack: inp out pos blk code. Preserve the exception code.

@@ -113,6 +113,7 @@ Variable q35r-prof-state-us  0 q35r-prof-state-us !
 0 Value q35r-b-swiglu
 0 Value q35r-b-down
 0 Value q35r-b-q8
+0 Value q35r-b-bf16
 Variable q35r-b-q8-len 0 q35r-b-q8-len !
 
 \ Hook boundary (also snapshotted by the validity signature).
@@ -164,6 +165,12 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
 
 \ Recurrent block scratch, excluding the per-layer convolution history and
 \ delta-net state counted by q35r-mem-bytes. Valid after q35r-alloc.
+: q35r-bf16-act-bytes ( -- n )
+  q35-d-model @ q35-d-ff @ max q35r-conv-dim @ max q35r-value-dim @ max 4 * ;
+
+: q35r-bf16-scratch-bytes ( -- n )
+  q35r-b-bf16 0<> if q35r-bf16-act-bytes else 0 then ;
+
 : q35r-scratch-bytes ( -- n )
   q35r-b-q8-len @
   q35-d-model @ 4 * 5 * +
@@ -173,7 +180,8 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
   q35r-n-v @ 8 * +
   q35r-conv-dim @ q35r-kernel @ 1- * 4 * +
   q35r-key-dim @ 4 * 2 * +
-  q35-d-ff @ 4 * 3 * + ;
+  q35-d-ff @ 4 * 3 * +
+  q35r-bf16-scratch-bytes + ;
 
 \ ---------------------------------------------------------------------------
 \ Metadata validation
@@ -255,7 +263,7 @@ Defer op-ssm-conv  ( x hist out newhist w conv-dim kernel -- )
 \ ---------------------------------------------------------------------------
 \ Validity signature, allocation, lifecycle
 \ ---------------------------------------------------------------------------
-Create q35r-sig 11 cells allot
+Create q35r-sig 12 cells allot
 
 : q35r-snapshot ( -- )
   brain-map-addr @           q35r-sig 0 cells + !
@@ -268,7 +276,8 @@ Create q35r-sig 11 cells allot
   action-of q35-ffn-act-hook q35r-sig 7 cells + !
   action-of q35r-conv-hook   q35r-sig 8 cells + !
   action-of op-ssm-delta     q35r-sig 9 cells + !
-  action-of op-ssm-conv      q35r-sig 10 cells + ! ;
+  action-of op-ssm-conv      q35r-sig 10 cells + !
+  action-of op-bf16-prepare  q35r-sig 11 cells + ! ;
 
 : q35r-sig-matches? ( -- flag )
   brain-map-addr @           q35r-sig 0 cells + @ <> if false exit then
@@ -282,6 +291,7 @@ Create q35r-sig 11 cells allot
   action-of q35r-conv-hook   q35r-sig 8 cells + @ <> if false exit then
   action-of op-ssm-delta     q35r-sig 9 cells + @ <> if false exit then
   action-of op-ssm-conv      q35r-sig 10 cells + @ <> if false exit then
+  action-of op-bf16-prepare  q35r-sig 11 cells + @ <> if false exit then
   true ;
 
 : q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and ;
@@ -323,6 +333,8 @@ Create q35r-sig 11 cells allot
   q35r-b-swiglu q35r-free-one 0 to q35r-b-swiglu
   q35r-b-down q35r-free-one   0 to q35r-b-down
   q35r-b-q8 q35r-free-one     0 to q35r-b-q8
+  q35r-b-bf16 q35r-free-one   0 to q35r-b-bf16
+  0 to q35-gemv-bf16-scratch
   q35r-conv-base q35r-free-one 0 to q35r-conv-base
   q35r-rec-base q35r-free-one  0 to q35r-rec-base
   0 q35r-mem-sz !  0 q35r-valid !  0 q35r-ready !  0 q35r-len ! ;
@@ -369,6 +381,10 @@ Create q35r-sig 11 cells allot
   q35-d-model @ q35-d-ff @ max q35r-conv-dim @ max q35r-value-dim @ max
   q35-q8-scratch-bytes q35r-b-q8-len !
   q35r-b-q8-len @ q35r-grab to q35r-b-q8
+  bf16-act-reference? if
+    q35r-bf16-act-bytes q35r-grab to q35r-b-bf16
+  then
+  q35r-b-bf16 to q35-gemv-bf16-scratch
   brain-map-addr @ q35r-bound-map !
   brain-gen-id @ q35r-bound-gen !
   1 q35r-ready !
@@ -385,6 +401,13 @@ Create q35r-sig 11 cells allot
 : q35r-gemv ( blk c-addr u x y -- )
   { blk sa su x y }
   blk sa su q35-tid x y q35-gemv ;
+
+\ Lazy allocation keeps mode A's historical scratch accounting unchanged.
+: q35r-ensure-bf16-scratch ( -- )
+  bf16-act-reference? 0= if exit then
+  q35-gemv-bf16-scratch 0<> if exit then
+  q35r-bf16-act-bytes q35r-grab to q35r-b-bf16
+  q35r-b-bf16 to q35-gemv-bf16-scratch ;
 
 : q35r-sigmoid ( vec n -- )
   { v n } n 0 ?do
@@ -572,6 +595,7 @@ FVariable q35r-f-acc
   \ exception value when a word with a large locals frame throws.
   { | t }
   q35r-b-q8 to q35-gemv-q8-scratch
+  q35r-b-bf16 to q35-gemv-bf16-scratch
 
   q35r-t0 to t
   inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
@@ -642,6 +666,7 @@ Variable q35r-t-blk 0 q35r-t-blk !
 : q35r-block-token ( inp out pos blk -- )
   q35r-t-blk ! q35r-t-pos ! q35r-t-out ! q35r-t-in !
   ?q35r-valid
+  q35r-ensure-bf16-scratch
   q35r-len @ q35r-cap @ >= if s" q35r: state capacity exhausted" exception throw then
   q35r-t-pos @ q35r-last-pos @ > 0= if
     s" q35r: positions must increase strictly" exception throw

@@ -1,0 +1,35 @@
+{
+  "actual_activation": {
+    "elements": 5120,
+    "forth_round_vs_ggml_bits": true,
+    "ggml_round_vs_python_bits": true,
+    "source": "cap9/t0/attn_norm-3.bin"
+  },
+  "contract": "round-to-nearest-even F32->BF16, quiet NaN, exact <<16 decode",
+  "edge_coverage": [
+    "+0",
+    "-0",
+    "+Inf",
+    "-Inf",
+    "quiet NaN",
+    "signaling NaN",
+    "BF16 subnormals",
+    "smallest normal",
+    "maximum finite boundary",
+    "random bit patterns"
+  ],
+  "edge_pattern_count": 532,
+  "forth_f32_expand_vs_ggml_expand": {
+    "byte_equal": true,
+    "note": "NaN payloads are compared as raw bytes; F32 equality is not used"
+  },
+  "forth_round_vs_ggml_bits": {
+    "bit_equal": true,
+    "mismatches": 0
+  },
+  "ggml_round_vs_python_bits": {
+    "bit_equal": true,
+    "mismatches": 0
+  },
+  "schema": "forthbrain.009i2a1.conversion.v1"
+}

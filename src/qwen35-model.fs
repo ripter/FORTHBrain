@@ -65,7 +65,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 17 cells allot
+Create q35m-sig 18 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @            q35m-sig 0 cells + !
@@ -84,7 +84,8 @@ Create q35m-sig 17 cells allot
   action-of op-f16-row>f32    q35m-sig 13 cells + !
   action-of op-bf16-row>f32   q35m-sig 14 cells + !
   action-of op-ssm-delta      q35m-sig 15 cells + !
-  action-of op-ssm-conv       q35m-sig 16 cells + ! ;
+  action-of op-ssm-conv       q35m-sig 16 cells + !
+  action-of op-bf16-prepare   q35m-sig 17 cells + ! ;
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
@@ -104,6 +105,7 @@ Create q35m-sig 17 cells allot
   action-of op-bf16-row>f32   q35m-sig 14 cells + @ <> if false exit then
   action-of op-ssm-delta      q35m-sig 15 cells + @ <> if false exit then
   action-of op-ssm-conv       q35m-sig 16 cells + @ <> if false exit then
+  action-of op-bf16-prepare   q35m-sig 17 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -486,6 +488,8 @@ Create q35m-sig 17 cells allot
   ?q35m-valid
   logits 0= if exit then
   q35-b-q8 to q35-gemv-q8-scratch
+  q35-ensure-bf16-scratch
+  q35-b-bf16 to q35-gemv-bf16-scratch
   q35m-out-tid @ q35m-x logits q35-gemv ;
 
 \ ---- complete text-trunk execution --------------------------------------
@@ -498,6 +502,8 @@ Create q35m-sig 17 cells allot
   q35m-len-v @ to L
   blk q35-full? if
     q35-b-q8 to q35-gemv-q8-scratch
+    q35-ensure-bf16-scratch
+    q35-b-bf16 to q35-gemv-bf16-scratch
     L q35-kv-len-v !
     q35m-x q35m-y pos blk q35-block-token
   else
