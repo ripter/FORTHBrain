@@ -53,3 +53,12 @@
   - Traced the first divergences on `t1` (`L21`, `1.19e-7`) and `t2` (`L1`, `1.49e-8`) directly to Apple macOS `libm` `expf` being 1 ULP inaccurate vs 60-digit exact math (`L1 t2 h5`, `L21 t1 h15`).
   - Controlled diagnostic substituting host `libm` `expf`/`log1pf` (kept strictly outside `src/`) made **positions 0–9 (10/19, 2.48M logits) 100% bit-identical** and **passed ALL unchanged F03 criteria** (`Top-1 19/19`, `Top-5 19/19`, `max_abs 0.2673 <= 0.5`, `max_rel 0.0111 <= 0.03`, `min_cos 0.999814 >= 0.9995`).
 - Ready to commit Milestone R001.4 and begin Milestone R001.5 (Complete-Model 27B Numerical Fidelity!).
+
+## 2026-12-03 — Milestone R001.5 Complete (Complete-Model Qwen3.8-27B Fidelity & Gate E PASS)
+- Committed R001.4 at `c7d935fbfdf57d1b6d030ad68c24d08ccd2c405f`.
+- Traced 64-layer single-token (`760` pos 0) execution on Qwen3.8-27B against a fresh 64-layer pinned `llama-capture-qwen35` capture: Layers `0..10` were 100% bit-identical (`0.000e+00`), and Layer 11 (full attention) first diverged (`3.052e-4`) due to binary64 `q35-sigmoid-mul` in `src/qwen35-block.fs`.
+- Factored `op-sigmoid-mul` (`sigmoid-mul-f32` default, `sigmoid-mul-f32-ggml` selectable in `src/nn-ops.fs`), wired into `q35-sig` (10 cells), `q35m-sig` (22 cells), and `q35m-use-reference-compatible`.
+- Re-ran complete 64-layer Qwen3.8-27B (`r001_5_27b_fidelity/evaluate_27b.py --with-3tok`, results in `r001_5_results.json`):
+  - Single token `760` pos 0 under `C_r001_reference_compatible`: **100% bit-identical (`0.000000e+00`, 0 byte diffs) on final hidden (5,120 floats) AND ALL 248,320 logits** -> **Frozen Gate E PASSES (`0.000 <= 0.04/0.05`)** and **009I.2B.3A TV budget PASSES (`0.000 <= 0.000625`)**!
+  - Bounded 3-token `[760, 3841, 13477]`: pos 0 bit-exact, pos 1–2 `max_abs 0.1169 / 0.1335`, exact top-5 order 3/3 across all three configurations (`A` precision-preserving fast `2.75 s/tok`, `B` 009I.2B.4 hybrid `2.75 s/tok`, `C` reference-compatible `45.56 s/tok`).
+  - Verified public 27B guard still active (`GUARD_EXC=-2081 SELECTED=none`). Ready to commit Milestone R001.5 and proceed to Milestone R001.6 (Behavioral Significance).

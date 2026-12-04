@@ -127,6 +127,24 @@ $3c072010 constant NN-EXP-P5
     dst i 4 * + sf!
   loop ;
 
+\ --- Sigmoid-gated multiplication: dst[i] = x[i] * sigmoid(gate[i]) ---
+: sigmoid-mul-f32 ( x gate dst n -- )
+  { x gate dst n }
+  n 0 ?do
+    x i 4 * + sf@
+    gate i 4 * + sf@ fnegate fexp 1e f+ 1e fswap f/
+    f* dst i 4 * + sf!
+  loop ;
+
+\ Selectable GGML-matched FP32 sigmoid * x (two FP32 ops: ggml_sigmoid then ggml_mul)
+: sigmoid-mul-f32-ggml ( x gate dst n -- )
+  { x gate dst n }
+  n 0 ?do
+    x i 4 * + sf@
+    gate i 4 * + sf@ fnegate fexp nn>f32 1e f+ nn>f32 1e fswap f/ nn>f32
+    f* dst i 4 * + sf!
+  loop ;
+
 \ --- Llama LLAMA_ROPE_TYPE_NORM (in-place): rotates consecutive pairs (2i, 2i+1) ---
 \ theta(i) = pos * freq_base^(-2*i / head_dim)
 \ x0' = x0*cos - x1*sin, x1' = x0*sin + x1*cos
@@ -229,12 +247,14 @@ $3c072010 constant NN-EXP-P5
   loop ;
 
 \ --- Replaceable deferred boundaries ---
-Defer op-rmsnorm   ( x w y n -- ) ( F: eps -- )
-Defer op-rope      ( vec n-head head-dim pos -- ) ( F: freq-base -- )
-Defer op-silu-mul  ( gate up dst n -- )
-Defer op-attn      ( Q K V out seq n-head n-head-kv head-dim scores-buf -- )
+Defer op-rmsnorm     ( x w y n -- ) ( F: eps -- )
+Defer op-rope        ( vec n-head head-dim pos -- ) ( F: freq-base -- )
+Defer op-silu-mul    ( gate up dst n -- )
+Defer op-sigmoid-mul ( x gate dst n -- )
+Defer op-attn        ( Q K V out seq n-head n-head-kv head-dim scores-buf -- )
 
 ' rms-norm-f32        is op-rmsnorm
 ' rope-norm-f32       is op-rope
 ' silu-mul-f32        is op-silu-mul
+' sigmoid-mul-f32     is op-sigmoid-mul
 ' causal-gqa-attn-f32 is op-attn

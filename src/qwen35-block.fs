@@ -381,7 +381,7 @@ Variable q35-b-q8-len 0 q35-b-q8-len !
 : q35-t0 ( -- u ) q35-prof-on @ if utime drop else 0 then ;
 : q35-t+ ( t0 var -- ) q35-prof-on @ if utime drop rot - swap +! else 2drop then ;
 
-Create q35-sig 9 cells allot
+Create q35-sig 10 cells allot
 
 : q35-snapshot ( -- )
   brain-map-addr @          q35-sig 0 cells + !
@@ -392,7 +392,8 @@ Create q35-sig 9 cells allot
   action-of op-matvec-f16   q35-sig 5 cells + !
   action-of op-matvec-bf16  q35-sig 6 cells + !
   action-of q35-ffn-act-hook q35-sig 7 cells + !
-  action-of op-bf16-prepare q35-sig 8 cells + ! ;
+  action-of op-bf16-prepare q35-sig 8 cells + !
+  action-of op-sigmoid-mul  q35-sig 9 cells + ! ;
 
 : q35-sig-matches? ( -- flag )
   brain-map-addr @          q35-sig 0 cells + @ <> if false exit then
@@ -404,6 +405,7 @@ Create q35-sig 9 cells allot
   action-of op-matvec-bf16  q35-sig 6 cells + @ <> if false exit then
   action-of q35-ffn-act-hook q35-sig 7 cells + @ <> if false exit then
   action-of op-bf16-prepare q35-sig 8 cells + @ <> if false exit then
+  action-of op-sigmoid-mul  q35-sig 9 cells + @ <> if false exit then
   true ;
 
 : q35-kv-valid? ( -- flag )
@@ -593,13 +595,7 @@ Create q35-sig 9 cells allot
     loop
   loop ;
 
-: q35-sigmoid-mul ( x gate dst n -- )
-  { x gate dst n }
-  n 0 ?do
-    x i 4 * + sf@
-    gate i 4 * + sf@ fnegate fexp 1e f+ 1e fswap f/
-    f* dst i 4 * + sf!
-  loop ;
+: q35-sigmoid-mul ( x gate dst n -- ) op-sigmoid-mul ;
 
 : q35-nvalid ( pos -- n )
   { p }

@@ -87,6 +87,11 @@ Variable ffn-hook-calls  0 ffn-hook-calls !
   q35m-valid? 0= s" op-silu-mul ggml invalidates q35m" check
   q35m-reset
 
+  q35m-use-sigmoid-mul-ggml
+  q35-kv-valid? 0= s" op-sigmoid-mul ggml invalidates q35-kv" check
+  q35m-valid? 0= s" op-sigmoid-mul ggml invalidates q35m" check
+  q35m-reset
+
   \ 3. Full reference-compatible mode deterministic replay
   q35m-use-reference-compatible
   q35m-reset

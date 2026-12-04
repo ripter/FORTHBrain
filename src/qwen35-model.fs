@@ -65,7 +65,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 21 cells allot
+Create q35m-sig 22 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @            q35m-sig 0 cells + !
@@ -88,7 +88,8 @@ Create q35m-sig 21 cells allot
   action-of op-bf16-prepare   q35m-sig 17 cells + !
   action-of op-ssm-l2         q35m-sig 18 cells + !
   action-of op-ssm-sigmoid    q35m-sig 19 cells + !
-  action-of op-ssm-gate       q35m-sig 20 cells + ! ;
+  action-of op-ssm-gate       q35m-sig 20 cells + !
+  action-of op-sigmoid-mul    q35m-sig 21 cells + ! ;
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
@@ -112,6 +113,7 @@ Create q35m-sig 21 cells allot
   action-of op-ssm-l2         q35m-sig 18 cells + @ <> if false exit then
   action-of op-ssm-sigmoid    q35m-sig 19 cells + @ <> if false exit then
   action-of op-ssm-gate       q35m-sig 20 cells + @ <> if false exit then
+  action-of op-sigmoid-mul    q35m-sig 21 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -654,7 +656,8 @@ Create q35m-sig 21 cells allot
   ['] ssm-gate-f32              is op-ssm-gate
   ['] rms-norm-f32              is op-rmsnorm
   ['] rope-norm-f32             is op-rope
-  ['] silu-mul-f32              is op-silu-mul ;
+  ['] silu-mul-f32              is op-silu-mul
+  ['] sigmoid-mul-f32           is op-sigmoid-mul ;
 
 \ Explicit, non-default rounding-mode selection (Experiment 009H.1 / R001).  The
 \ mathematical portable reference remains the default; this only changes the
@@ -676,6 +679,8 @@ Create q35m-sig 21 cells allot
 : q35m-use-ssm-gates-ggml     ( -- ) ['] ssm-sigmoid-f32-ggml is op-ssm-sigmoid  ['] ssm-gate-f32-ggml is op-ssm-gate ;
 : q35m-use-silu-portable      ( -- ) ['] silu-mul-f32 is op-silu-mul ;
 : q35m-use-silu-ggml          ( -- ) ['] silu-mul-f32-ggml is op-silu-mul ;
+: q35m-use-sigmoid-mul-portable ( -- ) ['] sigmoid-mul-f32 is op-sigmoid-mul ;
+: q35m-use-sigmoid-mul-ggml   ( -- ) ['] sigmoid-mul-f32-ggml is op-sigmoid-mul ;
 
 : q35m-use-reference-compatible ( -- )
   q35m-use-portable
@@ -687,7 +692,8 @@ Create q35m-sig 21 cells allot
   q35m-use-conv-ggml
   q35m-use-l2-ggml
   q35m-use-ssm-gates-ggml
-  q35m-use-silu-ggml ;
+  q35m-use-silu-ggml
+  q35m-use-sigmoid-mul-ggml ;
 
 : q35m-ops-info ( -- )
   ."   op-quant-q8_0    -> " action-of op-quant-q8_0    .xt-name cr
