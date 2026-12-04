@@ -1,0 +1,111 @@
+FORTHBrain
+programmable neural engine
+
+  /load qwen35-0.8b   load the Qwen3.5-0.8B reference Brain
+  /load smollm2       load the SmolLM2 reference Brain
+  /load-experimental-27b PATH  opt in to experimental Qwen3.8-27B chat
+  /brains             show named reference models
+  /help               show every command
+  /forth              live Forth; chat-resume returns
+  /quit, /bye         exit
+
+No Brain loaded. Type /load qwen35-0.8b, /load smollm2, or /help.
+Qwen portable generation costs seconds per token; set /max-tokens 4-8.
+
+fb> /context 128 no Brain loaded
+next_load_capacity=128
+fb> /native native execution selected
+fb> /load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf model loaded: /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /128  config=2  experimental=Qwen3.8-27B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+profile: precision  backend: NATIVE / NEON  workers: 1
+ready. type a message, or /help for commands
+fb> /info status: loaded
+model:  /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+profile: precision  backend: NATIVE / NEON  workers: 1
+chat:   qwen38-27b  thinking=on
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /128  config=2  experimental=Qwen3.8-27B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+system: []
+turns:  0
+temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=32
+fb> /ops   op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> gemv-q8_0-q8_0-forth-fused2
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> gemv-f16-f32-forth-fused2
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> gemv-bf16-f32-forth-fused2
+  op-matvec-f32    -> gemv-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> ssm-delta-f32-native
+  op-ssm-conv      -> ssm-conv-f32-forth-neon
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+fb> /profile profile: precision  backend: NATIVE / NEON  workers: 1
+fb> /system Keep answers brief. system prompt updated
+fb> /thinking thinking: on (serializer qwen38-27b)
+fb> /thinking off thinking: off
+fb> /top-k 8 temperature=0.8  top-k=8  top-p=0.95  seed=12345  max_tokens=32
+fb> /top-p 0.9 temperature=0.8  top-k=8  top-p=0.9  seed=12345  max_tokens=32
+fb> /seed 99 temperature=0.8  top-k=8  top-p=0.9  seed=99  max_tokens=32
+fb> /temperature 0 temperature=0.  top-k=8  top-p=0.9  seed=99  max_tokens=32
+fb> /max-tokens 12 temperature=0.  top-k=8  top-p=0.9  seed=99  max_tokens=12
+fb> Remember the codeword COBALT. Reply only OK.
+OK
+fb> /context context_used=35  capacity=128  turns=2  max_tokens=12  cache_valid=1
+next_load_capacity=128
+fb> /forth
+Forth REPL — Brain and conversation retained.
+Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!
+chat-resume returns (and clears the stack); bye exits.
+forth> : turn-metrics ." METRICS prompt=" cli-np @ . ." prefill_us=" cgen-prefill-us @ . ." decode_us=" cgen-decode-fwd-us @ . ." ttft_us=" cgen-ttft-us @ . ." total_us=" cgen-total-us @ . ." sampled=" fb-last-token-count . ." stop=" fb-stop-reason . ." committed=" fb-context-used . ." pending=" cgen-pending-tok @ . ." valid=" fb-cache-valid? abs . cr ." GEN_IDS=" fb-last-token-count 0 ?do i fb-last-token-id . loop cr ;  ok
+forth> turn-metrics METRICS prompt=34 prefill_us=28689469 decode_us=999810 ttft_us=28693449 total_us=29696803 sampled=2 stop=1 committed=35 pending=-1 valid=1
+GEN_IDS=3793 248046
+ ok
+forth> fb-model-layers . depth . fdepth . 64 0 0  ok
+forth> chat-resume returned to chat
+fb> What was the codeword? Reply with just the word.
+COBALT
+fb> /info status: loaded
+model:  /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+profile: precision  backend: NATIVE / NEON  workers: 1
+chat:   qwen38-27b  thinking=off
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=65 /128  config=2  experimental=Qwen3.8-27B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+system: [Keep answers brief.]
+turns:  4
+temperature=0.  top-k=8  top-p=0.9  seed=99  max_tokens=12
+fb> /forth
+Forth REPL — Brain and conversation retained.
+Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!
+chat-resume returns (and clears the stack); bye exits.
+forth> turn-metrics METRICS prompt=62 prefill_us=46164020 decode_us=2609267 ttft_us=46168839 total_us=48790204 sampled=4 stop=1 committed=65 pending=-1 valid=1
+GEN_IDS=8023 33 34643 248046
+ ok
+forth> .( SIZES map=) brain-map-size @ . .( model_state_and_scratch=) q35m-alloc-bytes . .( tokenizer=) tok-mem-usage . .( logits=) q35m-logits-bytes . SIZES map=31457991680 model_state_and_scratch=174849600 tokenizer=17603120 logits=993280  ok
+forth> action-of q35-ffn-act-hook constant original-ffn-hook variable ffn-count fvariable ffn-first  ok
+forth> : observe-ffn ( a n -- ) 2dup original-ffn-hook execute ffn-count @ 0= if over sf@ ffn-first f! then 2drop 1 ffn-count +! ;  ok
+forth> ' observe-ffn is q35-ffn-act-hook .( CACHE_AFTER_HOOK=) fb-cache-valid? abs . CACHE_AFTER_HOOK=0  ok
+forth> s" Hello" 0 fb-generate-text drop .( FFN_CALLS=) ffn-count @ . .( FIRST=) ffn-first f@ f. .( VALID=) fb-cache-valid? abs . FFN_CALLS=64 FIRST=0.0029152468778193 VALID=1  ok
+forth> : finite-logits? ( -- f ) fb-model-vocab 0 do cgen-logits-buf i 4 * + sf@ f-finite? 0= if false unloop exit then loop true ; .( ALL_LOGITS_FINITE=) finite-logits? abs . ALL_LOGITS_FINITE=1  ok
+forth> original-ffn-hook is q35-ffn-act-hook .( CACHE_AFTER_RESTORE=) fb-cache-valid? abs . .( ORIGINAL=) action-of q35-ffn-act-hook original-ffn-hook = abs . CACHE_AFTER_RESTORE=0 ORIGINAL=1  ok
+forth> fb-rebuild .( CACHE_AFTER_REBUILD=) fb-cache-valid? abs . .( USED=) fb-context-used . .( FFN_CALLS=) ffn-count @ . CACHE_AFTER_REBUILD=1 USED=1 FFN_CALLS=64  ok
+forth> fb-use-reference .( AFTER_PROFILE_CHANGE used=) fb-context-used . .( valid=) fb-cache-valid? abs . .( pending=) cgen-pending-tok @ . AFTER_PROFILE_CHANGE used=0 valid=1 pending=-1  ok
+forth> chat-resume returned to chat
+fb> /profile profile: reference  backend: PORTABLE / CPU  workers: 1
+fb> /profile precision profile: precision  backend: NATIVE / NEON  workers: 1
+fb> /new new conversation
+fb> /context 160 context_used=0  capacity=128  turns=0  max_tokens=12  cache_valid=1
+next_load_capacity=160
+fb> /unload unloaded
+fb> /load load failed: qwen35: unsupported configuration; only the validated Qwen3.5-0.8B text trunk (24 layers, width 1024, vocab 248320) is registered
+fb> /load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf model loaded: /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /160  config=2  experimental=Qwen3.8-27B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+profile: precision  backend: NATIVE / NEON  workers: 1
+ready. type a message, or /help for commands
+fb> /context context_used=0  capacity=160  turns=0  max_tokens=12  cache_valid=1
+next_load_capacity=160
+fb> /quit unloaded

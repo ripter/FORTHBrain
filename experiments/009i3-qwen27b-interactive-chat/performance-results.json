@@ -1,0 +1,107 @@
+{
+  "timed_run": {
+    "started_at": "2026-12-04T13:17:50.530776+00:00",
+    "finished_at": "2026-12-04T13:19:11.572784+00:00"
+  },
+  "machine": {
+    "cpu": "Apple M3 Max",
+    "ram_bytes": 137438953472,
+    "os": "macOS 27.2.1 (26B131)",
+    "runtime": "Gforth 1.0.2 arm64"
+  },
+  "sampling_note": "Context 128; system prompt 'Keep answers brief.'; thinking off; greedy.",
+  "cache_condition": "mmap; no OS cache eviction; model warm from first smoke.",
+  "measurement_note": "cgen-prefill-us includes final prompt projection. Decode forward calls commit each previous token to predict the next sample (including the EOG prediction); decode time excludes sampling, UTF-8 output, and the first sample from prefill. Process time includes both turns, probes, profile changes, and unload/reload.",
+  "turns": [
+    {
+      "user": "Remember the codeword COBALT. Reply only OK.",
+      "assistant": "OK",
+      "prompt_tokens": 34,
+      "prefill_us": 28689469,
+      "ttft_us": 28693449,
+      "decode_forward_calls": 1,
+      "decode_forward_us": 999810,
+      "decode_forward_calls_per_second": 1.0002,
+      "engine_generation_us": 29696803,
+      "first_reply_terminal_seconds": 28.694708333991002,
+      "turn_terminal_seconds": 29.698074917017948,
+      "terminal_read_chunks": 4,
+      "sampled_ids": [
+        3793,
+        248046
+      ],
+      "stop": "EOG",
+      "committed_tokens_after": 35,
+      "pending_token": -1
+    },
+    {
+      "user": "What was the codeword? Reply with just the word.",
+      "assistant": "COBALT",
+      "prompt_tokens": 62,
+      "prefill_us": 46164020,
+      "ttft_us": 46168839,
+      "decode_forward_calls": 3,
+      "decode_forward_us": 2609267,
+      "decode_forward_calls_per_second": 1.1497,
+      "engine_generation_us": 48790204,
+      "first_reply_terminal_seconds": 46.17021287500393,
+      "turn_terminal_seconds": 48.7915599590051,
+      "terminal_read_chunks": 6,
+      "sampled_ids": [
+        8023,
+        33,
+        34643,
+        248046
+      ],
+      "stop": "EOG",
+      "committed_tokens_after": 65,
+      "pending_token": -1
+    }
+  ],
+  "memory_bytes": {
+    "gguf_mapped": 31457991680,
+    "model_state_and_scratch": 174849600,
+    "tokenizer": 17603120,
+    "logits": 993280,
+    "maximum_rss": 29745741824,
+    "peak_memory_footprint": 236077704
+  },
+  "time_l_raw": [
+    "       81.03 real        78.83 user         2.03 sys",
+    "         29745741824  maximum resident set size",
+    "                   0  average shared memory size",
+    "                   0  average unshared data size",
+    "                   0  average unshared stack size",
+    "             1828740  page reclaims",
+    "                  41  page faults",
+    "                   0  swaps",
+    "                   0  block input operations",
+    "                   0  block output operations",
+    "                   0  messages sent",
+    "                   0  messages received",
+    "                  10  signals received",
+    "                 139  voluntary context switches",
+    "                 790  involuntary context switches",
+    "       1384183847432  instructions retired",
+    "        302941634129  cycles elapsed",
+    "           236077704  peak memory footprint"
+  ],
+  "raw_terminal_sha256": "3a84c22ed6a84e830e49dc8a5ec63a27e6331336962a82f813429bc244994781",
+  "raw_evidence_directory": "build/009i3/terminal-verified",
+  "earlier_attempts": [
+    {
+      "raw_evidence_directory": "build/009i3/terminal",
+      "raw_terminal_sha256": "cefa4b8eb1c58369279b5716f07ed38054e69dd4e9c0d1a1f6f7f22b337c95b6",
+      "outcome": "Both CLI replies and process exit succeeded. After the ordinary guard, reloading printed package redefinition warnings; the registry now reuses bindings while still validating each Brain. The terminal capture harness timed out on a zero-byte read after CLI exit.",
+      "prefill_us": [27998384, 46138529],
+      "decode_forward_us": [976804, 2617561],
+      "real_seconds": 80.30,
+      "maximum_rss_bytes": 29745823744
+    },
+    {
+      "raw_evidence_directory": "build/009i3/terminal-final",
+      "raw_terminal_sha256": "138437b287f37bfec973df9f32f9779bc19125ddd30521785f1467a160c8c9be",
+      "outcome": "Load succeeded. The capture harness aborted before chat because a terminal escape sequence split across read chunks; it now strips escapes after joining the chunks."
+    }
+  ]
+}

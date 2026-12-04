@@ -1,0 +1,47 @@
+{
+  "source": "interactive-transcript.txt (/ops before both turns)",
+  "model": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+  "numerical_profile": "precision",
+  "backend": "Apple ARM64 / NEON",
+  "numerical_workers": 1,
+  "worker_pool_active": false,
+  "sampling": {
+    "selector": "sample-greedy",
+    "temperature": 0,
+    "top_k": 8,
+    "top_p": 0.9,
+    "seed": 99,
+    "max_new": 12
+  },
+  "operations": {
+    "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+    "op-matvec-q8_0": "gemv-q8_0-q8_0-forth-fused2",
+    "op-f16-row>f32": "f16-row>f32-forth-neon",
+    "op-matvec-f16": "gemv-f16-f32-forth-fused2",
+    "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+    "op-bf16-prepare": "bf16-prepare-f32",
+    "op-matvec-bf16": "gemv-bf16-f32-forth-fused2",
+    "op-matvec-f32": "gemv-f32-f32",
+    "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+    "op-ssm-delta": "ssm-delta-f32-native",
+    "op-ssm-conv": "ssm-conv-f32-forth-neon",
+    "op-ssm-l2": "ssm-l2-f32",
+    "op-ssm-sigmoid": "ssm-sigmoid-f32",
+    "op-ssm-gate": "ssm-gate-f32",
+    "op-rmsnorm": "rms-norm-f32",
+    "op-rope": "rope-norm-f32",
+    "op-sigmoid-mul": "sigmoid-mul-f32",
+    "op-silu-mul": "silu-mul-f32"
+  },
+  "profile_switch": {
+    "reference": {
+      "selector": "q35m-use-reference-compatible",
+      "backend": "portable CPU",
+      "numerical_workers": 1
+    },
+    "precision_restore": {
+      "backend": "Apple ARM64 / NEON",
+      "numerical_workers": 1
+    }
+  }
+}
