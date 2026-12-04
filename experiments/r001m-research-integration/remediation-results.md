@@ -19,19 +19,22 @@ reached by a real 0.8B model step and threw.
 
 ## Correction
 
-The recurrent path now allocates a dedicated `q35r-b-gated-raw` buffer of
-`value-dim * 4` bytes. The per-head RMS normalisation writes there, and the
-dispatched operation receives three disjoint buffers:
+The recurrent path now stages the per-head RMS normalisation in
+`q35r-b-swiglu`. That buffer is dead until the FFN writes it later in the same
+block, so it provides an existing disjoint scratch region with a documented
+lifetime. The dispatched operation receives three disjoint buffers:
 
 ```forth
-q35r-b-z q35r-b-gated-raw q35r-b-gated q35r-value-dim @ op-silu-mul
+q35r-b-z q35r-b-swiglu q35r-b-gated q35r-value-dim @ op-silu-mul
 ```
 
-The lifetime is local to `q35r-gate-out`; after `op-silu-mul` returns, only
-`q35r-b-gated` is live. The buffer is included in `q35r-scratch-bytes` and is
-released by `q35r-free`. Persistent convolution history and DeltaNet state
-accounting are unchanged. For the 27B profile the added scratch is
-`6144 * 4 = 24,576` bytes per model instance.
+The FFN subsequently overwrites `q35r-b-swiglu`, so final trace and
+intervention semantics are unchanged. The allocation is widened to
+`max(d_ff, value_dim) * 4` bytes so the staging use remains valid for models
+where `value_dim > d_ff`; `q35r-scratch-bytes` uses the same maximum. For both
+tested Qwen profiles `d_ff > value_dim`, so the historical scratch footprint is
+unchanged. The correction therefore adds no second buffer and does not alter
+the 27B allocation accounting (`SCRATCH = 650240`).
 
 The correction does not change:
 
@@ -95,9 +98,11 @@ claim. Raw outputs and the run log are local ignored build artifacts under
 ## Commits
 
 - Starting research HEAD: `02a97661f6402bd0a9f31d6d32abfd14d8561a32`
-- Remediation commit (source plus regression coverage):
+- Initial remediation commit (source plus regression coverage):
   `605194624742e6523ce9154020b705173101f470`
-- Research documentation commit: the branch HEAD after this addendum; its hash is
-  recorded in `integration-results.md` after the authorized local integration.
+- Staging-buffer correction commit:
+  `a0b4e5f64af63c45171eb6fd3f1b612695e8b7fd`
+- Final research documentation commit: recorded in `integration-results.md`
+  after the authorized local integration.
 
 No historical experiment archive was modified.

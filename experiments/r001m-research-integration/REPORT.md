@@ -19,6 +19,7 @@ recorded in [integration-results.md](integration-results.md) after they occur.
 | Research start | `02a97661f6402bd0a9f31d6d32abfd14d8561a32` |
 | Research branch | `research/numerical-fidelity-r001` |
 | Remediation commit | `605194624742e6523ce9154020b705173101f470` |
+| Staging-buffer correction commit | `a0b4e5f64af63c45171eb6fd3f1b612695e8b7fd` |
 | Research documentation commit | recorded in integration-results |
 | Integration commit | pending |
 | Final integration archive commit | pending |
@@ -40,11 +41,14 @@ through `op-silu-mul` with `up == dst`. The built-ins tolerate that alias, but t
 established replacement contract did not require it. A legitimate replacement
 that requires disjoint buffers was reached and rejected a real model step.
 
-The correction adds `q35r-b-gated-raw`, writes the RMS-normalised value there,
-and dispatches with disjoint gate, up and destination buffers. The buffer is
-included in recurrent scratch accounting, has a local lifetime, and is released
-with the other recurrent scratch. Defaults, reference-compatible selection,
-hooks, invalidation, and all other operation contracts are unchanged. See
+The correction stages the RMS-normalised value in the existing
+`q35r-b-swiglu` scratch, which is dead until the FFN overwrites it later in the
+same block. The dispatched operation therefore receives disjoint gate, up and
+destination buffers without adding a second buffer. The allocation is widened to
+`max(d_ff, value_dim) * 4` when necessary; both tested Qwen profiles have
+`d_ff > value_dim`, so their historical scratch footprint and 27B allocation
+accounting are unchanged. Defaults, reference-compatible selection, hooks,
+invalidation, and all other operation contracts are unchanged. See
 [remediation-results.md](remediation-results.md) and
 [numerical-profile-contract.md](numerical-profile-contract.md).
 

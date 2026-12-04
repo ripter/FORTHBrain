@@ -105,7 +105,6 @@ Variable q35r-prof-state-us  0 q35r-prof-state-us !
 0 Value q35r-b-v
 0 Value q35r-b-attn
 0 Value q35r-b-gated
-0 Value q35r-b-gated-raw
 0 Value q35r-b-out
 0 Value q35r-b-res
 0 Value q35r-b-post
@@ -179,12 +178,13 @@ Defer op-ssm-gate    ( alpha dtb a g n -- )
   q35r-b-q8-len @
   q35-d-model @ 4 * 5 * +
   q35r-conv-dim @ 4 * 2 * +
-  q35r-value-dim @ 4 * 5 * +
+  q35r-value-dim @ 4 * 4 * +
   q35r-n-v @ 4 * 3 * +
   q35r-n-v @ 8 * +
   q35r-conv-dim @ q35r-kernel @ 1- * 4 * +
   q35r-key-dim @ 4 * 2 * +
-  q35-d-ff @ 4 * 3 * +
+  q35-d-ff @ 4 * 2 * +
+  q35-d-ff @ q35r-value-dim @ max 4 * +
   q35r-bf16-scratch-bytes + ;
 
 \ ---------------------------------------------------------------------------
@@ -335,7 +335,6 @@ Create q35r-sig 15 cells allot
   q35r-b-v q35r-free-one      0 to q35r-b-v
   q35r-b-attn q35r-free-one   0 to q35r-b-attn
   q35r-b-gated q35r-free-one  0 to q35r-b-gated
-  q35r-b-gated-raw q35r-free-one 0 to q35r-b-gated-raw
   q35r-b-out q35r-free-one    0 to q35r-b-out
   q35r-b-res q35r-free-one    0 to q35r-b-res
   q35r-b-post q35r-free-one   0 to q35r-b-post
@@ -382,13 +381,12 @@ Create q35r-sig 15 cells allot
   q35r-value-dim @ 4 * q35r-grab to q35r-b-v
   q35r-value-dim @ 4 * q35r-grab to q35r-b-attn
   q35r-value-dim @ 4 * q35r-grab to q35r-b-gated
-  q35r-value-dim @ 4 * q35r-grab to q35r-b-gated-raw
   q35-d-model @ 4 * q35r-grab to q35r-b-out
   q35-d-model @ 4 * q35r-grab to q35r-b-res
   q35-d-model @ 4 * q35r-grab to q35r-b-post
   q35-d-ff @ 4 * q35r-grab to q35r-b-up
   q35-d-ff @ 4 * q35r-grab to q35r-b-gate
-  q35-d-ff @ 4 * q35r-grab to q35r-b-swiglu
+  q35-d-ff @ q35r-value-dim @ max 4 * q35r-grab to q35r-b-swiglu
   q35-d-model @ 4 * q35r-grab to q35r-b-down
   q35-d-model @ q35-d-ff @ max q35r-conv-dim @ max q35r-value-dim @ max
   q35-q8-scratch-bytes q35r-b-q8-len !
@@ -711,13 +709,13 @@ Create ssm-ggml-acc 64 allot
   q35r-f-nv @ 0 ?do
     q35r-b-attn i q35r-f-sk @ * 4 * +
     q35r-f-normw @
-    q35r-b-gated-raw i q35r-f-sk @ * 4 * +
+    q35r-b-swiglu i q35r-f-sk @ * 4 * +
     q35r-f-sk @ q35r-eps f@ op-rmsnorm
   loop
-  \ Keep gate, up and dst disjoint.  Replacements of op-silu-mul are not
-  \ required to accept up == dst; q35r-b-gated-raw preserves the normalised
-  \ value for the duration of this call.
-  q35r-b-z q35r-b-gated-raw q35r-b-gated q35r-value-dim @ op-silu-mul ;
+  \ q35r-b-swiglu is dead until the FFN overwrites it later in this block.
+  \ Use it as the staging buffer so gate, up and dst are disjoint.  The
+  \ replacement contract for op-silu-mul does not require up == dst.
+  q35r-b-z q35r-b-swiglu q35r-b-gated q35r-value-dim @ op-silu-mul ;
 
 \ ---------------------------------------------------------------------------
 \ Block execution
