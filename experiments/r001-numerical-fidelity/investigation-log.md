@@ -67,3 +67,9 @@
 - Committed R001.5 at `0e177d9db20956f5ff673634edfc2b826754c81a`.
 - Predeclared 5-prompt suite (`prompt_suite.json`) and evaluated all 5 prompts on Qwen3.5-0.8B (`llama.cpp`, `precision-preserving`, `reference-compatible`) plus bounded 3-prompt objective suite on Qwen3.8-27B (`llama.cpp`, `precision-preserving fast`, `009I.2B.4 native hybrid`) (`r001_6_results.json`).
 - Confirmed H6: 100% exact greedy token-ID match and identical objective scores on 4/4 chat prompts (0.8B) and 3/3 objective prompts (27B: `"Paris"`, `"1591"`, `s[::-1]`), with branching only on the low-margin 45-token open-ended continuation (`p5`, 0.8B). Ready to commit R001.6, then run final broad unittest discovery and archive integrity verification before finalizing `REPORT.md`.
+
+## 2026-12-04 — Final Regression Verification & Archive Completion
+- Committed R001.6 at `c6265efa1be19533a419c84d3395228319094070`.
+- Verified historical archive integrity (`archive-integrity.json`): **788/788** pre-existing files under `experiments/` match starting commit `b5e57b5c5318a06d4f6043dc75f5ee3031042860` byte-for-byte (`0` mismatches, `0` missing, `git diff --exit-code` = `0`, digest `0199ef99e2d6ffc66620bb6354725c0acd94e3fb2fee12aec480ac04cb1944b0`).
+- Executed broad unittest discovery (`python3 -m unittest discover -s tests -p 'test_*.py' -v`) in isolated worktree (with read-only symlinks in ignored `build/` for `models/` and `scratch-009g3/`): **217 tests in `1,435.775 s` — `OK (skipped=1)`**, with the single skipped test (`test_11_q8_gemv_matches_pinned_ggml`) subsequently verified passing (`12/12 OK` in `65.701 s`) after building `build/libggml_q8_gemv_driver.dylib`. Total verified: **217/217 passing, 0 failures, 0 errors**.
+- Finalized `REPORT.md` and `CHECKPOINT.md`. Main engineering tree (`/Users/<user>/dev/FORTHBrain`) remains untouched with untracked recovery drafts preserved. Branch `research/numerical-fidelity-r001` is unmerged and unpushed per policy.
