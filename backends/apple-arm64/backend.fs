@@ -60,11 +60,10 @@ s" ../../src/ssm-native.fs" included
 ' ssm-delta-f32-native   s" apple.ssm.delta" s" ssm.delta.f32" 0 apple-register drop
 ' ssm-conv-f32-forth-neon  s" apple.ssm.conv"  s" ssm.conv.f32"  0 apple-register drop
 
-s" forthbrain-use-native" find-name 0= [IF]
-: forthbrain-use-native ( -- )
-  ?matvec-quiescent
-  pool-active @ if pool-destroy then
+s" (forthbrain-bind-native-single)" find-name 0= [IF]
+: (forthbrain-bind-native-single) ( -- )
   model-use-native
+  s" attn-use-neon-stages" find-name ?dup if name>interpret execute then
   s" quant.q8_0.f32"  s" op-quant-q8_0"   backend-activate-op drop
   s" gemv.q8_0.q8_0"  s" op-matvec-q8_0"  backend-activate-op drop
   s" decode.f16.f32"  s" op-f16-row>f32"  backend-activate-op drop
@@ -79,25 +78,42 @@ s" forthbrain-use-native" find-name 0= [IF]
   1 native-backend-active ! ;
 [THEN]
 
+s" forthbrain-use-native" find-name 0= [IF]
+: forthbrain-use-native ( -- )
+  ?matvec-quiescent
+  pool-active @ if pool-destroy then
+  (forthbrain-bind-native-single) ;
+[THEN]
+
 s" forthbrain-parallel-on" find-name 0= [IF]
 : forthbrain-parallel-on ( nw -- )
   { nw }
   ?matvec-quiescent
-  forthbrain-use-native
-  nw 1 > if
-    5000 pool-set-spin
+  nw 1 <= if
+    forthbrain-use-native exit
+  then
+  (forthbrain-bind-native-single)
+  30000 pool-set-spin
+  pool-active @ if
+    pool-nw @ nw <> if
+      pool-destroy
+      nw pool-init
+    then
+  else
     nw pool-init
-    ['] gemv-q4-q8-forth-fused4   pool-set-kernel
-    ['] gemv-q8_0-q8_0-forth-fused2 pool-q8-kernel !
-    ['] gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
-    ['] gemv-f16-f32-forth-fused2   pool-f16-kernel !
-    ['] gemv-bf16-f32-forth-fused2  pool-bf16-kernel !
-    ['] pool-gemv      is matvec-q4-q8
-    ['] pool-gemv-q8_0 is op-matvec-q8_0
-    ['] pool-gemv-q4_1 is op-matvec-q4_1
-    s" op-matvec-f16"  find-name ?dup if ['] pool-gemv-f16  swap name>interpret defer! then
-    s" op-matvec-bf16" find-name ?dup if ['] pool-gemv-bf16 swap name>interpret defer! then
-  then ;
+  then
+  ['] gemv-q4-q8-forth-fused4     pool-set-kernel
+  ['] gemv-q8_0-q8_0-forth-fused2 pool-q8-kernel !
+  ['] gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
+  ['] gemv-f16-f32-forth-fused2   pool-f16-kernel !
+  ['] gemv-bf16-f32-forth-fused2  pool-bf16-kernel !
+  ['] pool-gemv      is matvec-q4-q8
+  ['] pool-gemv-q8_0 is op-matvec-q8_0
+  ['] pool-gemv-q4_1 is op-matvec-q4_1
+  s" op-matvec-f16"  find-name ?dup if ['] pool-gemv-f16  swap name>interpret defer! then
+  s" op-matvec-bf16" find-name ?dup if ['] pool-gemv-bf16 swap name>interpret defer! then
+  s" op-ssm-delta"   find-name ?dup if ['] pool-ssm-delta swap name>interpret defer! then
+  s" op-ssm-conv"    find-name ?dup if ['] pool-ssm-conv  swap name>interpret defer! then ;
 
 : forthbrain-parallel-off ( -- )
   ?matvec-quiescent

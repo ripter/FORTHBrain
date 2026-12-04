@@ -30,9 +30,23 @@ require pool-state.fs
 ' gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
 
 : pool-gemv-q8_0 ( W x y M K -- )
+  over 64 <= if
+    pool-acquire
+    { W x y M K }
+    M 0> if W x y M K pool-q8-kernel @ execute then
+    pool-release
+    exit
+  then
   34 pool-q8-kernel @ pool-gemv-ex ;
 
 : pool-gemv-q4_1 ( W x y M K -- )
+  over 64 <= if
+    pool-acquire
+    { W x y M K }
+    M 0> if W x y M K pool-q41-kernel @ execute then
+    pool-release
+    exit
+  then
   20 pool-q41-kernel @ pool-gemv-ex ;
 
 : model-use-exp007-baseline ( -- )

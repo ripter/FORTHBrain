@@ -136,8 +136,7 @@ Defer pool-partitioner
   ." kernel=" job-kernel-xt @ >name name>string type cr ;
 
 \ Execute assigned slice for worker `tid` (used by both worker threads and main thread).
-: run-slice ( tid -- )
-  job-empty-mode @ if drop exit then
+: gemv-run-slice ( tid -- )
   pool-nw @ job-M @ pool-partitioner { r0 cnt }
   cnt 0 <= if exit then
   job-W @ r0 job-row-bytes @ * +
@@ -146,6 +145,13 @@ Defer pool-partitioner
   cnt
   job-K @
   job-kernel-xt @ execute ;
+
+Defer pool-slice-fn ( tid -- )
+' gemv-run-slice is pool-slice-fn
+
+: run-slice ( tid -- )
+  job-empty-mode @ if drop exit then
+  pool-slice-fn ;
 
 \ ---------------------------------------------------------------------------
 \ Persistent worker thread body (100% pure Forth)
@@ -352,6 +358,18 @@ Defer pool-partitioner
   pool-acquire
   1 job-empty-mode !
   pool-dispatch-and-wait
+  pool-release ;
+
+\ Generic slice-function dispatch reusing the persistent worker pool.
+\ Stack effect of slice-xt: ( tid -- )
+: pool-run-slices ( slice-xt -- )
+  pool-acquire
+  { sxt }
+  action-of pool-slice-fn { saved-sxt }
+  sxt is pool-slice-fn
+  0 job-empty-mode !
+  pool-dispatch-and-wait
+  saved-sxt is pool-slice-fn
   pool-release ;
 
 \ ---------------------------------------------------------------------------

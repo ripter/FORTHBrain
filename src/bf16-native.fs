@@ -19,5 +19,12 @@ require pool-state.fs
 ' gemv-bf16-f32-forth-fused2 pool-bf16-kernel !
 
 : pool-gemv-bf16 ( W x y M K -- )
+  over 64 <= if
+    pool-acquire
+    { W x y M K }
+    M 0> if W x y M K pool-bf16-kernel @ execute then
+    pool-release
+    exit
+  then
   dup 2 * pool-bf16-kernel @ pool-gemv-rowbytes ;
 [THEN]
