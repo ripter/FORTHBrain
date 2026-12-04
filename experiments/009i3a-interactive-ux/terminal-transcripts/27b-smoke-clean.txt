@@ -1,0 +1,56 @@
+FORTHBrain
+programmable neural engine
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+Qwen portable generation costs seconds per token; set /max-tokens 4-8.
+
+fb> /context 128no Brain loaded
+next_load_capacity=128
+fb> /nativenative execution selected
+fb> /load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf/load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+load [--------------------] 0 /4  0 % 0. s
+
+metadata [#-------------------] 1 /51  1 % 0. s n/a
+metadata [####################] 51 /51  100 % 0.018 s 2800. /s
+
+tensors [--------------------] 1 /1732  0 % 0. s n/a
+tensors [####################] 1732 /1732  100 % 0.009 s 190000. /s
+
+load [#####---------------] 1 /4  25 % 0. s n/a
+load [###############-----] 3 /4  75 % 0.2 s 15. /s
+load [####################] 4 /4  100 % 0.2 s 21. /s
+model loaded: /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /128  config=2  experimental=Qwen3.8-27B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+profile: precision  backend: NATIVE / NEON  workers: 1
+ready. type a message, or /help for commands
+fb> /thinking offthinking: off
+fb> /max-tokens 4temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=4
+fb> /temperature 0temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=4
+fb> /stats onstats: on
+fb> Reply with OK.replay: 1 turns
+
+tokenize [--------------------] 0 /83  0 % 0. s
+tokenize [####################] 83 /83  100 % 0.00011 s 790000. /s
+prompt: 16 tokens
+
+prefill [--------------------] 0 /16  0 % 0. s
+prefill [##------------------] 1 /16  6 % 2.3 s 0.44 /s
+prefill [###-----------------] 2 /16  12 % 4.1 s 0.48 /s eta 29. s
+prefill [####----------------] 3 /16  18 % 4.9 s 0.62 /s eta 21. s
+prefill [#####---------------] 4 /16  25 % 5.6 s 0.71 /s eta 17. s
+prefill [#######-------------] 5 /16  31 % 6.3 s 0.79 /s eta 14. s
+prefill [########------------] 6 /16  37 % 7.1 s 0.85 /s eta 12. s
+prefill [#########-----------] 7 /16  43 % 7.8 s 0.9 /s eta 10. s
+prefill [##########----------] 8 /16  50 % 8.5 s 0.94 /s eta 8.5 s
+prefill [############--------] 9 /16  56 % 9.3 s 0.97 /s eta 7.2 s
+prefill [#############-------] 10 /16  62 % 10. s 1. /s eta 6. s
+prefill [##############------] 11 /16  68 % 11. s 1. /s eta 4.9 s
+prefill [###############-----] 12 /16  75 % 11. s 1. /s eta 3.8 s
+prefill [#################---] 13 /16  81 % 12. s 1.1 /s eta 2.8 s
+prefill [##################--] 14 /16  87 % 13. s 1.1 /s eta 1.8 s
+prefill [###################-] 15 /16  93 % 14. s 1.1 /s eta 0.91 s
+prefill [####################] 16 /16  100 % 14. s 1.1 /s eta 0. s
+OK
+stats: prompt_tokens=16  tokenize=0.00017 s prefill=15. s prefill_rate=1.1 /s ttft=15. s
+       generated=2  decode=0.99 s decode_rate=1. /s engine_total=16. s
+fb> /quitunloaded

@@ -1,0 +1,21 @@
+
+FORTHBrain
+programmable neural engine
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+Qwen portable generation costs seconds per token; set /max-tokens 4-8.
+
+fb> /load smollm2 model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  config=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+profile: default  backend: NATIVE / NEON  workers: 1 
+ready. type a message, or /help for commands
+fb> /max-tokens 2 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=2 
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=2 
+fb> /stats on stats: on
+fb> Hi replay: 1 turns
+prompt: 31 tokens
+
+Hello.
+stats: prompt_tokens=31  tokenize=0.00011 s prefill=0.19 s prefill_rate=160. /s ttft=0.19 s
+       generated=2  decode=0.008 s decode_rate=130. /s engine_total=0.2 s
+fb> /quit unloaded
