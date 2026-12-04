@@ -1,0 +1,3474 @@
+{
+  "measurement_note": "All component timings are directly measured in-process on warm steady-state decode step at pos=13 (following 13-token Hi prefill). Uninstrumented reps are measured before installing Defer timing wrappers so wrapper overhead (~0.3%-1.0%) never contaminates baseline step timings.",
+  "qwen38_27b": {
+    "baseline_gforth_nw1": {
+      "meta": {
+        "model_is_27b": 1,
+        "workers": 1,
+        "cap": 128,
+        "open_us": 288634,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "gemv-q8_0-q8_0-forth-fused2",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "gemv-f16-f32-forth-fused2",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "gemv-bf16-f32-forth-fused2",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 11070646,
+          "decode_trunk_us": 742115,
+          "decode_logits_us": 131967,
+          "decode_step_us": 874082,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 9799095,
+          "decode_trunk_us": 739444,
+          "decode_logits_us": 132170,
+          "decode_step_us": 871614,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 9791237,
+          "decode_trunk_us": 746128,
+          "decode_logits_us": 134350,
+          "decode_step_us": 880478,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 743080,
+        "wrapped_logits_us": 132326,
+        "wrapped_total_us": 875406
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 876361,
+        "full_norm_us": 1678,
+        "full_proj_us": 135291,
+        "full_rope_us": 552,
+        "full_kv_write_us": 23,
+        "full_attn_us": 651,
+        "full_ffn_us": 106139,
+        "rec_norm_us": 4808,
+        "rec_proj_us": 79084,
+        "rec_gate_us": 1087,
+        "rec_conv_split_us": 8338,
+        "rec_delta_wrap_us": 17938,
+        "rec_outproj_wrap_us": 48723,
+        "rec_ffn_us": 318282,
+        "rec_state_move_us": 135
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 448,
+          "total_us": 596,
+          "mean_us_per_call": 1.33,
+          "share_of_wrapped_step_pct": 0.068
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 448,
+          "total_us": 504239,
+          "mean_us_per_call": 1125.533,
+          "share_of_wrapped_step_pct": 57.601
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 49,
+          "total_us": 2,
+          "mean_us_per_call": 0.041,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 49,
+          "total_us": 254015,
+          "mean_us_per_call": 5183.98,
+          "share_of_wrapped_step_pct": 29.017
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 16,
+          "total_us": 645,
+          "mean_us_per_call": 40.312,
+          "share_of_wrapped_step_pct": 0.074
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 48,
+          "total_us": 17890,
+          "mean_us_per_call": 372.708,
+          "share_of_wrapped_step_pct": 2.044
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 48,
+          "total_us": 4808,
+          "mean_us_per_call": 100.167,
+          "share_of_wrapped_step_pct": 0.549
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 1536,
+          "total_us": 2953,
+          "mean_us_per_call": 1.923,
+          "share_of_wrapped_step_pct": 0.337
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 48,
+          "total_us": 103,
+          "mean_us_per_call": 2.146,
+          "share_of_wrapped_step_pct": 0.012
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 48,
+          "total_us": 138,
+          "mean_us_per_call": 2.875,
+          "share_of_wrapped_step_pct": 0.016
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 129,
+          "total_us": 11811,
+          "mean_us_per_call": 91.558,
+          "share_of_wrapped_step_pct": 1.349
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 2752,
+          "total_us": 8663,
+          "mean_us_per_call": 3.148,
+          "share_of_wrapped_step_pct": 0.99
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 16,
+          "total_us": 2499,
+          "mean_us_per_call": 156.188,
+          "share_of_wrapped_step_pct": 0.285
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 64,
+          "total_us": 35827,
+          "mean_us_per_call": 559.797,
+          "share_of_wrapped_step_pct": 4.093
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 48,
+          "total_us": 10372,
+          "mean_us_per_call": 216.083,
+          "share_of_wrapped_step_pct": 1.185
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 10240,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 47820,
+          "mean_us_per_call": 996.25,
+          "share_of_wrapped_step_pct": 5.463
+        },
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 28714,
+          "mean_us_per_call": 598.208,
+          "share_of_wrapped_step_pct": 3.28
+        },
+        {
+          "format": "q8_0",
+          "M": 48,
+          "K": 5120,
+          "calls_per_token": 96,
+          "total_us": 607,
+          "mean_us_per_call": 6.323,
+          "share_of_wrapped_step_pct": 0.069
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 6144,
+          "calls_per_token": 64,
+          "total_us": 41877,
+          "mean_us_per_call": 654.328,
+          "share_of_wrapped_step_pct": 4.784
+        },
+        {
+          "format": "q8_0",
+          "M": 17408,
+          "K": 5120,
+          "calls_per_token": 128,
+          "total_us": 217534,
+          "mean_us_per_call": 1699.484,
+          "share_of_wrapped_step_pct": 24.849
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 17408,
+          "calls_per_token": 64,
+          "total_us": 167687,
+          "mean_us_per_call": 2620.109,
+          "share_of_wrapped_step_pct": 19.155
+        },
+        {
+          "format": "bf16",
+          "M": 12288,
+          "K": 5120,
+          "calls_per_token": 16,
+          "total_us": 104214,
+          "mean_us_per_call": 6513.375,
+          "share_of_wrapped_step_pct": 11.905
+        },
+        {
+          "format": "bf16",
+          "M": 1024,
+          "K": 5120,
+          "calls_per_token": 32,
+          "total_us": 17480,
+          "mean_us_per_call": 546.25,
+          "share_of_wrapped_step_pct": 1.997
+        },
+        {
+          "format": "bf16",
+          "M": 248320,
+          "K": 5120,
+          "calls_per_token": 1,
+          "total_us": 132321,
+          "mean_us_per_call": 132321.0,
+          "share_of_wrapped_step_pct": 15.115
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 1279,
+          "mean_1_rep_us": 63.95
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 231637,
+          "mean_1_rep_us": 11581.85
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 127665,
+          "mean_1_rep_us": 6383.25
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 205,
+          "mean_1_rep_us": 10.25
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 81940,
+          "mean_1_rep_us": 4097.0
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 105191,
+          "mean_1_rep_us": 5259.55
+        },
+        "reset_us": {
+          "sum_20_reps_us": 14791,
+          "mean_1_rep_us": 739.55
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 64,
+          "mean_1_rep_us": 3.2,
+          "bytes": 709
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 9917,
+          "mean_1_rep_us": 495.85,
+          "tokens": 138
+        }
+      }
+    },
+    "baseline_gforth_fast_nw1": {
+      "meta": {
+        "model_is_27b": 1,
+        "workers": 1,
+        "cap": 128,
+        "open_us": 160516,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "gemv-q8_0-q8_0-forth-fused2",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "gemv-f16-f32-forth-fused2",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "gemv-bf16-f32-forth-fused2",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 10239767,
+          "decode_trunk_us": 670658,
+          "decode_logits_us": 131918,
+          "decode_step_us": 802576,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 8885138,
+          "decode_trunk_us": 672526,
+          "decode_logits_us": 132317,
+          "decode_step_us": 804843,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 8915430,
+          "decode_trunk_us": 675192,
+          "decode_logits_us": 131877,
+          "decode_step_us": 807069,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 675008,
+        "wrapped_logits_us": 131969,
+        "wrapped_total_us": 806977
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 807534,
+        "full_norm_us": 487,
+        "full_proj_us": 133109,
+        "full_rope_us": 160,
+        "full_kv_write_us": 19,
+        "full_attn_us": 428,
+        "full_ffn_us": 98293,
+        "rec_norm_us": 1455,
+        "rec_proj_us": 78154,
+        "rec_gate_us": 314,
+        "rec_conv_split_us": 5951,
+        "rec_delta_wrap_us": 17880,
+        "rec_outproj_wrap_us": 35789,
+        "rec_ffn_us": 297149,
+        "rec_state_move_us": 126
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 448,
+          "total_us": 582,
+          "mean_us_per_call": 1.299,
+          "share_of_wrapped_step_pct": 0.072
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 448,
+          "total_us": 504957,
+          "mean_us_per_call": 1127.136,
+          "share_of_wrapped_step_pct": 62.574
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 49,
+          "total_us": 2,
+          "mean_us_per_call": 0.041,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 49,
+          "total_us": 253792,
+          "mean_us_per_call": 5179.429,
+          "share_of_wrapped_step_pct": 31.45
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 16,
+          "total_us": 433,
+          "mean_us_per_call": 27.062,
+          "share_of_wrapped_step_pct": 0.054
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 48,
+          "total_us": 17841,
+          "mean_us_per_call": 371.688,
+          "share_of_wrapped_step_pct": 2.211
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 48,
+          "total_us": 4864,
+          "mean_us_per_call": 101.333,
+          "share_of_wrapped_step_pct": 0.603
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 1536,
+          "total_us": 1084,
+          "mean_us_per_call": 0.706,
+          "share_of_wrapped_step_pct": 0.134
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 48,
+          "total_us": 40,
+          "mean_us_per_call": 0.833,
+          "share_of_wrapped_step_pct": 0.005
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 48,
+          "total_us": 74,
+          "mean_us_per_call": 1.542,
+          "share_of_wrapped_step_pct": 0.009
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 129,
+          "total_us": 3566,
+          "mean_us_per_call": 27.643,
+          "share_of_wrapped_step_pct": 0.442
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 2752,
+          "total_us": 2224,
+          "mean_us_per_call": 0.808,
+          "share_of_wrapped_step_pct": 0.276
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 16,
+          "total_us": 634,
+          "mean_us_per_call": 39.625,
+          "share_of_wrapped_step_pct": 0.079
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 64,
+          "total_us": 8536,
+          "mean_us_per_call": 133.375,
+          "share_of_wrapped_step_pct": 1.058
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 48,
+          "total_us": 2502,
+          "mean_us_per_call": 52.125,
+          "share_of_wrapped_step_pct": 0.31
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 10240,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 47764,
+          "mean_us_per_call": 995.083,
+          "share_of_wrapped_step_pct": 5.919
+        },
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 28571,
+          "mean_us_per_call": 595.229,
+          "share_of_wrapped_step_pct": 3.54
+        },
+        {
+          "format": "q8_0",
+          "M": 48,
+          "K": 5120,
+          "calls_per_token": 96,
+          "total_us": 598,
+          "mean_us_per_call": 6.229,
+          "share_of_wrapped_step_pct": 0.074
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 6144,
+          "calls_per_token": 64,
+          "total_us": 41897,
+          "mean_us_per_call": 654.641,
+          "share_of_wrapped_step_pct": 5.192
+        },
+        {
+          "format": "q8_0",
+          "M": 17408,
+          "K": 5120,
+          "calls_per_token": 128,
+          "total_us": 217456,
+          "mean_us_per_call": 1698.875,
+          "share_of_wrapped_step_pct": 26.947
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 17408,
+          "calls_per_token": 64,
+          "total_us": 168671,
+          "mean_us_per_call": 2635.484,
+          "share_of_wrapped_step_pct": 20.902
+        },
+        {
+          "format": "bf16",
+          "M": 12288,
+          "K": 5120,
+          "calls_per_token": 16,
+          "total_us": 104296,
+          "mean_us_per_call": 6518.5,
+          "share_of_wrapped_step_pct": 12.924
+        },
+        {
+          "format": "bf16",
+          "M": 1024,
+          "K": 5120,
+          "calls_per_token": 32,
+          "total_us": 17529,
+          "mean_us_per_call": 547.781,
+          "share_of_wrapped_step_pct": 2.172
+        },
+        {
+          "format": "bf16",
+          "M": 248320,
+          "K": 5120,
+          "calls_per_token": 1,
+          "total_us": 131967,
+          "mean_us_per_call": 131967.0,
+          "share_of_wrapped_step_pct": 16.353
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 265,
+          "mean_1_rep_us": 13.25
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 51237,
+          "mean_1_rep_us": 2561.85
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 42170,
+          "mean_1_rep_us": 2108.5
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 22,
+          "mean_1_rep_us": 1.1
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 17336,
+          "mean_1_rep_us": 866.8
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 22634,
+          "mean_1_rep_us": 1131.7
+        },
+        "reset_us": {
+          "sum_20_reps_us": 14617,
+          "mean_1_rep_us": 730.85
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 15,
+          "mean_1_rep_us": 0.75,
+          "bytes": 709
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2103,
+          "mean_1_rep_us": 105.15,
+          "tokens": 138
+        }
+      }
+    },
+    "baseline_gforth_fast_nw8": {
+      "meta": {
+        "model_is_27b": 1,
+        "workers": 8,
+        "cap": 128,
+        "open_us": 162353,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "pool-gemv-q8_0",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "pool-gemv-f16",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "pool-gemv-bf16",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 3650232,
+          "decode_trunk_us": 278770,
+          "decode_logits_us": 20536,
+          "decode_step_us": 299306,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 3645596,
+          "decode_trunk_us": 279496,
+          "decode_logits_us": 21265,
+          "decode_step_us": 300761,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 3655255,
+          "decode_trunk_us": 280164,
+          "decode_logits_us": 21271,
+          "decode_step_us": 301435,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 283219,
+        "wrapped_logits_us": 21540,
+        "wrapped_total_us": 304759
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 300510,
+        "full_norm_us": 514,
+        "full_proj_us": 26909,
+        "full_rope_us": 170,
+        "full_kv_write_us": 52,
+        "full_attn_us": 441,
+        "full_ffn_us": 40169,
+        "rec_norm_us": 1570,
+        "rec_proj_us": 39867,
+        "rec_gate_us": 378,
+        "rec_conv_split_us": 6174,
+        "rec_delta_wrap_us": 17818,
+        "rec_outproj_wrap_us": 18411,
+        "rec_ffn_us": 120451,
+        "rec_state_move_us": 146
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 448,
+          "total_us": 1055,
+          "mean_us_per_call": 2.355,
+          "share_of_wrapped_step_pct": 0.346
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 448,
+          "total_us": 211390,
+          "mean_us_per_call": 471.853,
+          "share_of_wrapped_step_pct": 69.363
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 49,
+          "total_us": 8,
+          "mean_us_per_call": 0.163,
+          "share_of_wrapped_step_pct": 0.003
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 49,
+          "total_us": 43265,
+          "mean_us_per_call": 882.959,
+          "share_of_wrapped_step_pct": 14.196
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 16,
+          "total_us": 437,
+          "mean_us_per_call": 27.312,
+          "share_of_wrapped_step_pct": 0.143
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 48,
+          "total_us": 17878,
+          "mean_us_per_call": 372.458,
+          "share_of_wrapped_step_pct": 5.866
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 48,
+          "total_us": 5091,
+          "mean_us_per_call": 106.062,
+          "share_of_wrapped_step_pct": 1.671
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 1536,
+          "total_us": 905,
+          "mean_us_per_call": 0.589,
+          "share_of_wrapped_step_pct": 0.297
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 48,
+          "total_us": 37,
+          "mean_us_per_call": 0.771,
+          "share_of_wrapped_step_pct": 0.012
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 48,
+          "total_us": 69,
+          "mean_us_per_call": 1.438,
+          "share_of_wrapped_step_pct": 0.023
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 129,
+          "total_us": 3739,
+          "mean_us_per_call": 28.984,
+          "share_of_wrapped_step_pct": 1.227
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 2752,
+          "total_us": 2304,
+          "mean_us_per_call": 0.837,
+          "share_of_wrapped_step_pct": 0.756
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 16,
+          "total_us": 624,
+          "mean_us_per_call": 39.0,
+          "share_of_wrapped_step_pct": 0.205
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 64,
+          "total_us": 8751,
+          "mean_us_per_call": 136.734,
+          "share_of_wrapped_step_pct": 2.871
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 48,
+          "total_us": 2533,
+          "mean_us_per_call": 52.771,
+          "share_of_wrapped_step_pct": 0.831
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 10240,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 22683,
+          "mean_us_per_call": 472.562,
+          "share_of_wrapped_step_pct": 7.443
+        },
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 13892,
+          "mean_us_per_call": 289.417,
+          "share_of_wrapped_step_pct": 4.558
+        },
+        {
+          "format": "q8_0",
+          "M": 48,
+          "K": 5120,
+          "calls_per_token": 96,
+          "total_us": 2822,
+          "mean_us_per_call": 29.396,
+          "share_of_wrapped_step_pct": 0.926
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 6144,
+          "calls_per_token": 64,
+          "total_us": 18840,
+          "mean_us_per_call": 294.375,
+          "share_of_wrapped_step_pct": 6.182
+        },
+        {
+          "format": "q8_0",
+          "M": 17408,
+          "K": 5120,
+          "calls_per_token": 128,
+          "total_us": 101092,
+          "mean_us_per_call": 789.781,
+          "share_of_wrapped_step_pct": 33.171
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 17408,
+          "calls_per_token": 64,
+          "total_us": 52061,
+          "mean_us_per_call": 813.453,
+          "share_of_wrapped_step_pct": 17.083
+        },
+        {
+          "format": "bf16",
+          "M": 12288,
+          "K": 5120,
+          "calls_per_token": 16,
+          "total_us": 17965,
+          "mean_us_per_call": 1122.812,
+          "share_of_wrapped_step_pct": 5.895
+        },
+        {
+          "format": "bf16",
+          "M": 1024,
+          "K": 5120,
+          "calls_per_token": 32,
+          "total_us": 3764,
+          "mean_us_per_call": 117.625,
+          "share_of_wrapped_step_pct": 1.235
+        },
+        {
+          "format": "bf16",
+          "M": 248320,
+          "K": 5120,
+          "calls_per_token": 1,
+          "total_us": 21536,
+          "mean_us_per_call": 21536.0,
+          "share_of_wrapped_step_pct": 7.067
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 277,
+          "mean_1_rep_us": 13.85
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 51521,
+          "mean_1_rep_us": 2576.05
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 42177,
+          "mean_1_rep_us": 2108.85
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 23,
+          "mean_1_rep_us": 1.15
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 18829,
+          "mean_1_rep_us": 941.45
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 22359,
+          "mean_1_rep_us": 1117.95
+        },
+        "reset_us": {
+          "sum_20_reps_us": 14719,
+          "mean_1_rep_us": 735.95
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 16,
+          "mean_1_rep_us": 0.8,
+          "bytes": 709
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2133,
+          "mean_1_rep_us": 106.65,
+          "tokens": 138
+        },
+        "pool_empty_dispatch": {
+          "sum_1000_reps_us": 5955,
+          "mean_1_dispatch_us": 5.955
+        }
+      }
+    },
+    "milestone1_gforth_fast_nw10": {
+      "meta": {
+        "model_is_27b": 1,
+        "workers": 10,
+        "cap": 128,
+        "open_us": 79162,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "pool-gemv-q8_0",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "pool-gemv-f16",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "pool-gemv-bf16",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 3625795,
+          "decode_trunk_us": 281813,
+          "decode_logits_us": 20772,
+          "decode_step_us": 302585,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 3644775,
+          "decode_trunk_us": 279246,
+          "decode_logits_us": 20981,
+          "decode_step_us": 300227,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 3637661,
+          "decode_trunk_us": 277956,
+          "decode_logits_us": 20918,
+          "decode_step_us": 298874,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 277629,
+        "wrapped_logits_us": 21784,
+        "wrapped_total_us": 299413
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 299933,
+        "full_norm_us": 579,
+        "full_proj_us": 26123,
+        "full_rope_us": 180,
+        "full_kv_write_us": 27,
+        "full_attn_us": 485,
+        "full_ffn_us": 40105,
+        "rec_norm_us": 1618,
+        "rec_proj_us": 40388,
+        "rec_gate_us": 128,
+        "rec_conv_split_us": 6292,
+        "rec_delta_wrap_us": 18173,
+        "rec_outproj_wrap_us": 18455,
+        "rec_ffn_us": 120368,
+        "rec_state_move_us": 150
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 240,
+          "total_us": 779,
+          "mean_us_per_call": 3.246,
+          "share_of_wrapped_step_pct": 0.26
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 448,
+          "total_us": 208508,
+          "mean_us_per_call": 465.42,
+          "share_of_wrapped_step_pct": 69.639
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 17,
+          "total_us": 8,
+          "mean_us_per_call": 0.471,
+          "share_of_wrapped_step_pct": 0.003
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 49,
+          "total_us": 42666,
+          "mean_us_per_call": 870.735,
+          "share_of_wrapped_step_pct": 14.25
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 16,
+          "total_us": 478,
+          "mean_us_per_call": 29.875,
+          "share_of_wrapped_step_pct": 0.16
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 48,
+          "total_us": 18139,
+          "mean_us_per_call": 377.896,
+          "share_of_wrapped_step_pct": 6.058
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 48,
+          "total_us": 5224,
+          "mean_us_per_call": 108.833,
+          "share_of_wrapped_step_pct": 1.745
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 1536,
+          "total_us": 911,
+          "mean_us_per_call": 0.593,
+          "share_of_wrapped_step_pct": 0.304
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 48,
+          "total_us": 40,
+          "mean_us_per_call": 0.833,
+          "share_of_wrapped_step_pct": 0.013
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 48,
+          "total_us": 66,
+          "mean_us_per_call": 1.375,
+          "share_of_wrapped_step_pct": 0.022
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 129,
+          "total_us": 4116,
+          "mean_us_per_call": 31.907,
+          "share_of_wrapped_step_pct": 1.375
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 2752,
+          "total_us": 2357,
+          "mean_us_per_call": 0.856,
+          "share_of_wrapped_step_pct": 0.787
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 16,
+          "total_us": 649,
+          "mean_us_per_call": 40.562,
+          "share_of_wrapped_step_pct": 0.217
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 64,
+          "total_us": 8940,
+          "mean_us_per_call": 139.688,
+          "share_of_wrapped_step_pct": 2.986
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 48,
+          "total_us": 2591,
+          "mean_us_per_call": 53.979,
+          "share_of_wrapped_step_pct": 0.865
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 10240,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 22627,
+          "mean_us_per_call": 471.396,
+          "share_of_wrapped_step_pct": 7.557
+        },
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 13779,
+          "mean_us_per_call": 287.062,
+          "share_of_wrapped_step_pct": 4.602
+        },
+        {
+          "format": "q8_0",
+          "M": 48,
+          "K": 5120,
+          "calls_per_token": 96,
+          "total_us": 3398,
+          "mean_us_per_call": 35.396,
+          "share_of_wrapped_step_pct": 1.135
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 6144,
+          "calls_per_token": 64,
+          "total_us": 18508,
+          "mean_us_per_call": 289.188,
+          "share_of_wrapped_step_pct": 6.181
+        },
+        {
+          "format": "q8_0",
+          "M": 17408,
+          "K": 5120,
+          "calls_per_token": 128,
+          "total_us": 99409,
+          "mean_us_per_call": 776.633,
+          "share_of_wrapped_step_pct": 33.201
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 17408,
+          "calls_per_token": 64,
+          "total_us": 50787,
+          "mean_us_per_call": 793.547,
+          "share_of_wrapped_step_pct": 16.962
+        },
+        {
+          "format": "bf16",
+          "M": 12288,
+          "K": 5120,
+          "calls_per_token": 16,
+          "total_us": 17136,
+          "mean_us_per_call": 1071.0,
+          "share_of_wrapped_step_pct": 5.723
+        },
+        {
+          "format": "bf16",
+          "M": 1024,
+          "K": 5120,
+          "calls_per_token": 32,
+          "total_us": 3751,
+          "mean_us_per_call": 117.219,
+          "share_of_wrapped_step_pct": 1.253
+        },
+        {
+          "format": "bf16",
+          "M": 248320,
+          "K": 5120,
+          "calls_per_token": 1,
+          "total_us": 21779,
+          "mean_us_per_call": 21779.0,
+          "share_of_wrapped_step_pct": 7.274
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 274,
+          "mean_1_rep_us": 13.7
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 52353,
+          "mean_1_rep_us": 2617.65
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 42740,
+          "mean_1_rep_us": 2137.0
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 27,
+          "mean_1_rep_us": 1.35
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 17876,
+          "mean_1_rep_us": 893.8
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 22504,
+          "mean_1_rep_us": 1125.2
+        },
+        "reset_us": {
+          "sum_20_reps_us": 14864,
+          "mean_1_rep_us": 743.2
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 18,
+          "mean_1_rep_us": 0.9,
+          "bytes": 709
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2154,
+          "mean_1_rep_us": 107.7,
+          "tokens": 138
+        },
+        "pool_empty_dispatch": {
+          "sum_1000_reps_us": 15214,
+          "mean_1_dispatch_us": 15.214
+        }
+      }
+    },
+    "optimized_gforth_fast_nw10": {
+      "meta": {
+        "model_is_27b": 1,
+        "workers": 10,
+        "cap": 128,
+        "open_us": 73303,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "pool-gemv-q8_0",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "pool-gemv-f16",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "pool-gemv-bf16",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "pool-ssm-delta",
+        "op-ssm-conv": "pool-ssm-conv",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 3429878,
+          "decode_trunk_us": 262260,
+          "decode_logits_us": 20994,
+          "decode_step_us": 283254,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 3425402,
+          "decode_trunk_us": 268307,
+          "decode_logits_us": 21388,
+          "decode_step_us": 289695,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 3430348,
+          "decode_trunk_us": 275376,
+          "decode_logits_us": 20897,
+          "decode_step_us": 296273,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 261019,
+        "wrapped_logits_us": 21386,
+        "wrapped_total_us": 282405
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 279528,
+        "full_norm_us": 485,
+        "full_proj_us": 25993,
+        "full_rope_us": 189,
+        "full_kv_write_us": 25,
+        "full_attn_us": 495,
+        "full_ffn_us": 39927,
+        "rec_norm_us": 1449,
+        "rec_proj_us": 37542,
+        "rec_gate_us": 139,
+        "rec_conv_split_us": 3512,
+        "rec_delta_wrap_us": 3549,
+        "rec_outproj_wrap_us": 18511,
+        "rec_ffn_us": 120549,
+        "rec_state_move_us": 154
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 240,
+          "total_us": 549,
+          "mean_us_per_call": 2.288,
+          "share_of_wrapped_step_pct": 0.194
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 448,
+          "total_us": 209885,
+          "mean_us_per_call": 468.493,
+          "share_of_wrapped_step_pct": 74.321
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 17,
+          "total_us": 5,
+          "mean_us_per_call": 0.294,
+          "share_of_wrapped_step_pct": 0.002
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 49,
+          "total_us": 42437,
+          "mean_us_per_call": 866.061,
+          "share_of_wrapped_step_pct": 15.027
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 16,
+          "total_us": 476,
+          "mean_us_per_call": 29.75,
+          "share_of_wrapped_step_pct": 0.169
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 48,
+          "total_us": 3618,
+          "mean_us_per_call": 75.375,
+          "share_of_wrapped_step_pct": 1.281
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 48,
+          "total_us": 2147,
+          "mean_us_per_call": 44.729,
+          "share_of_wrapped_step_pct": 0.76
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 1536,
+          "total_us": 1073,
+          "mean_us_per_call": 0.699,
+          "share_of_wrapped_step_pct": 0.38
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 48,
+          "total_us": 44,
+          "mean_us_per_call": 0.917,
+          "share_of_wrapped_step_pct": 0.016
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 48,
+          "total_us": 74,
+          "mean_us_per_call": 1.542,
+          "share_of_wrapped_step_pct": 0.026
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 129,
+          "total_us": 3752,
+          "mean_us_per_call": 29.085,
+          "share_of_wrapped_step_pct": 1.329
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 2752,
+          "total_us": 2571,
+          "mean_us_per_call": 0.934,
+          "share_of_wrapped_step_pct": 0.91
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 16,
+          "total_us": 638,
+          "mean_us_per_call": 39.875,
+          "share_of_wrapped_step_pct": 0.226
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 64,
+          "total_us": 8927,
+          "mean_us_per_call": 139.484,
+          "share_of_wrapped_step_pct": 3.161
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 48,
+          "total_us": 2626,
+          "mean_us_per_call": 54.708,
+          "share_of_wrapped_step_pct": 0.93
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 10240,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 22955,
+          "mean_us_per_call": 478.229,
+          "share_of_wrapped_step_pct": 8.128
+        },
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 5120,
+          "calls_per_token": 48,
+          "total_us": 14019,
+          "mean_us_per_call": 292.062,
+          "share_of_wrapped_step_pct": 4.964
+        },
+        {
+          "format": "q8_0",
+          "M": 48,
+          "K": 5120,
+          "calls_per_token": 96,
+          "total_us": 667,
+          "mean_us_per_call": 6.948,
+          "share_of_wrapped_step_pct": 0.236
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 6144,
+          "calls_per_token": 64,
+          "total_us": 18622,
+          "mean_us_per_call": 290.969,
+          "share_of_wrapped_step_pct": 6.594
+        },
+        {
+          "format": "q8_0",
+          "M": 17408,
+          "K": 5120,
+          "calls_per_token": 128,
+          "total_us": 102187,
+          "mean_us_per_call": 798.336,
+          "share_of_wrapped_step_pct": 36.185
+        },
+        {
+          "format": "q8_0",
+          "M": 5120,
+          "K": 17408,
+          "calls_per_token": 64,
+          "total_us": 51435,
+          "mean_us_per_call": 803.672,
+          "share_of_wrapped_step_pct": 18.213
+        },
+        {
+          "format": "bf16",
+          "M": 12288,
+          "K": 5120,
+          "calls_per_token": 16,
+          "total_us": 17450,
+          "mean_us_per_call": 1090.625,
+          "share_of_wrapped_step_pct": 6.179
+        },
+        {
+          "format": "bf16",
+          "M": 1024,
+          "K": 5120,
+          "calls_per_token": 32,
+          "total_us": 3606,
+          "mean_us_per_call": 112.688,
+          "share_of_wrapped_step_pct": 1.277
+        },
+        {
+          "format": "bf16",
+          "M": 248320,
+          "K": 5120,
+          "calls_per_token": 1,
+          "total_us": 21381,
+          "mean_us_per_call": 21381.0,
+          "share_of_wrapped_step_pct": 7.571
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 264,
+          "mean_1_rep_us": 13.2
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 50987,
+          "mean_1_rep_us": 2549.35
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 41907,
+          "mean_1_rep_us": 2095.35
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 22,
+          "mean_1_rep_us": 1.1
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 17662,
+          "mean_1_rep_us": 883.1
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 22651,
+          "mean_1_rep_us": 1132.55
+        },
+        "reset_us": {
+          "sum_20_reps_us": 14643,
+          "mean_1_rep_us": 732.15
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 15,
+          "mean_1_rep_us": 0.75,
+          "bytes": 709
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2102,
+          "mean_1_rep_us": 105.1,
+          "tokens": 138
+        },
+        "pool_empty_dispatch": {
+          "sum_1000_reps_us": 4550,
+          "mean_1_dispatch_us": 4.55
+        }
+      }
+    }
+  },
+  "qwen35_0_8b": {
+    "baseline_gforth_nw1": {
+      "meta": {
+        "model_is_27b": 0,
+        "workers": 1,
+        "cap": 128,
+        "open_us": 209647,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "gemv-q8_0-q8_0-forth-fused2",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "gemv-f16-f32-forth-fused2",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "gemv-bf16-f32-forth-fused2",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 480995,
+          "decode_trunk_us": 37315,
+          "decode_logits_us": 26295,
+          "decode_step_us": 63610,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 483669,
+          "decode_trunk_us": 35385,
+          "decode_logits_us": 26689,
+          "decode_step_us": 62074,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 486858,
+          "decode_trunk_us": 34956,
+          "decode_logits_us": 28436,
+          "decode_step_us": 63392,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 35072,
+        "wrapped_logits_us": 26098,
+        "wrapped_total_us": 61170
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 60773,
+        "full_norm_us": 146,
+        "full_proj_us": 2389,
+        "full_rope_us": 86,
+        "full_kv_write_us": 7,
+        "full_attn_us": 87,
+        "full_ffn_us": 4830,
+        "rec_norm_us": 411,
+        "rec_proj_us": 6329,
+        "rec_gate_us": 162,
+        "rec_conv_split_us": 2295,
+        "rec_delta_wrap_us": 2291,
+        "rec_outproj_wrap_us": 6221,
+        "rec_ffn_us": 8045,
+        "rec_state_move_us": 29
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 93,
+          "total_us": 20,
+          "mean_us_per_call": 0.215,
+          "share_of_wrapped_step_pct": 0.033
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 93,
+          "total_us": 6453,
+          "mean_us_per_call": 69.387,
+          "share_of_wrapped_step_pct": 10.549
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 1,
+          "total_us": 1,
+          "mean_us_per_call": 1.0,
+          "share_of_wrapped_step_pct": 0.002
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 94,
+          "total_us": 41246,
+          "mean_us_per_call": 438.787,
+          "share_of_wrapped_step_pct": 67.428
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 6,
+          "total_us": 83,
+          "mean_us_per_call": 13.833,
+          "share_of_wrapped_step_pct": 0.136
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 18,
+          "total_us": 2271,
+          "mean_us_per_call": 126.167,
+          "share_of_wrapped_step_pct": 3.713
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 18,
+          "total_us": 1054,
+          "mean_us_per_call": 58.556,
+          "share_of_wrapped_step_pct": 1.723
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 576,
+          "total_us": 1146,
+          "mean_us_per_call": 1.99,
+          "share_of_wrapped_step_pct": 1.873
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 18,
+          "total_us": 7,
+          "mean_us_per_call": 0.389,
+          "share_of_wrapped_step_pct": 0.011
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 18,
+          "total_us": 21,
+          "mean_us_per_call": 1.167,
+          "share_of_wrapped_step_pct": 0.034
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 49,
+          "total_us": 944,
+          "mean_us_per_call": 19.265,
+          "share_of_wrapped_step_pct": 1.543
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 348,
+          "total_us": 1123,
+          "mean_us_per_call": 3.227,
+          "share_of_wrapped_step_pct": 1.836
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 6,
+          "total_us": 320,
+          "mean_us_per_call": 53.333,
+          "share_of_wrapped_step_pct": 0.523
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 24,
+          "total_us": 2819,
+          "mean_us_per_call": 117.458,
+          "share_of_wrapped_step_pct": 4.608
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 18,
+          "total_us": 1369,
+          "mean_us_per_call": 76.056,
+          "share_of_wrapped_step_pct": 2.238
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 2002,
+          "mean_us_per_call": 111.222,
+          "share_of_wrapped_step_pct": 3.273
+        },
+        {
+          "format": "f16",
+          "M": 2048,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 3948,
+          "mean_us_per_call": 219.333,
+          "share_of_wrapped_step_pct": 6.454
+        },
+        {
+          "format": "f16",
+          "M": 16,
+          "K": 1024,
+          "calls_per_token": 36,
+          "total_us": 87,
+          "mean_us_per_call": 2.417,
+          "share_of_wrapped_step_pct": 0.142
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 18,
+          "total_us": 3979,
+          "mean_us_per_call": 221.056,
+          "share_of_wrapped_step_pct": 6.505
+        },
+        {
+          "format": "q8_0",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 38,
+          "total_us": 2485,
+          "mean_us_per_call": 65.395,
+          "share_of_wrapped_step_pct": 4.062
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 19,
+          "total_us": 1408,
+          "mean_us_per_call": 74.105,
+          "share_of_wrapped_step_pct": 2.302
+        },
+        {
+          "format": "f16",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 10,
+          "total_us": 3775,
+          "mean_us_per_call": 377.5,
+          "share_of_wrapped_step_pct": 6.171
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 5,
+          "total_us": 1906,
+          "mean_us_per_call": 381.2,
+          "share_of_wrapped_step_pct": 3.116
+        },
+        {
+          "format": "f16",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 1288,
+          "mean_us_per_call": 429.333,
+          "share_of_wrapped_step_pct": 2.106
+        },
+        {
+          "format": "f16",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 169,
+          "mean_us_per_call": 56.333,
+          "share_of_wrapped_step_pct": 0.276
+        },
+        {
+          "format": "q8_0",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 9,
+          "total_us": 92,
+          "mean_us_per_call": 10.222,
+          "share_of_wrapped_step_pct": 0.15
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 6,
+          "total_us": 241,
+          "mean_us_per_call": 40.167,
+          "share_of_wrapped_step_pct": 0.394
+        },
+        {
+          "format": "q8_0",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 225,
+          "mean_us_per_call": 75.0,
+          "share_of_wrapped_step_pct": 0.368
+        },
+        {
+          "format": "f16",
+          "M": 248320,
+          "K": 1024,
+          "calls_per_token": 1,
+          "total_us": 26094,
+          "mean_us_per_call": 26094.0,
+          "share_of_wrapped_step_pct": 42.658
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 7,
+          "mean_1_rep_us": 0.35
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 26467,
+          "mean_1_rep_us": 1323.35
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 9332,
+          "mean_1_rep_us": 466.6
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 80,
+          "mean_1_rep_us": 4.0
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 80136,
+          "mean_1_rep_us": 4006.8
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 105957,
+          "mean_1_rep_us": 5297.85
+        },
+        "reset_us": {
+          "sum_20_reps_us": 1945,
+          "mean_1_rep_us": 97.25
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 97,
+          "mean_1_rep_us": 4.85,
+          "bytes": 671
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 9882,
+          "mean_1_rep_us": 494.1,
+          "tokens": 130
+        }
+      }
+    },
+    "baseline_gforth_fast_nw1": {
+      "meta": {
+        "model_is_27b": 0,
+        "workers": 1,
+        "cap": 128,
+        "open_us": 64818,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "gemv-q8_0-q8_0-forth-fused2",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "gemv-f16-f32-forth-fused2",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "gemv-bf16-f32-forth-fused2",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 390569,
+          "decode_trunk_us": 28284,
+          "decode_logits_us": 26135,
+          "decode_step_us": 54419,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 394321,
+          "decode_trunk_us": 28069,
+          "decode_logits_us": 26366,
+          "decode_step_us": 54435,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 394337,
+          "decode_trunk_us": 28846,
+          "decode_logits_us": 26700,
+          "decode_step_us": 55546,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 28179,
+        "wrapped_logits_us": 26542,
+        "wrapped_total_us": 54721
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 55896,
+        "full_norm_us": 43,
+        "full_proj_us": 2138,
+        "full_rope_us": 33,
+        "full_kv_write_us": 6,
+        "full_attn_us": 61,
+        "full_ffn_us": 4198,
+        "rec_norm_us": 121,
+        "rec_proj_us": 6180,
+        "rec_gate_us": 44,
+        "rec_conv_split_us": 1477,
+        "rec_delta_wrap_us": 2269,
+        "rec_outproj_wrap_us": 4537,
+        "rec_ffn_us": 6323,
+        "rec_state_move_us": 36
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 93,
+          "total_us": 23,
+          "mean_us_per_call": 0.247,
+          "share_of_wrapped_step_pct": 0.042
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 93,
+          "total_us": 6864,
+          "mean_us_per_call": 73.806,
+          "share_of_wrapped_step_pct": 12.544
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 1,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 94,
+          "total_us": 41742,
+          "mean_us_per_call": 444.064,
+          "share_of_wrapped_step_pct": 76.282
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 6,
+          "total_us": 61,
+          "mean_us_per_call": 10.167,
+          "share_of_wrapped_step_pct": 0.111
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 18,
+          "total_us": 2306,
+          "mean_us_per_call": 128.111,
+          "share_of_wrapped_step_pct": 4.214
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 18,
+          "total_us": 1055,
+          "mean_us_per_call": 58.611,
+          "share_of_wrapped_step_pct": 1.928
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 576,
+          "total_us": 347,
+          "mean_us_per_call": 0.602,
+          "share_of_wrapped_step_pct": 0.634
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 18,
+          "total_us": 3,
+          "mean_us_per_call": 0.167,
+          "share_of_wrapped_step_pct": 0.005
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 18,
+          "total_us": 9,
+          "mean_us_per_call": 0.5,
+          "share_of_wrapped_step_pct": 0.016
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 49,
+          "total_us": 282,
+          "mean_us_per_call": 5.755,
+          "share_of_wrapped_step_pct": 0.515
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 348,
+          "total_us": 287,
+          "mean_us_per_call": 0.825,
+          "share_of_wrapped_step_pct": 0.524
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 6,
+          "total_us": 88,
+          "mean_us_per_call": 14.667,
+          "share_of_wrapped_step_pct": 0.161
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 24,
+          "total_us": 652,
+          "mean_us_per_call": 27.167,
+          "share_of_wrapped_step_pct": 1.191
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 18,
+          "total_us": 325,
+          "mean_us_per_call": 18.056,
+          "share_of_wrapped_step_pct": 0.594
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 2177,
+          "mean_us_per_call": 120.944,
+          "share_of_wrapped_step_pct": 3.978
+        },
+        {
+          "format": "f16",
+          "M": 2048,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 3892,
+          "mean_us_per_call": 216.222,
+          "share_of_wrapped_step_pct": 7.112
+        },
+        {
+          "format": "f16",
+          "M": 16,
+          "K": 1024,
+          "calls_per_token": 36,
+          "total_us": 84,
+          "mean_us_per_call": 2.333,
+          "share_of_wrapped_step_pct": 0.154
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 18,
+          "total_us": 4028,
+          "mean_us_per_call": 223.778,
+          "share_of_wrapped_step_pct": 7.361
+        },
+        {
+          "format": "q8_0",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 38,
+          "total_us": 2668,
+          "mean_us_per_call": 70.211,
+          "share_of_wrapped_step_pct": 4.876
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 19,
+          "total_us": 1445,
+          "mean_us_per_call": 76.053,
+          "share_of_wrapped_step_pct": 2.641
+        },
+        {
+          "format": "f16",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 10,
+          "total_us": 3824,
+          "mean_us_per_call": 382.4,
+          "share_of_wrapped_step_pct": 6.988
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 5,
+          "total_us": 1912,
+          "mean_us_per_call": 382.4,
+          "share_of_wrapped_step_pct": 3.494
+        },
+        {
+          "format": "f16",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 1294,
+          "mean_us_per_call": 431.333,
+          "share_of_wrapped_step_pct": 2.365
+        },
+        {
+          "format": "f16",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 169,
+          "mean_us_per_call": 56.333,
+          "share_of_wrapped_step_pct": 0.309
+        },
+        {
+          "format": "q8_0",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 9,
+          "total_us": 87,
+          "mean_us_per_call": 9.667,
+          "share_of_wrapped_step_pct": 0.159
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 6,
+          "total_us": 256,
+          "mean_us_per_call": 42.667,
+          "share_of_wrapped_step_pct": 0.468
+        },
+        {
+          "format": "q8_0",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 231,
+          "mean_us_per_call": 77.0,
+          "share_of_wrapped_step_pct": 0.422
+        },
+        {
+          "format": "f16",
+          "M": 248320,
+          "K": 1024,
+          "calls_per_token": 1,
+          "total_us": 26539,
+          "mean_us_per_call": 26539.0,
+          "share_of_wrapped_step_pct": 48.499
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 8,
+          "mean_1_rep_us": 0.4
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 6125,
+          "mean_1_rep_us": 306.25
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 3268,
+          "mean_1_rep_us": 163.4
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 13,
+          "mean_1_rep_us": 0.65
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 18499,
+          "mean_1_rep_us": 924.95
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 23299,
+          "mean_1_rep_us": 1164.95
+        },
+        "reset_us": {
+          "sum_20_reps_us": 2082,
+          "mean_1_rep_us": 104.1
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 30,
+          "mean_1_rep_us": 1.5,
+          "bytes": 671
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2144,
+          "mean_1_rep_us": 107.2,
+          "tokens": 130
+        }
+      }
+    },
+    "baseline_gforth_fast_nw8": {
+      "meta": {
+        "model_is_27b": 0,
+        "workers": 8,
+        "cap": 128,
+        "open_us": 70334,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "pool-gemv-q8_0",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "pool-gemv-f16",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "pool-gemv-bf16",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "ssm-delta-f32-native",
+        "op-ssm-conv": "ssm-conv-f32-forth-neon",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 208172,
+          "decode_trunk_us": 15535,
+          "decode_logits_us": 4293,
+          "decode_step_us": 19828,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 205209,
+          "decode_trunk_us": 15650,
+          "decode_logits_us": 4392,
+          "decode_step_us": 20042,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 206670,
+          "decode_trunk_us": 15612,
+          "decode_logits_us": 4117,
+          "decode_step_us": 19729,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 15565,
+        "wrapped_logits_us": 4394,
+        "wrapped_total_us": 19959
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 19739,
+        "full_norm_us": 48,
+        "full_proj_us": 1124,
+        "full_rope_us": 37,
+        "full_kv_write_us": 4,
+        "full_attn_us": 66,
+        "full_ffn_us": 1393,
+        "rec_norm_us": 129,
+        "rec_proj_us": 3209,
+        "rec_gate_us": 59,
+        "rec_conv_split_us": 1545,
+        "rec_delta_wrap_us": 2276,
+        "rec_outproj_wrap_us": 1806,
+        "rec_ffn_us": 3339,
+        "rec_state_move_us": 40
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 93,
+          "total_us": 43,
+          "mean_us_per_call": 0.462,
+          "share_of_wrapped_step_pct": 0.215
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 93,
+          "total_us": 4405,
+          "mean_us_per_call": 47.366,
+          "share_of_wrapped_step_pct": 22.07
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 1,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 94,
+          "total_us": 9140,
+          "mean_us_per_call": 97.234,
+          "share_of_wrapped_step_pct": 45.794
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 6,
+          "total_us": 73,
+          "mean_us_per_call": 12.167,
+          "share_of_wrapped_step_pct": 0.366
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 18,
+          "total_us": 2249,
+          "mean_us_per_call": 124.944,
+          "share_of_wrapped_step_pct": 11.268
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 18,
+          "total_us": 1157,
+          "mean_us_per_call": 64.278,
+          "share_of_wrapped_step_pct": 5.797
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 576,
+          "total_us": 340,
+          "mean_us_per_call": 0.59,
+          "share_of_wrapped_step_pct": 1.703
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 18,
+          "total_us": 7,
+          "mean_us_per_call": 0.389,
+          "share_of_wrapped_step_pct": 0.035
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 18,
+          "total_us": 15,
+          "mean_us_per_call": 0.833,
+          "share_of_wrapped_step_pct": 0.075
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 49,
+          "total_us": 311,
+          "mean_us_per_call": 6.347,
+          "share_of_wrapped_step_pct": 1.558
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 348,
+          "total_us": 297,
+          "mean_us_per_call": 0.853,
+          "share_of_wrapped_step_pct": 1.488
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 6,
+          "total_us": 91,
+          "mean_us_per_call": 15.167,
+          "share_of_wrapped_step_pct": 0.456
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 24,
+          "total_us": 680,
+          "mean_us_per_call": 28.333,
+          "share_of_wrapped_step_pct": 3.407
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 18,
+          "total_us": 373,
+          "mean_us_per_call": 20.722,
+          "share_of_wrapped_step_pct": 1.869
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 1224,
+          "mean_us_per_call": 68.0,
+          "share_of_wrapped_step_pct": 6.133
+        },
+        {
+          "format": "f16",
+          "M": 2048,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 1026,
+          "mean_us_per_call": 57.0,
+          "share_of_wrapped_step_pct": 5.141
+        },
+        {
+          "format": "f16",
+          "M": 16,
+          "K": 1024,
+          "calls_per_token": 36,
+          "total_us": 833,
+          "mean_us_per_call": 23.139,
+          "share_of_wrapped_step_pct": 4.174
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 18,
+          "total_us": 1159,
+          "mean_us_per_call": 64.389,
+          "share_of_wrapped_step_pct": 5.807
+        },
+        {
+          "format": "q8_0",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 38,
+          "total_us": 1672,
+          "mean_us_per_call": 44.0,
+          "share_of_wrapped_step_pct": 8.377
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 19,
+          "total_us": 929,
+          "mean_us_per_call": 48.895,
+          "share_of_wrapped_step_pct": 4.655
+        },
+        {
+          "format": "f16",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 10,
+          "total_us": 888,
+          "mean_us_per_call": 88.8,
+          "share_of_wrapped_step_pct": 4.449
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 5,
+          "total_us": 442,
+          "mean_us_per_call": 88.4,
+          "share_of_wrapped_step_pct": 2.215
+        },
+        {
+          "format": "f16",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 280,
+          "mean_us_per_call": 93.333,
+          "share_of_wrapped_step_pct": 1.403
+        },
+        {
+          "format": "f16",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 120,
+          "mean_us_per_call": 40.0,
+          "share_of_wrapped_step_pct": 0.601
+        },
+        {
+          "format": "q8_0",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 9,
+          "total_us": 215,
+          "mean_us_per_call": 23.889,
+          "share_of_wrapped_step_pct": 1.077
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 6,
+          "total_us": 221,
+          "mean_us_per_call": 36.833,
+          "share_of_wrapped_step_pct": 1.107
+        },
+        {
+          "format": "q8_0",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 144,
+          "mean_us_per_call": 48.0,
+          "share_of_wrapped_step_pct": 0.721
+        },
+        {
+          "format": "f16",
+          "M": 248320,
+          "K": 1024,
+          "calls_per_token": 1,
+          "total_us": 4392,
+          "mean_us_per_call": 4392.0,
+          "share_of_wrapped_step_pct": 22.005
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 1,
+          "mean_1_rep_us": 0.05
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 5958,
+          "mean_1_rep_us": 297.9
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 3198,
+          "mean_1_rep_us": 159.9
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 16,
+          "mean_1_rep_us": 0.8
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 17681,
+          "mean_1_rep_us": 884.05
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 22682,
+          "mean_1_rep_us": 1134.1
+        },
+        "reset_us": {
+          "sum_20_reps_us": 1954,
+          "mean_1_rep_us": 97.7
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 32,
+          "mean_1_rep_us": 1.6,
+          "bytes": 671
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2102,
+          "mean_1_rep_us": 105.1,
+          "tokens": 130
+        },
+        "pool_empty_dispatch": {
+          "sum_1000_reps_us": 5450,
+          "mean_1_dispatch_us": 5.45
+        }
+      }
+    },
+    "optimized_gforth_fast_nw6": {
+      "meta": {
+        "model_is_27b": 0,
+        "workers": 6,
+        "cap": 128,
+        "open_us": 67122,
+        "profile": "precision"
+      },
+      "active_operations": {
+        "op-quant-q8_0": "quantize-f32>q8_0-forth-neon",
+        "op-matvec-q8_0": "pool-gemv-q8_0",
+        "op-f16-row>f32": "f16-row>f32-forth-neon",
+        "op-matvec-f16": "pool-gemv-f16",
+        "op-bf16-row>f32": "bf16-row>f32-forth-neon",
+        "op-bf16-prepare": "bf16-prepare-f32",
+        "op-matvec-bf16": "pool-gemv-bf16",
+        "op-matvec-f32": "gemv-f32-f32",
+        "op-attn-cached": "causal-gqa-attn-cached-neon-stages",
+        "op-ssm-delta": "pool-ssm-delta",
+        "op-ssm-conv": "pool-ssm-conv",
+        "op-ssm-l2": "ssm-l2-f32",
+        "op-ssm-sigmoid": "ssm-sigmoid-f32",
+        "op-ssm-gate": "ssm-gate-f32",
+        "op-rmsnorm": "rms-norm-f32",
+        "op-rope": "rope-norm-f32",
+        "op-sigmoid-mul": "sigmoid-mul-f32",
+        "op-silu-mul": "silu-mul-f32",
+        "op-select-token": "sample-greedy"
+      },
+      "uninstrumented_reps": [
+        {
+          "uninst_rep": 0,
+          "prefill13_us": 160709,
+          "decode_trunk_us": 12141,
+          "decode_logits_us": 4562,
+          "decode_step_us": 16703,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 1,
+          "prefill13_us": 165002,
+          "decode_trunk_us": 12350,
+          "decode_logits_us": 4655,
+          "decode_step_us": 17005,
+          "tok0": 9419
+        },
+        {
+          "uninst_rep": 2,
+          "prefill13_us": 163006,
+          "decode_trunk_us": 12329,
+          "decode_logits_us": 4621,
+          "decode_step_us": 16950,
+          "tok0": 9419
+        }
+      ],
+      "wrapped_step_us": {
+        "wrapped_trunk_us": 11739,
+        "wrapped_logits_us": 4685,
+        "wrapped_total_us": 16424
+      },
+      "block_stage_profile_us": {
+        "block_prof_step_us": 16988,
+        "full_norm_us": 46,
+        "full_proj_us": 960,
+        "full_rope_us": 32,
+        "full_kv_write_us": 5,
+        "full_attn_us": 64,
+        "full_ffn_us": 1345,
+        "rec_norm_us": 180,
+        "rec_proj_us": 2499,
+        "rec_gate_us": 22,
+        "rec_conv_split_us": 903,
+        "rec_delta_wrap_us": 813,
+        "rec_outproj_wrap_us": 1791,
+        "rec_ffn_us": 3254,
+        "rec_state_move_us": 55
+      },
+      "operation_breakdown": [
+        {
+          "slot": 0,
+          "operation": "op-quant-q8_0",
+          "calls_per_token": 68,
+          "total_us": 25,
+          "mean_us_per_call": 0.368,
+          "share_of_wrapped_step_pct": 0.152
+        },
+        {
+          "slot": 1,
+          "operation": "op-matvec-q8_0",
+          "calls_per_token": 93,
+          "total_us": 4142,
+          "mean_us_per_call": 44.538,
+          "share_of_wrapped_step_pct": 25.219
+        },
+        {
+          "slot": 2,
+          "operation": "op-f16-row>f32",
+          "calls_per_token": 1,
+          "total_us": 1,
+          "mean_us_per_call": 1.0,
+          "share_of_wrapped_step_pct": 0.006
+        },
+        {
+          "slot": 3,
+          "operation": "op-matvec-f16",
+          "calls_per_token": 94,
+          "total_us": 8388,
+          "mean_us_per_call": 89.234,
+          "share_of_wrapped_step_pct": 51.072
+        },
+        {
+          "slot": 4,
+          "operation": "op-bf16-row>f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 5,
+          "operation": "op-bf16-prepare",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 6,
+          "operation": "op-matvec-bf16",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 7,
+          "operation": "op-matvec-f32",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 8,
+          "operation": "op-attn-cached",
+          "calls_per_token": 6,
+          "total_us": 61,
+          "mean_us_per_call": 10.167,
+          "share_of_wrapped_step_pct": 0.371
+        },
+        {
+          "slot": 9,
+          "operation": "op-ssm-delta",
+          "calls_per_token": 18,
+          "total_us": 791,
+          "mean_us_per_call": 43.944,
+          "share_of_wrapped_step_pct": 4.816
+        },
+        {
+          "slot": 10,
+          "operation": "op-ssm-conv",
+          "calls_per_token": 18,
+          "total_us": 485,
+          "mean_us_per_call": 26.944,
+          "share_of_wrapped_step_pct": 2.953
+        },
+        {
+          "slot": 11,
+          "operation": "op-ssm-l2",
+          "calls_per_token": 576,
+          "total_us": 387,
+          "mean_us_per_call": 0.672,
+          "share_of_wrapped_step_pct": 2.356
+        },
+        {
+          "slot": 12,
+          "operation": "op-ssm-sigmoid",
+          "calls_per_token": 18,
+          "total_us": 2,
+          "mean_us_per_call": 0.111,
+          "share_of_wrapped_step_pct": 0.012
+        },
+        {
+          "slot": 13,
+          "operation": "op-ssm-gate",
+          "calls_per_token": 18,
+          "total_us": 9,
+          "mean_us_per_call": 0.5,
+          "share_of_wrapped_step_pct": 0.055
+        },
+        {
+          "slot": 14,
+          "operation": "op-rmsnorm(d_model)",
+          "calls_per_token": 49,
+          "total_us": 325,
+          "mean_us_per_call": 6.633,
+          "share_of_wrapped_step_pct": 1.979
+        },
+        {
+          "slot": 15,
+          "operation": "op-rmsnorm(per_head)",
+          "calls_per_token": 348,
+          "total_us": 321,
+          "mean_us_per_call": 0.922,
+          "share_of_wrapped_step_pct": 1.954
+        },
+        {
+          "slot": 16,
+          "operation": "op-rope(defer)",
+          "calls_per_token": 0,
+          "total_us": 0,
+          "mean_us_per_call": 0.0,
+          "share_of_wrapped_step_pct": 0.0
+        },
+        {
+          "slot": 17,
+          "operation": "op-sigmoid-mul",
+          "calls_per_token": 6,
+          "total_us": 86,
+          "mean_us_per_call": 14.333,
+          "share_of_wrapped_step_pct": 0.524
+        },
+        {
+          "slot": 18,
+          "operation": "op-silu-mul(ffn)",
+          "calls_per_token": 24,
+          "total_us": 670,
+          "mean_us_per_call": 27.917,
+          "share_of_wrapped_step_pct": 4.079
+        },
+        {
+          "slot": 19,
+          "operation": "op-silu-mul(recurrent_gate)",
+          "calls_per_token": 18,
+          "total_us": 345,
+          "mean_us_per_call": 19.167,
+          "share_of_wrapped_step_pct": 2.101
+        }
+      ],
+      "gemv_shape_breakdown": [
+        {
+          "format": "q8_0",
+          "M": 6144,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 1231,
+          "mean_us_per_call": 68.389,
+          "share_of_wrapped_step_pct": 7.495
+        },
+        {
+          "format": "f16",
+          "M": 2048,
+          "K": 1024,
+          "calls_per_token": 18,
+          "total_us": 921,
+          "mean_us_per_call": 51.167,
+          "share_of_wrapped_step_pct": 5.608
+        },
+        {
+          "format": "f16",
+          "M": 16,
+          "K": 1024,
+          "calls_per_token": 36,
+          "total_us": 90,
+          "mean_us_per_call": 2.5,
+          "share_of_wrapped_step_pct": 0.548
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 18,
+          "total_us": 1063,
+          "mean_us_per_call": 59.056,
+          "share_of_wrapped_step_pct": 6.472
+        },
+        {
+          "format": "q8_0",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 38,
+          "total_us": 1531,
+          "mean_us_per_call": 40.289,
+          "share_of_wrapped_step_pct": 9.322
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 19,
+          "total_us": 886,
+          "mean_us_per_call": 46.632,
+          "share_of_wrapped_step_pct": 5.395
+        },
+        {
+          "format": "f16",
+          "M": 3584,
+          "K": 1024,
+          "calls_per_token": 10,
+          "total_us": 803,
+          "mean_us_per_call": 80.3,
+          "share_of_wrapped_step_pct": 4.889
+        },
+        {
+          "format": "f16",
+          "M": 1024,
+          "K": 3584,
+          "calls_per_token": 5,
+          "total_us": 462,
+          "mean_us_per_call": 92.4,
+          "share_of_wrapped_step_pct": 2.813
+        },
+        {
+          "format": "f16",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 281,
+          "mean_us_per_call": 93.667,
+          "share_of_wrapped_step_pct": 1.711
+        },
+        {
+          "format": "f16",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 84,
+          "mean_us_per_call": 28.0,
+          "share_of_wrapped_step_pct": 0.511
+        },
+        {
+          "format": "q8_0",
+          "M": 512,
+          "K": 1024,
+          "calls_per_token": 9,
+          "total_us": 160,
+          "mean_us_per_call": 17.778,
+          "share_of_wrapped_step_pct": 0.974
+        },
+        {
+          "format": "q8_0",
+          "M": 1024,
+          "K": 2048,
+          "calls_per_token": 6,
+          "total_us": 188,
+          "mean_us_per_call": 31.333,
+          "share_of_wrapped_step_pct": 1.145
+        },
+        {
+          "format": "q8_0",
+          "M": 4096,
+          "K": 1024,
+          "calls_per_token": 3,
+          "total_us": 146,
+          "mean_us_per_call": 48.667,
+          "share_of_wrapped_step_pct": 0.889
+        },
+        {
+          "format": "f16",
+          "M": 248320,
+          "K": 1024,
+          "calls_per_token": 1,
+          "total_us": 4684,
+          "mean_us_per_call": 4684.0,
+          "share_of_wrapped_step_pct": 28.519
+        }
+      ],
+      "non_deferred_microbenchmarks": {
+        "embed_us": {
+          "sum_20_reps_us": 7,
+          "mean_1_rep_us": 0.35
+        },
+        "tid_lookup_us": {
+          "sum_20_reps_us": 6027,
+          "mean_1_rep_us": 301.35
+        },
+        "vecadd_us": {
+          "sum_20_reps_us": 3222,
+          "mean_1_rep_us": 161.1
+        },
+        "inactive_hooks_us": {
+          "sum_20_reps_us": 10,
+          "mean_1_rep_us": 0.5
+        },
+        "sample_greedy_us": {
+          "sum_20_reps_us": 18070,
+          "mean_1_rep_us": 903.5
+        },
+        "sample_prob40_us": {
+          "sum_20_reps_us": 23317,
+          "mean_1_rep_us": 1165.85
+        },
+        "reset_us": {
+          "sum_20_reps_us": 2008,
+          "mean_1_rep_us": 100.4
+        },
+        "chat_serialize_us": {
+          "sum_20_reps_us": 33,
+          "mean_1_rep_us": 1.65,
+          "bytes": 671
+        },
+        "tokenize_us": {
+          "sum_20_reps_us": 2139,
+          "mean_1_rep_us": 106.95,
+          "tokens": 130
+        },
+        "pool_empty_dispatch": {
+          "sum_1000_reps_us": 455,
+          "mean_1_dispatch_us": 0.455
+        }
+      }
+    }
+  }
+}

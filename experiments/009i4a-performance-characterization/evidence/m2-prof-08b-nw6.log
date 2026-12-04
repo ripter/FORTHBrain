@@ -1,0 +1,89 @@
+MODEL_IS_27B=0
+WORKERS=6
+CAP=128
+OPEN_US=67122
+PROFILE=precision
+ACTIVE_OPS_BEGIN
+  op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> pool-gemv-q8_0
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> pool-gemv-f16
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> pool-gemv-bf16
+  op-matvec-f32    -> gemv-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> pool-ssm-delta
+  op-ssm-conv      -> pool-ssm-conv
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+  op-select-token  -> sample-greedy
+ACTIVE_OPS_END
+UNINST_REP=0 PREFILL13_US=160709 DECODE_TRUNK_US=12141 DECODE_LOGITS_US=4562 DECODE_STEP_US=16703 TOK0=9419
+UNINST_REP=1 PREFILL13_US=165002 DECODE_TRUNK_US=12350 DECODE_LOGITS_US=4655 DECODE_STEP_US=17005 TOK0=9419
+UNINST_REP=2 PREFILL13_US=163006 DECODE_TRUNK_US=12329 DECODE_LOGITS_US=4621 DECODE_STEP_US=16950 TOK0=9419
+BLOCK_PROF_STEP_US=16988
+FULL_NORM_US=46
+FULL_PROJ_US=960
+FULL_ROPE_US=32
+FULL_KV_WRITE_US=5
+FULL_ATTN_US=64
+FULL_FFN_US=1345
+REC_NORM_US=180
+REC_PROJ_US=2499
+REC_GATE_US=22
+REC_CONV_SPLIT_US=903
+REC_DELTA_WRAP_US=813
+REC_OUTPROJ_WRAP_US=1791
+REC_FFN_US=3254
+REC_STATE_MOVE_US=55
+WRAPPED_TRUNK_US=11739 WRAPPED_LOGITS_US=4685 WRAPPED_TOTAL_US=16424
+OP_STAT slot=0 name=op-quant-q8_0 calls=68 us=25
+OP_STAT slot=1 name=op-matvec-q8_0 calls=93 us=4142
+OP_STAT slot=2 name=op-f16-row>f32 calls=1 us=1
+OP_STAT slot=3 name=op-matvec-f16 calls=94 us=8388
+OP_STAT slot=4 name=op-bf16-row>f32 calls=0 us=0
+OP_STAT slot=5 name=op-bf16-prepare calls=0 us=0
+OP_STAT slot=6 name=op-matvec-bf16 calls=0 us=0
+OP_STAT slot=7 name=op-matvec-f32 calls=0 us=0
+OP_STAT slot=8 name=op-attn-cached calls=6 us=61
+OP_STAT slot=9 name=op-ssm-delta calls=18 us=791
+OP_STAT slot=10 name=op-ssm-conv calls=18 us=485
+OP_STAT slot=11 name=op-ssm-l2 calls=576 us=387
+OP_STAT slot=12 name=op-ssm-sigmoid calls=18 us=2
+OP_STAT slot=13 name=op-ssm-gate calls=18 us=9
+OP_STAT slot=14 name=op-rmsnorm(d_model) calls=49 us=325
+OP_STAT slot=15 name=op-rmsnorm(per_head) calls=348 us=321
+OP_STAT slot=16 name=op-rope(defer) calls=0 us=0
+OP_STAT slot=17 name=op-sigmoid-mul calls=6 us=86
+OP_STAT slot=18 name=op-silu-mul(ffn) calls=24 us=670
+OP_STAT slot=19 name=op-silu-mul(recurrent_gate) calls=18 us=345
+SHAPE_STAT fmt=q8_0 M=6144 K=1024 calls=18 us=1231
+SHAPE_STAT fmt=f16 M=2048 K=1024 calls=18 us=921
+SHAPE_STAT fmt=f16 M=16 K=1024 calls=36 us=90
+SHAPE_STAT fmt=f16 M=1024 K=2048 calls=18 us=1063
+SHAPE_STAT fmt=q8_0 M=3584 K=1024 calls=38 us=1531
+SHAPE_STAT fmt=q8_0 M=1024 K=3584 calls=19 us=886
+SHAPE_STAT fmt=f16 M=3584 K=1024 calls=10 us=803
+SHAPE_STAT fmt=f16 M=1024 K=3584 calls=5 us=462
+SHAPE_STAT fmt=f16 M=4096 K=1024 calls=3 us=281
+SHAPE_STAT fmt=f16 M=512 K=1024 calls=3 us=84
+SHAPE_STAT fmt=q8_0 M=512 K=1024 calls=9 us=160
+SHAPE_STAT fmt=q8_0 M=1024 K=2048 calls=6 us=188
+SHAPE_STAT fmt=q8_0 M=4096 K=1024 calls=3 us=146
+SHAPE_STAT fmt=f16 M=248320 K=1024 calls=1 us=4684
+MICRO_20REPS_EMBED_US=7
+MICRO_20REPS_TID_LOOKUP_US=6027
+MICRO_20REPS_VECADD_US=3222
+MICRO_20REPS_INACTIVE_HOOKS_US=10
+MICRO_20REPS_SAMPLE_GREEDY_US=18070
+MICRO_20REPS_SAMPLE_PROB40_US=23317
+MICRO_20REPS_RESET_US=2008
+MICRO_20REPS_CHAT_SERIALIZE_US=33 BYTES=671
+MICRO_20REPS_TOKENIZE_US=2139 TOKENS=130
+POOL_EMPTY_1000REPS_US=455

@@ -1,0 +1,144 @@
+{
+  "units_note": "All GB/s values use decimal gigabytes per second (10^9 bytes/s) to match hardware datasheet conventions and Experiment 003A.",
+  "measured_hardware_cpu_dram_read_ceiling": [
+    {
+      "threads": 1,
+      "bytes": 2147483648,
+      "median_gbs": 90.95,
+      "min_gbs": 90.39,
+      "max_gbs": 91.0
+    },
+    {
+      "threads": 2,
+      "bytes": 2147483648,
+      "median_gbs": 123.45,
+      "min_gbs": 121.31,
+      "max_gbs": 124.11
+    },
+    {
+      "threads": 4,
+      "bytes": 2147483648,
+      "median_gbs": 126.08,
+      "min_gbs": 125.28,
+      "max_gbs": 126.44
+    },
+    {
+      "threads": 6,
+      "bytes": 2147483648,
+      "median_gbs": 125.31,
+      "min_gbs": 124.5,
+      "max_gbs": 126.31
+    },
+    {
+      "threads": 8,
+      "bytes": 2147483648,
+      "median_gbs": 126.37,
+      "min_gbs": 125.31,
+      "max_gbs": 127.09
+    },
+    {
+      "threads": 10,
+      "bytes": 2147483648,
+      "median_gbs": 127.15,
+      "min_gbs": 126.73,
+      "max_gbs": 127.58
+    },
+    {
+      "threads": 12,
+      "bytes": 2147483648,
+      "median_gbs": 125.37,
+      "min_gbs": 123.75,
+      "max_gbs": 127.46
+    },
+    {
+      "threads": 16,
+      "bytes": 2147483648,
+      "median_gbs": 122.72,
+      "min_gbs": 120.4,
+      "max_gbs": 126.67
+    }
+  ],
+  "qwen38_27b_logical_bandwidth_analysis": {
+    "trunk_weight_bytes": 26984032256,
+    "recurrent_state_rw_bytes_per_token": 301989888,
+    "conv_state_rw_bytes_per_token": 11796480,
+    "decode_weight_bytes": 29526829056,
+    "theoretical_cpu_dram_floor_ms_at_127_15_gbs": {
+      "trunk_weights_only_ms": 212.22,
+      "decode_weights_plus_recurrent_state_ms": 234.6,
+      "theoretical_max_cpu_decode_tok_per_s": 4.263
+    },
+    "achieved_end_to_end_logical_weight_bandwidth": [
+      {
+        "workers": 1,
+        "decode_ms_per_tok": 812.712,
+        "end_to_end_decode_weight_gbs": 36.33,
+        "fraction_of_cpu_dram_ceiling_pct": 28.57,
+        "prefill_ms_per_tok": 687.703,
+        "end_to_end_prefill_weight_gbs": 39.52
+      },
+      {
+        "workers": 2,
+        "decode_ms_per_tok": 442.338,
+        "end_to_end_decode_weight_gbs": 66.75,
+        "fraction_of_cpu_dram_ceiling_pct": 52.5,
+        "prefill_ms_per_tok": 379.633,
+        "end_to_end_prefill_weight_gbs": 71.59
+      },
+      {
+        "workers": 4,
+        "decode_ms_per_tok": 315.746,
+        "end_to_end_decode_weight_gbs": 93.51,
+        "fraction_of_cpu_dram_ceiling_pct": 73.55,
+        "prefill_ms_per_tok": 282.097,
+        "end_to_end_prefill_weight_gbs": 96.35
+      },
+      {
+        "workers": 6,
+        "decode_ms_per_tok": 289.012,
+        "end_to_end_decode_weight_gbs": 102.16,
+        "fraction_of_cpu_dram_ceiling_pct": 80.35,
+        "prefill_ms_per_tok": 267.029,
+        "end_to_end_prefill_weight_gbs": 101.79
+      },
+      {
+        "workers": 8,
+        "decode_ms_per_tok": 278.753,
+        "end_to_end_decode_weight_gbs": 105.92,
+        "fraction_of_cpu_dram_ceiling_pct": 83.31,
+        "prefill_ms_per_tok": 259.35,
+        "end_to_end_prefill_weight_gbs": 104.8
+      },
+      {
+        "workers": 10,
+        "decode_ms_per_tok": 277.061,
+        "end_to_end_decode_weight_gbs": 106.57,
+        "fraction_of_cpu_dram_ceiling_pct": 83.82,
+        "prefill_ms_per_tok": 255.985,
+        "end_to_end_prefill_weight_gbs": 106.18
+      },
+      {
+        "workers": 12,
+        "decode_ms_per_tok": 283.16,
+        "end_to_end_decode_weight_gbs": 104.28,
+        "fraction_of_cpu_dram_ceiling_pct": 82.01,
+        "prefill_ms_per_tok": 261.002,
+        "end_to_end_prefill_weight_gbs": 104.14
+      },
+      {
+        "workers": 16,
+        "decode_ms_per_tok": 304.483,
+        "end_to_end_decode_weight_gbs": 96.97,
+        "fraction_of_cpu_dram_ceiling_pct": 76.27,
+        "prefill_ms_per_tok": 282.341,
+        "end_to_end_prefill_weight_gbs": 96.27
+      }
+    ],
+    "isolated_large_matrix_peak_gbs": {
+      "q8_0_ffn_gate_17408x5120_nw12_rowloop_gbs": 135.87,
+      "q8_0_ffn_gate_17408x5120_nw4_fused2_gbs": 133.19,
+      "bf16_output_248320x5120_nw12_fused2_gbs": 125.86,
+      "note": "94.7 MB Q8_0 slightly exceeds 127.15 GB/s because Apple M3 Max's System Level Cache (SLC) + two 16 MiB L2 caches retain a fraction of the 94.7 MB tensor across repeated isolated calls; across the full 29.5 GB 64-layer sweep, zero weights remain cached and achieved GEMV throughput is ~116.8 GB/s (91.9% of the physical CPU DRAM ceiling)."
+    }
+  }
+}

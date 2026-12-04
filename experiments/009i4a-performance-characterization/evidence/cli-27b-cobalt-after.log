@@ -1,0 +1,58 @@
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /context 128 no Brain loaded
+next_load_capacity=128 
+fb> /workers 10 workers: 1 (configured: 10)
+fb> /load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf[5D[1A/load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf model loaded: /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /128  config=0  experimental=Qwen3.8-27B q8=pool-gemv-q8_0 f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+profile: precision  backend: NATIVE / NEON  workers: 10 
+experimental: Qwen3.8-27B active; use /thinking off and small /max-tokens for faster turns.
+ready. type a message, or /help for commands
+fb> /system Keep answers brief. system prompt updated
+fb> /thinking off thinking: off
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=32 
+fb> /max-tokens 12 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12 
+fb> /stats on stats: on
+fb> /info status: loaded
+model:  /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+profile: precision  backend: NATIVE / NEON  workers: 10 
+chat:   qwen38-27b  thinking=off
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /128  config=0  experimental=Qwen3.8-27B q8=pool-gemv-q8_0 f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+system: [Keep answers brief.]
+turns:  0 
+temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12 
+fb> /ops   op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> pool-gemv-q8_0
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> pool-gemv-f16
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> pool-gemv-bf16
+  op-matvec-f32    -> gemv-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> pool-ssm-delta
+  op-ssm-conv      -> pool-ssm-conv
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+fb> Remember the codeword COBALT. Reply only OK. replay: 1 turns
+prompt: 34 tokens
+
+OK
+stats: prompt_tokens=34 tokenize=0.0000s prefill=9.34s prefill_rate=3.64/s
+  ttft=9.35s generated=2 decode=0.28s decode_rate=3.51/s engine_total=9.63s
+fb> What was the codeword? Reply with just the word. replay: 3 turns
+prompt: 62 tokens
+
+COBALT
+stats: prompt_tokens=62 tokenize=0.0002s prefill=15.99s prefill_rate=3.88/s
+  ttft=15.99s generated=4 decode=0.83s decode_rate=3.60/s engine_total=16.82s
+fb> /quit unloaded

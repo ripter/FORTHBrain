@@ -1,0 +1,40 @@
+OPEN_TOTAL_US=144441
+BRAIN_OPEN_US=73624
+GGUF_META_US=3721
+GGUF_TDIR_US=1904
+FILE_BYTES=31457991680
+ALLOC_BYTES=174849600
+STATE_BYTES=173672960
+SCRATCH_BYTES=40960
+TOK_MEM_BYTES=17603120
+EXEC_KIND=2
+WORKERS=1
+BF16_ACT_MODE=0
+PROFILE=precision
+OPS_BEGIN
+  op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> gemv-q8_0-q8_0-forth-fused2
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> gemv-f16-f32-forth-fused2
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> gemv-bf16-f32-forth-fused2
+  op-matvec-f32    -> gemv-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> ssm-delta-f32-native
+  op-ssm-conv      -> ssm-conv-f32-forth-neon
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+  op-select-token  -> sample-greedy
+OPS_END
+PASS=0 RESET_US=769 TRUNK_US=2233516 LOGITS_US=256392 SAMPLE_US=1020 STEP_TOTAL_US=2490928 TOP1=2614
+PASS=1 RESET_US=795 TRUNK_US=828567 LOGITS_US=279559 SAMPLE_US=905 STEP_TOTAL_US=1109031 TOP1=2614
+PASS=2 RESET_US=826 TRUNK_US=697134 LOGITS_US=133044 SAMPLE_US=922 STEP_TOTAL_US=831100 TOP1=2614
+PASS=3 RESET_US=794 TRUNK_US=699691 LOGITS_US=136440 SAMPLE_US=899 STEP_TOTAL_US=837030 TOP1=2614
+PASS=4 RESET_US=893 TRUNK_US=698700 LOGITS_US=133103 SAMPLE_US=904 STEP_TOTAL_US=832707 TOP1=2614
+PASS=5 RESET_US=798 TRUNK_US=696035 LOGITS_US=134667 SAMPLE_US=904 STEP_TOTAL_US=831606 TOP1=2614

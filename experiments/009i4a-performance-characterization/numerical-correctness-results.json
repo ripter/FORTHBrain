@@ -1,0 +1,106 @@
+{
+  "contracts_verified": {
+    "qwen38_27b_precision_native_1w_vs_10w_bit_identity": {
+      "workload": "Token 760 at pos=0 (64 trunk layers + final norm + 248,320 BF16 vocabulary projection)",
+      "hidden_bytes_compared": 20480,
+      "logits_bytes_compared": 993280,
+      "hidden_byte_diffs": 0,
+      "logits_byte_diffs": 0,
+      "top1_token_id": 2614,
+      "all_finite": true,
+      "status": "PASS (exact raw-byte identity)"
+    },
+    "qwen38_27b_reference_compatible_profile_pos0": {
+      "workload": "Token 760 at pos=0 under fb-use-reference (FORTHBRAIN_PORTABLE_CORE=1)",
+      "hidden_sha256": "d6aa798f126f870976cecc9e9aeb6d548e5753cd34becdd0910b40603ad97b31",
+      "expected_r001_hidden_sha256": "d6aa798f126f870976cecc9e9aeb6d548e5753cd34becdd0910b40603ad97b31",
+      "logits_sha256": "4c9707b1bb7649300b02020d40644781b19ef4dd51930f7658aa169f4650a30e",
+      "expected_r001_logits_sha256": "4c9707b1bb7649300b02020d40644781b19ef4dd51930f7658aa169f4650a30e",
+      "status": "PASS (100% byte-identical to R001/R001.M reference capture)"
+    },
+    "qwen38_27b_greedy_generation_across_all_worker_counts": {
+      "worker_counts_tested": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16
+      ],
+      "w2_13tok_hi_generated_ids": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438,
+        488,
+        3242,
+        30,
+        248046
+      ],
+      "matches_pinned_llama_cpp_w2": true,
+      "w3_55tok_moderate_generated_ids": [
+        9,
+        256,
+        2972,
+        10327,
+        7428,
+        770,
+        20675,
+        92217
+      ],
+      "matches_pinned_llama_cpp_w3": true,
+      "multi_turn_cobalt_recall": "Answered 'OK' on Turn 1 and 'COBALT' on Turn 2/5",
+      "status": "PASS"
+    },
+    "qwen35_0_8b_bit_identity_and_009g2_bounds": {
+      "suite": "tests.test_qwen_ssm_009h1 + tests.test_qwen_native_009h + tests.test_performance_009i4a",
+      "1w_vs_4w_vs_6w_vs_portable_ssm_hidden_logits_state_byte_diffs": 0,
+      "w2_generated_ids_across_1_to_16_workers": [
+        9419,
+        0,
+        2500,
+        628,
+        353,
+        1438,
+        488,
+        3242,
+        30,
+        25677,
+        232,
+        248046
+      ],
+      "matches_pinned_llama_cpp_w2": true,
+      "w3_generated_ids_matches_pinned_llama_cpp": [
+        9,
+        256,
+        2972,
+        82428,
+        13453,
+        16439,
+        2998,
+        64700
+      ],
+      "status": "PASS"
+    },
+    "state_lifecycle_and_allocation_accounting": {
+      "27b_recurrent_scratch_bytes": 650240,
+      "27b_full_attn_scratch_bytes": 485440,
+      "0_8b_recurrent_scratch_bytes": 242368,
+      "0_8b_full_attn_scratch_bytes": 120544,
+      "worker_switch_invalidates_and_rebuild_replays": true,
+      "profile_switch_resets_state_and_restores_workers_in_precision": true,
+      "ordinary_load_rejects_27b_without_explicit_opt_in": true,
+      "status": "PASS"
+    }
+  },
+  "preserved_scientific_qualifications": [
+    "Precision-preserving mode intentionally retains IEEE binary64 accumulation / single rounding and is not expected to match GGML/llama.cpp byte-for-byte.",
+    "Complete 27B byte identity under reference profile is established at position zero only; multi-token 27B Stage D and Gate E remain failed under their original frozen elementwise definitions.",
+    "Pure-Forth F03 on 0.8B remains unresolved at 16/19 positions under unchanged historical tolerances; the 19/19 host-libm result remains diagnostic only.",
+    "No historical numerical tolerance or archive file was modified."
+  ]
+}

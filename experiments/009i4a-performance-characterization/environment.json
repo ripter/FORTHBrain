@@ -1,0 +1,86 @@
+{
+  "experiment": "009I.4A",
+  "title": "Complete-Model Performance Characterization and Worker Scaling",
+  "starting_commit": "07a838c45d89864ffcaf0f9031b5a96a563e9797",
+  "milestone_commits": {
+    "milestone_1_block_tid_and_prep": "1144eb41fb3cc23e7e402777bf262b6dd44f7122",
+    "milestone_2_parallel_ssm_and_spin": "5a7b8c8692df43bae8c52d15f4e4b79344d75cc5",
+    "milestone_3_engine_cli_workers": "972f3346e8d66bd69f7dd13c70d45fe3d08f2891"
+  },
+  "hardware": {
+    "model": "Apple M3 Max",
+    "architecture": "arm64 (Apple Silicon ARMv8-A + AdvSIMD/NEON + SDOT + FP16)",
+    "unified_memory_bytes": 137438953472,
+    "unified_memory_gib": 128,
+    "total_cores": 16,
+    "performance_cores": 12,
+    "performance_l2_clusters": 2,
+    "performance_cores_per_l2_cluster": 6,
+    "performance_l2_bytes_per_cluster": 16777216,
+    "performance_l1d_bytes": 131072,
+    "efficiency_cores": 4,
+    "efficiency_l2_bytes": 4194304,
+    "cache_line_bytes": 128,
+    "measured_cpu_dram_read_ceiling_gbs": 127.15
+  },
+  "os": {
+    "name": "macOS",
+    "version": "27.2.1",
+    "build": "26B131",
+    "kernel": "Darwin 27.2.0"
+  },
+  "toolchain": {
+    "gforth": "gforth 1.0.2 arm64 (/Users/<user>/local/gforth-1.0.2/bin/gforth)",
+    "gforth_fast": "gforth-fast 1.0.2 arm64 (/Users/<user>/local/gforth-1.0.2/bin/gforth-fast)",
+    "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "python": "Python 3.14.8",
+    "numpy": "2.5.3"
+  },
+  "models": {
+    "primary_27b": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "size_bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "executable_trunk_layers": 64,
+      "recurrent_layers": 48,
+      "full_attention_layers": 16,
+      "excluded_mtp_layers": 1,
+      "d_model": 5120,
+      "d_ff": 17408,
+      "vocab": 248320,
+      "trunk_weight_bytes_per_token": 26984032256,
+      "decode_weight_bytes_per_token": 29526829056
+    },
+    "secondary_0_8b": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "size_bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "executable_trunk_layers": 24,
+      "recurrent_layers": 18,
+      "full_attention_layers": 6,
+      "d_model": 1024,
+      "d_ff": 3584,
+      "vocab": 248320,
+      "trunk_weight_bytes_per_token": 666918144,
+      "decode_weight_bytes_per_token": 1175477504
+    }
+  },
+  "pinned_llama_cpp": {
+    "commit": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "cmake_flags": "-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_METAL=OFF -DGGML_BLAS=OFF -DBUILD_SHARED_LIBS=ON",
+    "execution_mode": "CPU-only (n_gpu_layers=0, type_k=F32, type_v=F32, flash_attn=DISABLED)",
+    "libggml_cpu_sha256": "7a2ea1e18989d1770382c22ade17e06b4ed9ff2246a0712e4a0f54841e74ec8d",
+    "libllama_sha256": "f6866eb6f4bc26d478840fa831f4aedcdef8400045eedabdbf6ae47a75491533"
+  },
+  "host_background_activity": {
+    "note": "No local LLM servers, GPU jobs, or competing benchmarks ran during timed passes. Initial pre-benchmark check observed transient Spotlight indexing (mds_stores/mds), which subsided to load average ~1.46 before profiling; routine macOS desktop processes (WindowServer ~17-19% of 1 core, opencode ~6-12% of 1 core) remained active, explaining slight variance at 12 workers when all 12 P-cores are occupied."
+  },
+  "starting_archive_integrity": {
+    "archive_file_count": 883,
+    "archive_manifest_sha256": "c81b799bc6f5cf1296362457dd86a1e794781929d7153ca28ad821bf86869354",
+    "recovery_drafts": {
+      "tests/qwen27b-exec-009i2b.fs": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+      "tests/qwen27b-generate-009i2b.fs": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1"
+    }
+  }
+}

@@ -1,0 +1,1106 @@
+{
+  "progression_qwen38_27b_w2_short": [
+    {
+      "stage": "0. Baseline (gforth, nw=1, 009I.3 CLI configuration)",
+      "commit": "07a838c45d89864ffcaf0f9031b5a96a563e9797",
+      "prefill13_ms": 9819.28,
+      "prefill_tok_s": 1.3239,
+      "decode_ms_per_tok": 879.971,
+      "decode_tok_s": 1.1364,
+      "total10_ms": 17732.67
+    },
+    {
+      "stage": "0b. Runtime switch only (gforth-fast, nw=1, unmodified source)",
+      "commit": "07a838c45d89864ffcaf0f9031b5a96a563e9797",
+      "prefill13_ms": 8882.92,
+      "prefill_tok_s": 1.4635,
+      "decode_ms_per_tok": 805.557,
+      "decode_tok_s": 1.2414,
+      "total10_ms": 16129.17
+    },
+    {
+      "stage": "0c. Existing worker pool only (gforth-fast, nw=10, spin=5000, unmodified source)",
+      "commit": "07a838c45d89864ffcaf0f9031b5a96a563e9797",
+      "prefill13_ms": 3664.05,
+      "prefill_tok_s": 3.548,
+      "decode_ms_per_tok": 301.675,
+      "decode_tok_s": 3.3148,
+      "total10_ms": 6379.13
+    },
+    {
+      "stage": "1. Milestone 1: Pre-resolved per-layer tensor IDs + shared Q8_0/BF16 activation prep (nw=10)",
+      "commit": "1144eb41fb3cc23e7e402777bf262b6dd44f7122",
+      "prefill13_ms": 3624.57,
+      "prefill_tok_s": 3.5866,
+      "decode_ms_per_tok": 300.754,
+      "decode_tok_s": 3.325,
+      "total10_ms": 6331.36
+    },
+    {
+      "stage": "2a. Milestone 2 (spin=5000): Parallel SSM DeltaNet & Conv + M<=64 GEMV pool bypass (nw=10)",
+      "commit": "5a7b8c8692df43bae8c52d15f4e4b79344d75cc5",
+      "prefill13_ms": 3399.85,
+      "prefill_tok_s": 3.8237,
+      "decode_ms_per_tok": 280.497,
+      "decode_tok_s": 3.5651,
+      "total10_ms": 5916.0
+    },
+    {
+      "stage": "2b/3. Final Milestone 2+3 (spin=30000 + /workers 10 CLI/engine integration)",
+      "commit": "972f3346e8d66bd69f7dd13c70d45fe3d08f2891",
+      "prefill13_ms": 3327.8,
+      "prefill_tok_s": 3.9065,
+      "decode_ms_per_tok": 277.061,
+      "decode_tok_s": 3.6093,
+      "total10_ms": 5824.56
+    }
+  ],
+  "before_after_summary": {
+    "qwen38_27b_w2_short": {
+      "before_gforth_nw1": {
+        "prompt_tokens": 13,
+        "generated_tokens": 10,
+        "decode_fwd_calls": 9,
+        "generated_ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242,
+          30,
+          248046
+        ],
+        "prefill_us": {
+          "samples": [
+            9799001.0,
+            9819277.0,
+            9823584.0
+          ],
+          "count": 3,
+          "median": 9819277.0,
+          "min": 9799001.0,
+          "max": 9823584.0,
+          "iqr": 24583.0,
+          "rel_spread_pct": 0.25
+        },
+        "ttft_us": {
+          "samples": [
+            9803508.0,
+            9824131.0,
+            9826787.0
+          ],
+          "count": 3,
+          "median": 9824131.0,
+          "min": 9803508.0,
+          "max": 9826787.0,
+          "iqr": 23279.0,
+          "rel_spread_pct": 0.237
+        },
+        "decode_us": {
+          "samples": [
+            7913392.0,
+            7919735.0,
+            7937313.0
+          ],
+          "count": 3,
+          "median": 7919735.0,
+          "min": 7913392.0,
+          "max": 7937313.0,
+          "iqr": 23921.0,
+          "rel_spread_pct": 0.302
+        },
+        "decode_fwd_us": {
+          "samples": [
+            7874958.0,
+            7880892.0,
+            7898295.0
+          ],
+          "count": 3,
+          "median": 7880892.0,
+          "min": 7874958.0,
+          "max": 7898295.0,
+          "iqr": 23337.0,
+          "rel_spread_pct": 0.296
+        },
+        "total_us": {
+          "samples": [
+            17718736.0,
+            17732670.0,
+            17760897.0
+          ],
+          "count": 3,
+          "median": 17732670.0,
+          "min": 17718736.0,
+          "max": 17760897.0,
+          "iqr": 42161.0,
+          "rel_spread_pct": 0.238
+        },
+        "median_prefill_tok_per_s": 1.3239,
+        "median_decode_tok_per_s": 1.1364,
+        "median_decode_fwd_tok_per_s": 1.142,
+        "median_decode_ms_per_tok": 879.971
+      },
+      "after_gforth_fast_nw10": {
+        "prompt_tokens": 13,
+        "generated_tokens": 10,
+        "decode_fwd_calls": 9,
+        "generated_ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242,
+          30,
+          248046
+        ],
+        "prefill_us": {
+          "samples": [
+            3327095.0,
+            3327803.0,
+            3351341.0
+          ],
+          "count": 3,
+          "median": 3327803.0,
+          "min": 3327095.0,
+          "max": 3351341.0,
+          "iqr": 24246.0,
+          "rel_spread_pct": 0.729
+        },
+        "ttft_us": {
+          "samples": [
+            3328004.0,
+            3328697.0,
+            3352328.0
+          ],
+          "count": 3,
+          "median": 3328697.0,
+          "min": 3328004.0,
+          "max": 3352328.0,
+          "iqr": 24324.0,
+          "rel_spread_pct": 0.731
+        },
+        "decode_us": {
+          "samples": [
+            2490627.0,
+            2493549.0,
+            2497461.0
+          ],
+          "count": 3,
+          "median": 2493549.0,
+          "min": 2490627.0,
+          "max": 2497461.0,
+          "iqr": 6834.0,
+          "rel_spread_pct": 0.274
+        },
+        "decode_fwd_us": {
+          "samples": [
+            2481502.0,
+            2484235.0,
+            2488164.0
+          ],
+          "count": 3,
+          "median": 2484235.0,
+          "min": 2481502.0,
+          "max": 2488164.0,
+          "iqr": 6662.0,
+          "rel_spread_pct": 0.268
+        },
+        "total_us": {
+          "samples": [
+            5818430.0,
+            5824556.0,
+            5844890.0
+          ],
+          "count": 3,
+          "median": 5824556.0,
+          "min": 5818430.0,
+          "max": 5844890.0,
+          "iqr": 26460.0,
+          "rel_spread_pct": 0.454
+        },
+        "median_prefill_tok_per_s": 3.9065,
+        "median_decode_tok_per_s": 3.6093,
+        "median_decode_fwd_tok_per_s": 3.6228,
+        "median_decode_ms_per_tok": 277.061
+      },
+      "decode_speedup": 3.176,
+      "prefill_speedup": 2.951,
+      "ttft_speedup": 2.951,
+      "total_turn_speedup": 3.044
+    },
+    "qwen38_27b_w3_moderate_55tok": {
+      "before_gforth_nw1": {
+        "prompt_meta": {
+          "bytes": 314,
+          "tokens": 55,
+          "serialize_us": 6,
+          "tokenize_us": 368,
+          "prompt_ids": [
+            248045,
+            8678,
+            198,
+            18844,
+            10926,
+            9522,
+            321,
+            57879,
+            13,
+            248046,
+            198,
+            248045,
+            846,
+            198,
+            814,
+            20139,
+            303,
+            2250,
+            2716,
+            16916,
+            3387,
+            3069,
+            41275,
+            4779,
+            32288,
+            2485,
+            82,
+            211342,
+            45157,
+            3349,
+            3992,
+            1558,
+            3817,
+            9191,
+            383,
+            13540,
+            11,
+            321,
+            30982,
+            829,
+            7320,
+            494,
+            3074,
+            33686,
+            16401,
+            13,
+            248046,
+            198,
+            248045,
+            74455,
+            198,
+            248068,
+            271,
+            248069,
+            271
+          ]
+        },
+        "prompt_tokens": 55,
+        "generated_tokens": 8,
+        "decode_fwd_calls": 7,
+        "generated_ids": [
+          9,
+          256,
+          2972,
+          10327,
+          7428,
+          770,
+          20675,
+          92217
+        ],
+        "prefill_us": {
+          "samples": [
+            41016810.0,
+            42579824.0
+          ],
+          "count": 2,
+          "median": 41798317.0,
+          "min": 41016810.0,
+          "max": 42579824.0,
+          "iqr": 1563014.0,
+          "rel_spread_pct": 3.739
+        },
+        "ttft_us": {
+          "samples": [
+            41020916.0,
+            42583870.0
+          ],
+          "count": 2,
+          "median": 41802393.0,
+          "min": 41020916.0,
+          "max": 42583870.0,
+          "iqr": 1562954.0,
+          "rel_spread_pct": 3.739
+        },
+        "decode_us": {
+          "samples": [
+            6177794.0,
+            6200128.0
+          ],
+          "count": 2,
+          "median": 6188961.0,
+          "min": 6177794.0,
+          "max": 6200128.0,
+          "iqr": 22334.0,
+          "rel_spread_pct": 0.361
+        },
+        "decode_fwd_us": {
+          "samples": [
+            6145428.0,
+            6167881.0
+          ],
+          "count": 2,
+          "median": 6156654.5,
+          "min": 6145428.0,
+          "max": 6167881.0,
+          "iqr": 22453.0,
+          "rel_spread_pct": 0.365
+        },
+        "total_us": {
+          "samples": [
+            47194604.0,
+            48779952.0
+          ],
+          "count": 2,
+          "median": 47987278.0,
+          "min": 47194604.0,
+          "max": 48779952.0,
+          "iqr": 1585348.0,
+          "rel_spread_pct": 3.304
+        },
+        "median_prefill_tok_per_s": 1.3158,
+        "median_decode_tok_per_s": 1.131,
+        "median_decode_ms_per_tok": 884.137
+      },
+      "after_gforth_fast_nw10": {
+        "prompt_meta": {
+          "bytes": 314,
+          "tokens": 55,
+          "serialize_us": 4,
+          "tokenize_us": 404,
+          "prompt_ids": [
+            248045,
+            8678,
+            198,
+            18844,
+            10926,
+            9522,
+            321,
+            57879,
+            13,
+            248046,
+            198,
+            248045,
+            846,
+            198,
+            814,
+            20139,
+            303,
+            2250,
+            2716,
+            16916,
+            3387,
+            3069,
+            41275,
+            4779,
+            32288,
+            2485,
+            82,
+            211342,
+            45157,
+            3349,
+            3992,
+            1558,
+            3817,
+            9191,
+            383,
+            13540,
+            11,
+            321,
+            30982,
+            829,
+            7320,
+            494,
+            3074,
+            33686,
+            16401,
+            13,
+            248046,
+            198,
+            248045,
+            74455,
+            198,
+            248068,
+            271,
+            248069,
+            271
+          ]
+        },
+        "prompt_tokens": 55,
+        "generated_tokens": 8,
+        "decode_fwd_calls": 7,
+        "generated_ids": [
+          9,
+          256,
+          2972,
+          10327,
+          7428,
+          770,
+          20675,
+          92217
+        ],
+        "prefill_us": {
+          "samples": [
+            13903779.0,
+            13954908.0,
+            14052125.0
+          ],
+          "count": 3,
+          "median": 13954908.0,
+          "min": 13903779.0,
+          "max": 14052125.0,
+          "iqr": 148346.0,
+          "rel_spread_pct": 1.063
+        },
+        "ttft_us": {
+          "samples": [
+            13904729.0,
+            13955812.0,
+            14053016.0
+          ],
+          "count": 3,
+          "median": 13955812.0,
+          "min": 13904729.0,
+          "max": 14053016.0,
+          "iqr": 148287.0,
+          "rel_spread_pct": 1.063
+        },
+        "decode_us": {
+          "samples": [
+            1925388.0,
+            1925968.0,
+            1939567.0
+          ],
+          "count": 3,
+          "median": 1925968.0,
+          "min": 1925388.0,
+          "max": 1939567.0,
+          "iqr": 14179.0,
+          "rel_spread_pct": 0.736
+        },
+        "decode_fwd_us": {
+          "samples": [
+            1918136.0,
+            1918529.0,
+            1932129.0
+          ],
+          "count": 3,
+          "median": 1918529.0,
+          "min": 1918136.0,
+          "max": 1932129.0,
+          "iqr": 13993.0,
+          "rel_spread_pct": 0.729
+        },
+        "total_us": {
+          "samples": [
+            15843347.0,
+            15880876.0,
+            15977513.0
+          ],
+          "count": 3,
+          "median": 15880876.0,
+          "min": 15843347.0,
+          "max": 15977513.0,
+          "iqr": 134166.0,
+          "rel_spread_pct": 0.845
+        },
+        "median_prefill_tok_per_s": 3.9413,
+        "median_decode_tok_per_s": 3.6345,
+        "median_decode_ms_per_tok": 275.138
+      },
+      "prefill_speedup": 2.995,
+      "decode_speedup": 3.214
+    },
+    "qwen38_27b_interactive_cli_2turn_cobalt": {
+      "before_009i3_wall_s": 81.03,
+      "after_009i4a_wall_s": 26.69,
+      "wall_speedup": 3.036,
+      "turn1_prefill_s": {
+        "before": 28.69,
+        "after": 9.34,
+        "speedup": 3.072
+      },
+      "turn1_decode_tok_s": {
+        "before": 1.0,
+        "after": 3.51,
+        "speedup": 3.51
+      },
+      "turn2_prefill_s": {
+        "before": 46.16,
+        "after": 15.99,
+        "speedup": 2.887
+      },
+      "turn2_decode_tok_s": {
+        "before": 1.15,
+        "after": 3.6,
+        "speedup": 3.13
+      },
+      "max_rss_bytes": {
+        "before": 29745741824,
+        "after": 29750378496
+      },
+      "peak_footprint_bytes": {
+        "before": 236077704,
+        "after": 225007000
+      }
+    },
+    "qwen35_0_8b_w2_short": {
+      "before_gforth_nw1": {
+        "prompt_tokens": 13,
+        "generated_tokens": 12,
+        "decode_fwd_calls": 11,
+        "generated_ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242,
+          30,
+          25677,
+          232,
+          248046
+        ],
+        "prefill_us": {
+          "samples": [
+            463982.0,
+            465133.0,
+            466822.0
+          ],
+          "count": 3,
+          "median": 465133.0,
+          "min": 463982.0,
+          "max": 466822.0,
+          "iqr": 2840.0,
+          "rel_spread_pct": 0.611
+        },
+        "ttft_us": {
+          "samples": [
+            467243.0,
+            468386.0,
+            470167.0
+          ],
+          "count": 3,
+          "median": 468386.0,
+          "min": 467243.0,
+          "max": 470167.0,
+          "iqr": 2924.0,
+          "rel_spread_pct": 0.624
+        },
+        "decode_us": {
+          "samples": [
+            699094.0,
+            700481.0,
+            701898.0
+          ],
+          "count": 3,
+          "median": 700481.0,
+          "min": 699094.0,
+          "max": 701898.0,
+          "iqr": 2804.0,
+          "rel_spread_pct": 0.4
+        },
+        "decode_fwd_us": {
+          "samples": [
+            652680.0,
+            653441.0,
+            653478.0
+          ],
+          "count": 3,
+          "median": 653441.0,
+          "min": 652680.0,
+          "max": 653478.0,
+          "iqr": 798.0,
+          "rel_spread_pct": 0.122
+        },
+        "total_us": {
+          "samples": [
+            1163076.0,
+            1165614.0,
+            1168720.0
+          ],
+          "count": 3,
+          "median": 1165614.0,
+          "min": 1163076.0,
+          "max": 1168720.0,
+          "iqr": 5644.0,
+          "rel_spread_pct": 0.484
+        },
+        "median_prefill_tok_per_s": 27.949,
+        "median_decode_tok_per_s": 15.7035,
+        "median_decode_fwd_tok_per_s": 16.834,
+        "median_decode_ms_per_tok": 63.68
+      },
+      "before_gforth_fast_nw1": {
+        "prompt_tokens": 13,
+        "generated_tokens": 12,
+        "decode_fwd_calls": 11,
+        "generated_ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242,
+          30,
+          25677,
+          232,
+          248046
+        ],
+        "prefill_us": {
+          "samples": [
+            374127.0,
+            375720.0,
+            376736.0
+          ],
+          "count": 3,
+          "median": 375720.0,
+          "min": 374127.0,
+          "max": 376736.0,
+          "iqr": 2609.0,
+          "rel_spread_pct": 0.694
+        },
+        "ttft_us": {
+          "samples": [
+            375016.0,
+            376609.0,
+            377627.0
+          ],
+          "count": 3,
+          "median": 376609.0,
+          "min": 375016.0,
+          "max": 377627.0,
+          "iqr": 2611.0,
+          "rel_spread_pct": 0.693
+        },
+        "decode_us": {
+          "samples": [
+            587406.0,
+            589816.0,
+            590366.0
+          ],
+          "count": 3,
+          "median": 589816.0,
+          "min": 587406.0,
+          "max": 590366.0,
+          "iqr": 2960.0,
+          "rel_spread_pct": 0.502
+        },
+        "decode_fwd_us": {
+          "samples": [
+            576434.0,
+            578627.0,
+            578895.0
+          ],
+          "count": 3,
+          "median": 578627.0,
+          "min": 576434.0,
+          "max": 578895.0,
+          "iqr": 2461.0,
+          "rel_spread_pct": 0.425
+        },
+        "total_us": {
+          "samples": [
+            963126.0,
+            963943.0,
+            967102.0
+          ],
+          "count": 3,
+          "median": 963943.0,
+          "min": 963126.0,
+          "max": 967102.0,
+          "iqr": 3976.0,
+          "rel_spread_pct": 0.412
+        },
+        "median_prefill_tok_per_s": 34.6002,
+        "median_decode_tok_per_s": 18.6499,
+        "median_decode_fwd_tok_per_s": 19.0105,
+        "median_decode_ms_per_tok": 53.62
+      },
+      "before_gforth_fast_nw8_009h1": {
+        "prompt_tokens": 13,
+        "generated_tokens": 12,
+        "decode_fwd_calls": 11,
+        "generated_ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242,
+          30,
+          25677,
+          232,
+          248046
+        ],
+        "prefill_us": {
+          "samples": [
+            203767.0,
+            204422.0,
+            204610.0,
+            207851.0,
+            211162.0
+          ],
+          "count": 5,
+          "median": 204610.0,
+          "min": 203767.0,
+          "max": 211162.0,
+          "iqr": 3429.0,
+          "rel_spread_pct": 3.614
+        },
+        "ttft_us": {
+          "samples": [
+            204656.0,
+            205307.0,
+            205495.0,
+            208834.0,
+            212097.0
+          ],
+          "count": 5,
+          "median": 205495.0,
+          "min": 204656.0,
+          "max": 212097.0,
+          "iqr": 3527.0,
+          "rel_spread_pct": 3.621
+        },
+        "decode_us": {
+          "samples": [
+            228148.0,
+            228201.0,
+            228584.0,
+            231031.0,
+            233898.0
+          ],
+          "count": 5,
+          "median": 228584.0,
+          "min": 228148.0,
+          "max": 233898.0,
+          "iqr": 2830.0,
+          "rel_spread_pct": 2.515
+        },
+        "decode_fwd_us": {
+          "samples": [
+            217306.0,
+            217451.0,
+            217774.0,
+            220151.0,
+            222915.0
+          ],
+          "count": 5,
+          "median": 217774.0,
+          "min": 217306.0,
+          "max": 222915.0,
+          "iqr": 2700.0,
+          "rel_spread_pct": 2.576
+        },
+        "total_us": {
+          "samples": [
+            432351.0,
+            432758.0,
+            435453.0,
+            436052.0,
+            445061.0
+          ],
+          "count": 5,
+          "median": 435453.0,
+          "min": 432351.0,
+          "max": 445061.0,
+          "iqr": 3294.0,
+          "rel_spread_pct": 2.919
+        },
+        "median_prefill_tok_per_s": 63.5355,
+        "median_decode_tok_per_s": 48.1224,
+        "median_decode_fwd_tok_per_s": 50.5111,
+        "median_decode_ms_per_tok": 20.78
+      },
+      "after_gforth_fast_nw8": {
+        "prompt_tokens": 13,
+        "generated_tokens": 12,
+        "decode_fwd_calls": 11,
+        "generated_ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242,
+          30,
+          25677,
+          232,
+          248046
+        ],
+        "prefill_us": {
+          "samples": [
+            118558.0,
+            119716.0,
+            119727.0,
+            119860.0,
+            121663.0
+          ],
+          "count": 5,
+          "median": 119727.0,
+          "min": 118558.0,
+          "max": 121663.0,
+          "iqr": 144.0,
+          "rel_spread_pct": 2.593
+        },
+        "ttft_us": {
+          "samples": [
+            119450.0,
+            120610.0,
+            120616.0,
+            120791.0,
+            122574.0
+          ],
+          "count": 5,
+          "median": 120616.0,
+          "min": 119450.0,
+          "max": 122574.0,
+          "iqr": 181.0,
+          "rel_spread_pct": 2.59
+        },
+        "decode_us": {
+          "samples": [
+            153713.0,
+            154308.0,
+            154552.0,
+            156329.0,
+            159204.0
+          ],
+          "count": 5,
+          "median": 154552.0,
+          "min": 153713.0,
+          "max": 159204.0,
+          "iqr": 2021.0,
+          "rel_spread_pct": 3.553
+        },
+        "decode_fwd_us": {
+          "samples": [
+            142857.0,
+            143388.0,
+            143820.0,
+            145438.0,
+            148226.0
+          ],
+          "count": 5,
+          "median": 143820.0,
+          "min": 142857.0,
+          "max": 148226.0,
+          "iqr": 2050.0,
+          "rel_spread_pct": 3.733
+        },
+        "total_us": {
+          "samples": [
+            272271.0,
+            274024.0,
+            274279.0,
+            277992.0,
+            279064.0
+          ],
+          "count": 5,
+          "median": 274279.0,
+          "min": 272271.0,
+          "max": 279064.0,
+          "iqr": 3968.0,
+          "rel_spread_pct": 2.477
+        },
+        "median_prefill_tok_per_s": 108.5804,
+        "median_decode_tok_per_s": 71.1735,
+        "median_decode_fwd_tok_per_s": 76.4845,
+        "median_decode_ms_per_tok": 14.05
+      },
+      "decode_speedup_vs_gforth_nw1": 4.532,
+      "decode_speedup_vs_prior_nw8": 1.479,
+      "w3_moderate_after_nw8": {
+        "prompt_meta": {
+          "bytes": 314,
+          "tokens": 55,
+          "serialize_us": 2,
+          "tokenize_us": 160,
+          "prompt_ids": [
+            248045,
+            8678,
+            198,
+            18844,
+            10926,
+            9522,
+            321,
+            57879,
+            13,
+            248046,
+            198,
+            248045,
+            846,
+            198,
+            814,
+            20139,
+            303,
+            2250,
+            2716,
+            16916,
+            3387,
+            3069,
+            41275,
+            4779,
+            32288,
+            2485,
+            82,
+            211342,
+            45157,
+            3349,
+            3992,
+            1558,
+            3817,
+            9191,
+            383,
+            13540,
+            11,
+            321,
+            30982,
+            829,
+            7320,
+            494,
+            3074,
+            33686,
+            16401,
+            13,
+            248046,
+            198,
+            248045,
+            74455,
+            198,
+            248068,
+            271,
+            248069,
+            271
+          ]
+        },
+        "prompt_tokens": 55,
+        "generated_tokens": 8,
+        "decode_fwd_calls": 7,
+        "generated_ids": [
+          9,
+          256,
+          2972,
+          82428,
+          13453,
+          16439,
+          2998,
+          64700
+        ],
+        "prefill_us": {
+          "samples": [
+            489197.0,
+            493555.0,
+            495344.0
+          ],
+          "count": 3,
+          "median": 493555.0,
+          "min": 489197.0,
+          "max": 495344.0,
+          "iqr": 6147.0,
+          "rel_spread_pct": 1.245
+        },
+        "ttft_us": {
+          "samples": [
+            490134.0,
+            494483.0,
+            496230.0
+          ],
+          "count": 3,
+          "median": 494483.0,
+          "min": 490134.0,
+          "max": 496230.0,
+          "iqr": 6096.0,
+          "rel_spread_pct": 1.233
+        },
+        "decode_us": {
+          "samples": [
+            99719.0,
+            100893.0,
+            101093.0
+          ],
+          "count": 3,
+          "median": 100893.0,
+          "min": 99719.0,
+          "max": 101093.0,
+          "iqr": 1374.0,
+          "rel_spread_pct": 1.362
+        },
+        "decode_fwd_us": {
+          "samples": [
+            92482.0,
+            93661.0,
+            93750.0
+          ],
+          "count": 3,
+          "median": 93661.0,
+          "min": 92482.0,
+          "max": 93750.0,
+          "iqr": 1268.0,
+          "rel_spread_pct": 1.354
+        },
+        "total_us": {
+          "samples": [
+            590291.0,
+            593274.0,
+            596237.0
+          ],
+          "count": 3,
+          "median": 593274.0,
+          "min": 590291.0,
+          "max": 596237.0,
+          "iqr": 5946.0,
+          "rel_spread_pct": 1.002
+        },
+        "median_prefill_tok_per_s": 111.4364,
+        "median_decode_tok_per_s": 69.3804,
+        "median_decode_ms_per_tok": 14.413
+      }
+    }
+  },
+  "evaluated_and_rejected_candidates": [
+    {
+      "candidate": "Pointer-stepped pure-Forth silu-mul-f32 loop in src/nn-ops.fs",
+      "measured_effect": "6.85 ms -> 6.40 ms across 64 calls of 17,408 elements (-0.45 ms/token = 0.16% of 27B step)",
+      "decision": "Rejected \u2014 libm fexp dominates silu-mul-f32, not Gforth index arithmetic; 0.45 ms does not justify modifying the portable reference math file."
+    },
+    {
+      "candidate": "Changing pool-f16-kernel from fused2 to fused4 in backends/apple-arm64/backend.fs",
+      "measured_effect": "Isolated 0.8B 248320x1024 FP16 vocab GEMV improved by ~1.5% at 8w (4.40 ms -> 4.34 ms), but fused4 uses 4 binary64 accumulator lanes vs fused2's 8 binary64 lanes.",
+      "decision": "Kept fused2 \u2014 preserves strict bit-for-bit numerical identity between 1-worker native (fused2) and multi-worker native across all 248,320 logits while differing by only ~0.06 ms/token at 8 workers."
+    },
+    {
+      "candidate": "Skipping zero-fill of unused KV capacity in q35-kv-reset",
+      "measured_effect": "fb-reset takes only 0.72 ms at cap=128 and 2.92 ms at cap=4096 on 27B.",
+      "decision": "Rejected \u2014 zero-fill cost is negligible (<0.03% of a turn) and historical 009I.2B.4 state tests explicitly verify full-buffer zeroing on reset."
+    },
+    {
+      "candidate": "12 or 16 workers on Qwen3.8-27B",
+      "measured_effect": "12w decodes at 283.1 ms/tok (vs 277.1 ms/tok at 10w) and 16w regresses to 304.5 ms/tok.",
+      "decision": "Rejected as default recommendation \u2014 10 workers leaves 2 P-cores for macOS/UI threads without barrier stalls; 16 workers spills static partitions onto slower E-cores."
+    }
+  ]
+}
