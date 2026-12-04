@@ -1,4 +1,4 @@
-\ FORTHBrain standalone interactive CLI (Experiment 009B).
+\ FORTHBrain standalone interactive CLI (Experiment 009B / 009I.3A.1).
 \ Optional application layer. It consumes forthbrain.fs and contains no neural
 \ inference logic of its own.
 
@@ -7,7 +7,8 @@ require ../../forthbrain.fs
 require ../../src/chat-session.fs
 
 4096 constant CLI-LINE-CAP
-\ Shared command metadata and the Gforth-based interactive line editor.
+\ Centralized theme, shared command metadata, and coordinate-tracked line editor.
+require cli-theme.fs
 require cli-registry.fs
 require cli-lineedit.fs
 Create cli-line CLI-LINE-CAP allot
@@ -86,30 +87,41 @@ Variable cli-prog-total 0 cli-prog-total !
   then
   a n s" qwen35-0.8b" str= if cli-qwen-path exit then
   a n ;
-: cli-term-dumb? ( -- flag )
-  s" TERM" getenv dup if s" dumb" str= else 2drop false then ;
-: cli-ansi ( -- flag ) stdout isatty cli-term-dumb? 0= and ;
-: cli-color-on ( c-addr u -- )
-  cli-ansi 0= if 2drop exit then
-  27 emit ." [" type ." m" ;
-: cli-color-off ( -- ) cli-ansi if 27 emit ." [0m" then ;
-: cli-green ( -- ) s" 1;32" cli-color-on ;
-: cli-yellow ( -- ) s" 1;33" cli-color-on ;
-: cli-red ( -- ) s" 1;31" cli-color-on ;
 : cli-xt-name$ ( xt -- c-addr u ) >name name>string ;
 : cli-error ( n -- ) error$ type ;
+: cli-restore-terminal ( -- )
+  cli-menu-clear
+  cli-style-reset ;
 : cli-execution ( -- )
   fb-execution-kind case
-    0 of cli-yellow ." PORTABLE / CPU" cli-color-off endof
-    2 of cli-green ." NATIVE / NEON" cli-color-off endof
-    1 of cli-green ." NATIVE" cli-color-off endof
-    3 of cli-red ." FIXTURE (non-production)" cli-color-off endof
-    cli-yellow ." UNKNOWN" cli-color-off
+    0 of cli-style-warn ." PORTABLE / CPU" cli-style-reset endof
+    2 of cli-style-ok   ." NATIVE / NEON"  cli-style-reset endof
+    1 of cli-style-ok   ." NATIVE"         cli-style-reset endof
+    3 of cli-style-err  ." FIXTURE (non-production)" cli-style-reset endof
+    cli-style-warn ." UNKNOWN" cli-style-reset
   endcase ;
 : cli-profile-info ( -- )
-  ." profile: " fb-profile$ type
-  ."   backend: " cli-execution
-  ."   workers: " fb-worker-count . cr ;
+  cli-style-muted ." profile: " cli-style-reset fb-profile$ type
+  cli-style-muted ."   backend: " cli-style-reset cli-execution
+  cli-style-muted ."   workers: " cli-style-reset fb-worker-count . cr ;
+: cli-qwen-loaded? ( -- flag )
+  fb-loaded? if chat-active-id s" qwen" cli-prefix? else false then ;
+: cli-perf-warning ( -- )
+  fb-loaded? 0= if exit then
+  fb-execution-kind 0= if
+    cli-style-warn ." note: " cli-style-reset
+    cli-style-muted ." portable execution is active; generation is much slower." cli-style-reset cr
+    cli-qwen-loaded? if
+      cli-style-muted ."       Qwen portable generation costs seconds per token; keep /max-tokens small (4-8) or use /native." cli-style-reset cr
+    else
+      cli-style-muted ."       use /native when compatible native libraries are available." cli-style-reset cr
+    then
+  else
+    fb-experimental-27b? if
+      cli-style-warn ." experimental: " cli-style-reset
+      cli-style-muted ." Qwen3.8-27B active; use /thinking off and small /max-tokens for faster turns." cli-style-reset cr
+    then
+  then ;
 : cli-env-off? ( a u -- flag )
   2dup s" 0" str= if 2drop true exit then
   2dup s" off" str= if 2drop true exit then
@@ -117,13 +129,19 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-init ( -- )
   \ Statistics are on by default only for a real terminal. Piped/redirected
   \ output stays plain unless FORTHBRAIN_STATS or /stats explicitly enables it.
-  stdin isatty stdout isatty and cli-term-dumb? 0= and cli-interactive !
+  cli-tty-ansi? cli-interactive !
   cli-interactive @ if 1 cli-stats ! else 0 cli-stats ! then
   s" FORTHBRAIN_STATS" getenv dup if
     cli-env-off? 0= cli-stats !
   else 2drop then
   \ A script-launched Gforth has not cold-loaded the interactive history file.
-  cli-interactive @ if history-cold then
+  \ Suppress unsolicited OSC 10/11 color queries so terminal replies cannot
+  \ alter attributes during interactive line editing.
+  cli-interactive @ if
+    0 to term-rgb?
+    history-cold
+    0 to term-rgb?
+  then
   \ Default Brain family. Loading a model re-selects from its GGUF template.
   s" smollm2" chat-select-id drop
   chat-init
@@ -150,7 +168,7 @@ Variable cli-prog-total 0 cli-prog-total !
     fb-close
   then
   chat-clear
-  ." unloaded" cr ;
+  cli-style-muted ." unloaded" cli-style-reset cr ;
 : cli-chat-select ( -- )
   fb-chat-template dup 0= if 2drop exit then
   ['] chat-select-template catch ?dup if throw then
@@ -158,20 +176,31 @@ Variable cli-prog-total 0 cli-prog-total !
 \ --- Optional terminal progress and performance statistics -----------------
 \ All rendering lives here; the engine only emits generic (phase done total)
 \ callbacks. Disabled progress installs no engine callback at all.
-Variable cli-old-precision 0 cli-old-precision !
-: cli-.f2 ( F: r -- )
-  precision cli-old-precision !
-  2 to precision f.
-  cli-old-precision @ to precision ;
+: cli-.2digits ( u -- )
+  dup 10 < if [char] 0 emit then cli-dec. ;
+: cli-.fixed2 ( F: r -- )
+  fdup 0e f<= if fdrop ." 0.00" exit then
+  fdup 0.01e f< if
+    10000e f* fround f>s { ten-k }
+    ." 0."
+    ten-k 1000 / cli-dec.
+    ten-k 100 / 10 mod cli-dec.
+    ten-k 10 / 10 mod cli-dec.
+    ten-k 10 mod cli-dec.
+    exit
+  then
+  100e f* fround f>s { cents }
+  cents 100 / cli-dec. [char] . emit cents 100 mod cli-.2digits ;
 : cli-progress-enabled? ( -- flag ) cli-stats @ cli-interactive @ and ;
-: cli-.secs ( us -- ) { us } us s>f 1e6 f/ cli-.f2 ." s" ;
+: cli-.secs ( us -- ) { us } us s>f 1e6 f/ cli-.fixed2 ." s" ;
 : cli-.rate ( n us -- )
   { n us }
   us 0<= if ." n/a" exit then
-  n s>f us s>f 1e6 f/ f/ cli-.f2 ." /s" ;
+  n s>f us s>f 1e6 f/ f/ cli-.fixed2 ." /s" ;
 : cli-prog-clear-line ( -- )
   cli-prog-drawn @ if
-    13 emit 27 emit [char] [ emit [char] K emit
+    13 emit cli-el0
+    outfile-id flush-file drop
     0 cli-prog-drawn !
   then ;
 : cli-prog-finalize ( -- )
@@ -187,18 +216,35 @@ Variable cli-old-precision 0 cli-old-precision !
     PROGRESS-DECODE        of s" generate" endof
     s" progress"
   endcase ;
-: cli-prog-bar ( done total -- )
-  { done total }
-  total 0<= if exit then
+: cli-prog-bar-cells { done total width -- }
+  total 0<= width 0<= or if exit then
   done 0 max total min { d }
   d 100 * total / { pct }
-  [char] [ emit
-  20 0 do
-    i 100 * 20 / pct < if [char] # else [char] - then emit
+  cli-style-ok
+  width 0 ?do
+    i 100 * width / pct < if [char] # emit then
   loop
-  [char] ] emit ;
+  cli-style-reset
+  cli-style-muted
+  width 0 ?do
+    i 100 * width / pct >= if [char] - emit then
+  loop ;
+: cli-prog-metrics$ ( done total elapsed -- c-addr u )
+  [: { done total elapsed }
+     ."  " done cli-dec. ." /" total cli-dec.
+     total 0> if ."  " done 100 * total / cli-dec. ." %" then
+     ."  " elapsed cli-.secs
+     total 0> done 0> and if ."  " done elapsed cli-.rate then
+     done 2 >= total 0> and elapsed 200000 u> and if
+       ."  eta "
+       total done - s>f
+       done s>f
+       elapsed s>f 1e6 f/
+       f/ f/ cli-.fixed2 ." s"
+     then
+  ;] $tmp ;
 : cli-prog-draw ( phase done total -- )
-  { phase done total | now changed }
+  { phase done total | now changed maxw barw la lu used elapsed }
   phase cli-prog-phase @ <> to changed
   changed if
     cli-prog-clear-line
@@ -211,23 +257,28 @@ Variable cli-old-precision 0 cli-old-precision !
   changed 0= now cli-prog-last @ - 100000 u< and
   done total <> and if exit then
   now cli-prog-last !
+  now cli-prog-start @ - to elapsed
+  cli-term-cols 1- 1 max to maxw
+  maxw 68 >= if 20 else maxw 48 >= if 10 else 0 then then to barw
+  phase cli-prog-label to lu to la
   13 emit
-  phase cli-prog-label type ."  "
-  done total cli-prog-bar
-  ."  " done . ." /" total .
-  total 0> if ."  " done 100 * total / . ." %" then
-  ."  " now cli-prog-start @ - cli-.secs
-  total 0> done 0> and if
-    ."  " done now cli-prog-start @ - cli-.rate
+  barw 0> total 0> and if
+    cli-style-cmd la lu type ."  [" cli-style-reset
+    done total barw cli-prog-bar-cells
+    cli-style-muted [char] ] emit
+    lu 3 + barw + to used
+    done total elapsed cli-prog-metrics$ maxw used - 0 max cli-type-clip drop
+    cli-style-reset
+  else
+    cli-style-cmd
+    la lu done total elapsed [: { la lu done total elapsed }
+      la lu type done total elapsed cli-prog-metrics$ type
+    ;] $tmp
+    maxw cli-type-clip drop
+    cli-style-reset
   then
-  done 2 >= total 0> and now cli-prog-start @ - 200000 u> and if
-    ."  eta "
-    total done - s>f
-    done s>f
-    now cli-prog-start @ - s>f 1e6 f/
-    f/ f/ cli-.f2 ." s"
-  then
-  27 emit [char] [ emit [char] K emit
+  cli-el0
+  outfile-id flush-file drop
   1 cli-prog-drawn ! ;
 : cli-progress ( phase done total -- )
   cli-progress-enabled? 0= if 2drop drop exit then
@@ -261,15 +312,17 @@ Variable cli-old-precision 0 cli-old-precision !
   then ;
 : cli-print-stats ( -- )
   cli-stats @ 0= if exit then
-  ." stats: prompt_tokens=" cli-np @ .
+  cli-style-muted
+  ." stats: prompt_tokens=" cli-np @ cli-dec.
   ."  tokenize=" cli-tokenize-us @ cli-.secs
   ."  prefill=" fb-last-prefill-us cli-.secs
-  ."  prefill_rate=" cli-np @ fb-last-prefill-us cli-.rate
-  ."  ttft=" fb-last-ttft-us cli-.secs cr
-  ."        generated=" fb-last-token-count .
+  ."  prefill_rate=" cli-np @ fb-last-prefill-us cli-.rate cr
+  ."   ttft=" fb-last-ttft-us cli-.secs
+  ."  generated=" fb-last-token-count cli-dec.
   ."  decode=" fb-last-decode-us cli-.secs
   ."  decode_rate=" cli-decode-rate
-  ."  engine_total=" fb-last-total-us cli-.secs cr ;
+  ."  engine_total=" fb-last-total-us cli-.secs
+  cli-style-reset cr ;
 
 : (cli-load-with) ( a n open-xt -- )
   { a n opener }
@@ -282,20 +335,16 @@ Variable cli-old-precision 0 cli-old-precision !
   then
   cli-apply-sampler
   n cli-path-len ! a cli-path n move
-  cli-green ." model loaded" cli-color-off ." : " cli-path cli-path-len @ type cr
-  fb-info
+  cli-style-ok ." model loaded" cli-style-reset ." : " cli-path cli-path-len @ type cr
+  cli-style-muted fb-info cli-style-reset
   cli-profile-info
-  native-backend-active @ 0= if
-    ." note: portable execution is active; generation is much slower." cr
-    ."      expect seconds per generated token; keep /max-tokens small." cr
-    ."      use /native when compatible native libraries are available." cr
-  then
-  ." ready. type a message, or /help for commands" cr ;
+  cli-perf-warning
+  cli-style-muted ." ready. type a message, or /help for commands" cli-style-reset cr ;
 : cli-load-with ( a n open-xt -- )
   cli-progress-begin
   ['] (cli-load-with) catch ?dup if
     >r cli-progress-abort r>
-    ." load failed: " cli-error cr
+    cli-style-err ." load failed: " cli-error cli-style-reset cr
     exit
   then
   fb-progress-off ;
@@ -307,7 +356,7 @@ Variable cli-old-precision 0 cli-old-precision !
 : (cli-generate-turn) ( -- )
   cli-msg 32768 chat-build cli-msg-len !
   cli-stats @ if
-    ." replay: " chat-turns . ." turns" cr
+    cli-style-muted ." replay: " chat-turns . ." turns" cli-style-reset cr
   then
   utime drop cli-tokenize-us !
   cli-msg cli-msg-len @ cli-ids 4096 fb-tokenize cli-np !
@@ -318,7 +367,7 @@ Variable cli-old-precision 0 cli-old-precision !
     s" context exhausted: /new or /max-tokens lower" exception throw
   then
   cli-stats @ if
-    ." prompt: " cli-np @ . ." tokens" cr
+    cli-style-muted ." prompt: " cli-np @ . ." tokens" cli-style-reset cr
   then
   cr
   cli-assistant-reset
@@ -336,21 +385,25 @@ Variable cli-old-precision 0 cli-old-precision !
   fb-progress-off ;
 : cli-ask ( a n -- )
   { a n }
-  fb-loaded? 0= if ." load a Brain first: /load" cr exit then
+  fb-loaded? 0= if
+    cli-style-warn ." load a Brain first: /load" cli-style-reset cr exit
+  then
   chat-turns 2 + CHAT-MAX-TURNS > if
-    ." chat history full: /new" cr exit
+    cli-style-warn ." chat history full: /new" cli-style-reset cr exit
   then
   0 a n chat-add
   ['] cli-generate-turn catch ?dup if
     chat-pop
-    ." generation failed: " cli-error cr
+    cli-style-err ." generation failed: " cli-error cli-style-reset cr
   then ;
 : .sampling ( -- )
+  cli-style-muted
   ." temperature=" cli-temp f@ f.
   ."  top-k=" cli-topk @ .
   ."  top-p=" cli-topp f@ f.
   ."  seed=" cli-seed @ .
-  ."  max_tokens=" cli-max-tokens @ . cr ;
+  ."  max_tokens=" cli-max-tokens @ .
+  cli-style-reset cr ;
 \ Live-Forth sampling settings. The slash commands write these same values.
 \ max-tokens is a generation limit, not a sampler parameter, so it stays unprefixed.
 : max-tokens ( -- n ) cli-max-tokens @ ;
@@ -383,13 +436,13 @@ Variable cli-old-precision 0 cli-old-precision !
   cli-thinking-on? if ." on" else ." off" then ;
 : cli-thinking ( -- )
   CHAT-CAP-THINKING chat-capability? 0= if
-    ." thinking: unsupported by " chat-active-id type cr exit
+    cli-style-muted ." thinking: unsupported by " chat-active-id type cli-style-reset cr exit
   then
   ." thinking: " cli-.thinking ."  (serializer " chat-active-id type ." )" cr ;
 : cli-thinking! ( flag -- )
   { flag }
   CHAT-CAP-THINKING chat-capability? 0= if
-    ." thinking: unsupported by " chat-active-id type cr exit
+    cli-style-muted ." thinking: unsupported by " chat-active-id type cli-style-reset cr exit
   then
   flag CHAT-SET-THINKING chat-setting!
   fb-loaded? if fb-reset then
@@ -403,18 +456,18 @@ Variable cli-old-precision 0 cli-old-precision !
   2drop s" /thinking requires on or off" exception throw ;
 : cli-info ( -- )
   fb-loaded? if
-    ." status: " cli-green ." loaded" cli-color-off cr
-    ." model:  " cli-.path cr
+    cli-style-muted ." status: " cli-style-reset cli-style-ok ." loaded" cli-style-reset cr
+    cli-style-muted ." model:  " cli-style-reset cli-.path cr
     cli-profile-info
   else
-    ." status: " cli-yellow ." no Brain loaded" cli-color-off ."  (use /load)" cr
-    ." model:  " cli-.path ."  (not loaded)" cr
+    cli-style-muted ." status: " cli-style-reset cli-style-warn ." no Brain loaded" cli-style-reset ."  (use /load)" cr
+    cli-style-muted ." model:  " cli-style-reset cli-.path ."  (not loaded)" cr
   then
-  ." chat:   " chat-active-id type
+  cli-style-muted ." chat:   " cli-style-reset chat-active-id type
   CHAT-CAP-THINKING chat-capability? if ."   thinking=" cli-.thinking then cr
-  fb-loaded? if fb-info then
-  ." system: [" chat-system$ type ." ]" cr
-  ." turns:  " chat-turns . cr
+  fb-loaded? if cli-style-muted fb-info cli-style-reset then
+  cli-style-muted ." system: " cli-style-reset ." [" chat-system$ type ." ]" cr
+  cli-style-muted ." turns:  " cli-style-reset chat-turns . cr
   .sampling ;
 : cli-context ( -- )
   fb-loaded? if
@@ -422,9 +475,9 @@ Variable cli-old-precision 0 cli-old-precision !
     ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
     ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr
   else
-    ." no Brain loaded" cr
+    cli-style-warn ." no Brain loaded" cli-style-reset cr
   then
-  ." next_load_capacity=" cli-load-context @ . cr ;
+  cli-style-muted ." next_load_capacity=" cli-load-context @ . cli-style-reset cr ;
 : cli-context! ( n -- )
   dup 1 < over CGEN-MAX-CONTEXT > or if
     drop s" /context capacity must be in [1, 4096]" exception throw
@@ -432,7 +485,7 @@ Variable cli-old-precision 0 cli-old-precision !
   cli-load-context !
   cli-context ;
 : cli-profile ( -- )
-  fb-loaded? 0= if ." no Brain loaded" cr exit then
+  fb-loaded? 0= if cli-style-warn ." no Brain loaded" cli-style-reset cr exit then
   cli-profile-info ;
 : cli-profile-command ( -- )
   cli-arg$ { a n }
@@ -446,17 +499,25 @@ Variable cli-old-precision 0 cli-old-precision !
       fb-use-reference
     then
   then
-  cli-profile ;
+  cli-profile
+  n if
+    a n s" reference" str= if cli-perf-warning then
+  then ;
 : cli-.exists ( a n -- )
-  2dup file-status nip if ."   [missing]" else ."   [present]" then 2drop ;
+  2dup file-status nip if
+    cli-style-warn ."   [missing]" cli-style-reset
+  else
+    cli-style-ok ."   [present]" cli-style-reset
+  then 2drop ;
 : cli-brains ( -- )
-  ." named reference Brains:" cr
-  ."   smollm2      " s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf"
-  2dup type cli-.exists cr
-  ."   qwen35-0.8b  " cli-qwen-path 2dup type cli-.exists cr
-  ."   /load NAME   or   /load PATH" cr ;
+  cli-style-heading ." named reference Brains:" cli-style-reset cr
+  ."   " cli-style-cmd ." smollm2" cli-style-reset ."       "
+  s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" 2dup type cli-.exists cr
+  ."   " cli-style-cmd ." qwen35-0.8b" cli-style-reset ."   "
+  cli-qwen-path 2dup type cli-.exists cr
+  cli-style-muted ."   /load NAME   or   /load PATH" cli-style-reset cr ;
 : cli-ops ( -- )
-  fb-loaded? 0= if ." no Brain loaded" cr exit then
+  fb-loaded? 0= if cli-style-warn ." no Brain loaded" cli-style-reset cr exit then
   arch-ops-info ;
 : cli-clear-stack ( -- ) begin depth 0> while drop repeat ;
 : cli-clear-fstack ( -- ) begin fdepth 0> while fdrop repeat ;
@@ -464,24 +525,24 @@ Variable cli-old-precision 0 cli-old-precision !
 : cli-forth ( -- )
   0 cli-forth-exit !
   cr
-  ." Forth REPL — Brain and conversation retained." cr
-  ." Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!" cr
-  ." chat-resume returns (and clears the stack); bye exits." cr
+  cli-style-heading ." Forth REPL — Brain and conversation retained." cli-style-reset cr
+  cli-style-muted ." Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-tokens!" cli-style-reset cr
+  cli-style-muted ." chat-resume returns (and clears the stack); bye exits." cli-style-reset cr
   begin cli-forth-exit @ 0= while
-    ." forth> "
-     cli-line CLI-LINE-CAP ['] accept catch ?dup if
-       drop 2drop 1 cli-forth-exit !
+    cli-forth-prompt
+    cli-line CLI-LINE-CAP ['] accept catch ?dup if
+      drop 2drop 1 cli-forth-exit !
     else
       dup 0= if drop else
-       cli-line swap ['] evaluate catch ?dup if
-           >r 2drop r> ." forth: " cli-error cr
+        cli-line swap ['] evaluate catch ?dup if
+          >r 2drop r> cli-style-err ." forth: " cli-error cli-style-reset cr
         else
-          cli-forth-exit @ 0= if ."  ok" cr then
+          cli-forth-exit @ 0= if cli-style-ok ."  ok" cli-style-reset cr then
         then
       then
     then
   repeat
-  ." returned to chat" cr
+  cli-style-muted ." returned to chat" cli-style-reset cr
   fb-loaded? if fb-reset then ;
 : cli-help-group-name ( group -- a u )
   case
@@ -493,19 +554,32 @@ Variable cli-old-precision 0 cli-old-precision !
   endcase ;
 : cli-.pad ( a u width -- ) { a u width } a u type width u - 2 max spaces ;
 : cli-help-group ( group -- )
-  { group | count }
+  { group | count narrow? }
   0 to count
   cli-reg-count @ 0 do
     i cli-reg-group group = i cli-reg-hidden? 0= and if count 1+ to count then
   loop
   count 0= if exit then
-  group cli-help-group-name type cr
+  cli-tty-ansi? cli-term-cols 56 < and to narrow?
+  cli-style-heading group cli-help-group-name type cli-style-reset cr
   group 3 = if
-    ."   (defaults: temperature=0.8 top-k=40 top-p=0.95 seed=12345)" cr
+    cli-style-muted ."   (defaults: temperature=0.8 top-k=40 top-p=0.95 seed=12345)" cli-style-reset cr
   then
   cli-reg-count @ 0 do
     i cli-reg-group group = i cli-reg-hidden? 0= and if
-      ."   " i cli-reg-usage 38 cli-.pad i cli-reg-desc type cr
+      narrow? if
+        ."   " cli-style-cmd i cli-reg-usage type cli-style-reset cr
+        ."     " cli-style-muted i cli-reg-desc cli-term-cols 5 - 10 max cli-type-clip drop cli-style-reset cr
+      else
+        ."   " cli-style-cmd i cli-reg-usage 31 cli-.pad cli-style-reset
+        cli-style-muted
+        cli-tty-ansi? if
+          i cli-reg-desc cli-term-cols 34 - 8 max cli-type-clip drop
+        else
+          i cli-reg-desc type
+        then
+        cli-style-reset cr
+      then
     then
   loop
   cr ;
@@ -518,12 +592,14 @@ Variable cli-old-precision 0 cli-old-precision !
   cli-arg-n @ 0= if cli-path cli-path-len @ cli-load else cli-arg$ cli-load then ;
 : cli-load-experimental-27b-command ( -- ) cli-arg$ cli-load-experimental-27b ;
 : cli-new-command ( -- )
-  chat-clear fb-reset cli-assistant-reset ." new conversation" cr ;
+  chat-clear fb-reset cli-assistant-reset
+  cli-style-ok ." new conversation" cli-style-reset cr ;
 : cli-system-command ( -- )
   cli-arg-n @ 0= if
     ." system=[" chat-system$ type ." ]" cr
   else
-    cli-arg$ chat-system! fb-reset ." system prompt updated" cr
+    cli-arg$ chat-system! fb-reset
+    cli-style-ok ." system prompt updated" cli-style-reset cr
   then ;
 : cli-temperature-command ( -- )
   cli-arg-n @ 0= if .sampling else cli-arg-f temperature! .sampling then ;
@@ -540,11 +616,14 @@ Variable cli-old-precision 0 cli-old-precision !
 : cli-thinking-command ( -- )
   cli-arg-n @ 0= if cli-thinking else cli-thinking-arg cli-thinking! then ;
 : cli-portable-command ( -- )
-  fb-use-portable ." portable execution selected" cr ;
+  fb-use-portable
+  cli-style-warn ." portable execution selected" cli-style-reset cr
+  cli-perf-warning ;
 : cli-native-command ( -- )
-  fb-use-native ." native execution selected" cr ;
+  fb-use-native
+  cli-style-ok ." native execution selected" cli-style-reset cr ;
 : cli-say-command ( -- ) cli-arg$ cli-ask ;
-: cli-quit-command ( -- ) cli-unload bye ;
+: cli-quit-command ( -- ) cli-restore-terminal cli-unload bye ;
 : cli-stats-arg ( -- n )
   cli-arg$ dup 0= if drop s" /stats requires on or off" exception throw then
   2dup s" on" str= if 2drop 1 exit then
@@ -653,24 +732,23 @@ cli-register-commands
   then
   cli-cmd$ cli-reg-find dup 0< if
     drop
-    ." unknown command: " cli-cmd$ type
-    ."  (use /help; /say TEXT sends a leading slash)" cr
+    cli-style-err ." unknown command: " cli-cmd$ type cli-style-reset
+    cli-style-muted ."  (use /help; /say TEXT sends a leading slash)" cli-style-reset cr
     exit
   then
   cli-reg-execute ;
 : cli-banner ( -- )
   cr
-  ." FORTHBrain" cr
-  ." programmable neural engine" cr
+  cli-style-brand ." FORTHBrain" cli-style-reset cr
+  cli-style-muted ." The programmable neural computer." cli-style-reset cr
   cr
-  ." No Brain loaded. Type /help for commands, or /load NAME to begin." cr
-  ." Qwen portable generation costs seconds per token; set /max-tokens 4-8." cr
+  cli-style-muted ." No Brain loaded. Type /help for commands, or /load NAME to begin." cli-style-reset cr
   cr ;
 : (cli-read-line) ( -- n ) cli-line CLI-LINE-CAP cli-edit-line ;
 : cli-read-line ( -- n )
   cli-interactive @ if
     ['] (cli-read-line) catch ?dup if
-      cli-menu-clear
+      cli-restore-terminal
       throw
     then
   else
@@ -680,13 +758,13 @@ cli-register-commands
   cli-init
   cli-banner
   begin
-    ." fb> "
-    cli-line CLI-LINE-CAP ['] cli-read-line catch ?dup if
-      drop 2drop cli-unload bye
+    cli-prompt
+    ['] cli-read-line catch ?dup if
+      drop cli-restore-terminal cli-unload bye
     else
       dup 0= if drop else
         cli-line swap ['] cli-dispatch catch ?dup if
-          >r 2drop r> ." error: " cli-error cr
+          >r 2drop r> cli-style-err ." error: " cli-error cli-style-reset cr
         then
       then
     then
