@@ -1,5 +1,7 @@
 # Adding a FORTHBrain Numerical Backend
 
+**The programmable neural computer.**
+
 This is the contributor path for supplying an existing-contract numerical
 implementation without editing the neural execution core or `src/autotune.fs`.
 
@@ -10,12 +12,17 @@ Use an existing operation ID/contract:
 - `gemv.q4_0.q8_0`
 - `gemv.q8_0.q8_0`
 - `gemv.q4_1.q8_1`
+- `gemv.f16.f32`
+- `gemv.bf16.f32`
 - `attn.cached.f32`
 - `quant.q8_0.f32`
 - `quant.q8_1.f32`
+- `ssm.delta.f32`
+- `ssm.conv.f32`
 
 Do not change the stack contract. See
-`experiments/009a-backend-modularity/backend-contract.md`.
+`experiments/009a-backend-modularity/backend-contract.md` and the native
+recurrent contracts in `experiments/009h1-native-recurrent/`.
 
 ## 2. Create a package directory
 
@@ -122,36 +129,44 @@ native backend is selected by the default-backend policy when
 A backend package must not make native code mandatory for the core or for other
 backends. See `experiments/009a1-backend-independent-core/REPORT.md`.
 
-## Architectural boundaries for contributors (requirements)
+## Architectural boundaries for contributors
 
-These are future-development requirements, not authorization to refactor the
-current experiment.
+FORTHBrain separates the public engine, model architectures, numerical
+operations, hardware backends, runtime adapters, applications, and research
+experiments. These boundaries are current design constraints, not only future
+goals:
 
 - FORTHBrain is an **embeddable, programmable neural computing engine**, not
   fundamentally a CLI, HTTP server, chatbot, or language-model-specific engine.
 - Applications consume a documented **public engine interface**. The core must not
   depend on application code, and application code must not be required to use the
   core.
-- CLI, API server, GUI, robotics, and other application integrations must be
+- CLI, future API server, GUI, robotics, and other application integrations are
   **independently loadable**. Loading one application must not require loading
   another.
-- Model architectures must be **independently maintainable and selectively
+- Model architectures are **independently maintainable and selectively
   loadable**, using the same separation principle as numerical hardware backends.
 - A target should load only the runtime facilities, numerical implementations,
   model architectures, and application components it needs.
 - Text generation, tokenization, chat formatting, autotuning, intervention
   instrumentation, and persistence should be **separable capabilities** wherever
-  practical. Small embedded neural networks should not require desktop
-  language-model infrastructure.
+  practical.
 - Keep interfaces small and consistent with Forth's interactive programming model.
   Avoid speculative abstraction frameworks.
 
-### Near-term milestones
+## Current backend status
 
-1. A standalone interactive CLI application consuming a documented public engine
-   interface, initially using the existing SmolLM2 reference Brain.
-2. Modular model architecture support and expanded compatibility toward
-   Qwen3.8-27B text generation.
+- `backends/portable` provides portable Forth implementations and works without
+  Apple numerical libraries.
+- `backends/apple-arm64` provides Forth-authored ARM64 NEON/SDOT implementations
+  for quantized GEMV, FP16/BF16, cached attention, Gated DeltaNet, and causal
+  convolution. It is validated only on Apple ARM64 Darwin with Gforth 1.0.2.
+- Backend loading is explicit. Registration does not activate an operation.
+- The optional autotuner validates candidates before timing and persists a
+  non-executable profile. Experiment 009 preserved a negative result: the
+  autotuned profile was slower than the static native default on the independent
+  workload.
+- Other hardware targets are research directions, not current support claims.
 
-Neither milestone is implemented by this documentation change. No Qwen3.8-27B
-compatibility is claimed until independently demonstrated.
+See [`vision.md`](vision.md) for the research vision and roadmap and
+[`architecture.md`](architecture.md) for the layer map.
