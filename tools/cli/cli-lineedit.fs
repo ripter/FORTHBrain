@@ -363,6 +363,16 @@ Variable cli-snap-len  0 cli-snap-len !
   0 cli-menu-scroll !
   cli-ui-render ;
 
+: cli-menu-refresh-args ( -- )
+  cli-menu-build-args
+  cli-cand-count @ 0> if
+    0 cli-menu-sel !  0 cli-menu-scroll !
+    2 cli-menu-kind !
+    1 cli-menu-active !
+  else
+    0 cli-menu-active !
+  then ;
+
 : cli-menu-refresh { changed? -- }
   cli-edit-span @ 0= if
     0 cli-menu-dismissed !
@@ -413,11 +423,11 @@ Variable cli-snap-len  0 cli-snap-len !
     bl cli-edit-addr @ tu + c!
     tu 1+ cli-edit-span !  tu 1+ cli-edit-pos !
   then
-  0 cli-menu-active !
   0 cli-menu-dismissed !
   0 cli-menu-sel !
   0 cli-menu-scroll !
   cli-snap-save
+  cli-menu-refresh-args
   cli-ui-render ;
 
 : cli-menu-complete-arg { idx }
@@ -439,27 +449,41 @@ Variable cli-snap-len  0 cli-snap-len !
   else
     \ Directory completed (trailing `/`): refresh nested path candidates if user
     \ keeps tabbing, or hide cleanly if empty.
-    cli-menu-build-args
-    cli-cand-count @ 0> if
-      0 cli-menu-sel !  0 cli-menu-scroll !
-      2 cli-menu-kind !  1 cli-menu-active !
-    else
-      0 cli-menu-active !
-    then
+    cli-menu-refresh-args
   then
   0 cli-menu-dismissed !
   cli-snap-save
   cli-ui-render ;
 
+: cli-menu-accept ( -- )
+  cli-menu-active @ 0= if exit then
+  cli-menu-clamp-sel
+  cli-menu-kind @ 1 = if
+    cli-menu-sel @ cli-menu-complete-command
+  else
+    cli-menu-sel @ cli-menu-complete-arg
+  then ;
+
+\ True when accepting the selected candidate would not change the input. Enter
+\ then submits instead of re-accepting an already-complete suggestion.
+: cli-menu-selected-eq-buffer? ( -- flag )
+  cli-menu-sel @ cli-cand@ { ta tu da du flag }
+  cli-menu-kind @ 1 = if
+    ta tu cli-edit-addr @ cli-edit-span @ compare 0=
+  else
+    flag 0= if
+      cli-edit-addr @ cli-menu-arg-start @ +
+      cli-edit-span @ cli-menu-arg-start @ - -trailing
+      ta tu 2swap compare 0=
+    else
+      false
+    then
+  then ;
+
 : cli-menu-tab ( -- )
   0 cli-menu-dismissed !
   cli-menu-active @ if
-    cli-menu-clamp-sel
-    cli-menu-kind @ 1 = if
-      cli-menu-sel @ cli-menu-complete-command
-    else
-      cli-menu-sel @ cli-menu-complete-arg
-    then
+    cli-menu-accept
   else
     cli-menu-auto? if
       cli-edit-addr @ cli-edit-span @ cli-menu-build-commands
@@ -495,7 +519,7 @@ Variable cli-snap-len  0 cli-snap-len !
   0 cli-menu-dismissed !
   cli-edit-span @ cli-edit-pos !
   cli-ui-render
-  cli-edit-addr @ cli-edit-span @ write-history
+  cli-edit-addr @ cli-edit-span @ -trailing write-history
   edit-curpos-off
   13 emit 10 emit
   outfile-id flush-file drop ;
@@ -513,8 +537,33 @@ Variable cli-snap-len  0 cli-snap-len !
   0 cli-cur-row !  0 cli-old-end-row !  0 cli-old-menu-rows !
   cli-ui-render ;
 
+\ Shared input-change path for typing, deletion, paste and history recall.
+: cli-handle-edit-key { k -- done }
+  cli-snap-save
+  cli-edit-state@ k decode
+  if
+    cli-edit-state!
+    cli-submit-line
+    true
+  else
+    cli-edit-state!
+    cli-snap-changed? cli-menu-refresh
+    key? 0= if cli-ui-render then
+    false
+  then ;
+
+\ History replaces the whole buffer, so start completion from a clean context.
+\ This also lets a recalled slash command reopen the menu after Escape.
+: cli-history-input { k -- done }
+  0 cli-menu-active !
+  0 cli-menu-dismissed !
+  0 cli-menu-kind !
+  0 cli-menu-sel !
+  0 cli-menu-scroll !
+  k cli-handle-edit-key ;
+
 : (cli-edit-loop) ( -- )
-  { | key done changed }
+  { | key done }
   everyline
   false to done
   begin done 0= while
@@ -526,30 +575,30 @@ Variable cli-snap-len  0 cli-snap-len !
     else key 12 = if
       cli-handle-ctrl-l
     else key #cr = key #lf = or key k-enter = or if
-      cli-submit-line
-      true to done
-    else cli-menu-active @ key k-up = key 16 = or and if
+      cli-menu-active @ cli-cand-count @ 0> and if
+        cli-menu-selected-eq-buffer? if
+          cli-submit-line
+          true to done
+        else
+          cli-menu-accept
+        then
+      else
+        cli-submit-line
+        true to done
+      then
+    else key 16 = key 14 = or if
+      key cli-history-input to done
+    else cli-menu-active @ key k-up = and if
       cli-menu-up
-    else cli-menu-active @ key k-down = key 14 = or and if
+    else cli-menu-active @ key k-down = and if
       cli-menu-down
     else key #tab = key k-tab = or if
       cli-menu-tab
     else cli-menu-active @ key #esc = and if
       cli-menu-dismiss
     else
-      cli-snap-save
-      cli-edit-state@ key decode
-      if
-        cli-edit-state!
-        cli-submit-line
-        true to done
-      else
-        cli-edit-state!
-        cli-snap-changed? to changed
-        changed cli-menu-refresh
-        key? 0= if cli-ui-render then
-      then
-    then then then then then then then then
+      key cli-handle-edit-key to done
+    then then then then then then then then then
   repeat ;
 
 : (cli-edit-line) ( c-addr max -- n )

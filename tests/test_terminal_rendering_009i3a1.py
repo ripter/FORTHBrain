@@ -328,16 +328,16 @@ class TestTerminalRendering009I3a1(unittest.TestCase):
             self.assertEqual(cli.screen.cursor, (prow, 7))
 
             # After Esc dismissed the menu, first Tab re-opens ambiguous `/lo` matches,
-            # second Tab completes `/load `, and third Tab opens argument completions.
+            # second Tab completes `/load ` and immediately refreshes argument completions.
             cli.send("\t")
             cli.wait_for_screen(lambda s: s.row_text(prow + 1).startswith("> /load "))
             cli.send("\t")
             cli.wait_for_screen(lambda s: s.row_text(prow) == "fb> /load" and s.cur_col == 10)
-            cli.send("\t")
             cli.wait_for_screen(lambda s: s.row_text(prow + 1).startswith("> smollm2"))
 
             # Clear line, type `/`, highlight `/thinking`, press Enter:
-            # menu must be completely erased and actual input `/` submitted on its own line.
+            # Enter accepts the highlighted partial command and refreshes its
+            # argument menu; it must not execute `/` on its own.
             cli.send("\x15/")
             cli.wait_for_screen(lambda s: s.row_text(prow) == "fb> /")
             for _ in range(3):
@@ -345,9 +345,22 @@ class TestTerminalRendering009I3a1(unittest.TestCase):
                 cli.drain(0.05)
             self.assertTrue(cli.screen.row_text(prow + 4).startswith("> /thinking"))
             cli.send("\r")
+            cli.wait_for_screen(
+                lambda s: s.row_text(prow) == "fb> /thinking" and s.cur_col == 14,
+                timeout=5.0,
+            )
+            self.assertTrue(cli.screen.row_text(prow + 1).startswith("> on "))
+            self.assertNotIn("unknown command: /", "\n".join(cli.screen.lines()))
+
+            # Escape dismisses the argument menu; the next Enter submits the
+            # completed command normally.
+            cli.send("\x1b")
+            cli.drain(0.15)
+            self.assertEqual([ln for ln in cli.screen.lines()[prow + 1:] if ln], [])
+            cli.send("\r")
             next_prow = cli.wait_for_prompt()
-            self.assertEqual(cli.screen.row_text(prow), "fb> /")
-            self.assertIn("unknown command: /", cli.screen.row_text(prow + 1))
+            self.assertEqual(cli.screen.row_text(prow), "fb> /thinking")
+            self.assertIn("thinking:", cli.screen.row_text(prow + 1))
             self.assertEqual(next_prow, prow + 2)
             self.assertEqual(menu_lines_in(cli.screen.lines()), [])
             self.assertEqual(menu_lines_in(cli.screen.scrollback), [])
