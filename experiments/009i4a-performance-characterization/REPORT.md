@@ -6,7 +6,8 @@
   - Milestone 2 (worker-pool SSM DeltaNet/conv, small-M GEMV bypass, spin window): `5a7b8c8692df43bae8c52d15f4e4b79344d75cc5`
   - Milestone 3 (engine `fb-set-workers`, CLI `/workers`, focused regression tests): `972f3346e8d66bd69f7dd13c70d45fe3d08f2891`
 - **Implementation and measurements:** Gemini Carbon Latest (`openrouter`, `~google/gemini-carbon-latest`; no Claude or Anthropic model or subagent used)
-- **Archive and regression verification:** GPT-6.2 Sol (`openai`, `gpt-6.2-sol`); all 28 selected tests passed and all 883 historical archive files matched their starting checksums.
+- **Development duration:** `2 h 46 min` (`2026-12-04T18:04:18Z` to `2026-12-04T20:50Z`, including the `28 min 01 s` full `246`-test broad regression run)
+- **Archive and regression verification:** GPT-6.2 Sol (`openai`, `gpt-6.2-sol`) verified `28/28` selected tests and archive checksums at `af80e66`; Gemini Carbon Latest completed the full `246/246` `unittest discover` run (`0` failed, `0` errors, `0` skipped).
 - **Hardware:** Apple M3 Max (`12` Performance + `4` Efficiency cores, `128 GiB` unified memory, measured CPU DRAM read ceiling `127.15 GB/s`)
 - **Primary Brain:** `/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf` (`31,457,991,680` B, SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`)
 - **Secondary Brain:** `/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (`1,186,443,520` B, SHA-256 `167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`)
@@ -129,6 +130,10 @@ Full results (including both `use_extra_bufts = true` repacked weights and `use_
   FORTHBRAIN_LIBDIR="$PWD/build" XDG_CACHE_HOME="$PWD/build/gforth-cache-009" FORTHBRAIN_WORKERS=10 gforth-fast cli.fs
   ```
   Then `/context 256`, `/load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf`, `/thinking off`.
+- **Regressions and archive integrity ([`regression-results.json`](regression-results.json)):**
+  - Pre-existing discovered test count: `241` (`220` at `009I.3` + `7` `009I.3A` + `7` `009I.3A.1` + `7` `009I.3A.2`), plus `5` new `009I.4A` tests = **`246` tests**.
+  - Broad `unittest discover`: **`246` attempted, `246` passed, `0` failed, `0` errors, `0` skipped** (`1,681.05 s`).
+  - All **`883` historical archive files** match their starting SHA-256 checksums (`c81b799b...` manifest unchanged), and both pre-existing untracked recovery drafts remain untracked and byte-identical.
 
 ---
 
