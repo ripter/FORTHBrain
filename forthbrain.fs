@@ -18,6 +18,8 @@
 \   fb-use-precision ( -- )                Qwen; restores configured backend
 \   fb-use-reference ( -- )                Qwen; requires portable execution
 \   fb-profile$ ( -- a u )
+\   fb-set-workers ( n -- )                parallel worker count for native mode
+\   fb-configured-workers ( -- n )
 \   fb-worker-count ( -- n )
 \
 \ Tokenization/decoding:
@@ -76,9 +78,20 @@ require src/backends.fs
 require src/progress.fs
 
 Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
+Variable fb-workers 1 fb-workers !
 Variable fb-ready 0 fb-ready !
 Variable fb-experimental-27b 0 fb-experimental-27b !
 Variable fb-reference-profile 0 fb-reference-profile !
+
+: fb-valid-workers? ( n -- flag ) dup 1 >= swap 32 <= and ;
+: fb-init-workers-env ( -- )
+  s" FORTHBRAIN_WORKERS" getenv dup 0= if 2drop exit then
+  0 0 2swap >number nip 0= if
+    d>s dup fb-valid-workers? if fb-workers ! else drop then
+  else
+    2drop
+  then ;
+fb-init-workers-env
 
 : fb-loaded? ( -- flag ) fb-ready @ 0<> ;
 : fb-experimental-27b? ( -- flag ) fb-experimental-27b @ 0<> ;
@@ -86,6 +99,7 @@ Variable fb-reference-profile 0 fb-reference-profile !
 : fb-context-capacity ( -- n ) fb-loaded? if arch-context-capacity else 0 then ;
 : fb-cache-valid? ( -- flag ) fb-loaded? if arch-cache-valid? else false then ;
 : fb-execution-kind ( -- n ) fb-loaded? if arch-execution-kind else 0 then ;
+: fb-configured-workers ( -- n ) fb-workers @ ;
 : fb-worker-count ( -- n )
   s" pool-active" find-name ?dup if
     name>interpret execute @ if
@@ -126,16 +140,24 @@ Variable fb-reference-profile 0 fb-reference-profile !
   find-name ?dup if name>interpret execute true else false then ;
 : ?fb-configurable ( -- )
   cgen-busy @ if s" engine: cannot change execution during generation" exception throw then ;
+: (fb-apply-native-workers) ( -- flag )
+  fb-workers @ 1 > if
+    s" forthbrain-parallel-on" find-name ?dup if
+      fb-workers @ swap name>interpret execute true exit
+    then
+  then
+  s" forthbrain-use-native" fb-run-word? ;
+
 : fb-apply-backend ( config -- )
   case
     1 of s" forthbrain-use-portable" fb-run-word? drop endof
     2 of
       backend-ensure-default
-      s" forthbrain-use-native" fb-run-word? 0= if
+      (fb-apply-native-workers) 0= if
         s" native backend unavailable; use fb-use-portable" exception throw
       then
     endof
-    s" forthbrain-use-native" fb-run-word? 0= if
+    (fb-apply-native-workers) 0= if
       s" forthbrain-use-portable" fb-run-word? drop
     then
   endcase ;
@@ -153,6 +175,21 @@ Variable fb-reference-profile 0 fb-reference-profile !
 : fb-use-portable ( -- ) 1 fb-select-backend ;
 : fb-use-native ( -- ) 2 fb-select-backend ;
 : fb-use-auto ( -- ) 0 fb-select-backend ;
+: fb-set-workers ( nw -- )
+  { nw }
+  ?fb-configurable
+  nw fb-valid-workers? 0= if
+    s" workers must be in [1, 32]" exception throw
+  then
+  fb-reference-profile @ if
+    nw 1 <> if
+      s" reference profile uses portable execution; select precision first" exception throw
+    then
+  then
+  nw fb-workers !
+  fb-loaded? fb-reference-profile @ 0= and fb-config @ 1 <> and if
+    fb-config @ fb-apply-backend
+  then ;
 
 : fb-reset ( -- ) fb-loaded? if cgen-reset then ;
 : fb-rebuild ( -- ) fb-loaded? if 0 arch-rebuild then ;
@@ -175,6 +212,7 @@ Variable fb-reference-profile 0 fb-reference-profile !
 : fb-close ( -- )
   fb-ready @ 0= if exit then
   cgen-free
+  s" pool-destroy" fb-run-word? drop
   fb-reference-profile @ if
     arch-use-precision
     false fb-reference-profile !

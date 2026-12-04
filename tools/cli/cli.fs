@@ -622,6 +622,20 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-native-command ( -- )
   fb-use-native
   cli-style-ok ." native execution selected" cli-style-reset cr ;
+: cli-workers-show ( -- )
+  ." workers: " fb-worker-count cli-dec.
+  fb-configured-workers fb-worker-count <> if
+    cli-style-muted ."  (configured: " fb-configured-workers cli-dec. ." )" cli-style-reset
+  then cr ;
+: cli-workers-command ( -- )
+  cli-arg-n @ 0= if
+    cli-workers-show exit
+  then
+  cli-arg-u fb-set-workers
+  fb-loaded? if
+    fb-cache-valid? 0= if fb-reset then
+  then
+  cli-workers-show ;
 : cli-say-command ( -- ) cli-arg$ cli-ask ;
 : cli-quit-command ( -- ) cli-restore-terminal cli-unload bye ;
 : cli-stats-arg ( -- n )
@@ -652,6 +666,14 @@ Variable cli-prog-total 0 cli-prog-total !
   { a n }
   s" on" a n cli-prefix? if s" on" s" enable" 0 cli-cand+ then
   s" off" a n cli-prefix? if s" off" s" disable" 0 cli-cand+ then ;
+: cli-comp-workers ( a n -- )
+  { a n }
+  s" 1"  a n cli-prefix? if s" 1"  s" serial execution" 0 cli-cand+ then
+  s" 4"  a n cli-prefix? if s" 4"  s" 4 parallel workers" 0 cli-cand+ then
+  s" 6"  a n cli-prefix? if s" 6"  s" 6 parallel workers" 0 cli-cand+ then
+  s" 8"  a n cli-prefix? if s" 8"  s" 8 parallel workers" 0 cli-cand+ then
+  s" 10" a n cli-prefix? if s" 10" s" 10 parallel workers" 0 cli-cand+ then
+  s" 12" a n cli-prefix? if s" 12" s" 12 parallel workers" 0 cli-cand+ then ;
 : cli-comp-load ( a n -- )
   { a n }
   s" smollm2" a n cli-prefix? if
@@ -699,6 +721,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-portable-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /native" s" select compatible native execution" s" /native"
   ['] cli-native-command ['] cli-comp-none ['] cli-always 2 false cli-register
+  s" /workers" s" show or set native worker count (1-32)" s" /workers [N]"
+  ['] cli-workers-command ['] cli-comp-workers ['] cli-always 2 false cli-register
   \ Sampling
   s" /temperature" s" sampling temperature (0 = greedy)" s" /temperature [N]"
   ['] cli-temperature-command ['] cli-comp-none ['] cli-always 3 false cli-register
