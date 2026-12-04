@@ -5,6 +5,8 @@
 \
 \ Lifecycle and ownership:
 \   fb-open ( path-a path-u max-seq -- )   opens GGUF Brain + generation state
+\   fb-open-experimental-27b ( path-a path-u max-seq -- ) explicit per load
+\   fb-experimental-27b? ( -- flag )
 \   fb-close ( -- )                        releases generation state and Brain
 \   fb-loaded? ( -- flag )
 \   fb-reset ( -- )                        clears KV/cache state
@@ -13,6 +15,10 @@
 \   fb-use-portable ( -- )
 \   fb-use-native ( -- )                   requires a compatible native backend
 \   fb-use-auto ( -- )
+\   fb-use-precision ( -- )                Qwen; restores configured backend
+\   fb-use-reference ( -- )                Qwen; requires portable execution
+\   fb-profile$ ( -- a u )
+\   fb-worker-count ( -- n )
 \
 \ Tokenization/decoding:
 \   fb-tokenize ( text-a text-u ids max-ids -- n-ids )
@@ -64,12 +70,25 @@ require src/backends.fs
 
 Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
 Variable fb-ready 0 fb-ready !
+Variable fb-experimental-27b 0 fb-experimental-27b !
+Variable fb-reference-profile 0 fb-reference-profile !
 
 : fb-loaded? ( -- flag ) fb-ready @ 0<> ;
+: fb-experimental-27b? ( -- flag ) fb-experimental-27b @ 0<> ;
 : fb-context-used ( -- n ) fb-loaded? if arch-context-used else 0 then ;
 : fb-context-capacity ( -- n ) fb-loaded? if arch-context-capacity else 0 then ;
 : fb-cache-valid? ( -- flag ) fb-loaded? if arch-cache-valid? else false then ;
 : fb-execution-kind ( -- n ) fb-loaded? if arch-execution-kind else 0 then ;
+: fb-worker-count ( -- n )
+  s" pool-active" find-name ?dup if
+    name>interpret execute @ if
+      s" pool-nw" find-name name>interpret execute @ exit
+    then
+  then 1 ;
+: fb-profile$ ( -- a u )
+  fb-loaded? 0= if s" none" exit then
+  action-of arch-use-reference ['] arch-no-profiles = if s" default" exit then
+  fb-reference-profile @ if s" reference" else s" precision" then ;
 : fb-context-history ( -- addr len ) fb-loaded? if arch-context-history else 0 0 then ;
 : fb-model-vocab ( -- n ) fb-loaded? if arch-model-vocab else 0 then ;
 : fb-model-context ( -- n ) fb-loaded? if arch-model-context else 0 then ;
@@ -85,58 +104,85 @@ Variable fb-ready 0 fb-ready !
 
 : fb-run-word? ( a u -- flag )
   find-name ?dup if name>interpret execute true else false then ;
-: fb-use-portable ( -- )
-  1 fb-config !
-  fb-loaded? if s" forthbrain-use-portable" fb-run-word? drop then ;
-: fb-use-native ( -- )
-  2 fb-config !
-  fb-loaded? if
-    backend-ensure-default
-    s" forthbrain-use-native" fb-run-word? 0= if
-      s" native backend unavailable; use fb-use-portable" exception throw
-    then
-  then ;
-: fb-use-auto ( -- )
-  0 fb-config !
-  fb-loaded? if
-    s" forthbrain-use-native" fb-run-word? 0= if
-      s" forthbrain-use-portable" fb-run-word? drop
-    then
-  then ;
-
-: fb-apply-config ( -- )
-  fb-config @ case
+: ?fb-configurable ( -- )
+  cgen-busy @ if s" engine: cannot change execution during generation" exception throw then ;
+: fb-apply-backend ( config -- )
+  case
     1 of s" forthbrain-use-portable" fb-run-word? drop endof
-    2 of fb-use-native endof
+    2 of
+      backend-ensure-default
+      s" forthbrain-use-native" fb-run-word? 0= if
+        s" native backend unavailable; use fb-use-portable" exception throw
+      then
+    endof
     s" forthbrain-use-native" fb-run-word? 0= if
       s" forthbrain-use-portable" fb-run-word? drop
     then
   endcase ;
+: fb-select-backend ( config -- )
+  { config }
+  ?fb-configurable
+  fb-reference-profile @ if
+    config 1 <> if
+      s" reference profile uses portable execution; select precision first" exception throw
+    then
+  else
+    fb-loaded? if config fb-apply-backend then
+  then
+  config fb-config ! ;
+: fb-use-portable ( -- ) 1 fb-select-backend ;
+: fb-use-native ( -- ) 2 fb-select-backend ;
+: fb-use-auto ( -- ) 0 fb-select-backend ;
+
+: fb-reset ( -- ) fb-loaded? if cgen-reset then ;
+: fb-rebuild ( -- ) fb-loaded? if 0 arch-rebuild then ;
+
+: ?fb-profile-change ( -- )
+  fb-loaded? 0= if s" engine: load a Qwen Brain first" exception throw then
+  ?fb-configurable ;
+: fb-use-reference ( -- )
+  ?fb-profile-change
+  arch-use-reference
+  true fb-reference-profile !
+  fb-reset ;
+: fb-use-precision ( -- )
+  ?fb-profile-change
+  arch-use-precision
+  fb-config @ fb-apply-backend
+  false fb-reference-profile !
+  fb-reset ;
 
 : fb-close ( -- )
   fb-ready @ 0= if exit then
   cgen-free
+  fb-reference-profile @ if
+    arch-use-precision
+    false fb-reference-profile !
+  then
   brain-open? if brain-close then
+  false fb-experimental-27b !
   0 fb-ready ! ;
 
-: fb-open ( path-a path-u max-seq -- )
-  { pa pu maxseq }
+: (fb-open) ( path-a path-u max-seq experimental-27b? -- )
+  { pa pu maxseq experimental }
   fb-loaded? if fb-close then
   pa pu brain-open
-  ['] arch-select catch ?dup if
+  experimental if ['] arch-select-experimental-27b else ['] arch-select then
+  catch ?dup if
     brain-open? if brain-close then
     throw
+  then
+  fb-config @ ['] fb-apply-backend catch ?dup if
+    brain-close nip throw
   then
   maxseq ['] cgen-alloc catch ?dup if
-    arch-free
-    brain-open? if brain-close then
-    throw
+    cgen-free
+    brain-close nip throw
   then
-  1 fb-ready !
-  fb-apply-config ;
-
-: fb-reset ( -- ) fb-loaded? if cgen-reset then ;
-: fb-rebuild ( -- ) fb-loaded? if 0 arch-rebuild then ;
+  experimental fb-experimental-27b !
+  1 fb-ready ! ;
+: fb-open ( path-a path-u max-seq -- ) false (fb-open) ;
+: fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ;
 
 : fb-chat-template ( -- a u )
   fb-loaded? 0= if 0 0 exit then
@@ -191,5 +237,6 @@ Variable fb-ready 0 fb-ready !
     ."  context=" fb-model-context .
     ."  cache=" fb-context-used . ." /" fb-context-capacity .
     ."  config=" fb-config @ .
+    fb-experimental-27b? if ."  experimental=Qwen3.8-27B" then
     arch-ops-summary
   then cr ;

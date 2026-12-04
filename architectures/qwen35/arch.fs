@@ -5,10 +5,8 @@
 \ (embedding -> all trunk layers -> final norm -> vocabulary projection) with
 \ whole-model hybrid state in src/qwen35-model.fs.
 \
-\ Experiment 009G.3 registers this package for the single validated configuration,
-\ Qwen3.5-0.8B. Other qwen35 metadata (including the 27B model) is rejected here
-\ before any allocation. The package binds the full arch-* contract used by
-\ src/generate-cached.fs and the public engine.
+\ Ordinary selection is restricted to Qwen3.5-0.8B. The experimental selector
+\ reuses the same execution contract for the exact Qwen3.8-27B text trunk.
 
 require ../../src/qwen35-model.fs
 
@@ -31,6 +29,8 @@ require ../../src/qwen35-model.fs
     exception throw
   then
   q35m-init ;
+: qwen35-arch-validate-experimental-27b ( -- )
+  q35m-validate-target-27b q35m-init ;
 : qwen35-arch-alloc ( max-seq -- ) q35m-alloc ;
 : qwen35-arch-free ( -- ) q35m-free ;
 
@@ -57,6 +57,8 @@ require ../../src/qwen35-model.fs
 : qwen35-arch-forward-last ( ids logits pos0 seq -- ) q35m-forward-last ;
 : qwen35-arch-step ( tok logits -- ) q35m-step ;
 
+: qwen35-arch-use-precision ( -- ) q35m-use-portable bf16-act-preserve ;
+
 : qwen35-arch-ops-summary ( -- )
   ."  q8=" action-of op-matvec-q8_0 .xt-name
   ."  f16=" action-of op-matvec-f16 .xt-name
@@ -72,6 +74,7 @@ require ../../src/qwen35-model.fs
   0 ;
 
 ' qwen35-arch-validate        is arch-validate
+' qwen35-arch-validate-experimental-27b is arch-validate-experimental-27b
 ' qwen35-arch-alloc           is arch-alloc
 ' qwen35-arch-free            is arch-free
 ' qwen35-arch-vocab           is arch-model-vocab
@@ -92,3 +95,5 @@ require ../../src/qwen35-model.fs
 ' qwen35-arch-ops             is arch-ops-info
 ' qwen35-arch-ops-summary     is arch-ops-summary
 ' qwen35-arch-execution-kind  is arch-execution-kind
+' qwen35-arch-use-precision   is arch-use-precision
+' q35m-use-reference-compatible is arch-use-reference

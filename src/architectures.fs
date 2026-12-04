@@ -138,6 +138,7 @@ Variable arch-base-depth 0 arch-base-depth !
 
 \ Contract words, overridden by the selected architecture package.
 Defer arch-validate
+Defer arch-validate-experimental-27b
 Defer arch-alloc
 Defer arch-free
 Defer arch-model-vocab
@@ -158,12 +159,16 @@ Defer arch-step
 Defer arch-ops-info
 Defer arch-ops-summary
 Defer arch-execution-kind
+Defer arch-use-precision
+Defer arch-use-reference
 
 : arch-none ( -- ) s" arch: no architecture implementation selected" exception throw ;
+: arch-no-profiles ( -- ) s" numerical profiles are available for Qwen Brains" exception throw ;
 : arch-none-history ( -- addr len ) 0 0 ;
 : arch-none-drop ( n -- ) drop arch-none ;
 : arch-none-prefill ( a n l -- ) 2drop drop arch-none ;
 ' arch-none is arch-validate
+' arch-none is arch-validate-experimental-27b
 ' arch-none-drop is arch-alloc
 ' arch-none is arch-free
 ' arch-none is arch-model-vocab
@@ -184,6 +189,8 @@ Defer arch-execution-kind
 ' arch-none is arch-ops-info
 ' arch-none is arch-ops-summary
 ' arch-none is arch-execution-kind
+' arch-no-profiles is arch-use-precision
+' arch-no-profiles is arch-use-reference
 
 : ?arch-ready ( -- )
   ?brain-open
@@ -207,13 +214,20 @@ Defer arch-execution-kind
 : arch-load-index ( idx -- flag )
   { idx }
   depth arch-base-depth !
+  \ Validation can reject a Brain without unloading the package's bindings.
+  idx arch-package-id arch-sel-buf arch-sel-len @ arch-string-eq? if
+    1 arch-sel-set ! true exit
+  then
   arch-selected? if
     \ The selected package's Forth definitions cannot be unloaded. Loading a
     \ different architecture in the same process is therefore unsupported.
-    idx arch-package-id arch-selected-id arch-string-eq? if true exit then
     s" arch: one architecture per process; restart to load a different Brain"
     exception throw
   then
+  0 arch-sel-len !
+  ['] arch-none is arch-validate-experimental-27b
+  ['] arch-no-profiles is arch-use-precision
+  ['] arch-no-profiles is arch-use-reference
   idx arch-package-source arch-source-abs included
   begin depth arch-base-depth @ > while drop repeat
   idx arch-package-id arch-sel-buf swap move
@@ -228,12 +242,18 @@ Defer arch-execution-kind
   ida idu arch-find-package dup 0< if drop false exit then
   arch-load-index ;
 
-: arch-select ( -- )
+: (arch-select) ( experimental-27b? -- )
+  { experimental }
   ?brain-open
   s" general.architecture" brain-kv-find dup 0< if
     drop s" arch: GGUF has no general.architecture" exception throw
   then
   brain-kv-str arch-look-n ! arch-look-a !
+  experimental if
+    arch-look-a @ arch-look-n @ s" qwen35" str= 0= if
+      s" arch: experimental 27B load requires the Qwen3.8-27B text trunk" exception throw
+    then
+  then
   arch-catalog-load
   arch-look-a @ arch-look-n @ arch-find-architecture
   dup 0< if
@@ -247,10 +267,14 @@ Defer arch-execution-kind
   arch-load-index 0= if s" arch: package load failed" exception throw then
   \ A package whose own validation rejects the loaded Brain must not remain
   \ selected: report the concrete diagnostic and leave the registry unselected.
-  ['] arch-validate catch ?dup if
-    0 arch-sel-set !  0 arch-sel-len !
+  experimental if ['] arch-validate-experimental-27b else ['] arch-validate then
+  catch ?dup if
+    0 arch-sel-set !
     throw
   then ;
+
+: arch-select ( -- ) false (arch-select) ;
+: arch-select-experimental-27b ( -- ) true (arch-select) ;
 
 : arch-info ( -- )
   arch-catalog-load
@@ -262,4 +286,3 @@ Defer arch-execution-kind
     ."  template=" i arch-package-chat-template type cr
   loop
   ." selected=" arch-selected-id type cr ;
-

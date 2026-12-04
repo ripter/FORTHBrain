@@ -20,7 +20,7 @@ Create cli-msg 32768 allot
 Create cli-ids 4096 cells allot
 Create cli-last-prompt 4096 cells allot
 Variable cli-last-np 0 cli-last-np !
-Create cli-asst 16384 allot
+Create cli-asst CHAT-TURN-CAP allot
 Variable cli-asst-len 0 cli-asst-len !
 Create cli-path 512 allot
 Variable cli-path-len 0 cli-path-len !
@@ -29,6 +29,7 @@ Variable cli-topk 40 cli-topk !
 FVariable cli-topp 0.95e cli-topp f!
 Variable cli-seed 12345 cli-seed !
 Variable cli-max-tokens 32 cli-max-tokens !
+Variable cli-load-context 2048 cli-load-context !
 Variable cli-scan-a
 Variable cli-scan-n
 Variable cli-trim-ch
@@ -93,6 +94,10 @@ Variable cli-forth-exit 0 cli-forth-exit !
     3 of cli-red ." FIXTURE (non-production)" cli-color-off endof
     cli-yellow ." UNKNOWN" cli-color-off
   endcase ;
+: cli-profile-info ( -- )
+  ." profile: " fb-profile$ type
+  ."   backend: " cli-execution
+  ."   workers: " fb-worker-count . cr ;
 : cli-init ( -- )
   \ Default Brain family. Loading a model re-selects from its GGUF template.
   s" smollm2" chat-select-id drop
@@ -102,10 +107,10 @@ Variable cli-forth-exit 0 cli-forth-exit !
 : cli-assistant-reset ( -- ) 0 cli-asst-len ! ;
 : cli-emit ( a n -- )
   { a n }
-  cli-asst-len @ n + 16384 > if s" assistant output too long" exception throw then
+  cli-asst-len @ n + CHAT-TURN-CAP >= if s" assistant output too long" exception throw then
   a cli-asst cli-asst-len @ + n move
   cli-asst-len @ n + cli-asst-len !
-  a n type ;
+  a n type outfile-id flush-file throw ;
 : cli-apply-sampler ( -- )
   cli-temp f@ 0e f> if
     cli-topk @ cli-temp f@ cli-topp f@ fb-sampler-prob
@@ -125,11 +130,12 @@ Variable cli-forth-exit 0 cli-forth-exit !
   fb-chat-template dup 0= if 2drop exit then
   ['] chat-select-template catch ?dup if throw then
   if chat-init then ;
-: cli-load ( a n -- )
-  { a n }
-  a n cli-resolve-path to n to a
+: cli-load-with ( a n open-xt -- )
+  { a n opener }
+  n 512 > if s" model path too long" exception throw then
   fb-loaded? if cli-unload then
-  a n 2048 ['] fb-open catch ?dup if
+  a n cli-load-context @ opener catch ?dup if
+    >r 2drop drop r>
     ." load failed: " cli-error cr
     exit
   then
@@ -139,42 +145,46 @@ Variable cli-forth-exit 0 cli-forth-exit !
     exit
   then
   cli-apply-sampler
-  a n dup 512 > if 2drop s" model path too long" exception throw then
-  dup cli-path-len ! cli-path swap move
+  n cli-path-len ! a cli-path n move
   cli-green ." model loaded" cli-color-off ." : " cli-path cli-path-len @ type cr
   fb-info
-  ." execution: " cli-execution cr
+  cli-profile-info
   native-backend-active @ 0= if
     ." note: portable execution is active; generation is much slower." cr
     ."      expect seconds per generated token; keep /max-tokens small." cr
     ."      use /native when compatible native libraries are available." cr
   then
   ." ready. type a message, or /help for commands" cr ;
-: cli-ask ( a n -- )
-  { a n }
-  fb-loaded? 0= if ." load a Brain first: /load" cr exit then
-  0 a n chat-add
+: cli-load ( a n -- ) cli-resolve-path ['] fb-open cli-load-with ;
+: cli-load-experimental-27b ( a n -- )
+  dup 0= if 2drop s" /load-experimental-27b requires a GGUF path" exception throw then
+  ['] fb-open-experimental-27b cli-load-with ;
+: cli-generate-turn ( -- )
   cli-msg 32768 chat-build cli-msg-len !
   cli-msg cli-msg-len @ cli-ids 4096 fb-tokenize cli-np !
   cli-ids cli-last-prompt cli-np @ cells move
   cli-np @ cli-last-np !
   cli-np @ cli-max-tokens @ 1- + fb-context-capacity > if
-    chat-pop
-    ." context exhausted: /new or /max-tokens lower" cr
-    exit
+    s" context exhausted: /new or /max-tokens lower" exception throw
   then
   cr
   cli-assistant-reset
   ['] cli-emit fb-set-emit
   1 fb-set-stream
-  cli-ids cli-np @ cli-max-tokens @ ['] fb-generate-tokens catch ?dup if
-    chat-pop
-    ." generation failed: " cli-error cr
-    exit
-  then
-  drop
+  cli-ids cli-np @ cli-max-tokens @ fb-generate-tokens drop
   cr
   1 cli-asst cli-asst-len @ chat-add ;
+: cli-ask ( a n -- )
+  { a n }
+  fb-loaded? 0= if ." load a Brain first: /load" cr exit then
+  chat-turns 2 + CHAT-MAX-TURNS > if
+    ." chat history full: /new" cr exit
+  then
+  0 a n chat-add
+  ['] cli-generate-turn catch ?dup if
+    chat-pop
+    ." generation failed: " cli-error cr
+  then ;
 : .sampling ( -- )
   ." temperature=" cli-temp f@ f.
   ."  top-k=" cli-topk @ .
@@ -235,7 +245,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   fb-loaded? if
     ." status: " cli-green ." loaded" cli-color-off cr
     ." model:  " cli-.path cr
-    ." execution: " cli-execution cr
+    cli-profile-info
   else
     ." status: " cli-yellow ." no Brain loaded" cli-color-off ."  (use /load)" cr
     ." model:  " cli-.path ."  (not loaded)" cr
@@ -253,7 +263,30 @@ Variable cli-forth-exit 0 cli-forth-exit !
     ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr
   else
     ." no Brain loaded" cr
-  then ;
+  then
+  ." next_load_capacity=" cli-load-context @ . cr ;
+: cli-context! ( n -- )
+  dup 1 < over CGEN-MAX-CONTEXT > or if
+    drop s" /context capacity must be in [1, 4096]" exception throw
+  then
+  cli-load-context !
+  cli-context ;
+: cli-profile ( -- )
+  fb-loaded? 0= if ." no Brain loaded" cr exit then
+  cli-profile-info ;
+: cli-profile-command ( -- )
+  cli-arg$ { a n }
+  n if
+    a n s" precision" str= if
+      fb-use-precision
+    else
+      a n s" reference" str= 0= if
+        s" /profile requires precision or reference" exception throw
+      then
+      fb-use-reference
+    then
+  then
+  cli-profile ;
 : cli-.exists ( a n -- )
   2dup file-status nip if ."   [missing]" else ."   [present]" then 2drop ;
 : cli-brains ( -- )
@@ -264,7 +297,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ."   /load NAME   or   /load PATH" cr ;
 : cli-ops ( -- )
   fb-loaded? 0= if ." no Brain loaded" cr exit then
-  s" forthbrain-ops-info" find-name ?dup if name>interpret execute else fb-info then ;
+  arch-ops-info ;
 : cli-clear-stack ( -- ) begin depth 0> while drop repeat ;
 : cli-clear-fstack ( -- ) begin fdepth 0> while fdrop repeat ;
 : chat-resume ( -- ) cli-clear-stack cli-clear-fstack 1 cli-forth-exit ! ;
@@ -276,12 +309,12 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ." chat-resume returns (and clears the stack); bye exits." cr
   begin cli-forth-exit @ 0= while
     ." forth> "
-    cli-line CLI-LINE-CAP ['] accept catch ?dup if
-      drop 1 cli-forth-exit !
+     cli-line CLI-LINE-CAP ['] accept catch ?dup if
+       drop 2drop 1 cli-forth-exit !
     else
       dup 0= if drop else
-        cli-line swap ['] evaluate catch ?dup if
-          ." forth: " cli-error cr
+       cli-line swap ['] evaluate catch ?dup if
+           >r 2drop r> ." forth: " cli-error cr
         else
           cli-forth-exit @ 0= if ."  ok" cr then
         then
@@ -295,15 +328,17 @@ Variable cli-forth-exit 0 cli-forth-exit !
   ." Chat" cr
   ."   /new               start a new conversation" cr
   ."   /system TEXT       set system prompt" cr
-  ."   /thinking [on|off] serializer-supported thinking mode (default off)" cr
+  ."   /thinking [on|off] show or set serializer-supported thinking mode" cr
   ."   /say TEXT          send text beginning with a slash" cr
   cr
   ." Brain" cr
   ."   /load [NAME|PATH]  load a Brain: smollm2, qwen35-0.8b, or a GGUF path" cr
+  ."   /load-experimental-27b PATH  opt in for the exact Qwen3.8-27B Brain" cr
   ."   /brains            list named reference models and local presence" cr
   ."   /unload            release Brain and generation state" cr
   ."   /info              model/execution information" cr
-  ."   /context           cache/context usage" cr
+  ."   /context [N]       show usage or set context capacity for the next load" cr
+  ."   /profile [precision|reference]  Qwen numerical profile (reference is portable)" cr
   ."   /ops               active numerical operations" cr
   ."   /portable          select portable execution" cr
   ."   /native            select compatible native execution" cr
@@ -345,6 +380,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
   cli-cmd$ s" /bye" str= if 18 exit then
   cli-cmd$ s" /thinking" str= if 19 exit then
   cli-cmd$ s" /brains" str= if 20 exit then
+  cli-cmd$ s" /load-experimental-27b" str= if 21 exit then
+  cli-cmd$ s" /profile" str= if 22 exit then
   -1 ;
 : cli-dispatch ( a n -- )
   cli-dispatch-n ! cli-dispatch-a !
@@ -363,7 +400,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
     9 of cli-arg-n @ 0= if .sampling else cli-arg-f top-p! .sampling then endof
     10 of cli-arg-n @ 0= if .sampling else cli-arg-u sampling-seed! .sampling then endof
     11 of cli-arg-n @ 0= if .sampling else cli-arg-u max-tokens! .sampling then endof
-    12 of cli-context endof
+    12 of cli-arg-n @ 0= if cli-context else cli-arg-u cli-context! then endof
     13 of cli-ops endof
     14 of fb-use-portable ." portable execution selected" cr endof
     15 of fb-use-native ." native execution selected" cr endof
@@ -372,6 +409,8 @@ Variable cli-forth-exit 0 cli-forth-exit !
     18 of cli-unload bye endof
     19 of cli-arg-n @ 0= if cli-thinking else cli-thinking-arg cli-thinking! then endof
     20 of cli-brains endof
+    21 of cli-arg$ cli-load-experimental-27b endof
+    22 of cli-profile-command endof
     ." unknown command: " cli-cmd$ type ."  (use /help; /say TEXT sends a leading slash)" cr
   endcase ;
 : cli-banner ( -- )
@@ -381,6 +420,7 @@ Variable cli-forth-exit 0 cli-forth-exit !
   cr
   ."   /load qwen35-0.8b   load the Qwen3.5-0.8B reference Brain" cr
   ."   /load smollm2       load the SmolLM2 reference Brain" cr
+  ."   /load-experimental-27b PATH  opt in to experimental Qwen3.8-27B chat" cr
   ."   /brains             show named reference models" cr
   ."   /help               show every command" cr
   ."   /forth              live Forth; chat-resume returns" cr
@@ -395,11 +435,11 @@ Variable cli-forth-exit 0 cli-forth-exit !
   begin
     ." fb> "
     cli-line CLI-LINE-CAP ['] accept catch ?dup if
-      drop cli-unload bye
+      drop 2drop cli-unload bye
     else
       dup 0= if drop else
         cli-line swap ['] cli-dispatch catch ?dup if
-          ." error: " cli-error cr
+          >r 2drop r> ." error: " cli-error cr
         then
       then
     then

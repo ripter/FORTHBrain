@@ -48,6 +48,7 @@ Variable cgen-total-us       0 cgen-total-us !
 0 Value cgen-logits-buf      \ [vocab_size] 4B floats
 0 Value cgen-fmt-buf         \ [GEN-FMT-CAP] bytes
 0 Value cgen-step-us         \ [cgen-max-seq] cells: per-token latency in us
+4096 constant CGEN-MAX-CONTEXT
 
 : ?cgen-ready ( -- )
   ?arch-ready
@@ -67,7 +68,7 @@ Variable cgen-total-us       0 cgen-total-us !
   0 cgen-max-seq !  0 cgen-ready !
   arch-free
   sampler-free
-  tok-ready @ if tok-free then ;
+  tok-free ;
 
 \ Allocate 1-token model scratch + tokenizer + persistent FP32 KV cache of capacity `max-seq`!
 : cgen-alloc ( max-seq -- )
@@ -75,7 +76,7 @@ Variable cgen-total-us       0 cgen-total-us !
   arch-selected? 0= if arch-select then
   ?matvec-quiescent
   cgen-busy @ 0<> if s" cgen: cannot allocate while cached generation is active" exception throw then
-  dup 1 < over 4096 > or if
+  dup 1 < over CGEN-MAX-CONTEXT > or if
     drop s" cgen: max-seq must be in [1, 4096]" exception throw
   then
   cgen-ready @ if cgen-free then

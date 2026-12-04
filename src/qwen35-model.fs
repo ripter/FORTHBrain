@@ -27,9 +27,8 @@
 \   q35m-history              ( -- addr n )
 \   q35m-layer-hook           ( addr n layer -- )  observation only
 \
-\ The architecture package is registered in architectures/catalog.txt for the
-\ validated Qwen3.5-0.8B configuration (Experiment 009G.3). The package-level
-\ configuration guard rejects other qwen35 models before allocation.
+\ The architecture package validates the 0.8B configuration for ordinary
+\ loads and the exact Qwen3.8-27B configuration for experimental loads.
 
 require qwen35-recurrent.fs
 require interactive-gemv.fs
@@ -276,11 +275,10 @@ Create q35m-sig 22 cells allot
   q35m-bind-data
   1 q35m-inited ! ;
 
-\ ---- experimental target profile (not public registration) ----------------
+\ ---- experimental target profile -----------------------------------------
 \ These predicates validate the exact Qwen3.8-27B text-trunk profile without
-\ reading weight payloads or allocating state. The public architecture guard in
-\ architectures/qwen35/arch.fs still rejects this target; only an explicit probe
-\ may call this word.
+\ reading weight payloads or allocating state. Ordinary selection still rejects
+\ this target.
 
 : q35m-meta-u32-is? ( c-addr u expect -- flag )
   { na nu exp }
@@ -701,13 +699,18 @@ Create q35m-sig 22 cells allot
   ."   op-f16-row>f32   -> " action-of op-f16-row>f32   .xt-name cr
   ."   op-matvec-f16    -> " action-of op-matvec-f16    .xt-name cr
   ."   op-bf16-row>f32  -> " action-of op-bf16-row>f32  .xt-name cr
+  ."   op-bf16-prepare  -> " action-of op-bf16-prepare  .xt-name cr
   ."   op-matvec-bf16   -> " action-of op-matvec-bf16   .xt-name cr
   ."   op-matvec-f32    -> " action-of op-matvec-f32    .xt-name cr
   ."   op-attn-cached   -> " action-of op-attn-cached   .xt-name cr
   ."   op-ssm-delta     -> " action-of op-ssm-delta     .xt-name cr
   ."   op-ssm-conv      -> " action-of op-ssm-conv      .xt-name cr
   ."   op-ssm-l2        -> " action-of op-ssm-l2        .xt-name cr
+  ."   op-ssm-sigmoid   -> " action-of op-ssm-sigmoid   .xt-name cr
+  ."   op-ssm-gate      -> " action-of op-ssm-gate      .xt-name cr
   ."   op-rmsnorm       -> " action-of op-rmsnorm       .xt-name cr
+  ."   op-rope          -> " action-of op-rope          .xt-name cr
+  ."   op-sigmoid-mul   -> " action-of op-sigmoid-mul   .xt-name cr
   ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr ;
 
 s" forthbrain-use-portable" find-name 0= [IF]
