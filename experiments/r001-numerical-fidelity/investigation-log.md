@@ -62,3 +62,8 @@
   - Single token `760` pos 0 under `C_r001_reference_compatible`: **100% bit-identical (`0.000000e+00`, 0 byte diffs) on final hidden (5,120 floats) AND ALL 248,320 logits** -> **Frozen Gate E PASSES (`0.000 <= 0.04/0.05`)** and **009I.2B.3A TV budget PASSES (`0.000 <= 0.000625`)**!
   - Bounded 3-token `[760, 3841, 13477]`: pos 0 bit-exact, pos 1–2 `max_abs 0.1169 / 0.1335`, exact top-5 order 3/3 across all three configurations (`A` precision-preserving fast `2.75 s/tok`, `B` 009I.2B.4 hybrid `2.75 s/tok`, `C` reference-compatible `45.56 s/tok`).
   - Verified public 27B guard still active (`GUARD_EXC=-2081 SELECTED=none`). Ready to commit Milestone R001.5 and proceed to Milestone R001.6 (Behavioral Significance).
+
+## 2026-12-03 — Milestone R001.6 Complete (Behavioral Significance)
+- Committed R001.5 at `0e177d9db20956f5ff673634edfc2b826754c81a`.
+- Predeclared 5-prompt suite (`prompt_suite.json`) and evaluated all 5 prompts on Qwen3.5-0.8B (`llama.cpp`, `precision-preserving`, `reference-compatible`) plus bounded 3-prompt objective suite on Qwen3.8-27B (`llama.cpp`, `precision-preserving fast`, `009I.2B.4 native hybrid`) (`r001_6_results.json`).
+- Confirmed H6: 100% exact greedy token-ID match and identical objective scores on 4/4 chat prompts (0.8B) and 3/3 objective prompts (27B: `"Paris"`, `"1591"`, `s[::-1]`), with branching only on the low-margin 45-token open-ended continuation (`p5`, 0.8B). Ready to commit R001.6, then run final broad unittest discovery and archive integrity verification before finalizing `REPORT.md`.
