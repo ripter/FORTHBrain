@@ -50,6 +50,101 @@ require dot-product.fs
   loop
   fdrop ;
 
+\ --- Binary32 rounding and bit-cast helpers for selectable GGML-matched ops ---
+Variable nn-f32-tmp
+: nn>f32    ( F: r -- r32 )     nn-f32-tmp sf! nn-f32-tmp sf@ ;
+: nn-f32>u32 ( F: r -- ) ( -- u32 ) nn-f32-tmp sf! nn-f32-tmp l@ $ffffffff and ;
+: nn-u32>f32 ( u32 -- ) ( F: -- r ) nn-f32-tmp l! nn-f32-tmp sf@ ;
+
+\ --- Exact GGML-execution-matched RMSNorm (selectable, not default) ---
+\ Matches pinned GGML `ggml_compute_forward_rms_norm_f32` (ops.cpp:4115-4137):
+\ sum += (double)(float)(x[i]*x[i]); float mean = sum/n;
+\ float scale = 1.0f / sqrtf(mean + eps); y[i] = (float)(x[i] * scale) * w[i].
+: rms-norm-f32-ggml-exact ( x w y n -- ) ( F: eps -- )
+  { x w y n }
+  n 0 <= if fdrop exit then
+  nn>f32 { F: eps32 }
+  0e
+  n 0 do
+    x i 4 * + sf@ fdup f* nn>f32 f+
+  loop
+  n s>f f/ nn>f32 eps32 f+ nn>f32 fsqrt nn>f32
+  1e fswap f/ nn>f32 { F: scale }
+  n 0 do
+    x i 4 * + sf@ scale f* nn>f32
+    w i 4 * + sf@ f* nn>f32
+    y i 4 * + sf!
+  loop ;
+
+\ --- Portable Forth emulation of pinned GGML ARM64 NEON `ggml_v_expf` / `ggml_v_silu` ---
+\ Matches `ggml/src/ggml-cpu/vec.h:1190-1221` (ARM optimized polynomial expf).
+\ Selectable for reference-compatibility experiments; default SiLU stays binary64.
+$4b400000 constant NN-EXP-R
+$3fb8aa3b constant NN-EXP-INV
+$3f317200 constant NN-EXP-LN0
+$35bfbe8e constant NN-EXP-LN1
+$3f7ffff6 constant NN-EXP-P1
+$3efffedb constant NN-EXP-P2
+$3e2aaf33 constant NN-EXP-P3
+$3d2b9f17 constant NN-EXP-P4
+$3c072010 constant NN-EXP-P5
+
+: ggml-v-expf ( F: x -- y )
+  nn>f32 { F: x }
+  NN-EXP-R nn-u32>f32 { F: r }
+  x NN-EXP-INV nn-u32>f32 f* r f+ nn>f32 { F: z }
+  z r f- nn>f32 { F: n }
+  n fnegate NN-EXP-LN0 nn-u32>f32 f* x f+ nn>f32
+  n fnegate NN-EXP-LN1 nn-u32>f32 f* f+ nn>f32 { F: b }
+  z nn-f32>u32 23 lshift $ffffffff and { e }
+  e $3f800000 + $ffffffff and nn-u32>f32 { F: k }
+  b b f* nn>f32 { F: u }
+  NN-EXP-P3 nn-u32>f32 b f* NN-EXP-P2 nn-u32>f32 f+ nn>f32
+  NN-EXP-P5 nn-u32>f32 b f* NN-EXP-P4 nn-u32>f32 f+ nn>f32
+  u f* f+ nn>f32
+  u f*  NN-EXP-P1 nn-u32>f32 b f* nn>f32  f+ nn>f32 { F: j }
+  n fabs 126e f<= if
+    j k f* k f+ nn>f32 exit
+  then
+  n 0e f<= if $82000000 else 0 then { d }
+  d $7f000000 + $ffffffff and nn-u32>f32 { F: s1 }
+  e d - $ffffffff and nn-u32>f32 { F: s2 }
+  n fabs 192e f> if
+    s1 s1 f* nn>f32
+  else
+    s2 j f* s2 f+ nn>f32 s1 f* nn>f32
+  then ;
+
+: silu-f32-ggml ( F: x -- y )
+  nn>f32 { F: x }
+  x  1e x fnegate ggml-v-expf f+ nn>f32  f/ nn>f32 ;
+
+: silu-mul-f32-ggml ( gate up dst n -- )
+  { gate up dst n }
+  n 0 ?do
+    gate i 4 * + sf@ silu-f32-ggml
+    up i 4 * + sf@ f* nn>f32
+    dst i 4 * + sf!
+  loop ;
+
+\ --- Sigmoid-gated multiplication: dst[i] = x[i] * sigmoid(gate[i]) ---
+: sigmoid-mul-f32 ( x gate dst n -- )
+  { x gate dst n }
+  n 0 ?do
+    x i 4 * + sf@
+    gate i 4 * + sf@ fnegate fexp 1e f+ 1e fswap f/
+    f* dst i 4 * + sf!
+  loop ;
+
+\ Selectable GGML-matched FP32 sigmoid * x (two FP32 ops: ggml_sigmoid then ggml_mul)
+: sigmoid-mul-f32-ggml ( x gate dst n -- )
+  { x gate dst n }
+  n 0 ?do
+    x i 4 * + sf@
+    gate i 4 * + sf@ fnegate fexp nn>f32 1e f+ nn>f32 1e fswap f/ nn>f32
+    f* dst i 4 * + sf!
+  loop ;
+
 \ --- Llama LLAMA_ROPE_TYPE_NORM (in-place): rotates consecutive pairs (2i, 2i+1) ---
 \ theta(i) = pos * freq_base^(-2*i / head_dim)
 \ x0' = x0*cos - x1*sin, x1' = x0*sin + x1*cos
@@ -152,12 +247,14 @@ require dot-product.fs
   loop ;
 
 \ --- Replaceable deferred boundaries ---
-Defer op-rmsnorm   ( x w y n -- ) ( F: eps -- )
-Defer op-rope      ( vec n-head head-dim pos -- ) ( F: freq-base -- )
-Defer op-silu-mul  ( gate up dst n -- )
-Defer op-attn      ( Q K V out seq n-head n-head-kv head-dim scores-buf -- )
+Defer op-rmsnorm     ( x w y n -- ) ( F: eps -- )
+Defer op-rope        ( vec n-head head-dim pos -- ) ( F: freq-base -- )
+Defer op-silu-mul    ( gate up dst n -- )
+Defer op-sigmoid-mul ( x gate dst n -- )
+Defer op-attn        ( Q K V out seq n-head n-head-kv head-dim scores-buf -- )
 
 ' rms-norm-f32        is op-rmsnorm
 ' rope-norm-f32       is op-rope
 ' silu-mul-f32        is op-silu-mul
+' sigmoid-mul-f32     is op-sigmoid-mul
 ' causal-gqa-attn-f32 is op-attn

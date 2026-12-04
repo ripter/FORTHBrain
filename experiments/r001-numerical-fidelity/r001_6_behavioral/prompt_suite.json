@@ -1,0 +1,48 @@
+{
+  "experiment": "R001.6",
+  "predeclared_before_evaluation": true,
+  "sampling": {
+    "strategy": "greedy_argmax",
+    "temperature": 0.0,
+    "max_new_tokens": 16,
+    "stop_token_id": 248046,
+    "thinking_enabled": false
+  },
+  "prompts": [
+    {
+      "id": "p1_conversation",
+      "category": "simple_conversation",
+      "format": "chat",
+      "user_text": "Hi",
+      "objective_check": null
+    },
+    {
+      "id": "p2_factual",
+      "category": "factual",
+      "format": "chat",
+      "user_text": "What is the capital of France? Answer in one word.",
+      "objective_check": "contains_paris"
+    },
+    {
+      "id": "p3_arithmetic",
+      "category": "arithmetic",
+      "format": "chat",
+      "user_text": "What is 37 * 43? Answer with just the number.",
+      "objective_check": "contains_1591"
+    },
+    {
+      "id": "p4_programming",
+      "category": "programming",
+      "format": "chat",
+      "user_text": "Write a Python expression to reverse a string s. Output only the code.",
+      "objective_check": "contains_slice_reverse"
+    },
+    {
+      "id": "p5_continuation",
+      "category": "longer_contextual_continuation",
+      "format": "raw_completion",
+      "raw_text": "The IEEE 754 floating-point standard defines binary16, binary32, and binary64 formats with distinct significand widths and exponent ranges. When accumulating inner products across thousands of elements, higher accumulator precision reduces",
+      "objective_check": null
+    }
+  ]
+}

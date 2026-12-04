@@ -65,7 +65,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 18 cells allot
+Create q35m-sig 22 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @            q35m-sig 0 cells + !
@@ -85,7 +85,11 @@ Create q35m-sig 18 cells allot
   action-of op-bf16-row>f32   q35m-sig 14 cells + !
   action-of op-ssm-delta      q35m-sig 15 cells + !
   action-of op-ssm-conv       q35m-sig 16 cells + !
-  action-of op-bf16-prepare   q35m-sig 17 cells + ! ;
+  action-of op-bf16-prepare   q35m-sig 17 cells + !
+  action-of op-ssm-l2         q35m-sig 18 cells + !
+  action-of op-ssm-sigmoid    q35m-sig 19 cells + !
+  action-of op-ssm-gate       q35m-sig 20 cells + !
+  action-of op-sigmoid-mul    q35m-sig 21 cells + ! ;
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
@@ -106,6 +110,10 @@ Create q35m-sig 18 cells allot
   action-of op-ssm-delta      q35m-sig 15 cells + @ <> if false exit then
   action-of op-ssm-conv       q35m-sig 16 cells + @ <> if false exit then
   action-of op-bf16-prepare   q35m-sig 17 cells + @ <> if false exit then
+  action-of op-ssm-l2         q35m-sig 18 cells + @ <> if false exit then
+  action-of op-ssm-sigmoid    q35m-sig 19 cells + @ <> if false exit then
+  action-of op-ssm-gate       q35m-sig 20 cells + @ <> if false exit then
+  action-of op-sigmoid-mul    q35m-sig 21 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -643,17 +651,49 @@ Create q35m-sig 18 cells allot
   ['] causal-gqa-attn-cached-f32 is op-attn-cached
   ['] ssm-delta-f32             is op-ssm-delta
   ['] ssm-conv-f32              is op-ssm-conv
+  ['] ssm-l2-f32                is op-ssm-l2
+  ['] ssm-sigmoid-f32           is op-ssm-sigmoid
+  ['] ssm-gate-f32              is op-ssm-gate
   ['] rms-norm-f32              is op-rmsnorm
   ['] rope-norm-f32             is op-rope
-  ['] silu-mul-f32              is op-silu-mul ;
+  ['] silu-mul-f32              is op-silu-mul
+  ['] sigmoid-mul-f32           is op-sigmoid-mul ;
 
-\ Explicit, non-default rounding-mode selection (Experiment 009H.1).  The
+\ Explicit, non-default rounding-mode selection (Experiment 009H.1 / R001).  The
 \ mathematical portable reference remains the default; this only changes the
 \ deferred boundary when the caller asks for it.
-: q35m-use-rmsnorm-portable ( -- ) ['] rms-norm-f32 is op-rmsnorm ;
-: q35m-use-rmsnorm-ggml     ( -- ) ['] rms-norm-f32-ggml is op-rmsnorm ;
-: q35m-use-q8-portable      ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 ;
-: q35m-use-q8-ggml          ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 ;
+: q35m-use-rmsnorm-portable   ( -- ) ['] rms-norm-f32 is op-rmsnorm ;
+: q35m-use-rmsnorm-ggml       ( -- ) ['] rms-norm-f32-ggml is op-rmsnorm ;
+: q35m-use-rmsnorm-ggml-exact ( -- ) ['] rms-norm-f32-ggml-exact is op-rmsnorm ;
+: q35m-use-q8-portable        ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 ;
+: q35m-use-q8-ggml            ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 ;
+: q35m-use-f16-portable       ( -- ) ['] dot-f16-f32 is op-dot-f16  ['] gemv-f16-f32 is op-matvec-f16 ;
+: q35m-use-f16-ggml           ( -- ) ['] dot-f16-f32-ggml is op-dot-f16  ['] gemv-f16-f32-ggml is op-matvec-f16 ;
+: q35m-use-delta-portable     ( -- ) ['] ssm-delta-f32 is op-ssm-delta ;
+: q35m-use-delta-ggml         ( -- ) ['] ssm-delta-f32-ggml is op-ssm-delta ;
+: q35m-use-conv-portable      ( -- ) ['] ssm-conv-f32 is op-ssm-conv ;
+: q35m-use-conv-ggml          ( -- ) ['] ssm-conv-f32-ggml is op-ssm-conv ;
+: q35m-use-l2-portable        ( -- ) ['] ssm-l2-f32 is op-ssm-l2 ;
+: q35m-use-l2-ggml            ( -- ) ['] ssm-l2-f32-ggml is op-ssm-l2 ;
+: q35m-use-ssm-gates-portable ( -- ) ['] ssm-sigmoid-f32 is op-ssm-sigmoid  ['] ssm-gate-f32 is op-ssm-gate ;
+: q35m-use-ssm-gates-ggml     ( -- ) ['] ssm-sigmoid-f32-ggml is op-ssm-sigmoid  ['] ssm-gate-f32-ggml is op-ssm-gate ;
+: q35m-use-silu-portable      ( -- ) ['] silu-mul-f32 is op-silu-mul ;
+: q35m-use-silu-ggml          ( -- ) ['] silu-mul-f32-ggml is op-silu-mul ;
+: q35m-use-sigmoid-mul-portable ( -- ) ['] sigmoid-mul-f32 is op-sigmoid-mul ;
+: q35m-use-sigmoid-mul-ggml   ( -- ) ['] sigmoid-mul-f32-ggml is op-sigmoid-mul ;
+
+: q35m-use-reference-compatible ( -- )
+  q35m-use-portable
+  bf16-act-reference
+  q35m-use-rmsnorm-ggml-exact
+  q35m-use-q8-ggml
+  q35m-use-f16-ggml
+  q35m-use-delta-ggml
+  q35m-use-conv-ggml
+  q35m-use-l2-ggml
+  q35m-use-ssm-gates-ggml
+  q35m-use-silu-ggml
+  q35m-use-sigmoid-mul-ggml ;
 
 : q35m-ops-info ( -- )
   ."   op-quant-q8_0    -> " action-of op-quant-q8_0    .xt-name cr
@@ -666,6 +706,7 @@ Create q35m-sig 18 cells allot
   ."   op-attn-cached   -> " action-of op-attn-cached   .xt-name cr
   ."   op-ssm-delta     -> " action-of op-ssm-delta     .xt-name cr
   ."   op-ssm-conv      -> " action-of op-ssm-conv      .xt-name cr
+  ."   op-ssm-l2        -> " action-of op-ssm-l2        .xt-name cr
   ."   op-rmsnorm       -> " action-of op-rmsnorm       .xt-name cr
   ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr ;
 
