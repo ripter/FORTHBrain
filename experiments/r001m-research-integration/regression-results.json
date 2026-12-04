@@ -1,0 +1,104 @@
+{
+  "experiment": "R001.M",
+  "command": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
+  "worktree": "/Users/<user>/dev/FORTHBrain",
+  "integrated_code_commit": "ffbe44f03eb554fca3ffa4b3f3153810d2c478de",
+  "final_broad": {
+    "attempted": 218,
+    "passed": 218,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "outcome": "OK",
+    "duration_seconds": 1449,
+    "unittest_reported_seconds": 1449.235,
+    "log": "build/r001m/broad-unittest.log",
+    "log_sha256": "eb2095c103f056ec966521c58ccbce0427f9004d2f590f111be46b635cf394bf",
+    "summary": "build/r001m/broad-unittest.summary"
+  },
+  "initial_broad_failure": {
+    "note": "First integration commit 91d6d6b used a dedicated staging buffer. The broad run found that this changed the historical 27B scratch accounting from 650240 to 674816. The final design reuses the dead FFN scratch buffer and restores the historical footprint.",
+    "attempted": 218,
+    "passed": 217,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "outcome": "FAILED (failures=1)",
+    "duration_seconds": 9363,
+    "unittest_reported_seconds": 1441.683,
+    "failed_test": "test_qwen27b_block_execution_009i2a.TestQwen27bBlockExecution009I2A.test_07_target_allocation_accounting",
+    "failure": "AssertionError: rec['SCRATCH'] was '674816', expected '650240'",
+    "log": "build/r001m/broad-unittest-initial-failed.log",
+    "log_sha256": "73fbd52cffa18ca24150941b25065525e878c1b96af152baa1cda699f944e21d",
+    "summary": "build/r001m/broad-unittest-initial-failed.summary"
+  },
+  "focused_after_final_integration": {
+    "attempted": 6,
+    "passed": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 22.167,
+    "tests": [
+      "tests.test_r001m_silu_buffer_contract",
+      "tests.test_r001_2_deltanet_contracts (4 tests)",
+      "tests.test_009hr1_remediation.Test009HR1Forth.test_04_27b_guard_remains_enabled"
+    ]
+  },
+  "research_focused_validation": {
+    "new_strict_silu_regression": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "r001_numerical_contracts": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "qwen_native_009h": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "qwen_recurrent_009f_plus_qwen_ssm_009h1": {
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "public_27b_guard": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pre_remediation_regression_check": {
+      "result": "failed as expected",
+      "failed_assertions": 8,
+      "source_commit": "02a97661f6402bd0a9f31d6d32abfd14d8561a32"
+    }
+  },
+  "position_zero_27b": {
+    "token": 760,
+    "profile": "q35m-use-reference-compatible",
+    "hidden_sha256": "d6aa798f126f870976cecc9e9aeb6d548e5753cd34becdd0910b40603ad97b31",
+    "logits_sha256": "4c9707b1bb7649300b02020d40644781b19ef4dd51930f7658aa169f4650a30e",
+    "hidden_byte_identical": true,
+    "logits_byte_identical": true,
+    "scope": "position zero only; not a multi-token identity claim"
+  },
+  "allocation": {
+    "default_27b_scratch": 650240,
+    "default_27b_alloc": 159118560,
+    "reference_compatible_27b_scratch": 719872,
+    "reference_compatible_27b_alloc": 159257824,
+    "historical_default_scratch_preserved": true
+  },
+  "archive_integrity": {
+    "main_start_files_checked": 788,
+    "main_start_missing": 0,
+    "main_start_changed": 0,
+    "research_start_files_checked": 824,
+    "research_start_missing": 0,
+    "research_start_changed": 0
+  }
+}
