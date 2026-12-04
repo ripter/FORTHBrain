@@ -39,6 +39,7 @@ require ../../src/act-probe.fs
 : smollm2-arch-context-cap ( -- n ) kv-capacity ;
 : smollm2-arch-context-bytes ( -- n ) kv-mem-bytes ;
 : smollm2-arch-cache-valid? ( -- f ) kv-valid? ;
+: smollm2-arch-invalidate ( -- ) kv-ready @ if kv-invalidate then ;
 : smollm2-arch-reset ( -- ) kv-reset ;
 : smollm2-arch-rebuild ( logits -- ) kv-rebuild ;
 : smollm2-arch-prefill ( ids n logits -- ) model-cached-prefill ;
@@ -64,9 +65,11 @@ require ../../src/act-probe.fs
 ' smollm2-arch-scratch       is arch-model-scratch-bytes
 ' smollm2-arch-context-used  is arch-context-used
 ' smollm2-arch-history       is arch-context-history
+' arch-zero-pos0             is arch-context-pos0
 ' smollm2-arch-context-cap   is arch-context-capacity
 ' smollm2-arch-context-bytes is arch-context-bytes
 ' smollm2-arch-cache-valid?  is arch-cache-valid?
+' smollm2-arch-invalidate    is arch-invalidate
 ' smollm2-arch-reset         is arch-reset
 ' smollm2-arch-rebuild       is arch-rebuild
 ' smollm2-arch-prefill       is arch-prefill

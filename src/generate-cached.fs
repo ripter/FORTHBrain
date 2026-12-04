@@ -5,8 +5,9 @@
 \   cgen-alloc              ( max-seq -- )
 \   cgen-free               ( -- )
 \   cgen-reset              ( -- )
-\   cgen-from-tokens        ( init-ids n-prompt max-new -- n-gen )
-\   cgen-continue           ( max-new -- n-gen )
+\   cgen-from-tokens             ( init-ids n-prompt max-new -- n-gen )
+\   cgen-from-tokens-incremental ( init-ids n-prompt max-new -- n-gen )
+\   cgen-continue                ( max-new -- n-gen )
 \   generate-raw-cached     ( prompt-a prompt-u max-new -- n-gen )
 \   generate-chat-cached    ( user-a user-u max-new -- n-gen )
 \   generate-chat-sys-cached ( sys-a sys-u user-a user-u max-new -- n-gen )
@@ -45,6 +46,63 @@ Variable cgen-sample-us      0 cgen-sample-us !
 Variable cgen-utf8-us        0 cgen-utf8-us !
 Variable cgen-total-us       0 cgen-total-us !
 
+\ Exact-prefix state reuse configuration, logits validity, and replay observability
+0 constant CGEN-REPLAY-NONE
+1 constant CGEN-REPLAY-FORCED
+2 constant CGEN-REPLAY-DISABLED
+3 constant CGEN-REPLAY-EMPTY
+4 constant CGEN-REPLAY-INVALID
+5 constant CGEN-REPLAY-POS0
+6 constant CGEN-REPLAY-PREFIX-MISMATCH
+7 constant CGEN-REPLAY-LOGITS-STALE
+8 constant CGEN-REPLAY-HOOK-CHANGED
+
+Variable cgen-reuse-on          1 cgen-reuse-on !
+Variable cgen-reused-tokens     0 cgen-reused-tokens !
+Variable cgen-new-prompt-tokens 0 cgen-new-prompt-tokens !
+Variable cgen-full-replay       1 cgen-full-replay !
+Variable cgen-replay-reason     CGEN-REPLAY-EMPTY cgen-replay-reason !
+Variable cgen-logits-valid      0 cgen-logits-valid !
+Variable cgen-logits-len        0 cgen-logits-len !
+Variable cgen-logits-gen        0 cgen-logits-gen !
+Variable cgen-saved-lm-head     0 cgen-saved-lm-head !
+Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
+
+: cgen-replay-reason$ ( code -- a u )
+  case
+    CGEN-REPLAY-NONE            of s" none"               endof
+    CGEN-REPLAY-FORCED          of s" forced"             endof
+    CGEN-REPLAY-DISABLED        of s" reuse-disabled"     endof
+    CGEN-REPLAY-EMPTY           of s" empty-state"        endof
+    CGEN-REPLAY-INVALID         of s" state-invalidated"  endof
+    CGEN-REPLAY-POS0            of s" nonzero-pos0"       endof
+    CGEN-REPLAY-PREFIX-MISMATCH of s" prefix-mismatch"    endof
+    CGEN-REPLAY-LOGITS-STALE    of s" logits-unavailable" endof
+    CGEN-REPLAY-HOOK-CHANGED    of s" hook-changed"       endof
+    s" unknown"
+  endcase ;
+
+: cgen-cur-lm-head ( -- xt|0 )
+  s" op-lm-head" find-name ?dup if name>interpret defer@ else 0 then ;
+: cgen-cur-layer-hook ( -- xt|0 )
+  s" on-layer-done" find-name ?dup if name>interpret defer@ else 0 then ;
+: cgen-snapshot-hooks ( -- )
+  cgen-cur-layer-hook cgen-saved-layer-hook ! ;
+: cgen-layer-hook-matches? ( -- flag )
+  cgen-cur-layer-hook cgen-saved-layer-hook @ = ;
+: cgen-clear-logits-valid ( -- )
+  0 cgen-logits-valid !  0 cgen-logits-len !  0 cgen-logits-gen ! ;
+: cgen-mark-logits-valid ( -- )
+  1 cgen-logits-valid !
+  arch-context-used cgen-logits-len !
+  brain-gen-id @ cgen-logits-gen !
+  cgen-cur-lm-head cgen-saved-lm-head ! ;
+: cgen-logits-valid? ( -- flag )
+  cgen-logits-valid @ 0<>
+  cgen-logits-len @ arch-context-used = and
+  cgen-logits-gen @ brain-gen-id @ = and
+  cgen-cur-lm-head cgen-saved-lm-head @ = and ;
+
 0 Value cgen-out-ids         \ [cgen-max-seq] cells: generated token IDs of last call
 0 Value cgen-logits-buf      \ [vocab_size] 4B floats
 0 Value cgen-fmt-buf         \ [GEN-FMT-CAP] bytes
@@ -66,6 +124,10 @@ Variable cgen-total-us       0 cgen-total-us !
   cgen-fmt-buf    cgen-free-one  0 to cgen-fmt-buf
   cgen-step-us    cgen-free-one  0 to cgen-step-us
   -1 cgen-pending-tok !
+  cgen-clear-logits-valid
+  0 cgen-saved-layer-hook !
+  0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
+  1 cgen-full-replay !  CGEN-REPLAY-EMPTY cgen-replay-reason !
   0 cgen-encode-us !  0 cgen-prefill-us !  0 cgen-decode-us !
   0 cgen-ttft-us !    0 cgen-decode-fwd-us !  0 cgen-sample-us !
   0 cgen-utf8-us !    0 cgen-total-us !
@@ -92,13 +154,21 @@ Variable cgen-total-us       0 cgen-total-us !
   GEN-FMT-CAP            allocate throw to cgen-fmt-buf
   cells                  allocate throw to cgen-step-us
   -1 cgen-pending-tok !
+  cgen-clear-logits-valid
+  cgen-snapshot-hooks
+  0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
+  1 cgen-full-replay !  CGEN-REPLAY-EMPTY cgen-replay-reason !
   1 cgen-ready ! ;
 
 : cgen-reset ( -- )
   ?cgen-ready
   arch-reset
+  cgen-clear-logits-valid
+  cgen-snapshot-hooks
   -1 cgen-pending-tok !
-  0 cgen-prompt-len !  0 cgen-n-gen ! ;
+  0 cgen-prompt-len !  0 cgen-n-gen !
+  0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
+  1 cgen-full-replay !  CGEN-REPLAY-EMPTY cgen-replay-reason ! ;
 
 : cgen-total-scratch-bytes ( -- u )
   arch-model-scratch-bytes tok-mem-usage + arch-context-bytes +
@@ -161,34 +231,146 @@ Variable cgen-total-us       0 cgen-total-us !
   cgen-stream-on @ if tok-stream-flush then
   cgen-n-gen @ ;
 
-\ Reset cache, prefill `n-prompt` tokens, and generate up to `max-new` tokens incrementally.
-: cgen-from-tokens ( init-ids n-prompt max-new -- n-gen )
-  ?cgen-ready
-  cgen-busy @ 0<> if 2drop drop s" cgen: reentrant cached generation rejected" exception throw then
-  { init-ids np maxn | t-all0 t-decode0 }
+\ No-locals catch helpers keep Gforth exception codes intact across catch/throw.
+: (cgen-run-prefill) ( ids n logits -- )
+  ['] arch-prefill catch ?dup if
+    >r 2drop drop
+    arch-invalidate cgen-clear-logits-valid
+    -1 cgen-pending-tok !  0 cgen-busy !
+    r> throw
+  then ;
+
+: (cgen-run-decode) ( maxn have-lo? -- ng )
+  ['] (cgen-decode-loop) catch ?dup if
+    >r 2drop
+    arch-invalidate cgen-clear-logits-valid
+    -1 cgen-pending-tok !  0 cgen-busy !
+    r> throw
+  then ;
+
+: (cgen-run-continue-decode) ( maxn -- ng )
+  false ['] (cgen-decode-loop) catch ?dup if
+    >r 2drop
+    arch-invalidate cgen-clear-logits-valid
+    0 cgen-busy !
+    r> throw
+  then ;
+
+: (cgen-validate-gen-args) ( init-ids np maxn -- )
+  { init-ids np maxn }
   np 1 < if s" cgen: prompt must contain at least 1 token" exception throw then
   maxn 0< if s" cgen: max-new must be >= 0" exception throw then
   \ Note: prefill commits `np` tokens; `maxn > 1` commits `maxn - 1` more decode tokens -> total `np + max(0, maxn-1) <= cap`
   np maxn 1- 0 max + arch-context-capacity > if
     s" cgen: prompt + decode steps exceed KV cache capacity" exception throw
   then
+  arch-model-vocab { nv }
+  np 0 ?do
+    init-ids i cells + @ dup 0< swap nv >= or if
+      s" cgen: prompt token id out of range" exception throw
+    then
+  loop ;
+
+\ Reset cache, prefill `n-prompt` tokens, and generate up to `max-new` tokens incrementally.
+: cgen-from-tokens ( init-ids n-prompt max-new -- n-gen )
+  ?cgen-ready
+  cgen-busy @ 0<> if 2drop drop s" cgen: reentrant cached generation rejected" exception throw then
+  { init-ids np maxn | t-all0 t-decode0 }
+  init-ids np maxn (cgen-validate-gen-args)
 
   1 cgen-busy !
+  cgen-clear-logits-valid
   arch-reset
+  cgen-snapshot-hooks
   -1 cgen-pending-tok !
   np cgen-prompt-len !
+  0 cgen-reused-tokens !
+  np cgen-new-prompt-tokens !
+  1 cgen-full-replay !
+  CGEN-REPLAY-FORCED cgen-replay-reason !
   utime drop to t-all0
 
-  init-ids np cgen-logits-buf ['] arch-prefill catch ?dup if
-    0 cgen-busy ! throw
-  then
+  init-ids np cgen-logits-buf (cgen-run-prefill)
+  cgen-mark-logits-valid
   utime drop t-all0 - cgen-prefill-us !
 
   utime drop to t-decode0
-  maxn true ['] (cgen-decode-loop) catch ?dup if
-    0 cgen-busy ! throw
+  maxn true (cgen-run-decode) { ng }
+  cgen-mark-logits-valid
+  utime drop t-decode0 - cgen-decode-us !
+  utime drop t-all0 - cgen-total-us !
+  ng 0> if cgen-prefill-us @ cgen-step-us @ + cgen-ttft-us ! else cgen-prefill-us @ cgen-ttft-us ! then
+  0 cgen-busy !
+  ng ;
+
+: cgen-prefix-matches? ( init-ids hist len -- flag )
+  { init-ids hist len }
+  len 0 ?do
+    init-ids i cells + @  hist i cells + @ <> if false unloop exit then
+  loop
+  true ;
+
+: cgen-check-reuse ( init-ids np -- reused reason )
+  { init-ids np | hist hlen }
+  cgen-reuse-on @ 0= if 0 CGEN-REPLAY-DISABLED exit then
+  arch-cache-valid? 0= if 0 CGEN-REPLAY-INVALID exit then
+  arch-context-pos0 0<> if 0 CGEN-REPLAY-POS0 exit then
+  arch-context-history to hlen to hist
+  hlen arch-context-used <> if 0 CGEN-REPLAY-INVALID exit then
+  hlen 0<= hist 0= or if 0 CGEN-REPLAY-EMPTY exit then
+  cgen-layer-hook-matches? 0= if 0 CGEN-REPLAY-HOOK-CHANGED exit then
+  hlen np > if 0 CGEN-REPLAY-PREFIX-MISMATCH exit then
+  init-ids hist hlen cgen-prefix-matches? 0= if 0 CGEN-REPLAY-PREFIX-MISMATCH exit then
+  hlen np = if
+    cgen-logits-valid? if
+      hlen CGEN-REPLAY-NONE
+    else
+      0 CGEN-REPLAY-LOGITS-STALE
+    then
+    exit
   then
-  { ng }
+  hlen CGEN-REPLAY-NONE ;
+
+\ Exact-prefix incremental continuation or safe full replay.
+: cgen-from-tokens-incremental ( init-ids n-prompt max-new -- n-gen )
+  ?cgen-ready
+  cgen-busy @ 0<> if 2drop drop s" cgen: reentrant cached generation rejected" exception throw then
+  { init-ids np maxn | reused reason new-np t-all0 t-decode0 }
+  init-ids np maxn (cgen-validate-gen-args)
+
+  init-ids np cgen-check-reuse to reason to reused
+  np reused - to new-np
+
+  1 cgen-busy !
+  -1 cgen-pending-tok !
+  np cgen-prompt-len !
+  reused cgen-reused-tokens !
+  new-np cgen-new-prompt-tokens !
+  reason CGEN-REPLAY-NONE <> if 1 else 0 then cgen-full-replay !
+  reason cgen-replay-reason !
+  utime drop to t-all0
+
+  reason CGEN-REPLAY-NONE <> if
+    cgen-clear-logits-valid
+    arch-reset
+    cgen-snapshot-hooks
+    init-ids np cgen-logits-buf (cgen-run-prefill)
+    cgen-mark-logits-valid
+    utime drop t-all0 - cgen-prefill-us !
+  else
+    new-np 0> if
+      cgen-clear-logits-valid
+      init-ids reused cells + new-np cgen-logits-buf (cgen-run-prefill)
+      cgen-mark-logits-valid
+      utime drop t-all0 - cgen-prefill-us !
+    else
+      0 cgen-prefill-us !
+    then
+  then
+
+  utime drop to t-decode0
+  maxn true (cgen-run-decode) { ng }
+  cgen-mark-logits-valid
   utime drop t-decode0 - cgen-decode-us !
   utime drop t-all0 - cgen-total-us !
   ng 0> if cgen-prefill-us @ cgen-step-us @ + cgen-ttft-us ! else cgen-prefill-us @ cgen-ttft-us ! then
@@ -206,15 +388,17 @@ Variable cgen-total-us       0 cgen-total-us !
   cgen-pending-tok @ 0< if s" cgen: no active sequence to continue (call cgen-from-tokens first)" exception throw then
   arch-context-used maxn + arch-context-capacity > if s" cgen: continuation exceeds KV cache capacity" exception throw then
   1 cgen-busy !
+  0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
+  0 cgen-full-replay !  CGEN-REPLAY-NONE cgen-replay-reason !
   utime drop { t0 }
-  maxn false ['] (cgen-decode-loop) catch ?dup if
-    0 cgen-busy ! throw
-  then
+  maxn (cgen-run-continue-decode) drop
+  cgen-mark-logits-valid
   utime drop t0 - cgen-total-us !
   cgen-total-us @ cgen-decode-us !
   0 cgen-prefill-us !  0 cgen-encode-us !
   cgen-n-gen @ 0> if cgen-step-us @ cgen-ttft-us ! else 0 cgen-ttft-us ! then
-  0 cgen-busy ! ;
+  0 cgen-busy !
+  cgen-n-gen @ ;
 
 \ High-level cached raw text completion
 : generate-raw-cached ( prompt-a prompt-u max-new -- n-gen )

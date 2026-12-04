@@ -48,9 +48,11 @@ require ../../src/qwen35-model.fs
 : qwen35-arch-recurrent-reset ( -- ) q35r-reset ;
 : qwen35-arch-context-used ( -- n ) q35m-len ;
 : qwen35-arch-history ( -- addr len ) q35m-history ;
+: qwen35-arch-pos0 ( -- n ) q35m-pos0 ;
 : qwen35-arch-context-cap ( -- n ) q35m-cap ;
 : qwen35-arch-context-bytes ( -- n ) q35m-state-bytes ;
 : qwen35-arch-cache-valid? ( -- f ) q35m-valid? ;
+: qwen35-arch-invalidate ( -- ) q35m-invalidate ;
 : qwen35-arch-reset ( -- ) q35m-reset ;
 : qwen35-arch-rebuild ( logits -- ) q35m-rebuild ;
 : qwen35-arch-prefill ( ids n logits -- ) q35m-prefill ;
@@ -84,9 +86,11 @@ require ../../src/qwen35-model.fs
 ' qwen35-arch-scratch         is arch-model-scratch-bytes
 ' qwen35-arch-context-used    is arch-context-used
 ' qwen35-arch-history         is arch-context-history
+' qwen35-arch-pos0            is arch-context-pos0
 ' qwen35-arch-context-cap     is arch-context-capacity
 ' qwen35-arch-context-bytes   is arch-context-bytes
 ' qwen35-arch-cache-valid?    is arch-cache-valid?
+' qwen35-arch-invalidate      is arch-invalidate
 ' qwen35-arch-reset           is arch-reset
 ' qwen35-arch-rebuild         is arch-rebuild
 ' qwen35-arch-prefill         is arch-prefill

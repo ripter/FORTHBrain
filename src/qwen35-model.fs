@@ -65,7 +65,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 22 cells allot
+Create q35m-sig 25 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @            q35m-sig 0 cells + !
@@ -89,7 +89,10 @@ Create q35m-sig 22 cells allot
   action-of op-ssm-l2         q35m-sig 18 cells + !
   action-of op-ssm-sigmoid    q35m-sig 19 cells + !
   action-of op-ssm-gate       q35m-sig 20 cells + !
-  action-of op-sigmoid-mul    q35m-sig 21 cells + ! ;
+  action-of op-sigmoid-mul    q35m-sig 21 cells + !
+  pool-q8-kernel @            q35m-sig 22 cells + !
+  pool-f16-kernel @           q35m-sig 23 cells + !
+  pool-bf16-kernel @          q35m-sig 24 cells + ! ;
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
@@ -114,6 +117,9 @@ Create q35m-sig 22 cells allot
   action-of op-ssm-sigmoid    q35m-sig 19 cells + @ <> if false exit then
   action-of op-ssm-gate       q35m-sig 20 cells + @ <> if false exit then
   action-of op-sigmoid-mul    q35m-sig 21 cells + @ <> if false exit then
+  pool-q8-kernel @            q35m-sig 22 cells + @ <> if false exit then
+  pool-f16-kernel @           q35m-sig 23 cells + @ <> if false exit then
+  pool-bf16-kernel @          q35m-sig 24 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -148,6 +154,7 @@ Create q35m-sig 22 cells allot
   q35m-valid? 0= if s" q35m: model state is invalid; reset or rebuild" exception throw then ;
 
 : q35m-len ( -- n ) q35m-len-v @ ;
+: q35m-pos0 ( -- n ) q35m-pos0-v @ ;
 : q35m-cap ( -- n ) q35m-cap-v @ ;
 : q35m-context ( -- n ) q35m-context-v @ ;
 : q35m-vocab ( -- n ) q35m-vocab-v @ ;

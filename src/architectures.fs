@@ -148,9 +148,11 @@ Defer arch-model-width
 Defer arch-model-scratch-bytes
 Defer arch-context-used
 Defer arch-context-history
+Defer arch-context-pos0
 Defer arch-context-capacity
 Defer arch-context-bytes
 Defer arch-cache-valid?
+Defer arch-invalidate
 Defer arch-reset
 Defer arch-rebuild
 Defer arch-prefill
@@ -165,6 +167,7 @@ Defer arch-use-reference
 : arch-none ( -- ) s" arch: no architecture implementation selected" exception throw ;
 : arch-no-profiles ( -- ) s" numerical profiles are available for Qwen Brains" exception throw ;
 : arch-none-history ( -- addr len ) 0 0 ;
+: arch-zero-pos0 ( -- n ) 0 ;
 : arch-none-drop ( n -- ) drop arch-none ;
 : arch-none-prefill ( a n l -- ) 2drop drop arch-none ;
 ' arch-none is arch-validate
@@ -178,9 +181,11 @@ Defer arch-use-reference
 ' arch-none is arch-model-scratch-bytes
 ' arch-none is arch-context-used
 ' arch-none-history is arch-context-history
+' arch-zero-pos0 is arch-context-pos0
 ' arch-none is arch-context-capacity
 ' arch-none is arch-context-bytes
 ' arch-none is arch-cache-valid?
+' arch-none is arch-invalidate
 ' arch-none is arch-reset
 ' arch-none-drop is arch-rebuild
 ' arch-none-prefill is arch-prefill
@@ -226,6 +231,8 @@ Defer arch-use-reference
   then
   0 arch-sel-len !
   ['] arch-none is arch-validate-experimental-27b
+  ['] arch-zero-pos0 is arch-context-pos0
+  ['] arch-none is arch-invalidate
   ['] arch-no-profiles is arch-use-precision
   ['] arch-no-profiles is arch-use-reference
   idx arch-package-source arch-source-abs included

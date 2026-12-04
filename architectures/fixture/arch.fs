@@ -21,6 +21,7 @@ Variable fixture-step-count  0 fixture-step-count !
 : fixture-arch-context-cap ( -- n ) 16 ;
 : fixture-arch-context-bytes ( -- n ) 0 ;
 : fixture-arch-cache-valid? ( -- f ) true ;
+: fixture-arch-invalidate ( -- ) ;
 : fixture-arch-reset ( -- ) 0 fixture-step-count ! ;
 : fixture-arch-rebuild ( logits -- ) drop ;
 : fixture-arch-prefill ( ids n logits -- ) 2drop drop ;
@@ -40,9 +41,11 @@ Variable fixture-step-count  0 fixture-step-count !
 ' fixture-arch-scratch       is arch-model-scratch-bytes
 ' fixture-arch-context-used  is arch-context-used
 ' fixture-arch-history       is arch-context-history
+' arch-zero-pos0             is arch-context-pos0
 ' fixture-arch-context-cap   is arch-context-capacity
 ' fixture-arch-context-bytes is arch-context-bytes
 ' fixture-arch-cache-valid?  is arch-cache-valid?
+' fixture-arch-invalidate    is arch-invalidate
 ' fixture-arch-reset         is arch-reset
 ' fixture-arch-rebuild       is arch-rebuild
 ' fixture-arch-prefill       is arch-prefill

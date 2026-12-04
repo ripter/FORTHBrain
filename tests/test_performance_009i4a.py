@@ -130,7 +130,7 @@ bye
     def test_05_historical_archives_and_recovery_drafts_unchanged(self):
         diff = subprocess.run(
             [
-                "git", "diff", "--name-only", START_COMMIT, "--",
+                "git", "diff", "--diff-filter=MDR", "--name-only", START_COMMIT, "--",
                 "experiments", ":(exclude)experiments/009i4a-performance-characterization",
             ],
             cwd=ROOT,

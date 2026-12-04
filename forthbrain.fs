@@ -28,9 +28,12 @@
 \   fb-token-piece ( tok-id -- c-addr u )
 \
 \ Generation:
-\   fb-generate-tokens ( ids n max-new -- n-gen )
-\   fb-continue ( max-new -- n-gen )
-\   fb-generate-text ( text-a text-u max-new -- n-gen )
+\   fb-generate-tokens             ( ids n max-new -- n-gen )  forced full replay
+\   fb-generate-tokens-incremental ( ids n max-new -- n-gen )  exact-prefix reuse
+\   fb-continue                    ( max-new -- n-gen )
+\   fb-generate-text               ( text-a text-u max-new -- n-gen )
+\   fb-set-state-reuse             ( flag -- )
+\   fb-state-reuse?                ( -- flag )
 \   fb-set-emit ( xt -- )                  xt: ( addr len -- )
 \   fb-set-token-hook ( xt -- )            xt: ( tok-id step -- stop? )
 \   fb-set-stream ( flag -- )
@@ -38,6 +41,11 @@
 \   fb-last-token-id ( i -- tok-id )
 \   fb-stop-reason ( -- n )
 \   fb-last-prompt-tokens ( -- n )
+\   fb-last-reused-tokens ( -- n )
+\   fb-last-new-prompt-tokens ( -- n )
+\   fb-last-full-replay? ( -- flag )
+\   fb-last-replay-reason ( -- n )
+\   fb-last-replay-reason$ ( -- a u )
 \   fb-last-encode-us / fb-last-prefill-us / fb-last-decode-us
 \   fb-last-ttft-us / fb-last-total-us ( -- us )
 \   fb-last-step-us ( i -- us )
@@ -92,6 +100,14 @@ Variable fb-reference-profile 0 fb-reference-profile !
     2drop
   then ;
 fb-init-workers-env
+: fb-init-reuse-env ( -- )
+  s" FORTHBRAIN_STATE_REUSE" getenv dup 0= if 2drop exit then
+  2dup s" 0" str= over 0= or if 2drop 0 cgen-reuse-on ! exit then
+  2dup s" off" str= if 2drop 0 cgen-reuse-on ! exit then
+  2dup s" 1" str= if 2drop 1 cgen-reuse-on ! exit then
+  2dup s" on" str= if 2drop 1 cgen-reuse-on ! exit then
+  2drop ;
+fb-init-reuse-env
 
 : fb-loaded? ( -- flag ) fb-ready @ 0<> ;
 : fb-experimental-27b? ( -- flag ) fb-experimental-27b @ 0<> ;
@@ -123,6 +139,11 @@ fb-init-workers-env
   cgen-out-ids swap cells + @ ;
 : fb-stop-reason ( -- n ) cgen-stop-reason @ ;
 : fb-last-prompt-tokens ( -- n ) fb-loaded? if cgen-prompt-len @ else 0 then ;
+: fb-last-reused-tokens ( -- n ) fb-loaded? if cgen-reused-tokens @ else 0 then ;
+: fb-last-new-prompt-tokens ( -- n ) fb-loaded? if cgen-new-prompt-tokens @ else 0 then ;
+: fb-last-full-replay? ( -- flag ) fb-loaded? if cgen-full-replay @ 0<> else true then ;
+: fb-last-replay-reason ( -- n ) fb-loaded? if cgen-replay-reason @ else CGEN-REPLAY-EMPTY then ;
+: fb-last-replay-reason$ ( -- a u ) fb-last-replay-reason cgen-replay-reason$ ;
 : fb-last-encode-us ( -- n ) fb-loaded? if cgen-encode-us @ else 0 then ;
 : fb-last-prefill-us ( -- n ) fb-loaded? if cgen-prefill-us @ else 0 then ;
 : fb-last-decode-us ( -- n ) fb-loaded? if cgen-decode-us @ else 0 then ;
@@ -192,7 +213,7 @@ fb-init-workers-env
   then ;
 
 : fb-reset ( -- ) fb-loaded? if cgen-reset then ;
-: fb-rebuild ( -- ) fb-loaded? if 0 arch-rebuild then ;
+: fb-rebuild ( -- ) fb-loaded? if cgen-clear-logits-valid 0 arch-rebuild then ;
 
 : ?fb-profile-change ( -- )
   fb-loaded? 0= if s" engine: load a Qwen Brain first" exception throw then
@@ -267,9 +288,18 @@ fb-init-workers-env
   fb-loaded? 0= if s" engine: load a Brain first" exception throw then
   tok-piece ;
 
+: fb-set-state-reuse ( flag -- )
+  ?fb-configurable
+  0<> if 1 else 0 then cgen-reuse-on ! ;
+: fb-state-reuse? ( -- flag ) cgen-reuse-on @ 0<> ;
+
 : fb-generate-tokens ( ids n max-new -- n-gen )
   fb-loaded? 0= if 2drop drop s" engine: load a Brain first" exception throw then
   cgen-from-tokens ;
+
+: fb-generate-tokens-incremental ( ids n max-new -- n-gen )
+  fb-loaded? 0= if 2drop drop s" engine: load a Brain first" exception throw then
+  cgen-from-tokens-incremental ;
 
 : fb-continue ( max-new -- n-gen )
   fb-loaded? 0= if drop s" engine: load a Brain first" exception throw then
