@@ -6,6 +6,8 @@
 \
 \ No C/C++/GGML/Python code is called to implement this parser.
 
+require progress.fs
+
 \ --- GGUF format constants ---
 3          constant GGUF-SUPPORTED-VERSION
 32         constant GGUF-DEFAULT-ALIGN
@@ -295,6 +297,7 @@ Variable g-tdir-us      0 g-tdir-us !
         sz        rec KV-DATA-BYTES + !
       then
     then
+    PROGRESS-LOAD-METADATA i 1+ g-nkv @ progress
   loop
   utime drop t0 - g-meta-us ! ;
 
@@ -372,6 +375,7 @@ Variable g-tdir-us      0 g-tdir-us !
     \ Executable by matvec-q4-q8 iff 2D Q4_0 (ne[0] already validated % 32 == 0)
     tt GGML-TYPE-Q4-0 = nd 2 = and trec T-EXEC + !
     g-u64@ trec T-ROFF + !
+    PROGRESS-LOAD-TENSORS i 1+ g-ntensors @ 2* progress
   loop
   \ Align data section start when n_tensors > 0
   g-pos @ g-align @ align-up-checked { doff }
@@ -386,6 +390,7 @@ Variable g-tdir-us      0 g-tdir-us !
     roff g-align @ 1- and 0<> if s" gguf: tensor offset not aligned" exception throw then
     roff data-avail u> if s" gguf: tensor offset beyond EOF" exception throw then
     nb data-avail roff - u> if s" gguf: tensor bytes extend beyond EOF" exception throw then
+    PROGRESS-LOAD-TENSORS g-ntensors @ i + 1+ g-ntensors @ 2* progress
   loop
   utime drop t0 - g-tdir-us ! ;
 

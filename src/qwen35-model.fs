@@ -34,6 +34,7 @@ require qwen35-recurrent.fs
 require interactive-gemv.fs
 require backends.fs
 require pool-state.fs
+require progress.fs
 
 Variable q35m-inited      0 q35m-inited !
 Variable q35m-ready       0 q35m-ready !
@@ -566,8 +567,13 @@ Create q35m-sig 22 cells allot
 
 : q35m-prefill-exec ( ids n logits-or-0 -- )
   { ids n logits }
-  n 1- 0 ?do ids i cells + @ q35m-core loop
+  PROGRESS-PREFILL 0 n progress
+  n 1- 0 ?do
+    ids i cells + @ q35m-core
+    PROGRESS-PREFILL i 1+ n progress
+  loop
   ids n 1- cells + @ q35m-core
+  PROGRESS-PREFILL n n progress
   logits q35m-logits ;
 
 : q35m-prefill ( ids n logits-or-0 -- )

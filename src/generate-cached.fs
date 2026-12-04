@@ -38,6 +38,7 @@ Variable cgen-pending-tok   -1 cgen-pending-tok !   \ last emitted token not yet
 \ Separate prefill vs incremental decode diagnostics (microseconds)
 Variable cgen-encode-us      0 cgen-encode-us !
 Variable cgen-prefill-us     0 cgen-prefill-us !
+Variable cgen-decode-us      0 cgen-decode-us !
 Variable cgen-ttft-us        0 cgen-ttft-us !
 Variable cgen-decode-fwd-us  0 cgen-decode-fwd-us !
 Variable cgen-sample-us      0 cgen-sample-us !
@@ -65,6 +66,9 @@ Variable cgen-total-us       0 cgen-total-us !
   cgen-fmt-buf    cgen-free-one  0 to cgen-fmt-buf
   cgen-step-us    cgen-free-one  0 to cgen-step-us
   -1 cgen-pending-tok !
+  0 cgen-encode-us !  0 cgen-prefill-us !  0 cgen-decode-us !
+  0 cgen-ttft-us !    0 cgen-decode-fwd-us !  0 cgen-sample-us !
+  0 cgen-utf8-us !    0 cgen-total-us !
   0 cgen-max-seq !  0 cgen-ready !
   arch-free
   sampler-free
@@ -110,6 +114,7 @@ Variable cgen-total-us       0 cgen-total-us !
   GEN-STOP-MAX cgen-stop-reason !
   0 cgen-decode-fwd-us !  0 cgen-sample-us !  0 cgen-utf8-us !
   tok-stream-reset
+  PROGRESS-DECODE 0 maxn progress
 
   maxn 0 ?do
     utime drop { t0 }
@@ -128,6 +133,7 @@ Variable cgen-total-us       0 cgen-total-us !
     next-tok cgen-out-ids i cells + !
     1 cgen-n-gen +!
     utime drop t0 - cgen-step-us i cells + !
+    PROGRESS-DECODE cgen-n-gen @ maxn progress
 
     next-tok tok-eog? if
       cgen-render-special @ cgen-stream-on @ and if
@@ -159,7 +165,7 @@ Variable cgen-total-us       0 cgen-total-us !
 : cgen-from-tokens ( init-ids n-prompt max-new -- n-gen )
   ?cgen-ready
   cgen-busy @ 0<> if 2drop drop s" cgen: reentrant cached generation rejected" exception throw then
-  { init-ids np maxn }
+  { init-ids np maxn | t-all0 t-decode0 }
   np 1 < if s" cgen: prompt must contain at least 1 token" exception throw then
   maxn 0< if s" cgen: max-new must be >= 0" exception throw then
   \ Note: prefill commits `np` tokens; `maxn > 1` commits `maxn - 1` more decode tokens -> total `np + max(0, maxn-1) <= cap`
@@ -171,17 +177,19 @@ Variable cgen-total-us       0 cgen-total-us !
   arch-reset
   -1 cgen-pending-tok !
   np cgen-prompt-len !
-  utime drop { t-all0 }
+  utime drop to t-all0
 
   init-ids np cgen-logits-buf ['] arch-prefill catch ?dup if
     0 cgen-busy ! throw
   then
   utime drop t-all0 - cgen-prefill-us !
 
+  utime drop to t-decode0
   maxn true ['] (cgen-decode-loop) catch ?dup if
     0 cgen-busy ! throw
   then
   { ng }
+  utime drop t-decode0 - cgen-decode-us !
   utime drop t-all0 - cgen-total-us !
   ng 0> if cgen-prefill-us @ cgen-step-us @ + cgen-ttft-us ! else cgen-prefill-us @ cgen-ttft-us ! then
   0 cgen-busy !
@@ -203,6 +211,9 @@ Variable cgen-total-us       0 cgen-total-us !
     0 cgen-busy ! throw
   then
   utime drop t0 - cgen-total-us !
+  cgen-total-us @ cgen-decode-us !
+  0 cgen-prefill-us !  0 cgen-encode-us !
+  cgen-n-gen @ 0> if cgen-step-us @ cgen-ttft-us ! else 0 cgen-ttft-us ! then
   0 cgen-busy ! ;
 
 \ High-level cached raw text completion

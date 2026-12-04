@@ -35,6 +35,12 @@
 \   fb-last-token-count ( -- n )
 \   fb-last-token-id ( i -- tok-id )
 \   fb-stop-reason ( -- n )
+\   fb-last-prompt-tokens ( -- n )
+\   fb-last-encode-us / fb-last-prefill-us / fb-last-decode-us
+\   fb-last-ttft-us / fb-last-total-us ( -- us )
+\   fb-last-step-us ( i -- us )
+\   fb-set-progress ( xt -- )              xt: ( phase done total -- )
+\   fb-progress-off ( -- )
 \
 \ Sampling:
 \   fb-sampler-greedy ( -- )
@@ -67,6 +73,7 @@ require src/architectures.fs
 require src/act-contract.fs
 require src/generate-cached.fs
 require src/backends.fs
+require src/progress.fs
 
 Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
 Variable fb-ready 0 fb-ready !
@@ -101,6 +108,19 @@ Variable fb-reference-profile 0 fb-reference-profile !
   then
   cgen-out-ids swap cells + @ ;
 : fb-stop-reason ( -- n ) cgen-stop-reason @ ;
+: fb-last-prompt-tokens ( -- n ) fb-loaded? if cgen-prompt-len @ else 0 then ;
+: fb-last-encode-us ( -- n ) fb-loaded? if cgen-encode-us @ else 0 then ;
+: fb-last-prefill-us ( -- n ) fb-loaded? if cgen-prefill-us @ else 0 then ;
+: fb-last-decode-us ( -- n ) fb-loaded? if cgen-decode-us @ else 0 then ;
+: fb-last-ttft-us ( -- n ) fb-loaded? if cgen-ttft-us @ else 0 then ;
+: fb-last-total-us ( -- n ) fb-loaded? if cgen-total-us @ else 0 then ;
+: fb-last-step-us ( i -- us )
+  dup 0< over cgen-n-gen @ >= or if
+    drop s" fb: last-step index out of range" exception throw
+  then
+  cgen-step-us swap cells + @ ;
+: fb-set-progress ( xt -- ) progress! ;
+: fb-progress-off ( -- ) progress-off ;
 
 : fb-run-word? ( a u -- flag )
   find-name ?dup if name>interpret execute true else false then ;
@@ -166,12 +186,15 @@ Variable fb-reference-profile 0 fb-reference-profile !
 : (fb-open) ( path-a path-u max-seq experimental-27b? -- )
   { pa pu maxseq experimental }
   fb-loaded? if fb-close then
+  PROGRESS-LOAD 0 4 progress
   pa pu brain-open
+  PROGRESS-LOAD 1 4 progress
   experimental if ['] arch-select-experimental-27b else ['] arch-select then
   catch ?dup if
     brain-open? if brain-close then
     throw
   then
+  PROGRESS-LOAD 2 4 progress
   fb-config @ ['] fb-apply-backend catch ?dup if
     brain-close nip throw
   then
@@ -179,8 +202,10 @@ Variable fb-reference-profile 0 fb-reference-profile !
     cgen-free
     brain-close nip throw
   then
+  PROGRESS-LOAD 3 4 progress
   experimental fb-experimental-27b !
-  1 fb-ready ! ;
+  1 fb-ready !
+  PROGRESS-LOAD 4 4 progress ;
 : fb-open ( path-a path-u max-seq -- ) false (fb-open) ;
 : fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ;
 

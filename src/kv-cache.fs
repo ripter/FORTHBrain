@@ -22,9 +22,10 @@
 \   reject stale reuse until explicit `kv-reset` or `kv-rebuild`.
 
 [defined] model-alloc [IF] [ELSE] require model-forward.fs [THEN]
+require progress.fs
 
 \ ---------------------------------------------------------------------------
-\ Incremental Cached Causal GQA Attention (single query token at position `pos`)
+\ Incremental Cached GQA Attention (single query token at position `pos`)
 \ ---------------------------------------------------------------------------
 \ Layout:
 \   Q       : [n_head * head_dim] FP32 (single token, post-RoPE)
@@ -432,10 +433,13 @@ Create kv-one-tok 1 cells allot
       s" kv: prefill token id out of range" exception throw
     then
   loop
+  PROGRESS-PREFILL 0 nt progress
   nt 1- 0 ?do
     tids i cells + @ 0 model-cached-step
+    PROGRESS-PREFILL i 1+ nt progress
   loop
-  tids nt 1- cells + @ logits model-cached-step ;
+  tids nt 1- cells + @ logits model-cached-step
+  PROGRESS-PREFILL nt nt progress ;
 
 \ Rebuild the KV cache from its committed token history under the CURRENT neural operations!
 \ Safe after neural operation replacement or explicit `kv-invalidate`.

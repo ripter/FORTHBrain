@@ -13,6 +13,7 @@
 
 [defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 require unicode-cats.fs
+require progress.fs
 
 1048576 constant TOK-HT-SIZE     \ supports Qwen35 248k vocab/merges with low load factor
 1048575 constant TOK-HT-MASK
@@ -625,6 +626,8 @@ Variable enc-out-cnt
   tu TOK-MAX-INPUT > if s" tok: input exceeds TOK-MAX-INPUT" exception throw then
   out enc-out-buf !  maxid enc-out-max !  0 enc-out-cnt !
 
+  PROGRESS-TOKENIZE 0 tu progress
+
   add-sp tok-add-bos @ and if tok-bos-id @ enc-emit then
 
   parse-sp if
@@ -639,6 +642,7 @@ Variable enc-out-cnt
       else
         p 1+ to p
       then
+      p 255 and 0= if PROGRESS-TOKENIZE p tu progress then
     repeat
     seg-s tu < if ta seg-s + tu seg-s - tok-encode-raw-span then
   else
@@ -646,6 +650,7 @@ Variable enc-out-cnt
   then
 
   add-sp tok-add-eos @ and if tok-eos-id @ enc-emit then
+  PROGRESS-TOKENIZE tu tu progress
   enc-out-cnt @ ;
 
 \ ---------------------------------------------------------------------------
