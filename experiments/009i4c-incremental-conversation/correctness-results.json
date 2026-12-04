@@ -1,0 +1,64 @@
+{
+  "experiment": "009I.4C",
+  "models_validated": [
+    {
+      "name": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "architecture": "qwen35 (hybrid Gated DeltaNet + full attention)",
+      "driver": "tests/incremental-qwen08b-009i4c.fs",
+      "byte_differences_vs_forced_replay": 0,
+      "zero_redundant_forward_passes_verified": true,
+      "scenarios_covered": [
+        "1_first_turn_empty_state",
+        "2_exact_prefix_turn2",
+        "3_exact_prefix_turns_3_to_5",
+        "4a_qwen35_08b_template_history_rewrite_prefix_mismatch",
+        "4b_shorter_prompt_and_modified_earlier_token",
+        "5a_generated_eog_handling",
+        "5b_pending_token_max_stop_continuation",
+        "5c_zero_suffix_logits_reuse_and_rebuild_invalidation",
+        "6_system_prompt_change",
+        "7a_reuse_disabled_toggle",
+        "7b_op_replacement_rmsnorm_ggml",
+        "7c_reference_vs_precision_profile",
+        "7d_worker_count_serial_vs_parallel_transitions",
+        "7e_nonzero_pos0_forward_last_guard",
+        "8_activation_intervention_hooks_install_and_remove",
+        "9_conversation_reset",
+        "10_context_capacity_exhaustion_preserves_state",
+        "11_mid_prefill_and_mid_decode_failure_invalidation"
+      ],
+      "turn5_benchmark_hidden_sha256_match": true,
+      "turn5_benchmark_logits_sha256_match": true
+    },
+    {
+      "name": "SmolLM2-135M-Instruct-Q4_0.gguf",
+      "architecture": "llama (conventional dense transformer)",
+      "driver": "tests/incremental-smollm2-009i4c.fs",
+      "byte_differences_vs_forced_replay": 0,
+      "zero_redundant_forward_passes_verified": true,
+      "scenarios_covered": [
+        "5_turn_exact_prefix_conversation",
+        "on_layer_done_hook_change",
+        "pending_token_continuation",
+        "op_lm_head_change_on_zero_suffix",
+        "act_probe_install_set_val_clear_restore",
+        "portable_vs_native_switch",
+        "capacity_exhaustion_preserves_state",
+        "mid_prefill_and_mid_decode_failure_invalidation"
+      ],
+      "turn5_benchmark_hidden_sha256_match": true,
+      "turn5_benchmark_logits_sha256_match": true
+    },
+    {
+      "name": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "architecture": "qwen35 (experimental 27B hybrid text trunk, 10 workers)",
+      "driver": "experiments/009i4c-incremental-conversation/tools/bench-conversation-009i4c.fs",
+      "turn5_hidden_sha256": "f26a972bbdd1de6da1cf8cdce2b1b70621a9f7fe893e78f5736f76f947933800",
+      "turn5_logits_sha256": "f171013e1eb25cb19477e6c36941a2316572a5de870066dfc103f47259062975",
+      "turn5_hidden_sha256_match": true,
+      "turn5_logits_sha256_match": true,
+      "all_turns_greedy_ids_identical": true,
+      "turn5_codeword_recall": "COBALT"
+    }
+  ]
+}
