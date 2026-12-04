@@ -1,0 +1,53 @@
+{
+  "experiment": "009i3a2-autocomplete-keyboard",
+  "starting_commit": "573f6711aebf0922615678a5711fdb9e2bbb108c",
+  "implementation_commit": "1cf45de",
+  "model": "openrouter/~deepseek/deepseek-flash-latest",
+  "development_and_verification_seconds": 900,
+  "scope": "CLI autocomplete Enter/Tab acceptance, argument refresh, history completion refresh, and explicit Ctrl-P/Ctrl-N history priority (zero core engine changes)",
+  "focused_terminal_regression": {
+    "command": "python3 -m unittest -v tests.test_autocomplete_009i3a2 tests.test_terminal_rendering_009i3a1 tests.test_interactive_ux_009i3a",
+    "suites": [
+      "tests.test_autocomplete_009i3a2 (7 tests)",
+      "tests.test_terminal_rendering_009i3a1 (7 tests)",
+      "tests.test_interactive_ux_009i3a (7 tests)"
+    ],
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 40.3,
+    "log": "experiments/009i3a2-autocomplete-keyboard/evidence/focused-terminal-regression.log"
+  },
+  "public_engine_regression": {
+    "command": "python3 -m unittest -v tests.test_public_engine_009b",
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 2.418,
+    "log": "experiments/009i3a2-autocomplete-keyboard/evidence/public-engine-regression.log"
+  },
+  "validated_behaviors": [
+    "Enter accepts a highlighted partial command without executing it",
+    "A second Enter submits the completed command when appropriate",
+    "A fully typed exact command still submits with one Enter",
+    "Enter and Tab accept argument completions",
+    "Recalled slash commands trigger autocomplete",
+    "Recalled ordinary chat messages do not trigger autocomplete",
+    "Up/Down navigate suggestions when the menu is visible and history when hidden",
+    "Ctrl-P/Ctrl-N remain explicit history navigation while the menu is visible",
+    "Escape dismisses the menu and permits submission",
+    "No menu lines appear in scrollback",
+    "Theme attributes and noninteractive plain output remain unchanged"
+  ],
+  "archive_integrity": {
+    "files_checked": 876,
+    "missing": 0,
+    "changed": 0,
+    "unchanged_untracked_drafts_verified": 2,
+    "report": "experiments/009i3a2-autocomplete-keyboard/archive-integrity.json"
+  }
+}
