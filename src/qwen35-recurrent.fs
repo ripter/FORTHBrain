@@ -196,18 +196,35 @@ Defer op-ssm-gate    ( alpha dtb a g n -- )
   dup 8 = if drop true exit then
   30 = ;
 
-: q35r-check-tensor ( blk c-addr u d0 d1 mode -- )
+14 constant Q35R-RTID-STRIDE
+Create q35r-rtids Q35-MAX-CACHED-LAYERS Q35R-RTID-STRIDE * cells allot
+Variable q35r-rtids-gen -1 q35r-rtids-gen !
+
+: q35r-rtid! ( tid blk field -- )
+  { tid blk field }
+  blk 0>= blk Q35-MAX-CACHED-LAYERS < and if
+    tid q35r-rtids blk Q35R-RTID-STRIDE * field + cells + !
+  then ;
+
+: q35r-rtid ( blk field c-addr u -- tid )
+  { blk field sa su }
+  blk 0>= blk Q35-MAX-CACHED-LAYERS < and
+  q35r-rtids-gen @ brain-gen-id @ = and if
+    q35r-rtids blk Q35R-RTID-STRIDE * field + cells + @
+  else
+    blk sa su q35-tid
+  then ;
+
+: q35r-check-tensor ( blk c-addr u d0 d1 mode -- tid )
   { blk sa su d0 d1 mode }
   blk sa su q35-tid
   dup 0 brain-tensor-ne d0 <> if drop s" q35r: tensor ne0 mismatch" exception throw then
   mode 0= if
     dup brain-tensor-type 0 <> if drop s" q35r: expected an F32 vector" exception throw then
-    drop
   else
     dup 1 brain-tensor-ne d1 <> if drop s" q35r: tensor ne1 mismatch" exception throw then
     mode 2 = if
       dup brain-tensor-type 0 <> if drop s" q35r: expected F32 weights" exception throw then
-      drop
     else
       dup brain-tensor-type q35r-type-ok? 0= if drop s" q35r: unsupported weight type" exception throw then
       dup brain-tensor-type 8 = if
@@ -215,26 +232,25 @@ Defer op-ssm-gate    ( alpha dtb a g n -- )
           drop s" q35r: Q8_0 weight K is not a multiple of 32" exception throw
         then
       then
-      drop
     then
   then ;
 
 : q35r-check-block ( blk -- )
   { blk }
-  blk s" attn_norm.weight" q35-d-model @ 0 0 q35r-check-tensor
-  blk s" post_attention_norm.weight" q35-d-model @ 0 0 q35r-check-tensor
-  blk s" attn_qkv.weight" q35-d-model @ q35r-conv-dim @ 1 q35r-check-tensor
-  blk s" attn_gate.weight" q35-d-model @ q35r-value-dim @ 1 q35r-check-tensor
-  blk s" ssm_beta.weight" q35-d-model @ q35r-n-v @ 1 q35r-check-tensor
-  blk s" ssm_alpha.weight" q35-d-model @ q35r-n-v @ 1 q35r-check-tensor
-  blk s" ssm_out.weight" q35r-value-dim @ q35-d-model @ 1 q35r-check-tensor
-  blk s" ffn_gate.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor
-  blk s" ffn_up.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor
-  blk s" ffn_down.weight" q35-d-ff @ q35-d-model @ 1 q35r-check-tensor
-  blk s" ssm_conv1d.weight" q35r-kernel @ q35r-conv-dim @ 2 q35r-check-tensor
-  blk s" ssm_dt.bias" q35r-n-v @ 0 0 q35r-check-tensor
-  blk s" ssm_a" q35r-n-v @ 0 0 q35r-check-tensor
-  blk s" ssm_norm.weight" q35r-s-k @ 0 0 q35r-check-tensor ;
+  blk s" attn_norm.weight" q35-d-model @ 0 0 q35r-check-tensor           blk 0 q35r-rtid!
+  blk s" post_attention_norm.weight" q35-d-model @ 0 0 q35r-check-tensor blk 1 q35r-rtid!
+  blk s" attn_qkv.weight" q35-d-model @ q35r-conv-dim @ 1 q35r-check-tensor    blk 2 q35r-rtid!
+  blk s" attn_gate.weight" q35-d-model @ q35r-value-dim @ 1 q35r-check-tensor  blk 3 q35r-rtid!
+  blk s" ssm_beta.weight" q35-d-model @ q35r-n-v @ 1 q35r-check-tensor         blk 4 q35r-rtid!
+  blk s" ssm_alpha.weight" q35-d-model @ q35r-n-v @ 1 q35r-check-tensor        blk 5 q35r-rtid!
+  blk s" ssm_out.weight" q35r-value-dim @ q35-d-model @ 1 q35r-check-tensor    blk 6 q35r-rtid!
+  blk s" ffn_gate.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor         blk 7 q35r-rtid!
+  blk s" ffn_up.weight" q35-d-model @ q35-d-ff @ 1 q35r-check-tensor           blk 8 q35r-rtid!
+  blk s" ffn_down.weight" q35-d-ff @ q35-d-model @ 1 q35r-check-tensor         blk 9 q35r-rtid!
+  blk s" ssm_conv1d.weight" q35r-kernel @ q35r-conv-dim @ 2 q35r-check-tensor  blk 10 q35r-rtid!
+  blk s" ssm_dt.bias" q35r-n-v @ 0 0 q35r-check-tensor                         blk 11 q35r-rtid!
+  blk s" ssm_a" q35r-n-v @ 0 0 q35r-check-tensor                               blk 12 q35r-rtid!
+  blk s" ssm_norm.weight" q35r-s-k @ 0 0 q35r-check-tensor                     blk 13 q35r-rtid! ;
 
 : q35r-init ( -- )
   ?brain-open
@@ -258,10 +274,12 @@ Defer op-ssm-gate    ( alpha dtb a g n -- )
     s" q35r: invalid projection dimensions" exception throw
   then
   0 q35r-n-linear !
+  -1 q35r-rtids-gen !
   q35-n-layer @ 0 do
     i q35-full? 0= if i q35r-check-block 1 q35r-n-linear +! then
   loop
   q35r-n-linear @ 0= if s" q35r: no linear-attention layers found" exception throw then
+  brain-gen-id @ q35r-rtids-gen !
   1 q35r-inited ! ;
 
 \ ---------------------------------------------------------------------------
@@ -555,7 +573,7 @@ FVariable q35r-f-acc
   blk 0 q35r-conv-ptr
   q35r-b-conv
   q35r-b-newhist
-  blk s" ssm_conv1d.weight" q35-tid brain-tensor-data drop
+  blk 10 s" ssm_conv1d.weight" q35r-rtid brain-tensor-data drop
   q35r-conv-dim @ q35r-kernel @
   op-ssm-conv
   q35r-b-conv q35r-conv-dim @ q35r-conv-hook ;
@@ -705,7 +723,7 @@ Create ssm-ggml-acc 64 allot
   { blk }
   q35r-s-k @ q35r-f-sk !
   q35r-n-v @ q35r-f-nv !
-  blk s" ssm_norm.weight" q35-tid brain-tensor-data drop q35r-f-normw !
+  blk 13 s" ssm_norm.weight" q35r-rtid brain-tensor-data drop q35r-f-normw !
   q35r-f-nv @ 0 ?do
     q35r-b-attn i q35r-f-sk @ * 4 * +
     q35r-f-normw @
@@ -738,22 +756,23 @@ Create ssm-ggml-acc 64 allot
   q35r-b-bf16 to q35-gemv-bf16-scratch
 
   q35r-t0 to t
-  inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
+  inp blk 0 s" attn_norm.weight" q35r-rtid brain-tensor-data drop
   q35r-b-xnorm d q35r-eps f@ op-rmsnorm
   t q35r-prof-norm-us q35r-t+
 
   q35r-t0 to t
-  blk s" attn_qkv.weight"   q35r-b-xnorm q35r-b-qkv   q35r-gemv
-  blk s" attn_gate.weight"  q35r-b-xnorm q35r-b-z     q35r-gemv
-  blk s" ssm_beta.weight"   q35r-b-xnorm q35r-b-beta  q35r-gemv
-  blk s" ssm_alpha.weight"  q35r-b-xnorm q35r-b-alpha q35r-gemv
+  q35-prep-reset
+  blk 2 s" attn_qkv.weight"  q35r-rtid q35r-b-xnorm q35r-b-qkv   q35-gemv-shared
+  blk 3 s" attn_gate.weight" q35r-rtid q35r-b-xnorm q35r-b-z     q35-gemv-shared
+  blk 4 s" ssm_beta.weight"  q35r-rtid q35r-b-xnorm q35r-b-beta  q35-gemv-shared
+  blk 5 s" ssm_alpha.weight" q35r-rtid q35r-b-xnorm q35r-b-alpha q35-gemv-shared
   t q35r-prof-proj-us q35r-t+
 
   q35r-t0 to t
   q35r-b-beta q35r-n-v @ q35r-sigmoid
   q35r-b-alpha
-  blk s" ssm_dt.bias" q35-tid brain-tensor-data drop
-  blk s" ssm_a" q35-tid brain-tensor-data drop
+  blk 11 s" ssm_dt.bias" q35r-rtid brain-tensor-data drop
+  blk 12 s" ssm_a"       q35r-rtid brain-tensor-data drop
   q35r-b-g
   q35r-n-v @
   q35r-gate
@@ -770,21 +789,22 @@ Create ssm-ggml-acc 64 allot
 
   q35r-t0 to t
   blk q35r-gate-out
-  blk s" ssm_out.weight" q35r-b-gated q35r-b-out q35r-gemv
+  blk 6 s" ssm_out.weight" q35r-rtid q35r-b-gated q35r-b-out q35-gemv
   t q35r-prof-outproj-us q35r-t+
 
   inp q35r-b-out q35r-b-res d vec-add-f32
 
   q35r-b-res
-  blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
+  blk 1 s" post_attention_norm.weight" q35r-rtid brain-tensor-data drop
   q35r-b-post d q35r-eps f@ op-rmsnorm
 
   q35r-t0 to t
-  blk s" ffn_up.weight"   q35r-b-post q35r-b-up   q35r-gemv
-  blk s" ffn_gate.weight" q35r-b-post q35r-b-gate q35r-gemv
+  q35-prep-reset
+  blk 8 s" ffn_up.weight"   q35r-rtid q35r-b-post q35r-b-up   q35-gemv-shared
+  blk 7 s" ffn_gate.weight" q35r-rtid q35r-b-post q35r-b-gate q35-gemv-shared
   q35r-b-gate q35r-b-up q35r-b-swiglu ff op-silu-mul
   q35r-b-swiglu ff q35-ffn-act-hook
-  blk s" ffn_down.weight" q35r-b-swiglu q35r-b-down q35r-gemv
+  blk 9 s" ffn_down.weight" q35r-rtid q35r-b-swiglu q35r-b-down q35-gemv
   t q35r-prof-ffn-us q35r-t+
 
   q35r-b-res q35r-b-down out d vec-add-f32

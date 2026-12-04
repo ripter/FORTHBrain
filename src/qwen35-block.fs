@@ -144,6 +144,28 @@ Variable q35-nu 0 q35-nu !
 : q35-slot ( blk -- slot )
   q35-full-interval @ / ;
 
+\ Pre-resolved per-layer tensor ID cache (eliminates per-token string formatting
+\ and linear GGUF directory scans in the hot block path; zero heap allocation).
+128 constant Q35-MAX-CACHED-LAYERS
+11  constant Q35-FTID-STRIDE
+Create q35-ftids Q35-MAX-CACHED-LAYERS Q35-FTID-STRIDE * cells allot
+Variable q35-ftids-gen -1 q35-ftids-gen !
+
+: q35-ftid! ( tid blk field -- )
+  { tid blk field }
+  blk 0>= blk Q35-MAX-CACHED-LAYERS < and if
+    tid q35-ftids blk Q35-FTID-STRIDE * field + cells + !
+  then ;
+
+: q35-ftid ( blk field c-addr u -- tid )
+  { blk field sa su }
+  blk 0>= blk Q35-MAX-CACHED-LAYERS < and
+  q35-ftids-gen @ brain-gen-id @ = and if
+    q35-ftids blk Q35-FTID-STRIDE * field + cells + @
+  else
+    blk sa su q35-tid
+  then ;
+
 : q35-check-full-block ( blk -- )
   { blk }
   q35-d-model @ { d }
@@ -153,65 +175,69 @@ Variable q35-nu 0 q35-nu !
   q35-hd @      { hd }
   blk s" attn_norm.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: attn_norm shape" exception throw then
-  dup brain-tensor-type 0 <> if drop s" q35: attn_norm must be F32" exception throw then drop
+  dup brain-tensor-type 0 <> if drop s" q35: attn_norm must be F32" exception throw then
+  blk 0 q35-ftid!
   blk s" post_attention_norm.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: post_attention_norm shape" exception throw then
-  dup brain-tensor-type 0 <> if drop s" q35: post_attention_norm must be F32" exception throw then drop
+  dup brain-tensor-type 0 <> if drop s" q35: post_attention_norm must be F32" exception throw then
+  blk 1 q35-ftid!
   blk s" attn_q.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: attn_q K" exception throw then
   dup 1 brain-tensor-ne 2 nh * hd * <> if drop s" q35: attn_q M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: attn_q type" exception throw
-  endcase drop
+  endcase blk 2 q35-ftid!
   blk s" attn_k.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: attn_k K" exception throw then
   dup 1 brain-tensor-ne nkv hd * <> if drop s" q35: attn_k M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: attn_k type" exception throw
-  endcase drop
+  endcase blk 3 q35-ftid!
   blk s" attn_v.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: attn_v K" exception throw then
   dup 1 brain-tensor-ne nkv hd * <> if drop s" q35: attn_v M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: attn_v type" exception throw
-  endcase drop
+  endcase blk 4 q35-ftid!
   blk s" attn_output.weight" q35-tid
   dup 0 brain-tensor-ne nh hd * <> if drop s" q35: attn_output K" exception throw then
   dup 1 brain-tensor-ne d <> if drop s" q35: attn_output M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: attn_output type" exception throw
-  endcase drop
+  endcase blk 5 q35-ftid!
   blk s" attn_q_norm.weight" q35-tid
   dup 0 brain-tensor-ne hd <> if drop s" q35: attn_q_norm shape" exception throw then
-  dup brain-tensor-type 0 <> if drop s" q35: attn_q_norm must be F32" exception throw then drop
+  dup brain-tensor-type 0 <> if drop s" q35: attn_q_norm must be F32" exception throw then
+  blk 6 q35-ftid!
   blk s" attn_k_norm.weight" q35-tid
   dup 0 brain-tensor-ne hd <> if drop s" q35: attn_k_norm shape" exception throw then
-  dup brain-tensor-type 0 <> if drop s" q35: attn_k_norm must be F32" exception throw then drop
+  dup brain-tensor-type 0 <> if drop s" q35: attn_k_norm must be F32" exception throw then
+  blk 7 q35-ftid!
   blk s" ffn_gate.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: ffn_gate K" exception throw then
   dup 1 brain-tensor-ne ff <> if drop s" q35: ffn_gate M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: ffn_gate type" exception throw
-  endcase drop
+  endcase blk 8 q35-ftid!
   blk s" ffn_up.weight" q35-tid
   dup 0 brain-tensor-ne d <> if drop s" q35: ffn_up K" exception throw then
   dup 1 brain-tensor-ne ff <> if drop s" q35: ffn_up M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: ffn_up type" exception throw
-  endcase drop
+  endcase blk 9 q35-ftid!
   blk s" ffn_down.weight" q35-tid
   dup 0 brain-tensor-ne ff <> if drop s" q35: ffn_down K" exception throw then
   dup 1 brain-tensor-ne d <> if drop s" q35: ffn_down M" exception throw then
   dup brain-tensor-type case
     1 of endof  8 of endof  30 of endof  0 of endof
     dup s" q35: ffn_down type" exception throw
-  endcase drop ;
+  endcase blk 10 q35-ftid! ;
 
 : q35-mtp-type-ok? ( type -- flag )
   dup 0 = over 1 = or over 8 = or over 30 = or nip ;
@@ -323,9 +349,11 @@ Variable q35-nu 0 q35-nu !
   then drop
 
   0 q35-n-full !
+  -1 q35-ftids-gen !
   q35-n-layer @ 0 do
     i q35-full? if i q35-check-full-block 1 q35-n-full +! then
   loop
+  brain-gen-id @ q35-ftids-gen !
   1 q35-inited ! ;
 
 \ ---------------------------------------------------------------------------
@@ -575,6 +603,41 @@ Create q35-sig 10 cells allot
     dup s" q35-gemv: unsupported weight type" exception throw
   endcase ;
 
+\ Shared-activation preparation for consecutive projections within a block that
+\ consume the exact same immutable activation vector `x` and width `K`.
+Variable q35-prep-q8-ok   0 q35-prep-q8-ok !
+Variable q35-prep-bf16-ok 0 q35-prep-bf16-ok !
+Variable q35-prep-bf16-x  0 q35-prep-bf16-x !
+
+: q35-prep-reset ( -- )
+  0 q35-prep-q8-ok !
+  0 q35-prep-bf16-ok ! ;
+
+: q35-gemv-shared ( tid x y -- )
+  { tid x y }
+  tid 0 brain-tensor-ne { K }
+  tid 1 brain-tensor-ne { M }
+  tid brain-tensor-type case
+    0  of tid brain-tensor-data drop x y M K op-matvec-f32  endof
+    1  of tid brain-tensor-data drop x y M K op-matvec-f16  endof
+    30 of
+      tid brain-tensor-data drop
+      q35-prep-bf16-ok @ 0= if
+        x q35-gemv-bf16-scratch K op-bf16-prepare q35-prep-bf16-x !
+        1 q35-prep-bf16-ok !
+      then
+      q35-prep-bf16-x @ y M K op-matvec-bf16
+    endof
+    8  of
+      q35-prep-q8-ok @ 0= if
+        x q35-gemv-q8-scratch K op-quant-q8_0
+        1 q35-prep-q8-ok !
+      then
+      tid brain-tensor-data drop  q35-gemv-q8-scratch y M K op-matvec-q8_0
+    endof
+    dup s" q35-gemv: unsupported weight type" exception throw
+  endcase ;
+
 : q35-copy ( src dst n -- ) 4 * move ;
 
 \ Text-only M-RoPE reduces to NEOX RoPE over the first n_rot dimensions.
@@ -651,13 +714,14 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   { | t }
 
   q35-t0 to t
-  inp blk s" attn_norm.weight" q35-tid brain-tensor-data drop
+  inp blk 0 s" attn_norm.weight" q35-ftid brain-tensor-data drop
   q35-b-xnorm d q35-eps f@ op-rmsnorm
   t q35-prof-norm-us q35-t+
 
-  \ Q + gate projection
+  \ Q + gate projection (shares q35-b-xnorm with K and V below)
   q35-t0 to t
-  blk s" attn_q.weight" q35-tid q35-b-xnorm q35-b-qg q35-gemv
+  q35-prep-reset
+  blk 2 s" attn_q.weight" q35-ftid q35-b-xnorm q35-b-qg q35-gemv-shared
   t q35-prof-proj-us q35-t+
 
   \ split per head: [q(hd), gate(hd)] interleaved
@@ -667,22 +731,24 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   loop
 
   \ per-head Q RMSNorm
+  blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop { | nw-ptr } to nw-ptr
   nh 0 ?do
     q35-b-q i hd * 4 * +
-    blk s" attn_q_norm.weight" q35-tid brain-tensor-data drop
+    nw-ptr
     q35-b-q i hd * 4 * +
     hd q35-eps f@ op-rmsnorm
   loop
 
-  \ K / V projections
+  \ K / V projections (reuse prepared q35-b-xnorm)
   q35-t0 to t
-  blk s" attn_k.weight" q35-tid q35-b-xnorm q35-b-k q35-gemv
-  blk s" attn_v.weight" q35-tid q35-b-xnorm q35-b-v q35-gemv
+  blk 3 s" attn_k.weight" q35-ftid q35-b-xnorm q35-b-k q35-gemv-shared
+  blk 4 s" attn_v.weight" q35-ftid q35-b-xnorm q35-b-v q35-gemv-shared
   t q35-prof-proj-us q35-t+
 
+  blk 7 s" attn_k_norm.weight" q35-ftid brain-tensor-data drop to nw-ptr
   nkv 0 ?do
     q35-b-k i hd * 4 * +
-    blk s" attn_k_norm.weight" q35-tid brain-tensor-data drop
+    nw-ptr
     q35-b-k i hd * 4 * +
     hd q35-eps f@ op-rmsnorm
   loop
@@ -707,21 +773,22 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   q35-t0 to t
   q35-b-attn q35-b-gate q35-b-gated nh hd * q35-sigmoid-mul
   q35-b-gated nh hd * q35-attn-gate-hook
-  blk s" attn_output.weight" q35-tid q35-b-gated q35-b-attnout q35-gemv
+  blk 5 s" attn_output.weight" q35-ftid q35-b-gated q35-b-attnout q35-gemv
   t q35-prof-proj-us q35-t+
 
   inp q35-b-attnout q35-b-res d vec-add-f32
 
   q35-b-res
-  blk s" post_attention_norm.weight" q35-tid brain-tensor-data drop
+  blk 1 s" post_attention_norm.weight" q35-ftid brain-tensor-data drop
   q35-b-post d q35-eps f@ op-rmsnorm
 
   q35-t0 to t
-  blk s" ffn_up.weight" q35-tid q35-b-post q35-b-up q35-gemv
-  blk s" ffn_gate.weight" q35-tid q35-b-post q35-b-ffngate q35-gemv
+  q35-prep-reset
+  blk 9 s" ffn_up.weight" q35-ftid q35-b-post q35-b-up q35-gemv-shared
+  blk 8 s" ffn_gate.weight" q35-ftid q35-b-post q35-b-ffngate q35-gemv-shared
   q35-b-ffngate q35-b-up q35-b-swiglu ff op-silu-mul
   q35-b-swiglu ff q35-ffn-act-hook
-  blk s" ffn_down.weight" q35-tid q35-b-swiglu q35-b-down q35-gemv
+  blk 10 s" ffn_down.weight" q35-ftid q35-b-swiglu q35-b-down q35-gemv
   t q35-prof-ffn-us q35-t+
 
   q35-b-res q35-b-down out d vec-add-f32 ;
