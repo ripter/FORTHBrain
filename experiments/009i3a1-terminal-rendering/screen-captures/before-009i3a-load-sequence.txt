@@ -1,0 +1,145 @@
+009I.3A (commit c7956e1) — BEFORE FIX
+Scenario: 24x80 terminal with prompt at row 23 (after `/help`), typing `/` -> `l` -> `o` -> `a` -> `d`.
+
+=== BEFORE / (viewport 24x80, cursor=(23,5), scrollback=31) ===
++--------------------------------------------------------------------------------+
+|  /temperature [N]                      sampling temperature (0 = greedy)       |
+|  /top-k [N]                            probabilistic top-k                     |
+|  /top-p [N]                            probabilistic top-p                     |
+|  /seed [N]                             RNG seed                                |
+|  /max-tokens [N]                       response limit (default 32)             |
+|                                                                                |
+|Session                                                                         |
+|  /help                                 show every command                      |
+|  /forth                                enter the live Forth REPL; chat-resume r|
+|eturns                                                                          |
+|  /stats [on|off]                       show or set performance statistics      |
+|  /quit                                 clean shutdown                          |
+|                                                                                |
+|fb> /                                                                           |
+|> /help                       show every command                                |
+|  /new                        start a new conversation                          |
+|  /system                     set or show the system prompt                     |
+|  /thinking                   show or set serializer thinking mode              |
+|  /say                        send text beginning with a slash                  |
+|  /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|  /brains                     list named reference models and local presence    |
+|  ... 13 more                                                                   |
+|                                                                                | <CUR col=5>
++--------------------------------------------------------------------------------+
+
+=== BEFORE /l (viewport 24x80, cursor=(23,6), scrollback=34) ===
++--------------------------------------------------------------------------------+
+|  /seed [N]                             RNG seed                                |
+|  /max-tokens [N]                       response limit (default 32)             |
+|                                                                                |
+|Session                                                                         |
+|  /help                                 show every command                      |
+|  /forth                                enter the live Forth REPL; chat-resume r|
+|eturns                                                                          |
+|  /stats [on|off]                       show or set performance statistics      |
+|  /quit                                 clean shutdown                          |
+|                                                                                |
+|fb> /                                                                           |
+|> /help                       show every command                                |
+|  /new                        start a new conversation                          |
+|  /system                     set or show the system prompt                     |
+|  /thinking                   show or set serializer thinking mode              |
+|  /say                        send text beginning with a slash                  |
+|  /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|  /brains                     list named reference models and local presence    |
+|  ... 13 more                                                                   |
+|    /l                                                                          |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|                                                                                | <CUR col=6>
++--------------------------------------------------------------------------------+
+
+=== BEFORE /lo (viewport 24x80, cursor=(23,7), scrollback=37) ===
++--------------------------------------------------------------------------------+
+|Session                                                                         |
+|  /help                                 show every command                      |
+|  /forth                                enter the live Forth REPL; chat-resume r|
+|eturns                                                                          |
+|  /stats [on|off]                       show or set performance statistics      |
+|  /quit                                 clean shutdown                          |
+|                                                                                |
+|fb> /                                                                           |
+|> /help                       show every command                                |
+|  /new                        start a new conversation                          |
+|  /system                     set or show the system prompt                     |
+|  /thinking                   show or set serializer thinking mode              |
+|  /say                        send text beginning with a slash                  |
+|  /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|  /brains                     list named reference models and local presence    |
+|  ... 13 more                                                                   |
+|    /l                                                                          |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|    /lo                                                                         |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|                                                                                | <CUR col=7>
++--------------------------------------------------------------------------------+
+
+=== BEFORE /loa (viewport 24x80, cursor=(23,8), scrollback=40) ===
++--------------------------------------------------------------------------------+
+|eturns                                                                          |
+|  /stats [on|off]                       show or set performance statistics      |
+|  /quit                                 clean shutdown                          |
+|                                                                                |
+|fb> /                                                                           |
+|> /help                       show every command                                |
+|  /new                        start a new conversation                          |
+|  /system                     set or show the system prompt                     |
+|  /thinking                   show or set serializer thinking mode              |
+|  /say                        send text beginning with a slash                  |
+|  /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|  /brains                     list named reference models and local presence    |
+|  ... 13 more                                                                   |
+|    /l                                                                          |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|    /lo                                                                         |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|    /loa                                                                        |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|                                                                                | <CUR col=8>
++--------------------------------------------------------------------------------+
+
+=== BEFORE /load (viewport 24x80, cursor=(23,9), scrollback=43) ===
++--------------------------------------------------------------------------------+
+|                                                                                |
+|fb> /                                                                           |
+|> /help                       show every command                                |
+|  /new                        start a new conversation                          |
+|  /system                     set or show the system prompt                     |
+|  /thinking                   show or set serializer thinking mode              |
+|  /say                        send text beginning with a slash                  |
+|  /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|  /brains                     list named reference models and local presence    |
+|  ... 13 more                                                                   |
+|    /l                                                                          |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|    /lo                                                                         |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|    /loa                                                                        |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|    /load                                                                       |
+|> /load                       load a Brain by name or GGUF path                 |
+|  /load-experimental-27b      opt in for the exact Qwen3.8-27B Brain            |
+|                                                                                | <CUR col=9>
++--------------------------------------------------------------------------------+
+
+Scrollback lines added while typing /load: 22
+Menu lines leaked into scrollback: 0

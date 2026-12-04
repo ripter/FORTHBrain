@@ -1,0 +1,242 @@
+=== 1. Startup identity (viewport 24x80, cursor=(6,4), scrollback=0) ===
++--------------------------------------------------------------------------------+
+|                                                                                |
+|FORTHBrain                                                                      |
+|The programmable neural computer.                                               |
+|                                                                                |
+|No Brain loaded. Type /help for commands, or /load NAME to begin.               |
+|                                                                                |
+|fb>                                                                             | <CUR col=4>
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+
+=== 2. Filtered `/lo` popup (viewport 24x80, cursor=(6,7), scrollback=0) ===
++--------------------------------------------------------------------------------+
+|                                                                                |
+|FORTHBrain                                                                      |
+|The programmable neural computer.                                               |
+|                                                                                |
+|No Brain loaded. Type /help for commands, or /load NAME to begin.               |
+|                                                                                |
+|fb> /lo                                                                         | <CUR col=7>
+|> /load                     load a Brain by name or GGUF path                   | <SEL>
+|  /load-experimental-27b    opt in for the exact Qwen3.8-27B Brain              |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+
+=== 3. Argument completion popup for `/load ` (viewport 24x80, cursor=(6,10), scrollback=0) ===
++--------------------------------------------------------------------------------+
+|                                                                                |
+|FORTHBrain                                                                      |
+|The programmable neural computer.                                               |
+|                                                                                |
+|No Brain loaded. Type /help for commands, or /load NAME to begin.               |
+|                                                                                |
+|fb> /load                                                                       | <CUR col=10>
+|> smollm2                   named reference Brain                               | <SEL>
+|  qwen35-0.8b               named reference Brain                               |
+|  bench/                    directory                                           |
+|  tools/                    directory                                           |
+|  probes/                   directory                                           |
+|  LICENSE                   file                                                |
+|  chat/                     directory                                           |
+|  experiments/              directory                                           |
+|  ... 14 more  (Up/Down select, Tab complete, Esc dismiss)                      |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+
+=== 4. Brain loaded with single-line finalized progress (viewport 24x80, cursor=(13,4), scrollback=0) ===
++--------------------------------------------------------------------------------+
+|                                                                                |
+|FORTHBrain                                                                      |
+|The programmable neural computer.                                               |
+|                                                                                |
+|No Brain loaded. Type /help for commands, or /load NAME to begin.               |
+|                                                                                |
+|fb> /load smollm2                                                               |
+|load [####################] 4/4 100% 0.02s 170.87/s                             |
+|model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf                      |
+|fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  con|
+|fig=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages       |
+|profile: default  backend: NATIVE / NEON  workers: 1                            |
+|ready. type a message, or /help for commands                                    |
+|fb>                                                                             | <CUR col=4>
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
+|                                                                                |
++--------------------------------------------------------------------------------+
+
+=== 5. Chat turn 1 with in-place prefill progress & muted stats (viewport 24x80, cursor=(23,4), scrollback=3) ===
++--------------------------------------------------------------------------------+
+|                                                                                |
+|No Brain loaded. Type /help for commands, or /load NAME to begin.               |
+|                                                                                |
+|fb> /load smollm2                                                               |
+|load [####################] 4/4 100% 0.02s 170.87/s                             |
+|model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf                      |
+|fb_loaded=1  layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  con|
+|fig=0  q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages       |
+|profile: default  backend: NATIVE / NEON  workers: 1                            |
+|ready. type a message, or /help for commands                                    |
+|fb> /max-tokens 12                                                              |
+|temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=12                |
+|fb> /temperature 0                                                              |
+|temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12                 |
+|fb> What is 2 + 2? Answer in one short sentence.                                |
+|replay: 1 turns                                                                 |
+|tokenize [####################] 192/192 100% 0.0002s 1156626.51/s               |
+|prompt: 44 tokens                                                               |
+|                                                                                |
+|prefill [####################] 44/44 100% 0.20s 222.81/s                        |
+|I'm glad I could help with that.                                                |
+|stats: prompt_tokens=44 tokenize=0.0003s prefill=0.20s prefill_rate=222.69/s    |
+|  ttft=0.20s generated=10 decode=0.05s decode_rate=176.53/s engine_total=0.25s  |
+|fb>                                                                             | <CUR col=4>
++--------------------------------------------------------------------------------+
+
+=== 6. Chat turn 2 (multi-turn context preserved) (viewport 24x80, cursor=(23,4), scrollback=12) ===
++--------------------------------------------------------------------------------+
+|ready. type a message, or /help for commands                                    |
+|fb> /max-tokens 12                                                              |
+|temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=12                |
+|fb> /temperature 0                                                              |
+|temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12                 |
+|fb> What is 2 + 2? Answer in one short sentence.                                |
+|replay: 1 turns                                                                 |
+|tokenize [####################] 192/192 100% 0.0002s 1156626.51/s               |
+|prompt: 44 tokens                                                               |
+|                                                                                |
+|prefill [####################] 44/44 100% 0.20s 222.81/s                        |
+|I'm glad I could help with that.                                                |
+|stats: prompt_tokens=44 tokenize=0.0003s prefill=0.20s prefill_rate=222.69/s    |
+|  ttft=0.20s generated=10 decode=0.05s decode_rate=176.53/s engine_total=0.25s  |
+|fb> And multiply that result by 3.                                              |
+|replay: 3 turns                                                                 |
+|tokenize [####################] 315/315 100% 0.0002s 1317991.63/s               |
+|prompt: 72 tokens                                                               |
+|                                                                                |
+|prefill [####################] 72/72 100% 0.32s 223.31/s eta 0.00s              |
+|And multiply that result by 3.                                                  |
+|stats: prompt_tokens=72 tokenize=0.0004s prefill=0.32s prefill_rate=223.21/s    |
+|  ttft=0.32s generated=9 decode=0.05s decode_rate=160.88/s engine_total=0.37s   |
+|fb>                                                                             | <CUR col=4>
++--------------------------------------------------------------------------------+
+
+=== 7. Returned from `/forth` REPL (viewport 24x80, cursor=(23,4), scrollback=20) ===
++--------------------------------------------------------------------------------+
+|prompt: 44 tokens                                                               |
+|                                                                                |
+|prefill [####################] 44/44 100% 0.20s 222.81/s                        |
+|I'm glad I could help with that.                                                |
+|stats: prompt_tokens=44 tokenize=0.0003s prefill=0.20s prefill_rate=222.69/s    |
+|  ttft=0.20s generated=10 decode=0.05s decode_rate=176.53/s engine_total=0.25s  |
+|fb> And multiply that result by 3.                                              |
+|replay: 3 turns                                                                 |
+|tokenize [####################] 315/315 100% 0.0002s 1317991.63/s               |
+|prompt: 72 tokens                                                               |
+|                                                                                |
+|prefill [####################] 72/72 100% 0.32s 223.31/s eta 0.00s              |
+|And multiply that result by 3.                                                  |
+|stats: prompt_tokens=72 tokenize=0.0004s prefill=0.32s prefill_rate=223.21/s    |
+|  ttft=0.32s generated=9 decode=0.05s decode_rate=160.88/s engine_total=0.37s   |
+|fb> /forth                                                                      |
+|                                                                                |
+|Forth REPL — Brain and conversation retained.                                   |
+|Blank lines stay in Forth. Settings: sampling-settings, max-tokens ., 128 max-to|
+|kens!                                                                           |
+|chat-resume returns (and clears the stack); bye exits.                          |
+|forth> max-tokens . 12  ok                                                      |
+|forth> chat-resume returned to chat                                             |
+|fb>                                                                             | <CUR col=4>
++--------------------------------------------------------------------------------+
+
+=== 8. Live resized narrow 18x46 viewport with `/lo` menu (viewport 18x46, cursor=(15,7), scrollback=28) ===
++----------------------------------------------+
+|tokenize [####################] 315/315 100% 0|
+|prompt: 72 tokens                             |
+|                                              |
+|prefill [####################] 72/72 100% 0.32|
+|And multiply that result by 3.                |
+|stats: prompt_tokens=72 tokenize=0.0004s prefi|
+|  ttft=0.32s generated=9 decode=0.05s decode_r|
+|fb> /forth                                    |
+|                                              |
+|Forth REPL — Brain and conversation retained. |
+|Blank lines stay in Forth. Settings: sampling-|
+|kens!                                         |
+|chat-resume returns (and clears the stack); by|
+|forth> max-tokens . 12  ok                    |
+|forth> chat-resume returned to chat           |
+|fb> /lo                                       | <CUR col=7>
+|> /load           load a Brain by name or GGU | <SEL>
+|  /load-experimental-27b  opt in for the exac |
++----------------------------------------------+
+
+=== 9. Clean shutdown (exit code=0) (viewport 18x46, cursor=(17,0), scrollback=28) ===
++----------------------------------------------+
+|tokenize [####################] 315/315 100% 0|
+|prompt: 72 tokens                             |
+|                                              |
+|prefill [####################] 72/72 100% 0.32|
+|And multiply that result by 3.                |
+|stats: prompt_tokens=72 tokenize=0.0004s prefi|
+|  ttft=0.32s generated=9 decode=0.05s decode_r|
+|fb> /forth                                    |
+|                                              |
+|Forth REPL — Brain and conversation retained. |
+|Blank lines stay in Forth. Settings: sampling-|
+|kens!                                         |
+|chat-resume returns (and clears the stack); by|
+|forth> max-tokens . 12  ok                    |
+|forth> chat-resume returned to chat           |
+|fb> /quit                                     |
+|unloaded                                      |
+|                                              | <CUR col=0>
++----------------------------------------------+
+
+
+Menu lines leaked into scrollback across full session: 0
