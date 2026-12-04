@@ -44,3 +44,12 @@
 - Executed controlled quantization-sensitivity analysis (`r001_3_quant_sensitivity/analyze_quant_sensitivity.py`, results in `r001_3_results.json`) across real 27B and 0.8B activations and weights.
 - Proved the exact `|Δd/d|·||q_blk||_2` RMS ratio between scale-only and single-lane flips (empirical `0.115–0.183` vs theoretical `0.122–0.184`), measured binary16 midpoint and half-integer flip rates under `1e-7..1e-4` perturbations, documented `>100x` `ssm_norm` amplification across all 48/48 heads of Layers 30 and 62, and independently quantified 0.8B token-9 block-21 (`max_abs = 5.233e-4` on `blk.0.attn_qkv` with 0 lane changes).
 - Refuted H3 (`exact_stored_scale` Q8_0 quantizer): coupling `qs` to `fp16(d)` degrades perturbation stability by up to `7.4x` without consistent Regime-A gain; `mse_optimal_scale` yields only `1%–3%` Regime-A gain at ~30x compute cost. Standard Q8_0 activation quantization is kept unchanged. Ready to commit Milestone R001.3 and begin R001.4 (F03).
+
+## 2026-12-03 — Milestone R001.4 Complete (F03 Causal Resolution)
+- Committed R001.3 at `fecbb17d82ef654bd026af354d520c40692cafeb`.
+- Identified `GGML_TYPE_F16` matvec contract on ARM64 (`ggml_vec_dot_f16_f32` in `vec.cpp:426-450`: 64-element chunks with 16-lane striped FP32 FMA summed in binary64) and implemented selectable portable Forth `dot-f16-f32-ggml` / `gemv-f16-f32-ggml` in `src/f16.fs` (verified `0/1,024` diffs on 0.8B `blk.0.ssm_out`), wired into `q35m-use-reference-compatible`.
+- Evaluated the exact 0.8B 19-position F03 workload (`r001_4_f03/evaluate_f03.py`, `r001_4_results.json`):
+  - Pure portable Forth `q35m-use-reference-compatible` achieved **bit-identical position 0 across all 24 layers and all 248,320 logits (`0.000000e+00`)**, `<= 3.81e-6` on positions 1–3, and reduced peak `max_abs` from `0.8201` to `0.5106` (only pos 10 barely over `0.5`).
+  - Traced the first divergences on `t1` (`L21`, `1.19e-7`) and `t2` (`L1`, `1.49e-8`) directly to Apple macOS `libm` `expf` being 1 ULP inaccurate vs 60-digit exact math (`L1 t2 h5`, `L21 t1 h15`).
+  - Controlled diagnostic substituting host `libm` `expf`/`log1pf` (kept strictly outside `src/`) made **positions 0–9 (10/19, 2.48M logits) 100% bit-identical** and **passed ALL unchanged F03 criteria** (`Top-1 19/19`, `Top-5 19/19`, `max_abs 0.2673 <= 0.5`, `max_rel 0.0111 <= 0.03`, `min_cos 0.999814 >= 0.9995`).
+- Ready to commit Milestone R001.4 and begin Milestone R001.5 (Complete-Model 27B Numerical Fidelity!).

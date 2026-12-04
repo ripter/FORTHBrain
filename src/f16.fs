@@ -44,6 +44,58 @@ require q4_0-q8_0.fs
     y i 4 * + sf!
   loop ;
 
+\ Selectable GGML-execution-matched FP16 x FP32 dot and GEMV (not default).
+\ Matches pinned GGML ARM64 NEON `ggml_vec_dot_f16_f32` (vec.cpp:426-450):
+\ decodes 64-element chunks to FP32, accumulates each chunk with 16-lane striped
+\ FP32 FMA + binary-tree/pairwise reduction, and sums the FP32 chunk results in
+\ binary64.
+Create f16-ggml-acc 64 allot
+Variable f16-ggml-tmp
+: f16>f32-r ( F: r -- r32 ) f16-ggml-tmp sf! f16-ggml-tmp sf@ ;
+
+: dot-f16-chunk-ggml ( x-u16 y-f32 cn -- ) ( F: -- v32 )
+  { xp yp cn | np }
+  f16-ggml-acc 64 0 fill
+  cn -16 and to np
+  np 0 ?do
+    16 0 do
+      xp j i + 2 * + u16@ f16-fast  yp j i + 4 * + sf@ f*
+      f16-ggml-acc i 4 * + sf@ f+
+      f16-ggml-acc i 4 * + sf!
+    loop
+  16 +loop
+  4 0 do
+    f16-ggml-acc i 4 * + sf@      f16-ggml-acc i 8 + 4 * + sf@  f+ f16-ggml-acc i 4 * + sf!
+    f16-ggml-acc i 4 + 4 * + sf@  f16-ggml-acc i 12 + 4 * + sf@ f+ f16-ggml-acc i 4 + 4 * + sf!
+  loop
+  4 0 do
+    f16-ggml-acc i 4 * + sf@  f16-ggml-acc i 4 + 4 * + sf@ f+ f16-ggml-acc i 4 * + sf!
+  loop
+  f16-ggml-acc      sf@ f16-ggml-acc 4 +  sf@ f+ f16>f32-r
+  f16-ggml-acc 8 +  sf@ f16-ggml-acc 12 + sf@ f+ f16>f32-r
+  f+ f16>f32-r
+  cn np ?do
+    xp i 2 * + u16@ f16-fast  yp i 4 * + sf@ f*  f+ f16>f32-r
+  loop ;
+
+: dot-f16-f32-ggml ( x y n -- ) ( F: -- r )
+  { xp yp n | off cn }
+  0e
+  0 to off
+  begin off n < while
+    n off - 64 min to cn
+    xp off 2 * +  yp off 4 * +  cn  dot-f16-chunk-ggml  f+
+    off cn + to off
+  repeat ;
+
+: gemv-f16-f32-ggml ( W x y M K -- )
+  { W x y M K }
+  K 2 * { rowbytes }
+  M 0 ?do
+    W i rowbytes * + x K dot-f16-f32-ggml
+    y i 4 * + sf!
+  loop ;
+
 \ Plain F32 x F32 row-major GEMV, for completeness of the weight-type dispatch.
 : gemv-f32-f32 ( W x y M K -- )
   { W x y M K }

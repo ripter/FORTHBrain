@@ -664,6 +664,8 @@ Create q35m-sig 21 cells allot
 : q35m-use-rmsnorm-ggml-exact ( -- ) ['] rms-norm-f32-ggml-exact is op-rmsnorm ;
 : q35m-use-q8-portable        ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 ;
 : q35m-use-q8-ggml            ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 ;
+: q35m-use-f16-portable       ( -- ) ['] dot-f16-f32 is op-dot-f16  ['] gemv-f16-f32 is op-matvec-f16 ;
+: q35m-use-f16-ggml           ( -- ) ['] dot-f16-f32-ggml is op-dot-f16  ['] gemv-f16-f32-ggml is op-matvec-f16 ;
 : q35m-use-delta-portable     ( -- ) ['] ssm-delta-f32 is op-ssm-delta ;
 : q35m-use-delta-ggml         ( -- ) ['] ssm-delta-f32-ggml is op-ssm-delta ;
 : q35m-use-conv-portable      ( -- ) ['] ssm-conv-f32 is op-ssm-conv ;
@@ -680,6 +682,7 @@ Create q35m-sig 21 cells allot
   bf16-act-reference
   q35m-use-rmsnorm-ggml-exact
   q35m-use-q8-ggml
+  q35m-use-f16-ggml
   q35m-use-delta-ggml
   q35m-use-conv-ggml
   q35m-use-l2-ggml

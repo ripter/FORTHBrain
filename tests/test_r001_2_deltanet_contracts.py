@@ -129,6 +129,37 @@ go bye
             self.assertEqual(fg_r.read_bytes(), ff_r.read_bytes(), "rms-norm-f32-ggml-exact mismatch")
             self.assertEqual(fg_s.read_bytes(), ff_s.read_bytes(), "silu-mul-f32-ggml mismatch")
 
+    def test_04_gemv_f16_f32_ggml_matches_08b_capture_bit_exact(self) -> None:
+        cap19 = Path("/Users/<user>/dev/FORTHBrain/build/scratch-009h/discrepancy/llama_cap19")
+        if not SMALL.exists() or not (cap19 / "linear_attn_out-0.bin").exists():
+            self.skipTest("0.8B model or llama_cap19 unavailable")
+        g0 = np.fromfile(cap19 / "final_output-0.bin", dtype=np.float32).reshape(19, -1)[9]
+        o0 = np.fromfile(cap19 / "linear_attn_out-0.bin", dtype=np.float32).reshape(19, -1)[9]
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            fg, fo = tdp / "g0.f32", tdp / "o0.f32"
+            g0.tofile(fg)
+            code = f"""
+require src/qwen35-model.fs
+: rf ( ca u -- buf ) r/o bin open-file throw {{ fd }} fd file-size throw drop dup 1 max allocate throw dup rot fd read-file throw drop fd close-file throw ;
+: wf ( buf n ca u -- ) w/o bin create-file throw {{ fd }} fd write-file throw fd close-file throw ;
+s" {SMALL}" brain-open
+s" blk.0.ssm_out.weight" brain-tensor-find dup brain-tensor-data drop Value W
+0 brain-tensor-ne Value K
+s" blk.0.ssm_out.weight" brain-tensor-find 1 brain-tensor-ne Value M
+s" {fg}" rf Value x
+M 4 * allocate throw Value y
+W x y M K gemv-f16-f32-ggml
+y M 4 * s" {fo}" wf
+y free throw x free throw brain-close bye
+"""
+            env = self._env()
+            env.pop("FORTHBRAIN_LIBDIR", None)
+            env["FORTHBRAIN_PORTABLE_CORE"] = "1"
+            subprocess.run([GFORTH], input=code, text=True, env=env, check=True, capture_output=True)
+            cand = np.fromfile(fo, dtype=np.float32)
+            self.assertEqual(cand.tobytes(), o0.tobytes(), "gemv-f16-f32-ggml mismatch on blk.0.ssm_out")
+
 
 if __name__ == "__main__":
     unittest.main()
