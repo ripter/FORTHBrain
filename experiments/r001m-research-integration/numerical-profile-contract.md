@@ -68,14 +68,16 @@ therefore makes every engine call site pass three disjoint buffers:
 
 - full-attention and recurrent FFN sites use separate gate, up and destination
   buffers;
-- the recurrent gated-normalisation site now writes the RMS-normalised value to
-  `q35r-b-gated-raw`, then calls
-  `op-silu-mul(z, gated-raw, gated, value-dim)`.
+- the recurrent gated-normalisation site stages the RMS-normalised value in the
+  existing `q35r-b-swiglu` scratch, then calls
+  `op-silu-mul(z, swiglu, gated, value-dim)`.
 
-`q35r-b-gated-raw` has `value-dim * 4` bytes, is allocated with the other
-recurrent scratch, and its lifetime ends when the gated-normalisation step has
-produced `q35r-b-gated`. It is included in `q35r-scratch-bytes`; persistent
-convolution history and DeltaNet state accounting is unchanged.
+`q35r-b-swiglu` is dead until the FFN overwrites it later in the block, so its
+use as staging has a documented lifetime and does not change final
+intermediate-trace semantics. Its allocation and scratch accounting use
+`max(d_ff, value_dim) * 4` bytes. Both tested Qwen profiles have
+`d_ff > value_dim`, so their historical scratch footprint and 27B allocation
+accounting are unchanged.
 
 The built-in `silu-mul-f32` and `silu-mul-f32-ggml` happen to be elementwise-safe
 for `up == dst`. That is an implementation property, not a requirement on
