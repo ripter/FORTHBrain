@@ -225,7 +225,7 @@ class TestTerminalRendering009I3a1(unittest.TestCase):
                 below_all = "\n".join(lines[prow + 1:])
                 self.assertNotIn("show every command", below_all)
                 self.assertNotIn("/brains", below_all)
-                self.assertNotIn("... 14 more", below_all)
+                self.assertNotIn("... 15 more", below_all)
 
             # Verify zero menu lines ever entered scrollback!
             new_sb = cli.screen.scrollback[sb_start:]
@@ -310,7 +310,7 @@ class TestTerminalRendering009I3a1(unittest.TestCase):
 
             cli.send("\x7f")
             cli.wait_for_screen(lambda s: s.row_text(prow) == "fb> /")
-            self.assertTrue(any("... 14 more" in ln for ln in cli.screen.lines()))
+            self.assertTrue(any("... 15 more" in ln for ln in cli.screen.lines()))
 
             cli.send("\x7f")
             cli.wait_for_screen(lambda s: s.row_text(prow) == "fb>")

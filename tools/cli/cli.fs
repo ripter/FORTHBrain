@@ -314,11 +314,18 @@ Variable cli-prog-total 0 cli-prog-total !
   cli-stats @ 0= if exit then
   cli-style-muted
   ." stats: prompt_tokens=" cli-np @ cli-dec.
-  ."  tokenize=" cli-tokenize-us @ cli-.secs
+  ."  reused=" fb-last-reused-tokens cli-dec.
+  ."  new_prompt=" fb-last-new-prompt-tokens cli-dec.
+  ."  replay=" fb-last-full-replay? if
+    ." full(" fb-last-replay-reason$ type ." )"
+  else
+    ." incremental"
+  then cr
+  ."   tokenize=" cli-tokenize-us @ cli-.secs
   ."  prefill=" fb-last-prefill-us cli-.secs
-  ."  prefill_rate=" cli-np @ fb-last-prefill-us cli-.rate cr
-  ."   ttft=" fb-last-ttft-us cli-.secs
-  ."  generated=" fb-last-token-count cli-dec.
+  ."  prefill_rate=" fb-last-new-prompt-tokens fb-last-prefill-us cli-.rate
+  ."  ttft=" fb-last-ttft-us cli-.secs cr
+  ."   generated=" fb-last-token-count cli-dec.
   ."  decode=" fb-last-decode-us cli-.secs
   ."  decode_rate=" cli-decode-rate
   ."  engine_total=" fb-last-total-us cli-.secs
@@ -355,9 +362,6 @@ Variable cli-prog-total 0 cli-prog-total !
 
 : (cli-generate-turn) ( -- )
   cli-msg 32768 chat-build cli-msg-len !
-  cli-stats @ if
-    cli-style-muted ." replay: " chat-turns . ." turns" cli-style-reset cr
-  then
   utime drop cli-tokenize-us !
   cli-msg cli-msg-len @ cli-ids 4096 fb-tokenize cli-np !
   utime drop cli-tokenize-us @ - cli-tokenize-us !
@@ -373,7 +377,7 @@ Variable cli-prog-total 0 cli-prog-total !
   cli-assistant-reset
   ['] cli-emit fb-set-emit
   1 fb-set-stream
-  cli-ids cli-np @ cli-max-tokens @ fb-generate-tokens drop
+  cli-ids cli-np @ cli-max-tokens @ fb-generate-tokens-incremental drop
   cr
   1 cli-asst cli-asst-len @ chat-add
   cli-print-stats ;
@@ -473,7 +477,8 @@ Variable cli-prog-total 0 cli-prog-total !
   fb-loaded? if
     ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
     ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
-    ."  cache_valid=" fb-cache-valid? if 1 else 0 then . cr
+    ."  cache_valid=" fb-cache-valid? if 1 else 0 then .
+    ."  state_reuse=" fb-state-reuse? if 1 else 0 then . cr
   else
     cli-style-warn ." no Brain loaded" cli-style-reset cr
   then
@@ -649,6 +654,17 @@ Variable cli-prog-total 0 cli-prog-total !
   ." stats: " cli-stats @ if ." on" else ." off" then cr ;
 : cli-stats-command ( -- )
   cli-arg-n @ 0= if cli-stats-show else cli-stats-arg cli-stats ! cli-stats-show then ;
+: cli-reuse-arg ( -- n )
+  cli-arg$ dup 0= if drop s" /reuse requires on or off" exception throw then
+  2dup s" on" str= if 2drop 1 exit then
+  2dup s" off" str= if 2drop 0 exit then
+  2dup s" 1" str= if 2drop 1 exit then
+  2dup s" 0" str= if 2drop 0 exit then
+  2drop s" /reuse requires on or off" exception throw ;
+: cli-reuse-show ( -- )
+  ." state_reuse: " fb-state-reuse? if ." on" else ." off" then cr ;
+: cli-reuse-command ( -- )
+  cli-arg-n @ 0= if cli-reuse-show else cli-reuse-arg fb-set-state-reuse cli-reuse-show then ;
 
 \ --- Registry completion and availability metadata -------------------------
 : cli-always ( -- flag ) true ;
@@ -739,6 +755,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-forth ['] cli-comp-none ['] cli-always 4 false cli-register
   s" /stats" s" show or set performance statistics" s" /stats [on|off]"
   ['] cli-stats-command ['] cli-comp-onoff ['] cli-always 4 false cli-register
+  s" /reuse" s" show or set incremental state reuse" s" /reuse [on|off]"
+  ['] cli-reuse-command ['] cli-comp-onoff ['] cli-always 4 false cli-register
   s" /quit" s" clean shutdown" s" /quit"
   ['] cli-quit-command ['] cli-comp-none ['] cli-always 4 false cli-register
   s" /bye" s" /quit" cli-reg-find cli-register-alias
