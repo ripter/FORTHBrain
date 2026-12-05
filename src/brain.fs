@@ -209,7 +209,7 @@ Variable brain-path-len  0 brain-path-len !
 \ count. 0 = no such matrix. Requires an open Brain.
 : brain-min-partitioned-m ( -- n )
   ?brain-open
-  brain-n-tensors 0 { min-m }
+  0 { min-m }
   brain-n-tensors 0 ?do
     i brain-tensor-ndims 2 = if
       i 1 brain-tensor-ne { rows }
