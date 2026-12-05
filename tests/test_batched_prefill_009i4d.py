@@ -13,6 +13,7 @@ from tests.test_terminal_rendering_009i3a1 import VisualPtyCli
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+BIG27 = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
 SMOLLM = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GFORTH = (
     shutil.which("gforth-fast")
@@ -150,6 +151,11 @@ class TestBatchedPrefill009I4D(unittest.TestCase):
             self.assertEqual(cli.proc.wait(timeout=10), 0)
         finally:
             cli.close()
+
+    @unittest.skipUnless(BIG27.is_file(), "local Qwen3.8-27B Brain required")
+    def test_07_qwen27b_batched_prefill_zero_byte_diff(self):
+        out = run_forth_file(ROOT / "tests/batched-prefill-qwen27b-009i4d.fs", timeout=300)
+        self.assertIn("009I4D_QWEN27B_INTEGRATION_OK", out)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,61 @@
+{
+  "experiment": "009I.4D",
+  "model_sha256": {
+    "qwen35_0_8b": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+    "qwen38_27b": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
+  },
+  "arithmetic_ordering_note": "Forth-authored ARM64 NEON batched kernels (gemm_q8_0_q8_0_forth_neon, gemm_bf16_f32_forth_neon, gemm_f16_f32_forth_neon) preserve the exact per-(row, token) accumulation and pairwise reduction trees of the corresponding fused2 GEMV kernels, and portable matmul-* routines preserve exact binary64 / GGML-compatible dot reductions. Consequently, batched prefill produces 0 differing bytes (0.0 ULP) against sequential B=1 prefill across all validated profiles, batch sizes, and models.",
+  "qwen38_27b_byte_identity": {
+    "w3_55tok_plus_8gen": {
+      "b1_hidden_sha256": "6da03cc74961bd78e02f2a0f9e3a3ff05f42d45d5111db3cc03454d6e6d6305e",
+      "b8_hidden_sha256": "6da03cc74961bd78e02f2a0f9e3a3ff05f42d45d5111db3cc03454d6e6d6305e",
+      "b16_hidden_sha256": "6da03cc74961bd78e02f2a0f9e3a3ff05f42d45d5111db3cc03454d6e6d6305e",
+      "b1_logits_sha256": "096e63a86f7bb813db39a82019fe7b8406d22e85b14f8732fbe097758e8a1b9e",
+      "b8_logits_sha256": "096e63a86f7bb813db39a82019fe7b8406d22e85b14f8732fbe097758e8a1b9e",
+      "b16_logits_sha256": "096e63a86f7bb813db39a82019fe7b8406d22e85b14f8732fbe097758e8a1b9e",
+      "greedy_ids_b1": "9,256,2972,10327,7428,770,20675,92217",
+      "greedy_ids_b8": "9,256,2972,10327,7428,770,20675,92217",
+      "greedy_ids_b16": "9,256,2972,10327,7428,770,20675,92217",
+      "differing_bytes": 0
+    },
+    "five_turn_w5_conversation": {
+      "forced_b1_turn5_hidden_sha256": "f26a972bbdd1de6da1cf8cdce2b1b70621a9f7fe893e78f5736f76f947933800",
+      "inc_b1_turn5_hidden_sha256": "f26a972bbdd1de6da1cf8cdce2b1b70621a9f7fe893e78f5736f76f947933800",
+      "inc_b8_turn5_hidden_sha256": "f26a972bbdd1de6da1cf8cdce2b1b70621a9f7fe893e78f5736f76f947933800",
+      "forced_b1_turn5_logits_sha256": "f171013e1eb25cb19477e6c36941a2316572a5de870066dfc103f47259062975",
+      "inc_b1_turn5_logits_sha256": "f171013e1eb25cb19477e6c36941a2316572a5de870066dfc103f47259062975",
+      "inc_b8_turn5_logits_sha256": "f171013e1eb25cb19477e6c36941a2316572a5de870066dfc103f47259062975",
+      "turn5_reply": "COBALT",
+      "differing_bytes": 0
+    }
+  },
+  "qwen35_0_8b_byte_identity": {
+    "w3_55tok_b1_b8_b16_hidden_sha256": "3644691623993a4467145cb50a86e84fee8fc9bd42a917de5602053bb1174ca5",
+    "w3_55tok_b1_b8_b16_logits_sha256": "462ba002ea6b80d3d7f87e03dbeb200dfefe03712462c6f907b50bc97a292952",
+    "five_turn_w5_turn5_hidden_sha256": "977cc7fda9d64be5199a4ee668872c0c08741d10c523ad3fa9d03542bd7641a5",
+    "five_turn_w5_turn5_logits_sha256": "7cbbeb97323b9208b331beae86d6eda9b2b870c5d0a27aff7433c7a9bc97be26",
+    "validated_scenarios_zero_byte_diff": [
+      "projection_outputs_q8_0_bf16_f16_f32",
+      "intermediate_recurrent_blk0_out_delta_conv",
+      "intermediate_full_attn_blk3_out_kv_pos",
+      "batch_sizes_1_2_4_8_16",
+      "uneven_final_batches_9_13_19",
+      "short_prompts_1_3",
+      "context_capacity_boundary_cap16",
+      "nonzero_pos0_7",
+      "portable_precision_profile",
+      "portable_reference_ggml_profile",
+      "native_1w_and_8w",
+      "five_turn_incremental_suffixes",
+      "pending_token_continuation_and_fb_continue",
+      "full_replay_prefix_mismatch_fallback",
+      "hook_active_sequential_fallback",
+      "custom_op_sequential_fallback"
+    ],
+    "differing_bytes": 0
+  },
+  "smollm2_135m_regression": {
+    "arch_sequential_fallback_verified": true,
+    "differing_bytes": 0
+  }
+}
