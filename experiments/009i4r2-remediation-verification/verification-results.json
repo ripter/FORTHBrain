@@ -1,0 +1,220 @@
+{
+  "experiment": "009I.4R.2",
+  "title": "Independent remediation verification",
+  "assessment": "B",
+  "assessment_meaning": "Specific corrections required before proceeding",
+  "verification_start_commit": "0f08785983212242b38380831013fee47e98cafb",
+  "model": "openrouter/minimax/minimax-m4",
+  "subagents_used": false,
+  "claude_or_anthropic_models_used": false,
+  "pushed": false,
+  "session_start_utc": "2026-12-05T18:55:26Z",
+  "broad_suite_rerun": false,
+  "broad_baseline_reference": "267/267 (009I.4R.1); not re-run by instruction",
+  "checks": [
+    {
+      "id": "repro-model-free",
+      "command": "gforth-fast tests/performance-remediation-model-free-009i4r1.fs",
+      "covers": ["R1", "R6", "R9", "R11"],
+      "result": "pass",
+      "markers": [
+        "GROWTH_FIRST_BOUNDARY_PREFIX_BYTES=4096/4096",
+        "GROWTH_EXCEEDING_BYTES=5120/5120",
+        "GROWTH_MULTI_EXPANSION_BYTES=20480/20480 CAP=32768",
+        "GROWTH_UTF8_BOUNDARY_BYTES=4/4_AT_4094",
+        "GROWTH_SERIALIZATION_AND_REUSE=1",
+        "GROWTH_OOM_SAFE=1",
+        "FORMATTER_OOM_TRANSIENT_RELEASED=1",
+        "SIZE_OVERFLOW_REJECTED=1",
+        "EMPTY_SERIALIZER_OK=1",
+        "009I4R1_MODEL_FREE_OK"
+      ],
+      "evidence": "evidence/reproduction/model-free.log"
+    },
+    {
+      "id": "repro-smollm2",
+      "command": "gforth-fast tests/performance-remediation-smollm2-009i4r1.fs",
+      "covers": ["R2", "R3"],
+      "result": "pass",
+      "markers": [
+        "SMOLL_UNCHANGED_HOOK_REUSABLE=1",
+        "SMOLL_CHANGED_HOOK_CONTINUATION_REJECTED=1",
+        "SMOLL_REBUILT_CONTINUATION_LOGITS_EQUAL_REPLAY=1",
+        "SMOLL_FAILED_REBUILD_RESTORED_BOUNDARY=1",
+        "SMOLL_FAILED_REBUILD_RECOVERY_MATCHES_REPLAY=1",
+        "009I4R1_SMOLLM2_OK"
+      ],
+      "evidence": "evidence/reproduction/smollm2.log"
+    },
+    {
+      "id": "repro-cli-rollback",
+      "command": "gforth-fast tests/performance-remediation-cli-rollback-009i4r1.fs",
+      "covers": ["R10"],
+      "result": "pass",
+      "markers": [
+        "ASSISTANT_OOM_HISTORY_TURNS=2  CONTEXT_BEFORE=32  AFTER=47  CACHE_VALID=0",
+        "ASSISTANT_OOM_RETRY_FULL_REPLAY=1",
+        "009I4R1_CLI_ROLLBACK_OK"
+      ],
+      "evidence": "evidence/reproduction/cli-rollback.log"
+    },
+    {
+      "id": "repro-qwen08b",
+      "command": "gforth-fast tests/performance-remediation-qwen08b-009i4r1.fs",
+      "covers": ["R4", "R7", "R8"],
+      "result": "pass",
+      "note": "Output identical to experiments/009i4r1-performance-remediation/evidence/after/qwen08b.log",
+      "markers": [
+        "QWEN_CANCEL_RETRY_LOGITS_EXACT=1",
+        "BATCH_OOM=-59  CAP=0  ADVERTISED_BYTES=0  LIVE_VALUES_FREE=1",
+        "BATCH_OOM_RETRY_EXACT=1",
+        "REJECTED_GEMM_JOB_ROWS_UNCHANGED=1",
+        "PARTITION_POLICY_NUMERICS_DIFFER=1",
+        "PARTITION_INVALIDATION_REPLAY_EXACT=1",
+        "PARTITION_CONTINUATION_MATCHES_REPLAY=1",
+        "009I4R1_QWEN08B_OK"
+      ],
+      "evidence": "evidence/reproduction/qwen08b.log"
+    },
+    {
+      "id": "repro-qwen27b",
+      "command": "gforth-fast tests/performance-remediation-qwen27b-009i4r1.fs",
+      "covers": ["R5"],
+      "result": "pass",
+      "markers": [
+        "BUILTIN_27B_BATCH_LOGITS_EXACT=1",
+        "CUSTOM_BF16_SEQ_PREP_CALLS=49",
+        "CUSTOM_BF16_EFFECTIVE_BATCH=1  FALLBACK=custom-op PREP_CALLS=49  LOGITS_EQUAL_SEQ=1",
+        "CUSTOM_BF16_FALLBACK_EXACT=1",
+        "RESTORED_BF16_EFFECTIVE_BATCH=3  FALLBACK=none LOGITS_EQUAL_SEQ=1",
+        "RESTORED_BUILTIN_BATCHING_OK=1",
+        "009I4R1_QWEN27B_OK"
+      ],
+      "evidence": "evidence/reproduction/qwen27b.log"
+    },
+    {
+      "id": "parallel-gemv-suite",
+      "command": "python3 -m unittest -v tests.test_parallel_gemv",
+      "covers": ["R8"],
+      "result": "pass",
+      "detail": "4/4 OK; 55857 output-row checks; all_passed true",
+      "evidence": "evidence/parallel-gemv-suite.log"
+    },
+    {
+      "id": "batched-prefill-subset",
+      "command": "python3 -m unittest -v tests.test_batched_prefill_009i4d (tests 01, 03, 04)",
+      "covers": ["replaceable operations", "intervention policies"],
+      "result": "pass",
+      "detail": "3/3 OK in 78.1 s",
+      "evidence": "evidence/batched-prefill-subset.log"
+    },
+    {
+      "id": "new-r4-partition-window",
+      "command": "gforth-fast experiments/009i4r2-remediation-verification/r4-partition-window-probe.fs",
+      "covers": ["R4"],
+      "result": "residual measured",
+      "markers": [
+        "TAIL_ROWS nw=3 1",
+        "TAIL_ROWS nw=16 1",
+        "TAIL_ROWS nw=17 9",
+        "INTERIOR_TAIL_ROWS nw=3 0",
+        "INTERIOR_TAIL_ROWS nw=16 0",
+        "INTERIOR_TAIL_ROWS nw=17 6",
+        "IDENTITY nw=3 xt=partition-align4 compat_nw=0",
+        "IDENTITY nw=17 xt=partition-align4 compat_nw=0",
+        "ALIGN4_NW3_VS_NW16_DIFFERENT_ROWS=0",
+        "ALIGN4_NW3_VS_NW17_DIFFERENT_ROWS=2"
+      ],
+      "evidence": "evidence/r4-partition-window.log"
+    },
+    {
+      "id": "new-r4-model-window",
+      "command": "gforth-fast experiments/009i4r2-remediation-verification/r4-model-window-probe.fs",
+      "covers": ["R4"],
+      "result": "no validated-model matrix in the fallback window",
+      "detail": {
+        "SmolLM2-135M-Instruct-Q4_0": {"two_d_tensors": 211, "min_m": 192, "m_le_64": 0, "window_65_to_127": 0},
+        "Qwen3.5-0.8B-UD-Q8_K_XL": {"two_d_tensors": 205, "min_m": 16, "m_le_64": 36, "m_le_64_types": ["f16"], "window_65_to_127": 0},
+        "Qwen3.8-27B-UD-Q8_K_XL": {"two_d_tensors": 554, "min_m": 48, "m_le_64": 96, "m_le_64_types": ["q8_0"], "window_65_to_127": 0}
+      },
+      "evidence": "evidence/r4-model-window.log"
+    },
+    {
+      "id": "new-r8-pool-exception",
+      "command": "gforth-fast experiments/009i4r2-remediation-verification/r8-pool-exception-probe.fs",
+      "covers": ["R8"],
+      "result": "live-worker ordering verified; inline-path residual measured",
+      "markers": [
+        "LIVE_REJECTIONS=3 DESCRIPTORS_UNCHANGED=1 WORKER_DONE_BEFORE_THROW=1 POOL_RELEASED=1 SLICE_XT_RESTORED=1 POOL_REUSABLE=1",
+        "GEMM_SINGLETON_M16_B2_THROW_POOL_BUSY=0",
+        "GEMV_Q8_DISPATCH_M65_THROW_POOL_BUSY=0  KERNEL_XT_RESTORED=1",
+        "GEMV_Q8_INLINE_M16_THROW_POOL_BUSY=1",
+        "GEMV_Q8_INLINE_SUBSEQUENT_POOL_CALL_REJECTED=1",
+        "GEMV_Q41_INLINE_M16_THROW_POOL_BUSY=1",
+        "GEMV_F16_INLINE_M16_THROW_POOL_BUSY=1",
+        "GEMV_BF16_INLINE_M16_THROW_POOL_BUSY=1"
+      ],
+      "evidence": "evidence/r8-pool-exception.log"
+    },
+    {
+      "id": "pre-existing-r9-draft",
+      "command": "gforth-fast experiments/009i4r2-remediation-verification/serializer-bound-probe.fs",
+      "covers": ["R9"],
+      "result": "pass with note",
+      "markers": ["CHECKED_ADD_REJECTS=1", "RAW_HISTORY_BYTES=1", "BUILD_BOUND=5889"],
+      "note": "chat-history-bytes remains an unchecked raw sum; only reachable with synthetic metadata",
+      "evidence": "evidence/r9-serializer-bound-draft.log"
+    }
+  ],
+  "dispositions": {
+    "R1": "verified corrected",
+    "R2": "verified corrected",
+    "R3": "verified corrected",
+    "R4": "verified corrected for the reviewed defect; residual V2",
+    "R5": "verified corrected",
+    "R6": "verified corrected",
+    "R7": "verified corrected",
+    "R8": "verified corrected for the reviewed defect; residual V1",
+    "R9": "verified corrected for the demonstrated defect; raw-sum note",
+    "R10": "verified corrected",
+    "R11": "verified corrected"
+  },
+  "residuals": [
+    {
+      "id": "V1",
+      "finding_class": "R8",
+      "summary": "The four pool GEMV wrappers do not release the pool lock when a replaceable kernel throws on the M <= 64 inline path; the pool is wedged for the rest of the process.",
+      "files": ["src/model-native.fs", "src/f16-native.fs", "src/bf16-native.fs"],
+      "impact": "loud failure, no numerical corruption, no silent reuse",
+      "correction": "wrap the inline kernel call in catch / pool-release / rethrow, as pool-gemm-dispatch already does; add a regression",
+      "evidence": "evidence/r8-pool-exception.log"
+    },
+    {
+      "id": "V2",
+      "finding_class": "R4",
+      "summary": "pool-partition-compat-nw returns 0 for align4 at every worker count, but partition-align4 delegates to partition-uniform when M < 4*nw; the effective partition policy can change with the worker count while the signature is unchanged.",
+      "files": ["src/pool-state.fs", "src/parallel-gemv-q4_0-q8_0.fs"],
+      "impact": "latent for shapes with 65 <= M < 4*nw; unreachable for the three validated models at worker counts 1..32",
+      "correction": "make the compatibility token conditional on minM >= 4*nw for the bound model, or state the eligibility claim conditionally and add a window-emptiness regression",
+      "evidence": ["evidence/r4-partition-window.log", "evidence/r4-model-window.log"]
+    }
+  ],
+  "observed_outside_findings": [
+    "A worker-side exception is not contained by the pool: a kernel that throws inside a worker slice kills the worker thread and the dispatch waits forever. R8's recommended correction covers caller-slice exceptions only; no new acceptance requirement is claimed."
+  ],
+  "archive_integrity": {
+    "historical_tracked_population": 1098,
+    "manifest_sha256": "92a9351c944b61ab32f617a3b4911af4d70991196bea9fb75388c29c4bd0040f",
+    "missing": 0,
+    "changed": 0,
+    "recovery_drafts_preserved_and_untracked": true,
+    "ignored_artifacts_reported_separately": 12,
+    "detail": "archive-integrity.json"
+  },
+  "pre_existing_untracked_files_in_this_directory": [
+    "partition-probe.fs",
+    "pool-probe.fs",
+    "serializer-bound-probe.fs",
+    "evidence/pool-probe.log"
+  ]
+}

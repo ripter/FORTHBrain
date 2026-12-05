@@ -1,0 +1,14 @@
+test_01_forth_non_reentrancy_and_programmability (tests.test_parallel_gemv.TestParallelGemv.test_01_forth_non_reentrancy_and_programmability)
+Verify pool-busy CAS rejects reentrant submission and pool-info/programmability work. ... ok
+test_02_forth_persistent_and_temp_workers_all_cases (tests.test_parallel_gemv.TestParallelGemv.test_02_forth_persistent_and_temp_workers_all_cases)
+Test pure-Forth pool across T=1,2,4,6,8,12,16, blocking & hybrid, all kernels, sentinels, immutability. ... ok
+test_03_forth_concurrency_stress_200_rapid_dispatches (tests.test_parallel_gemv.TestParallelGemv.test_03_forth_concurrency_stress_200_rapid_dispatches)
+Stress test: 200 rapid randomized-shape/kernel/address dispatches + repeated init/destroy with watchdog. ... ok
+test_04_c_pool_ggml_mt_and_tsan_race_check (tests.test_parallel_gemv.TestParallelGemv.test_04_c_pool_ggml_mt_and_tsan_race_check)
+Verify independent C pool, multithreaded GGML persistent threadpool, and TSan C race detector. ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.566s
+
+OK
+python3 -m unittest -v tests.test_parallel_gemv  0.32s user 0.26s system 82% cpu 0.706 total
