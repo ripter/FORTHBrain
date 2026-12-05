@@ -1,0 +1,137 @@
+{
+  "start_commit": "4366f55c1dcf699717900064795d8c316e49ff58",
+  "started_at_utc": "2026-12-05T17:14:02Z",
+  "review_model": "openai/gpt-6.2-sol",
+  "subagents": 0,
+  "host": {
+    "machine": "Mac15,9 (Apple M3 Max)",
+    "os": "macOS 27.2.1, build 26B131",
+    "architecture": "arm64",
+    "performance_cores": 12,
+    "efficiency_cores": 4,
+    "runtime": "gforth-fast 1.0.2 arm64",
+    "native_gemm_dylib_sha256": "2bda5f268f27bfc489471a9925139031aaf6aa24955db18e8b9bf6bb7f128f00",
+    "generated_assembly_matches_local_build": true
+  },
+  "brains": {
+    "SmolLM2-135M-Instruct-Q4_0.gguf": {
+      "sha256_measured": "bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03",
+      "use": "portable continuation and CLI allocation-failure probes"
+    },
+    "Qwen3.5-0.8B-UD-Q8_K_XL.gguf": {
+      "sha256_measured": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "use": "native chunk failure/recovery, worker partition changes and selected regressions"
+    },
+    "Qwen3.8-27B-UD-Q8_K_XL.gguf": {
+      "sha256_from_historical_report_not_rehashed": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "file_bytes_checked": 31457991680,
+      "use": "four three-token native prefills in the final probe and four in the initial control; zero generated tokens; test BF16 trunk customization on the target",
+      "workers": 10,
+      "capacity": 8
+    }
+  },
+  "independent_probes": [
+    {
+      "source": "conversation-probes.fs",
+      "capture": "evidence/conversation-probes.log",
+      "exit": 0,
+      "wall_seconds": 21.62,
+      "observations": {
+        "growth_retained_prefix_bytes": 0,
+        "growth_expected_prefix_bytes": 4096,
+        "formatter_allocation_error": -59,
+        "formatter_turns_live_after_generic_clear": 1,
+        "formatter_capacity_live_after_copy_failure": 8,
+        "overflowed_growth_capacity_reported": 2305843009213693953,
+        "overflowed_growth_allocation_bytes": 24,
+        "assistant_insertion_failure_text_turns": 2,
+        "assistant_insertion_failure_context_before": 32,
+        "assistant_insertion_failure_context_after": 47,
+        "assistant_insertion_failure_cache_valid": true,
+        "different_request_replayed_and_recovered": true
+      },
+      "findings": ["R1", "R6", "R9", "R10"]
+    },
+    {
+      "source": "smollm2-continuation.fs",
+      "capture": "evidence/smollm2-continuation.log",
+      "exit": 0,
+      "wall_seconds": 3.17,
+      "observations": {
+        "changed_layer_hook_continue_logits_equal_forced_replay": false,
+        "failed_rebuild_prefix_used": 1,
+        "failed_rebuild_cache_valid": true,
+        "continued_context_used": 2,
+        "continued_second_token_is_original_pending": true
+      },
+      "findings": ["R2", "R3"]
+    },
+    {
+      "source": "qwen-chunk-recovery.fs",
+      "capture": "evidence/qwen-chunk-recovery.log",
+      "exit": 0,
+      "wall_seconds": 1.0,
+      "observations": {
+        "cancellation_error": -941,
+        "context_inside_cancellation": 7,
+        "context_after_cancellation": 4,
+        "retry_matches_sequential_logits": true,
+        "batch_allocation_error": -59,
+        "batch_allocation_capacity_after_failure": 0,
+        "batch_allocation_reported_bytes_after_failure": 86016,
+        "batch_allocation_live_bytes_after_failure": 57344,
+        "batch_allocation_retry_matches_sequential_logits": true,
+        "pool_job_rows_before_rejected_submission": 111,
+        "pool_job_rows_after_rejected_submission": 65,
+        "partition_change_cache_valid": true,
+        "partition_change_tokens_reused": 6,
+        "partition_change_logits_equal_replay": false,
+        "partition_change_layer3_keys_equal_replay": false
+      },
+      "findings": ["R4", "R7", "R8"]
+    },
+    {
+      "source": "qwen27b-bf16-prep.fs",
+      "capture": "evidence/qwen27b-bf16-prep.log",
+      "exit": 0,
+      "wall_seconds": 2.77,
+      "observations": {
+        "builtin_b3_matches_sequential_logits": true,
+        "custom_bf16_preparation_sequential_calls": 49,
+        "custom_bf16_preparation_batch_calls": 1,
+        "custom_bf16_effective_batch": 3,
+        "custom_bf16_batch_fallback": "none",
+        "custom_bf16_logits_equal_sequential": false
+      },
+      "findings": ["R5"]
+    },
+    {
+      "source": "reproduction.md (model-free command)",
+      "capture": "evidence/empty-serializer.log",
+      "exit": 0,
+      "observations": {"empty_qwen38_build_error": -9},
+      "findings": ["R11"]
+    }
+  ],
+  "selected_existing_tests": {
+    "commands": "reproduction.md",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "wall_seconds": 140.28,
+    "capture_for_ten_tests": "evidence/focused-regression.log",
+    "additional_worker_lifecycle_test": {
+      "name": "test_01_engine_worker_lifecycle_and_bit_exact_parallel_ssm",
+      "result": "ok",
+      "unittest_seconds": 0.367,
+      "wall_seconds": 0.55
+    }
+  },
+  "archived_evidence_recomputed": "evidence/archived-metrics.json",
+  "broad_regression_repeated": false,
+  "new_model_downloads": 0,
+  "assessment": "B",
+  "confirmed_critical": 0,
+  "confirmed_significant": 6,
+  "confirmed_minor": 5
+}
