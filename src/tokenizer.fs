@@ -791,10 +791,19 @@ Create tok-fffd    $ef c, $bf c, $bd c,
   loop ;
 
 : tok-stream-flush ( -- )
+  \ Explicit flush preserves the historical replacement-character contract for
+  \ an incomplete tail (used by direct tokenizer diagnostics/tests).
   tok-st-plen @ 0> if
     tok-stream-emit-fffd
     0 tok-st-plen !
   then ;
+
+: tok-stream-finish ( -- )
+  \ Generation termination: the pending bytes are a truncated but otherwise
+  \ valid UTF-8 prefix, not an invalid byte. Drop that partial character instead
+  \ of displaying U+FFFD after an emoji/multilingual character cut by the token
+  \ limit. Token IDs and the model sequence are unaffected.
+  0 tok-st-plen ! ;
 
 \ ---------------------------------------------------------------------------
 \ Minimal SmolLM2-Specific Chat Template Formatter

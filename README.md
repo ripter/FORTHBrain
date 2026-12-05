@@ -242,7 +242,9 @@ history remains and is replayed on the next turn.
 | `/stats on\|off` | Enable or disable progress and performance statistics. |
 
 Defaults are temperature `0.8`, top-k `40`, top-p `0.95`, seed `12345`, and
-max tokens `32`. A model end token can stop generation before the limit.
+max tokens `512`. A model end token can stop generation before the limit. The
+effective per-turn limit is clamped to the remaining context capacity; `/stats`
+reports `stop=eog`, `stop=max_tokens`, or `stop=context_capacity`.
 
 ### The Forth REPL
 
@@ -289,7 +291,8 @@ suppresses color while preserving the in-place menu on a real terminal.
 - Activation observation, intervention, and bit-exact restoration.
 - An embeddable public engine interface, `forthbrain.fs`.
 - Persistent KV, recurrent matrix, convolution, and token history.
-- Multi-turn chat with exact GGUF chat-template selection.
+- Dynamically sized multi-turn chat history with exact GGUF chat-template
+  selection and explicit context/token-limit feedback.
 - Live terminal progress, command discovery, argument completion, path
   completion, history, and performance statistics.
 - Reproducible numerical research archives with independent oracles and

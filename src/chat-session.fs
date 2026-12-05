@@ -18,6 +18,16 @@
 \   chat-turns ( -- n )
 \   chat-turn-role ( i -- role )
 \   chat-turn$ ( i -- a n )
+\   chat-turn-capacity ( -- n )   currently allocated turn slots
+\   chat-history-bytes ( -- n )   stored system + turn text bytes
+\   chat-build-alloc ( -- a n )   allocate a sufficient build buffer; caller frees
+\
+\ Conversation turns and their text are dynamically allocated. There is no
+\ fixed message-count or per-message byte limit. `chat-clear`/`chat-init`
+\ release every turn allocation. `chat-pop` releases only the popped turn.
+\ The system/developer buffer remains a bounded 1 KiB merged compatibility
+\ buffer with at most 8 leading messages; that limit is independent of ordinary
+\ conversation growth. Serializer output buffers are application-owned.
 \
 \ Settings (generic; unsupported settings are rejected)
 \   CHAT-SET-THINKING  CHAT-SET-EFFORT  CHAT-SET-PRESERVE
@@ -36,15 +46,18 @@
 \ Serializer packages register themselves via chat-register; they never depend
 \ on CLI code. The catalog lives in chat/catalog.txt and is data only.
 
-16 constant CHAT-MAX-TURNS
-4096 constant CHAT-TURN-CAP
 1024 constant CHAT-SYS-CAP
 
 \ ---- generic conversation state -------------------------------------------
+\ One growable metadata array holds (role, byte-length, text-address) per turn.
+\ Text storage is allocated at the exact message length. The default Gforth heap
+\ is used, so allocation failure throws before the conversation is modified.
 
-Create chat-roles CHAT-MAX-TURNS cells allot
-Create chat-lens  CHAT-MAX-TURNS cells allot
-Create chat-texts CHAT-MAX-TURNS CHAT-TURN-CAP * allot
+3 constant CHAT-TURN-REC-CELLS
+8 constant CHAT-INITIAL-TURNS
+
+0 Value chat-turn-recs
+Variable chat-turn-cap 0 chat-turn-cap !
 Create chat-sys CHAT-SYS-CAP allot
 Variable chat-sys-len 0 chat-sys-len !
 Variable chat-sys-set 0 chat-sys-set !
@@ -62,13 +75,37 @@ Variable chat-turn-count 0 chat-turn-count !
   { i }
   i 0< i chat-sys-msg-count @ >= or if s" " exit then
   chat-sys-msg-a i cells + @  chat-sys-msg-n i cells + @ ;
+: chat-turn-rec ( i -- addr )
+  CHAT-TURN-REC-CELLS * cells chat-turn-recs + ;
 : chat-turn-role ( i -- role )
   dup 0< over chat-turn-count @ >= or if drop -1 exit then
-  cells chat-roles + @ ;
+  chat-turn-rec @ ;
+: chat-turn-len ( i -- n )
+  chat-turn-rec cell+ @ ;
+: chat-turn-addr ( i -- a )
+  chat-turn-rec 2 cells + @ ;
 : chat-turn$ ( i -- a n )
   { i }
   i 0< i chat-turn-count @ >= or if s" " exit then
-  chat-texts i CHAT-TURN-CAP * +  chat-lens i cells + @ ;
+  i chat-turn-addr  i chat-turn-len ;
+: chat-turn-capacity ( -- n ) chat-turn-cap @ ;
+: chat-history-bytes ( -- n )
+  chat-sys-len @  chat-turns 0 ?do i chat-turn-len + loop ;
+
+\ Grow the metadata array before adding a turn. A failed allocation leaves the
+\ previous array and all existing turn text untouched.
+: chat-turn-grow ( need -- )
+  dup chat-turn-cap @ <= if drop exit then
+  { need | newcap new }
+  chat-turn-cap @ 0= if CHAT-INITIAL-TURNS else chat-turn-cap @ 2* then to newcap
+  need newcap > if need to newcap then
+  newcap CHAT-TURN-REC-CELLS * cells allocate throw to new
+  chat-turn-recs 0<> if
+    chat-turn-recs new chat-turn-cap @ CHAT-TURN-REC-CELLS * cells move
+    chat-turn-recs free throw
+  then
+  new to chat-turn-recs
+  newcap chat-turn-cap ! ;
 
 : chat-system! ( a n -- )
   dup CHAT-SYS-CAP > if 2drop s" chat: system prompt too long" exception throw then
@@ -94,7 +131,7 @@ Variable chat-turn-count 0 chat-turn-count !
   1 chat-sys-set ! ;
 
 : chat-add ( role a n -- )
-  { role a n | idx }
+  { role a n | idx text }
   role 2 = if
     chat-turn-count @ 0<> if
       s" chat: system/developer message must be leading" exception throw
@@ -102,19 +139,35 @@ Variable chat-turn-count 0 chat-turn-count !
     a n chat-system-append
   else
     role 0<> role 1 <> and if s" chat: role must be user or assistant" exception throw then
-    n CHAT-TURN-CAP >= if s" chat: turn too long" exception throw then
-    chat-turn-count @ CHAT-MAX-TURNS >= if s" chat: history full" exception throw then
+    n 0< if s" chat: negative turn length" exception throw then
+    chat-turn-count @ 1+ chat-turn-grow
     chat-turn-count @ to idx
-    role chat-roles idx cells + !
-    n    chat-lens  idx cells + !
-    a chat-texts idx CHAT-TURN-CAP * + n move
+    n 0= if 1 else n then allocate throw to text
+    a text n move
+    role idx chat-turn-rec !
+    n    idx chat-turn-rec cell+ !
+    text idx chat-turn-rec 2 cells + !
     chat-turn-count @ 1+ chat-turn-count !
   then ;
 
 : chat-pop ( -- )
-  chat-turn-count @ 0> if -1 chat-turn-count +! then ;
+  chat-turn-count @ 0> if
+    chat-turn-count @ 1- { idx }
+    idx chat-turn-addr ?dup if free drop then
+    idx chat-turn-rec 2 cells + 0 swap !
+    idx chat-turn-rec cell+ 0 swap !
+    idx chat-turn-rec 0 swap !
+    idx chat-turn-count !
+  then ;
 
-: chat-clear ( -- ) 0 chat-turn-count ! ;
+: chat-clear ( -- )
+  chat-turn-count @ 0 ?do
+    i chat-turn-addr ?dup if free drop then
+  loop
+  chat-turn-recs ?dup if free drop then
+  0 to chat-turn-recs
+  0 chat-turn-cap !
+  0 chat-turn-count ! ;
 
 \ ---- settings --------------------------------------------------------------
 
@@ -219,7 +272,7 @@ Variable chat-active-len 0 chat-active-len !
   v id cells chat-settings + ! ;
 
 : chat-init ( -- )
-  0 chat-turn-count !
+  chat-clear
   0 chat-sys-len !  0 chat-sys-set !  0 chat-sys-msg-count !
   CHAT-SET-COUNT 0 ?do 0 i cells chat-settings + ! loop
   chat-active @ 0>= if
@@ -447,6 +500,23 @@ Variable chat-pick -1 chat-pick !
     2drop s" chat: no chat serializer selected" exception throw
   then
   chat-active @ cells chat-ser-build + @ execute ;
+
+\ Upper bound for serializer wrappers and reasoning instructions. Turn text is
+\ counted exactly; 256 bytes per turn covers all registered text serializers.
+: chat-build-bound ( -- n )
+  chat-history-bytes  chat-turns 4 + 256 * +  4096 + ;
+
+\ Allocate a build buffer sized for the complete current conversation. The
+\ caller owns and frees the returned buffer. A serializer rejection frees it
+\ before re-throwing, so a failed build leaves conversation state untouched.
+: chat-build-alloc ( -- a n )
+  chat-build-bound { maxlen }
+  maxlen allocate throw { buf }
+  buf maxlen ['] chat-build catch ?dup if
+    >r buf free drop r> throw
+  then
+  { len }
+  buf len ;
 
 : chat-info ( -- )
   ." chat_serializer=" chat-active-id type

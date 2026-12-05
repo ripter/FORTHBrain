@@ -27,7 +27,14 @@ require ../src/qwen-chat.fs
   chat-turns 0 ?do
     i chat-turn-role i chat-turn$ qchat-add
   loop
-  qchat-build ;
+  ['] qchat-build catch ?dup if
+    >r qchat-clear r> throw
+  then
+  { len }
+  \ qchat is a transient formatting view of the dynamic generic session.
+  \ Release its copies immediately; the returned bytes live in the caller buffer.
+  qchat-clear
+  len ;
 
 s" qwen38-27b"  ' chat-qwen38-27b-build  ' chat-qwen38-27b-init
   7 14 chat-register

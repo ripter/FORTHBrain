@@ -157,7 +157,7 @@ Variable gen-decode-us      0 gen-decode-us !
     then
   loop
 
-  gen-stream-on @ if tok-stream-flush then
+  gen-stream-on @ if tok-stream-finish then
   utime drop t-loop0 - gen-total-us !
   gen-n-gen @ ;
 

@@ -1,49 +1,83 @@
 \ Optional SmolLM2 conversation-history utility (Experiment 009B).
 \ Application layer, not the neural core. Uses the existing SmolLM2 chat
 \ formatting primitives from src/tokenizer.fs; does not implement inference.
+\ Experiment 009I.4D.1: dynamic turn metadata and per-message text storage.
 
-16 constant CHAT-MAX-TURNS
-4096 constant CHAT-TURN-CAP
+1024 constant CHAT-SYS-CAP
+3 constant CHAT-TURN-REC-CELLS
+8 constant CHAT-INITIAL-TURNS
 
-Create chat-roles CHAT-MAX-TURNS cells allot
-Create chat-lens  CHAT-MAX-TURNS cells allot
-Create chat-texts CHAT-MAX-TURNS CHAT-TURN-CAP * allot
-Create chat-sys 1024 allot
+0 Value chat-turn-recs
+Variable chat-turn-cap 0 chat-turn-cap !
+Create chat-sys CHAT-SYS-CAP allot
 Variable chat-sys-len 0 chat-sys-len !
 Variable chat-turn-count 0 chat-turn-count !
 
 : chat-role-name$ ( role -- c-addr u ) 0= if s" user" else s" assistant" then ;
-: chat-slot$ ( i -- c-addr u )
+: chat-turn-rec ( i -- addr ) CHAT-TURN-REC-CELLS * cells chat-turn-recs + ;
+: chat-turn-role ( i -- role )
+  { i }
+  i 0< i chat-turn-count @ >= or if -1 exit then
+  i chat-turn-rec @ ;
+: chat-turn$ ( i -- c-addr u )
   { i }
   i 0< i chat-turn-count @ >= or if s" " exit then
-  chat-texts i CHAT-TURN-CAP * +  chat-lens i cells + @ ;
+  i chat-turn-rec 2 cells + @  i chat-turn-rec cell+ @ ;
 : chat-system$ ( -- c-addr u ) chat-sys chat-sys-len @ ;
-: chat-turn$ ( i -- c-addr u ) chat-slot$ ;
-: chat-turn-role ( i -- role ) { i } chat-roles i cells + @ ;
 : chat-turns ( -- n ) chat-turn-count @ ;
+: chat-turn-capacity ( -- n ) chat-turn-cap @ ;
+
+: chat-turn-grow ( need -- )
+  dup chat-turn-cap @ <= if drop exit then
+  { need | newcap new }
+  chat-turn-cap @ 0= if CHAT-INITIAL-TURNS else chat-turn-cap @ 2* then to newcap
+  need newcap > if need to newcap then
+  newcap CHAT-TURN-REC-CELLS * cells allocate throw to new
+  chat-turn-recs 0<> if
+    chat-turn-recs new chat-turn-cap @ CHAT-TURN-REC-CELLS * cells move
+    chat-turn-recs free throw
+  then
+  new to chat-turn-recs
+  newcap chat-turn-cap ! ;
 
 : chat-system! ( a n -- )
-  dup 1024 > if 2drop s" chat: system prompt too long" exception throw then
+  dup CHAT-SYS-CAP > if 2drop s" chat: system prompt too long" exception throw then
   dup chat-sys-len !  chat-sys swap move ;
 
+: chat-clear ( -- )
+  chat-turn-count @ 0 ?do
+    i chat-turn-rec 2 cells + @ ?dup if free drop then
+  loop
+  chat-turn-recs ?dup if free drop then
+  0 to chat-turn-recs
+  0 chat-turn-cap !
+  0 chat-turn-count ! ;
+
 : chat-init ( -- )
-  0 chat-turn-count !
+  chat-clear
   smollm2-default-system chat-system! ;
 
-: chat-clear ( -- ) 0 chat-turn-count ! ;
-
 : chat-add ( role a n -- )
-  { role a n }
-  n CHAT-TURN-CAP >= if s" chat: turn too long" exception throw then
-  chat-turn-count @ CHAT-MAX-TURNS >= if s" chat: history full (use /new)" exception throw then
-  chat-turn-count @ { idx }
-  role chat-roles idx cells + !
-  n chat-lens idx cells + !
-  a chat-texts idx CHAT-TURN-CAP * + n move
+  { role a n | idx text }
+  n 0< if s" chat: negative turn length" exception throw then
+  chat-turn-count @ 1+ chat-turn-grow
+  chat-turn-count @ to idx
+  n 0= if 1 else n then allocate throw to text
+  a text n move
+  role idx chat-turn-rec !
+  n    idx chat-turn-rec cell+ !
+  text idx chat-turn-rec 2 cells + !
   chat-turn-count @ 1+ chat-turn-count ! ;
 
 : chat-pop ( -- )
-  chat-turn-count @ 0> if -1 chat-turn-count +! then ;
+  chat-turn-count @ 0> if
+    chat-turn-count @ 1- { idx }
+    idx chat-turn-rec 2 cells + @ ?dup if free drop then
+    idx chat-turn-rec 2 cells + 0 swap !
+    idx chat-turn-rec cell+ 0 swap !
+    idx chat-turn-rec 0 swap !
+    idx chat-turn-count !
+  then ;
 
 \ Format the complete conversation and optional assistant generation prefix.
 : chat-build ( dst max-len -- out-len )
@@ -54,5 +88,5 @@ Variable chat-turn-count 0 chat-turn-count !
     i chat-turn-role chat-role-name$
     i chat-turn$ chat-put-turn
   loop
-  s" <|im_start|>assistant" chat-put chat-put-nl
+  s" <" chat-put s" |im_start|>assistant" chat-put chat-put-nl
   chat-len @ ;

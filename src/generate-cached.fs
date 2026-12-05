@@ -228,7 +228,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
     then
   loop
 
-  cgen-stream-on @ if tok-stream-flush then
+  cgen-stream-on @ if tok-stream-finish then
   cgen-n-gen @ ;
 
 \ No-locals catch helpers keep Gforth exception codes intact across catch/throw.

@@ -20,19 +20,23 @@ Variable cli-msg-len
 Variable cli-np
 Variable cli-dispatch-a
 Variable cli-dispatch-n
+\ Static formatter buffer retained for the 009B byte-compatibility test.
+\ Interactive turns use chat-build-alloc so history growth is not output-bound.
 Create cli-msg 32768 allot
-Create cli-ids 4096 cells allot
-Create cli-last-prompt 4096 cells allot
+Create cli-ids CGEN-MAX-CONTEXT 1+ cells allot
+Create cli-last-prompt CGEN-MAX-CONTEXT cells allot
 Variable cli-last-np 0 cli-last-np !
-Create cli-asst CHAT-TURN-CAP allot
+0 Value cli-asst
 Variable cli-asst-len 0 cli-asst-len !
+Variable cli-asst-cap 0 cli-asst-cap !
 Create cli-path 512 allot
 Variable cli-path-len 0 cli-path-len !
 FVariable cli-temp 0.8e cli-temp f!
 Variable cli-topk 40 cli-topk !
 FVariable cli-topp 0.95e cli-topp f!
 Variable cli-seed 12345 cli-seed !
-Variable cli-max-tokens 32 cli-max-tokens !
+Variable cli-max-tokens 512 cli-max-tokens !
+Variable cli-turn-max 0 cli-turn-max !
 Variable cli-load-context 2048 cli-load-context !
 Variable cli-scan-a
 Variable cli-scan-n
@@ -148,10 +152,26 @@ Variable cli-prog-total 0 cli-prog-total !
   chat-init
   s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" { a n }
   a cli-path n move  n cli-path-len ! ;
-: cli-assistant-reset ( -- ) 0 cli-asst-len ! ;
+: cli-assistant-reset ( -- )
+  cli-asst ?dup if free drop then
+  0 to cli-asst
+  0 cli-asst-cap !
+  0 cli-asst-len ! ;
+: cli-assistant-grow ( need -- )
+  dup cli-asst-cap @ <= if drop exit then
+  { need | newcap new }
+  cli-asst-cap @ 0= if 4096 else cli-asst-cap @ 2* then to newcap
+  need newcap > if need to newcap then
+  newcap allocate throw to new
+  cli-asst 0<> if
+    new cli-asst cli-asst-len @ move
+    cli-asst free drop
+  then
+  new to cli-asst
+  newcap cli-asst-cap ! ;
 : cli-emit ( a n -- )
   { a n }
-  cli-asst-len @ n + CHAT-TURN-CAP >= if s" assistant output too long" exception throw then
+  cli-asst-len @ n + cli-assistant-grow
   a cli-asst cli-asst-len @ + n move
   cli-asst-len @ n + cli-asst-len !
   a n type outfile-id flush-file throw ;
@@ -169,6 +189,7 @@ Variable cli-prog-total 0 cli-prog-total !
     fb-close
   then
   chat-clear
+  cli-assistant-reset
   cli-style-muted ." unloaded" cli-style-reset cr ;
 : cli-chat-select ( -- )
   fb-chat-template dup 0= if 2drop exit then
@@ -311,6 +332,19 @@ Variable cli-prog-total 0 cli-prog-total !
   else
     drop ." n/a"
   then ;
+: cli-stop-kind$ ( -- a n )
+  fb-stop-reason case
+    GEN-STOP-EOG  of s" eog"              endof
+    GEN-STOP-USER of s" user"             endof
+    GEN-STOP-MAX  of
+      cli-turn-max @ cli-max-tokens @ < if
+        s" context_capacity"
+      else
+        s" max_tokens"
+      then
+    endof
+    s" unknown"
+  endcase ;
 : cli-print-stats ( -- )
   cli-stats @ 0= if exit then
   cli-style-muted
@@ -334,6 +368,7 @@ Variable cli-prog-total 0 cli-prog-total !
   ."  decode=" fb-last-decode-us cli-.secs
   ."  decode_rate=" cli-decode-rate
   ."  engine_total=" fb-last-total-us cli-.secs
+  ."  stop=" cli-stop-kind$ type
   cli-style-reset cr ;
 
 : (cli-load-with) ( a n open-xt -- )
@@ -365,26 +400,57 @@ Variable cli-prog-total 0 cli-prog-total !
   dup 0= if 2drop s" /load-experimental-27b requires a GGUF path" exception throw then
   ['] fb-open-experimental-27b cli-load-with ;
 
-: (cli-generate-turn) ( -- )
-  cli-msg 32768 chat-build cli-msg-len !
+\ Tokenize the complete serialized prompt into a byte-sized temporary ID buffer.
+\ This lets an over-capacity conversation be reported as context exhaustion
+\ instead of as a tokenizer buffer overflow. cli-last-prompt only stores prompts
+\ that fit the maximum CLI context capacity.
+: cli-tokenize-message ( a n -- np )
+  { a n | ids np }
+  n 1+ cells allocate throw to ids
   utime drop cli-tokenize-us !
-  cli-msg cli-msg-len @ cli-ids 4096 fb-tokenize cli-np !
-  utime drop cli-tokenize-us @ - cli-tokenize-us !
-  cli-ids cli-last-prompt cli-np @ cells move
-  cli-np @ cli-last-np !
-  cli-np @ cli-max-tokens @ 1- + fb-context-capacity > if
-    s" context exhausted: /new or /max-tokens lower" exception throw
+  a n ids n 1+ ['] fb-tokenize catch ?dup if
+    >r ids free drop r> throw
   then
+  to np
+  utime drop cli-tokenize-us @ - cli-tokenize-us !
+  np CGEN-MAX-CONTEXT <= if
+    ids cli-last-prompt np cells move
+    ids cli-ids np cells move
+  then
+  ids free drop
+  np ;
+
+: cli-context-exhausted$ ( np capacity -- a n )
+  [: { np capacity }
+     ." context exhausted: prompt=" np . ." tokens, capacity=" capacity .
+     ." tokens; /new or reduce conversation history" ;] $tmp ;
+
+: (cli-generate-turn) ( -- )
+  chat-build-alloc { msg mlen | np }
+  msg mlen ['] cli-tokenize-message catch ?dup if
+    >r msg free drop r> throw
+  then
+  to np
+  np cli-np !
+  np cli-last-np !
+  np fb-context-capacity > if
+    np fb-context-capacity cli-context-exhausted$ exception throw
+  then
+  \ The configured /max-tokens value is an upper bound. Clamp only when the
+  \ remaining context is smaller, and remember the effective per-turn limit so
+  \ a MAX stop can be labelled as configured-limit versus context-capacity.
+  fb-context-capacity np - 1+ cli-max-tokens @ min cli-turn-max !
   cli-stats @ if
-    cli-style-muted ." prompt: " cli-np @ . ." tokens" cli-style-reset cr
+    cli-style-muted ." prompt: " np . ." tokens" cli-style-reset cr
   then
   cr
   cli-assistant-reset
   ['] cli-emit fb-set-emit
   1 fb-set-stream
-  cli-ids cli-np @ cli-max-tokens @ fb-generate-tokens-incremental drop
+  cli-ids np cli-turn-max @ fb-generate-tokens-incremental drop
   cr
   1 cli-asst cli-asst-len @ chat-add
+  cli-assistant-reset
   cli-print-stats ;
 : cli-generate-turn ( -- )
   cli-progress-begin
@@ -397,12 +463,10 @@ Variable cli-prog-total 0 cli-prog-total !
   fb-loaded? 0= if
     cli-style-warn ." load a Brain first: /load" cli-style-reset cr exit
   then
-  chat-turns 2 + CHAT-MAX-TURNS > if
-    cli-style-warn ." chat history full: /new" cli-style-reset cr exit
-  then
   0 a n chat-add
   ['] cli-generate-turn catch ?dup if
     chat-pop
+    cli-assistant-reset
     cli-style-err ." generation failed: " cli-error cli-style-reset cr
   then ;
 : .sampling ( -- )
@@ -778,7 +842,7 @@ Variable cli-registered 0 cli-registered !
   ['] cli-top-p-command ['] cli-comp-none ['] cli-always 3 false cli-register
   s" /seed" s" RNG seed" s" /seed [N]"
   ['] cli-seed-command ['] cli-comp-none ['] cli-always 3 false cli-register
-  s" /max-tokens" s" response limit (default 32)" s" /max-tokens [N]"
+  s" /max-tokens" s" response limit (default 512)" s" /max-tokens [N]"
   ['] cli-max-tokens-command ['] cli-comp-none ['] cli-always 3 false cli-register
   \ Session
   s" /forth" s" enter the live Forth REPL; chat-resume returns" s" /forth"

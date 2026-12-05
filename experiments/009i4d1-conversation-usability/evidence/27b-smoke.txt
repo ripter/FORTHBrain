@@ -1,0 +1,78 @@
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /stats on stats: on
+fb> /load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf[5D[1A/load-experimental-27b /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf model loaded: /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  layers=64  width=5120  vocab=248320  context=262144  cache=0 /2048  config=0  experimental=Qwen3.8-27B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+profile: precision  backend: NATIVE / NEON  workers: 1   batch: 1 
+experimental: Qwen3.8-27B active; use /thinking off and small /max-tokens for faster turns.
+ready. type a message, or /help for commands
+fb> /thinking off thinking: off
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=512 
+fb> /max-tokens 1 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=1 
+fb> Reply OK one. prompt: 16 tokens
+
+OK
+stats: prompt_tokens=16 reused=0 new_prompt=16 replay=full(empty-state) batch=1/1(batch-size-1)
+  tokenize=0.0000s prefill=14.56s prefill_rate=1.10/s ttft=14.56s
+  generated=1 decode=0.0010s decode_rate=n/a engine_total=14.56s stop=max_tokens
+fb> Reply OK two. prompt: 35 tokens
+
+OK
+stats: prompt_tokens=35 reused=16 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0000s prefill=13.30s prefill_rate=1.43/s ttft=13.30s
+  generated=1 decode=0.0011s decode_rate=n/a engine_total=13.30s stop=max_tokens
+fb> Reply OK three. prompt: 54 tokens
+
+OK
+stats: prompt_tokens=54 reused=35 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0000s prefill=13.19s prefill_rate=1.44/s ttft=13.19s
+  generated=1 decode=0.0011s decode_rate=n/a engine_total=13.19s stop=max_tokens
+fb> Reply OK four. prompt: 73 tokens
+
+OK
+stats: prompt_tokens=73 reused=54 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.32s prefill_rate=1.43/s ttft=13.32s
+  generated=1 decode=0.0010s decode_rate=n/a engine_total=13.32s stop=max_tokens
+fb> Reply OK five. prompt: 92 tokens
+
+OK
+stats: prompt_tokens=92 reused=73 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.22s prefill_rate=1.44/s ttft=13.22s
+  generated=1 decode=0.0011s decode_rate=n/a engine_total=13.22s stop=max_tokens
+fb> Reply OK six. prompt: 111 tokens
+
+OK
+stats: prompt_tokens=111 reused=92 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.23s prefill_rate=1.44/s ttft=13.24s
+  generated=1 decode=0.0011s decode_rate=n/a engine_total=13.24s stop=max_tokens
+fb> Reply OK seven. prompt: 130 tokens
+
+OK
+stats: prompt_tokens=130 reused=111 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.25s prefill_rate=1.43/s ttft=13.25s
+  generated=1 decode=0.0010s decode_rate=n/a engine_total=13.25s stop=max_tokens
+fb> Reply OK eight. prompt: 149 tokens
+
+OK
+stats: prompt_tokens=149 reused=130 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.28s prefill_rate=1.43/s ttft=13.28s
+  generated=1 decode=0.0010s decode_rate=n/a engine_total=13.28s stop=max_tokens
+fb> Reply OK nine. prompt: 168 tokens
+
+OK
+stats: prompt_tokens=168 reused=149 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.33s prefill_rate=1.43/s ttft=13.33s
+  generated=1 decode=0.0011s decode_rate=n/a engine_total=13.33s stop=max_tokens
+fb> Reply OK ten. prompt: 187 tokens
+
+OK
+stats: prompt_tokens=187 reused=168 new_prompt=19 replay=incremental batch=1/1(batch-size-1)
+  tokenize=0.0001s prefill=13.29s prefill_rate=1.43/s ttft=13.29s
+  generated=1 decode=0.0011s decode_rate=n/a engine_total=13.29s stop=max_tokens
+fb> /context context_used=187  capacity=2048  turns=20  max_tokens=1  cache_valid=1  state_reuse=1  batch_size=1 
+next_load_capacity=2048 
+fb> /quit unloaded

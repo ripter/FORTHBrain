@@ -179,8 +179,8 @@ class TestPublicEngineCLI009B(unittest.TestCase):
     def test_14_sampling_settings_are_readable_from_cli_and_forth(self):
         rc, out = run_cli("/max-tokens\n/forth\nsampling\nmax-tokens .\nchat-resume\n/quit\n")
         self.assertEqual(rc, 0, out[-3000:])
-        self.assertIn("max_tokens=32", out)
-        self.assertIn(" 32  ok", out)
+        self.assertIn("max_tokens=512", out)
+        self.assertIn(" 512  ok", out)
 
     def test_15_forth_sampling_setters_update_cli_settings(self):
         rc, out = run_cli(

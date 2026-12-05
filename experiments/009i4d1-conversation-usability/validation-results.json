@@ -1,0 +1,96 @@
+{
+  "experiment": "009I.4D.1",
+  "starting_commit": "fee3357ca0063775954ed61b0c6280b2b3edb26f",
+  "agent_model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+  "small_qwen_brain": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
+  },
+  "qwen27b_smoke_brain": {
+    "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
+  },
+  "dynamic_history": {
+    "turns": 24,
+    "metadata_capacity": 32,
+    "history_bytes": 120068,
+    "build_bytes": 120852,
+    "serialized_prefix_unchanged": true,
+    "allocation_failure_safe": true,
+    "clear_releases_allocations": true,
+    "qwen38_transient_view_released": true,
+    "status": "OK",
+    "evidence": "evidence/dynamic-history.log"
+  },
+  "small_qwen_long_conversation": {
+    "exchanges": 12,
+    "turns": 24,
+    "metadata_capacity": 32,
+    "prompt_tokens": 239,
+    "context_used": 240,
+    "exact_prefix_reuse_after_first_turn": true,
+    "batched_prefill": true,
+    "batch_fallback": false,
+    "context_exhaustion_rejected_without_state_change": true,
+    "new_conversation_reset": true,
+    "unload_reload": true,
+    "explicit_limit_3_tokens": true,
+    "status": "OK",
+    "evidence": "evidence/conversation-reuse.log"
+  },
+  "utf8_streaming": {
+    "split_multibyte_token_pieces": true,
+    "stream_equals_full_decode": true,
+    "incomplete_prefix_at_finish_omitted": true,
+    "complete_emoji_emitted_once": true,
+    "invalid_byte_uses_fffd_and_resyncs": true,
+    "status": "OK",
+    "evidence": "evidence/utf8-streaming.log"
+  },
+  "cli_usability": {
+    "default_max_tokens": 512,
+    "ten_exchange_history_without_history_full": true,
+    "stop_labels": [
+      "eog",
+      "max_tokens",
+      "context_capacity"
+    ],
+    "context_exhaustion_reports_prompt_and_capacity": true,
+    "recovery_after_rejected_request": true,
+    "status": "OK",
+    "evidence": "evidence/focused-unittest.log"
+  },
+  "qwen27b_interactive_smoke": {
+    "exchanges": 10,
+    "turns": 20,
+    "max_tokens_per_turn": 1,
+    "prompt_tokens_final": 187,
+    "context_capacity": 2048,
+    "all_turns_incremental_after_first": true,
+    "reused_tokens_final": 168,
+    "new_prompt_tokens_final": 19,
+    "cache_valid_final": true,
+    "status": "OK",
+    "evidence": "evidence/27b-smoke.txt"
+  },
+  "focused_regression": {
+    "total": 47,
+    "passed": 47,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status": "OK",
+    "evidence": "evidence/focused-unittest.log"
+  },
+  "broad_regression": {
+    "baseline": "258/258",
+    "total": 262,
+    "passed": 262,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 1656.693,
+    "status": "OK",
+    "evidence": "evidence/broad-unittest.log"
+  }
+}
