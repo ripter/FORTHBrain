@@ -1,0 +1,88 @@
+{
+  "experiment": "009I.4R.3",
+  "title": "Pool exception safety, partition compatibility, worker containment",
+  "starting_commit": "e6a3169e7eb779647ba3d2fae4181e9cf5a9c9b8",
+  "model": "local models only (SmolLM2-135M-Q4_0, Qwen3.5-0.8B); DeepSeek V4 Flash orchestrator",
+  "subagents_used": false,
+  "claude_or_anthropic_models_used": false,
+  "pushed": false,
+  "dispositions": {
+    "V1": "corrected: all four M<=64 inline GEMV wrappers release the pool before rethrowing a replaceable-kernel exception",
+    "V2": "corrected: align4 compatibility token reflects the effective partition regime via a model-published partitioned-min-M bound; conservative when no bound",
+    "worker_side_exception": "corrected (bounded): worker slices run under catch, errors are recorded and propagated after all workers complete; no infinite waits",
+    "chat_history_bytes_accumulation": "corrected: checked accumulation rejects pre-wrapped record lengths at the accumulation site"
+  },
+  "before_after_reproductions": {
+    "r8-pool-exception-probe": {
+      "before": "GEMV_Q8_INLINE_M16_THROW_POOL_BUSY=1, GEMV_Q8_INLINE_SUBSEQUENT_POOL_CALL_REJECTED=1, GEMV_Q41/F16/BF16_INLINE_M16_THROW_POOL_BUSY=1",
+      "after": "all four inline paths POOL_BUSY=0 and SUBSEQUENT_POOL_CALL_REJECTED=0; remaining markers unchanged"
+    },
+    "r4-partition-window-probe": {
+      "before": "IDENTITY nw=3/nw=17 xt=partition-align4 compat_nw=0 while ALIGN4_NW3_VS_NW17_DIFFERENT_ROWS=2",
+      "after": "compat_nw now reports the worker count at both worker counts (conservative without a published bound); old assertion superseded by the partition-compat regression"
+    },
+    "r4-model-window-probe": "unchanged: no validated-model matrix in the 65..127 fallback window",
+    "serializer-bound-probe": {
+      "before": "RAW_HISTORY_BYTES=1 (wrap invisible upstream)",
+      "after": "checked accumulation throws at the accumulation site (chat: serializer size overflow)"
+    },
+    "worker-side-throw-probe": {
+      "before": "hang (process alive after 25 s, no completion) with the pre-fix worker body",
+      "after": "WORKER_THROW_ERR=-943, WORKER_THROW_COMPLETED, exit 0"
+    }
+  },
+  "exception_recovery": {
+    "inline_throw": "error code propagated unchanged, pool released, kernel slot untouched, pool reusable",
+    "dispatch_throw": "pool released, job-kernel-xt restored, retry byte-exact",
+    "worker_only_throw": "worker error propagated after all workers completed; failing worker survives; next dispatch byte-exact",
+    "three_workers_one_throw": "remaining worker finished; accounting intact; error propagated at the completion boundary",
+    "model_level_smollm2": "failed parallel prefill propagated -943; state invalidated; restored kernel reproduces baseline logits byte-exactly",
+    "nested_rejection_live_worker": "3 nested submissions rejected; worker finished before propagation; pool released; reusable",
+    "failed_execution_state": "fb-cache-valid? == 0 after a failed neural execution; next valid submission succeeds"
+  },
+  "partition_token_table": {
+    "description": "pool-partition-compat-nw with partition-min-m = beta",
+    "align4_no_bound": "nw at every worker count (conservative)",
+    "align4_bound65": "0 at nw <= 16 (4*nw <= 64 <= 65), 17 at nw = 17 (68 > 65)",
+    "align4_bound192": "0 at every supported worker count (4*32 = 128 <= 192)",
+    "uniform_any_bound": "nw at every worker count",
+    "published_bounds": {
+      "SmolLM2-135M-Instruct-Q4_0": 192,
+      "Qwen3.5-0.8B-UD-Q8_K_XL": 512,
+      "Qwen3.8-27B-UD-Q8_K_XL_partitioned_min": ">= 128 (window probe; no 2-D tensor in 65..127)"
+    },
+    "model_level_reuse": "Qwen3.5-0.8B align4 worker change 3->16 keeps the cache valid and reuses the committed prefix; non-align4 policy still invalidates; SmolLM2 publishes 192 and token 0 at the live worker count"
+  },
+  "numerical_parity": {
+    "qwen08b_remediation_probe": "pass (QWEN_CANCEL_RETRY_LOGITS_EXACT=1, BATCH_OOM_RETRY_EXACT=1, PARTITION_INVALIDATION_REPLAY_EXACT=1, PARTITION_CONTINUATION_MATCHES_REPLAY=1, REJECTED_GEMM_JOB_ROWS_UNCHANGED=1)",
+    "smollm2_remediation_probe": "pass (009I4R1_SMOLLM2_OK)",
+    "model_free_remediation_probe": "pass (009I4R1_MODEL_FREE_OK)",
+    "cli_rollback_remediation_probe": "pass (009I4R1_CLI_ROLLBACK_OK)",
+    "test_parallel_gemv": "4/4 OK (55,857 output-row checks)",
+    "focused_batched_incremental_usability": "16/16 OK"
+  },
+  "performance_sanity_ns_per_op": {
+    "method": "tools/perf-sanity-009i4r3.fs; medians of three runs; before at the starting commit",
+    "inline_q8_m16_nw1": {"before": 39, "after": 37},
+    "inline_q8_m16_nw3": {"before": 37, "after": 37},
+    "dispatch_q8_m257_nw1": {"before": 535, "after": 515},
+    "dispatch_q8_m257_nw3": {"before": 463, "after": 457},
+    "gemm_singleton_m16": {"before": 52, "after": 51}
+  },
+  "regression_results": "see regression-results.json (broad discovery)",
+  "limits": [
+    "pre-existing nondeterministic SIGILL / rare wrong-value behaviour of the worker synchronization when the wider native module set is loaded; reproduces with the pre-fix worker body; outside this correction's scope (illegal-instruction class)",
+    "worker-keepalive records the last error when several workers throw in one job",
+    "pool-partition-min-m must be published by every architecture that binds persistent state; default is conservative",
+    "no recovery from native memory corruption, illegal instructions, or process-level crashes"
+  ],
+  "archive_integrity": {
+    "historical_tracked_population": 1120,
+    "manifest_sha256": "4cf1474675e092cf6359c5d211c4c2344d09e51d284caf228cee99a63bd2acd1",
+    "missing": 0,
+    "changed": 0,
+    "recovery_drafts_preserved_and_untracked": true,
+    "ignored_artifacts_reported_separately": 12,
+    "detail": "archive-integrity.json run at the completion commit"
+  }
+}

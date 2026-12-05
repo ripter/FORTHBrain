@@ -1,0 +1,36 @@
+{
+  "experiment": "009I.4R.3",
+  "starting_commit": "e6a3169e7eb779647ba3d2fae4181e9cf5a9c9b8",
+  "previous_broad_regression_baseline": {
+    "total": 267,
+    "passed": 267,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source": "009I.4R.1 broad discovery (documented in 009I.4R.2 report)"
+  },
+  "new_tests_added": 6,
+  "focused_during_implementation": [
+    {"module": "tests.test_pool_safety_009i4r3", "total": 6, "result": "OK"},
+    {"module": "tests.test_parallel_gemv", "total": 4, "result": "OK", "detail": "55,857 output-row checks"},
+    {"module": "tests.test_batched_prefill_009i4d + test_incremental_conversation_009i4c + test_conversation_usability_009i4d1", "total": 16, "result": "OK"},
+    {"remediation probes (unchanged)": ["performance-remediation-qwen08b-009i4r1.fs", "performance-remediation-smollm2-009i4r1.fs", "performance-remediation-model-free-009i4r1.fs", "performance-remediation-cli-rollback-009i4r1.fs"], "result": "pass"},
+    {"archive integrity": "experiments/009i4r3-pool-safety/tools/verify_archives.py", "result": "preserved 1120 files, 0 missing, 0 changed"}
+  ],
+  "broad_unittest_discovery": {
+    "command": "PATH=\"/Users/<user>/local/gforth-1.0.2/bin:$PATH\" TERM=xterm-256color FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-009\" OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s tests -v",
+    "total": 273,
+    "passed": 273,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 1679.482,
+    "status": "OK",
+    "log": "experiments/009i4r3-pool-safety/evidence/broad-unittest.log"
+  },
+  "first_broad_run_leak_detection": {
+    "note": "the first broad run (before the final fix) exposed a data-stack leak in brain-min-partitioned-m via nine lifecycle/depth regressions; the same nine tests pass at the starting commit and pass again after the fix",
+    "corrected_by": "commit b280903",
+    "raw_log": "experiments/009i4r3-pool-safety/evidence/broad-unittest-leak-detection.log"
+  }
+}

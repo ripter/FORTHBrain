@@ -1,0 +1,38 @@
+BEFORE-state worker-side throw reproduction (bounded)
+
+The worker-side-throw probe (evidence/worker-side-throw-probe.fs) was run at
+the starting commit e6a3169 with ONLY the worker-body containment reverted
+(git stash of the parallel-gemv change; V1/V2/fix-4 changes inactive in the
+stashed tree). The pre-fix worker body runs `tid run-slice` without a catch,
+so the -943 throw terminated the worker task while the dispatcher waited for
+its completion.
+
+Driver (bounded subprocess timeout):
+
+  import subprocess, time
+  t0 = time.monotonic()
+  try:
+      p = subprocess.run(["gforth-fast",
+          "experiments/009i4r3-pool-safety/evidence/worker-side-throw-probe.fs"],
+          capture_output=True, text=True, timeout=25)
+      print("EXITED", p.returncode)
+  except subprocess.TimeoutExpired:
+      print("TIMEOUT after 25 s (process hung)")
+
+Result (pre-fix):
+
+  TIMEOUT after 25 s (process hung); elapsed=25.0s
+  (no stdout produced; the process remained alive past the timeout)
+
+Result (post-fix code, same probe):
+
+  WORKER_THROW_ERR=-943
+  WORKER_THROW_COMPLETED
+  exit=0
+
+Note: with the pre-fix worker body, dispatching a real kernel job to live
+workers also intermittently terminates the process with SIGILL (illegal
+instruction) before the hang is reached; both failure modes are the
+uncontained-worker behaviour this correction addresses. The same SIGILL also
+appears, independently of this correction, when the wider native module set
+is loaded (see REPORT section 9) — verified with the fixed worker body.
