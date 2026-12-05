@@ -1,0 +1,49 @@
+{
+  "experiment": "R002.S",
+  "generated": "2026-12-05",
+  "note": "Current-state bottleneck shares. 27B shares are the archived 009I.4A complete-model profile (verified applicable: current op bindings identical and fresh 27B decode 3.68-3.70 tok/s matches historical 3.65-3.69). Fresh R002.S measurements shown where taken. Decode dominates 27B (single-token weight streaming); prefill dominates 0.8B proportionally less because weights are smaller.",
+  "qwen38_27b_decode_step_share_of_wrapped_total_us": {
+    "wrapped_total_us": 875406,
+    "op-matvec-q8_0": {"pct": 57.60, "us": 504239, "calls": 448},
+    "op-matvec-bf16": {"pct": 29.02, "us": 254015, "calls": 49},
+    "op-silu-mul_ffn": {"pct": 4.09, "us": 35827, "calls": 64},
+    "op-ssm-delta": {"pct": 2.04, "us": 17890, "calls": 48},
+    "op-rmsnorm_d_model": {"pct": 1.35, "us": 11811, "calls": 129},
+    "op-rmsnorm_per_head": {"pct": 0.99, "us": 8663, "calls": 2752},
+    "op-silu-mul_recurrent_gate": {"pct": 1.19, "us": 10372, "calls": 48},
+    "op-ssm-conv": {"pct": 0.55, "us": 4808, "calls": 48},
+    "op-ssm-l2": {"pct": 0.34, "us": 2953, "calls": 1536},
+    "op-attn-cached": {"pct": 0.07, "us": 645, "calls": 16},
+    "op-quant-q8_0": {"pct": 0.07, "us": 596, "calls": 448}
+  },
+  "known_bottleneck_shares_historical": {
+    "note": "From 009I.4D-era profiling, verified applicable: portable single-threaded elementwise/normalization ops",
+    "27b_batched_prefill_portable_elementwise_pct": 28,
+    "08b_batched_prefill_portable_elementwise_pct": 55,
+    "operations": ["silu-mul-f32", "rms-norm-f32", "vec-add-f32"]
+  },
+  "fresh_r002s_kernel_measurements_small_model": {
+    "harness": "build/r002s/bench-kernels-small.fs on Qwen3.5-0.8B real tensors, median of 3",
+    "q8_0_ffn_gate_M3584_K1024_nw1_gbs": 62.89,
+    "q8_0_ffn_gate_M3584_K1024_nw8_gbs": 99.98,
+    "f16_attn_q_M4096_K1024_nw1_gbs": 21.29,
+    "f16_attn_q_M4096_K1024_nw8_gbs": 108.94,
+    "bf16_attn_q_M4096_K1024_nw1_gbs": 21.56,
+    "bf16_attn_q_M4096_K1024_nw8_gbs": 104.86,
+    "silu_mul_n17408_ns": 75,
+    "vec_add_n17408_ns": 56,
+    "rms_norm_n17408_ns": 117
+  },
+  "fresh_r002s_complete_model": {
+    "qwen38_27b_nw10_batch8": {"prefill_us_13tok": 1355000, "decode_us_8tok": 1911000, "decode_tok_per_s_range_incl_sample": "3.63-3.70 across 6 measured passes"},
+    "qwen35_08b_nw8_batch8": {"prefill_us_13tok": 90000, "decode_us_8tok": 101000, "decode_tok_per_s_range_incl_sample": "68.7-69.9 across 6 measured passes"}
+  },
+  "bottleneck_characterization": {
+    "decode_primary": "Q8_0 and BF16 weight GEMVs (86.6% of 27B decode step) streaming ~29.5 GB weights per token from unified DRAM; arithmetic throughput adequate, memory bandwidth bound (see memory-traffic-analysis).",
+    "decode_secondary": "Portable silu-mul/rms-norm (single-threaded FP32) ~7.6% of decode step; matters more for prefill.",
+    "prefill_primary_small_model": "Portable elementwise + normalization (28% 27B / 55% 0.8B of batched prefill) because per-token weight traffic amortizes across batch while elementwise work scales with batch.",
+    "bf16_constraint": "Batched BF16/FP16 projections accumulate in binary64 (precision contract); f64 FMA throughput ~1 per 2 lanes/cycle bounds this path (instruction-benchmarks).",
+    "attention": "Cached attention is a negligible 0.07% of decode at short context; single-threaded long-context cost grows linearly but is currently not a decode bottleneck.",
+    "worker_sync": "Pool dispatch/sync is not the dominant cost (kernel bench shows near-linear 1->8 worker scaling to ~100 GB/s, DRAM ceiling ~127 GB/s at 10 workers)."
+  }
+}

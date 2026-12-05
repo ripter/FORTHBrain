@@ -1,0 +1,45 @@
+{
+  "experiment": "R002.S",
+  "measurement_note": "Independent C microbenchmarks (build/r002s/insn_bench.c) with memory-loaded varying inputs to prevent constant folding; -O2 -march=armv8.4a+dotprod+i8mm+bf16+fp16; 7 reps, medians; Apple M3 Max 12P+4E. ns per instruction; at ~4.05 GHz one cycle ~= 0.247 ns.",
+  "capability_probe": {
+    "tool": "build/r002s/insn_probe.c",
+    "result": "OK",
+    "verified_instructions": ["sdot", "smmla (FEAT_I8MM)", "vbfmlalbq (BF16 FMA)", "vfmlalq_low (FP16 FMA)", "vfmaq f64 (FP64 FMA)"],
+    "note": "Documented user-space availability confirmed by execution, not only assembler acceptance."
+  },
+  "throughput_medians_ns_per_instruction": {
+    "sdot_chain1": 0.406,
+    "sdot_chain4_independent_accumulators": 0.204,
+    "smmla_chain1": 0.814,
+    "smmla_chain4_independent_accumulators": 0.406,
+    "f64_fma_chain1_per_2_lanes": 0.542,
+    "f64_fma_chain4": 0.270,
+    "f32_fma_per_4_lanes": 0.267,
+    "bf16_fma_per_2_pairs": 0.267,
+    "f16_fma_per_4_pairs": 0.255
+  },
+  "derived_cycles_per_instruction_at_4p05GHz": {
+    "sdot_chain1": 1.64,
+    "sdot_chain4": 0.83,
+    "smmla_chain1": 3.30,
+    "smmla_chain4": 1.64,
+    "f64_fma_chain1": 2.19,
+    "f64_fma_chain4": 1.09,
+    "f32_fma": 1.08,
+    "bf16_fma": 1.08,
+    "f16_fma": 1.03
+  },
+  "interpretation": {
+    "sdot": "~1.2 sdot/cycle/pipe sustained with 4 independent accumulators; ~2-cycle dependent latency. Current Q8_0 kernels use exactly this pattern (pair-wise independent accumulators).",
+    "smmla": "4x the MAC density of SDOT per instruction (2x8x8 int8->int32 vs 4-lane sdot), but slower per-instruction; net ~2x arithmetic per cycle if packing is free. Packing/layout costs must be accounted (see candidate A).",
+    "f64": "binary64 FMA at ~1 per cycle per 2 lanes with independent accumulators; this constrains BF16/FP16 projection accumulation (candidate B).",
+    "f32": "4-lane FMA ~1.08 ns per instr (4 FLOPs/lane-equivalents); baseline for elementwise FP32 ops.",
+    "bf16_fma": "vbfmlalbq computes 2 FP32 FMAs from BF16 pairs at ~1.08 ns — faster than widening + FP32 FMA but does NOT satisfy the binary64 accumulation contract.",
+    "f16_fma": "vfmlalq_low computes 4 FP32 FMAs from FP16 pairs at ~1.03 ns — same contract caveat as BF16."
+  },
+  "limitations": [
+    "Single-threaded; M3 Max sustained multi-core frequency is lower than the 4.05 GHz peak used for cycle estimates.",
+    "Compiler-generated scheduling may differ from hand-written Forth-emitted assembly; treat as indicative.",
+    "Small register-held operand loops; no memory traffic included."
+  ]
+}
