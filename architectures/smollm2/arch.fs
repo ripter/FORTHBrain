@@ -42,7 +42,14 @@ require ../../src/act-probe.fs
 : smollm2-arch-invalidate ( -- ) kv-ready @ if kv-invalidate then ;
 : smollm2-arch-reset ( -- ) kv-reset ;
 : smollm2-arch-rebuild ( logits -- ) kv-rebuild ;
-: smollm2-arch-prefill ( ids n logits -- ) model-cached-prefill ;
+: smollm2-arch-prefill ( ids n logits -- )
+  1 arch-last-eff-batch !
+  arch-prefill-batch-cfg @ 1 <= if
+    ARCH-BATCH-FB-SEQUENTIAL
+  else
+    over 1 <= if ARCH-BATCH-FB-SINGLE-TOKEN else ARCH-BATCH-FB-UNSUPPORTED then
+  then arch-last-batch-fb !
+  model-cached-prefill ;
 : smollm2-arch-forward-last ( ids logits pos0 seq -- ) model-forward-last ;
 : smollm2-arch-step ( tok logits -- ) model-cached-step ;
 : smollm2-arch-ops ( -- )

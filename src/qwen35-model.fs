@@ -35,6 +35,7 @@ require interactive-gemv.fs
 require backends.fs
 require pool-state.fs
 require progress.fs
+require batch-config.fs
 
 Variable q35m-inited      0 q35m-inited !
 Variable q35m-ready       0 q35m-ready !
@@ -65,61 +66,83 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 25 cells allot
+Create q35m-sig 35 cells allot
 
 : q35m-snapshot ( -- )
-  brain-map-addr @            q35m-sig 0 cells + !
-  brain-gen-id @              q35m-sig 1 cells + !
-  action-of op-rmsnorm        q35m-sig 2 cells + !
-  action-of op-silu-mul       q35m-sig 3 cells + !
-  action-of op-attn-cached    q35m-sig 4 cells + !
-  action-of op-matvec-q8_0    q35m-sig 5 cells + !
-  action-of op-matvec-f16     q35m-sig 6 cells + !
-  action-of op-matvec-bf16    q35m-sig 7 cells + !
-  action-of op-matvec-f32     q35m-sig 8 cells + !
-  action-of op-quant-q8_0     q35m-sig 9 cells + !
+  brain-map-addr @             q35m-sig  0 cells + !
+  brain-gen-id @               q35m-sig  1 cells + !
+  action-of op-rmsnorm         q35m-sig  2 cells + !
+  action-of op-silu-mul        q35m-sig  3 cells + !
+  action-of op-attn-cached     q35m-sig  4 cells + !
+  action-of op-matvec-q8_0     q35m-sig  5 cells + !
+  action-of op-matvec-f16      q35m-sig  6 cells + !
+  action-of op-matvec-bf16     q35m-sig  7 cells + !
+  action-of op-matvec-f32      q35m-sig  8 cells + !
+  action-of op-quant-q8_0      q35m-sig  9 cells + !
   action-of q35-attn-gate-hook q35m-sig 10 cells + !
-  action-of q35r-conv-hook    q35m-sig 11 cells + !
-  action-of q35m-layer-hook   q35m-sig 12 cells + !
-  action-of op-f16-row>f32    q35m-sig 13 cells + !
-  action-of op-bf16-row>f32   q35m-sig 14 cells + !
-  action-of op-ssm-delta      q35m-sig 15 cells + !
-  action-of op-ssm-conv       q35m-sig 16 cells + !
-  action-of op-bf16-prepare   q35m-sig 17 cells + !
-  action-of op-ssm-l2         q35m-sig 18 cells + !
-  action-of op-ssm-sigmoid    q35m-sig 19 cells + !
-  action-of op-ssm-gate       q35m-sig 20 cells + !
-  action-of op-sigmoid-mul    q35m-sig 21 cells + !
-  pool-q8-kernel @            q35m-sig 22 cells + !
-  pool-f16-kernel @           q35m-sig 23 cells + !
-  pool-bf16-kernel @          q35m-sig 24 cells + ! ;
+  action-of q35r-conv-hook     q35m-sig 11 cells + !
+  action-of q35m-layer-hook    q35m-sig 12 cells + !
+  action-of op-f16-row>f32     q35m-sig 13 cells + !
+  action-of op-bf16-row>f32    q35m-sig 14 cells + !
+  action-of op-ssm-delta       q35m-sig 15 cells + !
+  action-of op-ssm-conv        q35m-sig 16 cells + !
+  action-of op-bf16-prepare    q35m-sig 17 cells + !
+  action-of op-ssm-l2          q35m-sig 18 cells + !
+  action-of op-ssm-sigmoid     q35m-sig 19 cells + !
+  action-of op-ssm-gate        q35m-sig 20 cells + !
+  action-of op-sigmoid-mul     q35m-sig 21 cells + !
+  pool-q8-kernel @             q35m-sig 22 cells + !
+  pool-f16-kernel @            q35m-sig 23 cells + !
+  pool-bf16-kernel @           q35m-sig 24 cells + !
+  action-of q35-ffn-act-hook   q35m-sig 25 cells + !
+  action-of op-quant-q8_0-batch   q35m-sig 26 cells + !
+  action-of op-bf16-prepare-batch q35m-sig 27 cells + !
+  action-of op-matmul-q8_0     q35m-sig 28 cells + !
+  action-of op-matmul-f16      q35m-sig 29 cells + !
+  action-of op-matmul-bf16     q35m-sig 30 cells + !
+  action-of op-matmul-f32      q35m-sig 31 cells + !
+  pool-q8-gemm-kernel @        q35m-sig 32 cells + !
+  pool-f16-gemm-kernel @       q35m-sig 33 cells + !
+  pool-bf16-gemm-kernel @      q35m-sig 34 cells + ! ;
+
+Create q35m-cur-sig 35 cells allot
 
 : q35m-sig-matches? ( -- flag )
-  brain-map-addr @            q35m-sig 0 cells + @ <> if false exit then
-  brain-gen-id @              q35m-sig 1 cells + @ <> if false exit then
-  action-of op-rmsnorm        q35m-sig 2 cells + @ <> if false exit then
-  action-of op-silu-mul       q35m-sig 3 cells + @ <> if false exit then
-  action-of op-attn-cached    q35m-sig 4 cells + @ <> if false exit then
-  action-of op-matvec-q8_0    q35m-sig 5 cells + @ <> if false exit then
-  action-of op-matvec-f16     q35m-sig 6 cells + @ <> if false exit then
-  action-of op-matvec-bf16    q35m-sig 7 cells + @ <> if false exit then
-  action-of op-matvec-f32     q35m-sig 8 cells + @ <> if false exit then
-  action-of op-quant-q8_0     q35m-sig 9 cells + @ <> if false exit then
+  brain-map-addr @             q35m-sig  0 cells + @ <> if false exit then
+  brain-gen-id @               q35m-sig  1 cells + @ <> if false exit then
+  action-of op-rmsnorm         q35m-sig  2 cells + @ <> if false exit then
+  action-of op-silu-mul        q35m-sig  3 cells + @ <> if false exit then
+  action-of op-attn-cached     q35m-sig  4 cells + @ <> if false exit then
+  action-of op-matvec-q8_0     q35m-sig  5 cells + @ <> if false exit then
+  action-of op-matvec-f16      q35m-sig  6 cells + @ <> if false exit then
+  action-of op-matvec-bf16     q35m-sig  7 cells + @ <> if false exit then
+  action-of op-matvec-f32      q35m-sig  8 cells + @ <> if false exit then
+  action-of op-quant-q8_0      q35m-sig  9 cells + @ <> if false exit then
   action-of q35-attn-gate-hook q35m-sig 10 cells + @ <> if false exit then
-  action-of q35r-conv-hook    q35m-sig 11 cells + @ <> if false exit then
-  action-of q35m-layer-hook   q35m-sig 12 cells + @ <> if false exit then
-  action-of op-f16-row>f32    q35m-sig 13 cells + @ <> if false exit then
-  action-of op-bf16-row>f32   q35m-sig 14 cells + @ <> if false exit then
-  action-of op-ssm-delta      q35m-sig 15 cells + @ <> if false exit then
-  action-of op-ssm-conv       q35m-sig 16 cells + @ <> if false exit then
-  action-of op-bf16-prepare   q35m-sig 17 cells + @ <> if false exit then
-  action-of op-ssm-l2         q35m-sig 18 cells + @ <> if false exit then
-  action-of op-ssm-sigmoid    q35m-sig 19 cells + @ <> if false exit then
-  action-of op-ssm-gate       q35m-sig 20 cells + @ <> if false exit then
-  action-of op-sigmoid-mul    q35m-sig 21 cells + @ <> if false exit then
-  pool-q8-kernel @            q35m-sig 22 cells + @ <> if false exit then
-  pool-f16-kernel @           q35m-sig 23 cells + @ <> if false exit then
-  pool-bf16-kernel @          q35m-sig 24 cells + @ <> if false exit then
+  action-of q35r-conv-hook     q35m-sig 11 cells + @ <> if false exit then
+  action-of q35m-layer-hook    q35m-sig 12 cells + @ <> if false exit then
+  action-of op-f16-row>f32     q35m-sig 13 cells + @ <> if false exit then
+  action-of op-bf16-row>f32    q35m-sig 14 cells + @ <> if false exit then
+  action-of op-ssm-delta       q35m-sig 15 cells + @ <> if false exit then
+  action-of op-ssm-conv        q35m-sig 16 cells + @ <> if false exit then
+  action-of op-bf16-prepare    q35m-sig 17 cells + @ <> if false exit then
+  action-of op-ssm-l2          q35m-sig 18 cells + @ <> if false exit then
+  action-of op-ssm-sigmoid     q35m-sig 19 cells + @ <> if false exit then
+  action-of op-ssm-gate        q35m-sig 20 cells + @ <> if false exit then
+  action-of op-sigmoid-mul     q35m-sig 21 cells + @ <> if false exit then
+  pool-q8-kernel @             q35m-sig 22 cells + @ <> if false exit then
+  pool-f16-kernel @            q35m-sig 23 cells + @ <> if false exit then
+  pool-bf16-kernel @           q35m-sig 24 cells + @ <> if false exit then
+  action-of q35-ffn-act-hook   q35m-sig 25 cells + @ <> if false exit then
+  action-of op-quant-q8_0-batch   q35m-sig 26 cells + @ <> if false exit then
+  action-of op-bf16-prepare-batch q35m-sig 27 cells + @ <> if false exit then
+  action-of op-matmul-q8_0     q35m-sig 28 cells + @ <> if false exit then
+  action-of op-matmul-f16      q35m-sig 29 cells + @ <> if false exit then
+  action-of op-matmul-bf16     q35m-sig 30 cells + @ <> if false exit then
+  action-of op-matmul-f32      q35m-sig 31 cells + @ <> if false exit then
+  pool-q8-gemm-kernel @        q35m-sig 32 cells + @ <> if false exit then
+  pool-f16-gemm-kernel @       q35m-sig 33 cells + @ <> if false exit then
+  pool-bf16-gemm-kernel @      q35m-sig 34 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -181,6 +204,7 @@ Create q35m-sig 25 cells allot
 
 : q35m-block-scratch-bytes ( -- n ) q35-scratch-bytes ;
 : q35m-recurrent-scratch-bytes ( -- n ) q35r-scratch-bytes ;
+: q35m-batch-scratch-bytes ( -- n ) q35b-bytes @ ;
 : q35m-history ( -- addr len ) q35m-toks q35m-len-v @ ;
 : q35m-hidden ( -- addr n ) q35m-x q35-d-model @ 4 * ;
 
@@ -398,8 +422,62 @@ Create q35m-sig 25 cells allot
 
 : q35m-free-one ( addr -- ) ?dup if free throw then ;
 
+: q35m-free-batch ( -- )
+  q35b-xa    q35m-free-one  0 to q35b-xa
+  q35b-xb    q35m-free-one  0 to q35b-xb
+  q35b-norm  q35m-free-one  0 to q35b-norm
+  q35b-res   q35m-free-one  0 to q35b-res
+  q35b-bufa  q35m-free-one  0 to q35b-bufa
+  q35b-bufb  q35m-free-one  0 to q35b-bufb
+  q35b-bufc  q35m-free-one  0 to q35b-bufc
+  q35b-beta  q35m-free-one  0 to q35b-beta
+  q35b-alpha q35m-free-one  0 to q35b-alpha
+  q35b-q8    q35m-free-one  0 to q35b-q8
+  q35b-bf16  q35m-free-one  0 to q35b-bf16
+  0 to q35-gemm-q8-scratch
+  0 to q35-gemm-bf16-scratch
+  0 q35b-cap !  0 q35b-bytes ! ;
+
+: q35m-bgrab ( bytes -- addr )
+  dup q35b-bytes +! allocate throw ;
+
+\ Lazily allocate unified model-level batch workspace for up to `bcap` tokens.
+\ At B=1 this is never invoked, preserving historical 009G.2/009I.4A byte counts.
+: q35m-ensure-batch ( bcap -- )
+  { bcap | d qdim kvdim maxa maxb maxc maxk }
+  bcap 1 <= if exit then
+  bcap ARCH-MAX-PREFILL-BATCH > if
+    s" q35m: batch size exceeds maximum prefill batch" exception throw
+  then
+  q35b-cap @ bcap >=
+  bf16-act-reference? 0= q35b-bf16 0<> or and if exit then
+  q35m-free-batch
+  q35-d-model @ to d
+  q35-n-head @ q35-hd @ * to qdim
+  q35-n-kv   @ q35-hd @ * to kvdim
+  q35-d-ff @ qdim 2 * max q35r-conv-dim @ max to maxa
+  q35-d-ff @ kvdim 2 * max q35r-value-dim @ max to maxb
+  q35-d-ff @ qdim max q35r-value-dim @ max to maxc
+  d q35-d-ff @ max q35r-conv-dim @ max q35r-value-dim @ max qdim max to maxk
+  0 q35b-bytes !
+  bcap d           batch-f32-bytes q35m-bgrab to q35b-xa
+  bcap d           batch-f32-bytes q35m-bgrab to q35b-xb
+  bcap d           batch-f32-bytes q35m-bgrab to q35b-norm
+  bcap d           batch-f32-bytes q35m-bgrab to q35b-res
+  bcap maxa        batch-f32-bytes q35m-bgrab to q35b-bufa
+  bcap maxb        batch-f32-bytes q35m-bgrab to q35b-bufb
+  bcap maxc        batch-f32-bytes q35m-bgrab to q35b-bufc
+  bcap q35r-n-v @  batch-f32-bytes q35m-bgrab to q35b-beta
+  bcap q35r-n-v @  batch-f32-bytes q35m-bgrab to q35b-alpha
+  bcap maxk        batch-q8-bytes  q35m-bgrab to q35b-q8
+  bf16-act-reference? if
+    bcap maxk batch-f32-bytes q35m-bgrab to q35b-bf16
+  then
+  bcap q35b-cap ! ;
+
 : q35m-free ( -- )
   ?matvec-quiescent
+  q35m-free-batch
   q35m-toks q35m-free-one      0 to q35m-toks
   q35m-x q35m-free-one         0 to q35m-x
   q35m-y q35m-free-one         0 to q35m-y
@@ -572,7 +650,7 @@ Create q35m-sig 25 cells allot
     then
   then ;
 
-: q35m-prefill-exec ( ids n logits-or-0 -- )
+: q35m-prefill-seq ( ids n logits-or-0 -- )
   { ids n logits }
   PROGRESS-PREFILL 0 n progress
   n 1- 0 ?do
@@ -582,6 +660,136 @@ Create q35m-sig 25 cells allot
   ids n 1- cells + @ q35m-core
   PROGRESS-PREFILL n n progress
   logits q35m-logits ;
+
+: q35m-xt-is? ( xt c-addr u -- flag )
+  find-name ?dup if name>interpret = else drop false then ;
+
+: q35m-hooks-active? ( -- flag )
+  action-of q35-attn-gate-hook ['] 2drop <>
+  action-of q35-ffn-act-hook   ['] 2drop <> or
+  action-of q35r-conv-hook     ['] 2drop <> or
+  action-of q35m-layer-hook    ['] q35m-noop-layer-hook <> or ;
+
+: q35m-q8-paired? ( -- flag )
+  action-of op-matvec-q8_0 { mv }
+  action-of op-matmul-q8_0 { mm }
+  mv ['] gemv-q8_0-q8_0-scalar = mm ['] matmul-q8_0-q8_0-scalar = and if true exit then
+  mv ['] gemv-q8_0-q8_0-ggml   = mm ['] matmul-q8_0-q8_0-ggml   = and if true exit then
+  mv s" gemv-q8_0-q8_0-forth-fused2" q35m-xt-is?
+  mm s" gemm-q8_0-q8_0-forth-neon"   q35m-xt-is? and if true exit then
+  mv s" pool-gemv-q8_0" q35m-xt-is?
+  mm s" pool-gemm-q8_0" q35m-xt-is? and
+  pool-q8-kernel @      s" gemv-q8_0-q8_0-forth-fused2" q35m-xt-is? and
+  pool-q8-gemm-kernel @ s" gemm-q8_0-q8_0-forth-neon"   q35m-xt-is? and ;
+
+: q35m-f16-paired? ( -- flag )
+  action-of op-matvec-f16 { mv }
+  action-of op-matmul-f16 { mm }
+  mv ['] gemv-f16-f32      = mm ['] matmul-f16-f32      = and if true exit then
+  mv ['] gemv-f16-f32-ggml = mm ['] matmul-f16-f32-ggml = and if true exit then
+  mv s" gemv-f16-f32-forth-fused2" q35m-xt-is?
+  mm s" gemm-f16-f32-forth-neon"   q35m-xt-is? and if true exit then
+  mv s" pool-gemv-f16" q35m-xt-is?
+  mm s" pool-gemm-f16" q35m-xt-is? and
+  pool-f16-kernel @      s" gemv-f16-f32-forth-fused2" q35m-xt-is? and
+  pool-f16-gemm-kernel @ s" gemm-f16-f32-forth-neon"   q35m-xt-is? and ;
+
+: q35m-bf16-paired? ( -- flag )
+  action-of op-matvec-bf16 { mv }
+  action-of op-matmul-bf16 { mm }
+  mv ['] gemv-bf16-f32 = mm ['] matmul-bf16-f32 = and if true exit then
+  mv s" gemv-bf16-f32-forth-fused2" q35m-xt-is?
+  mm s" gemm-bf16-f32-forth-neon"   q35m-xt-is? and if true exit then
+  mv s" pool-gemv-bf16" q35m-xt-is?
+  mm s" pool-gemm-bf16" q35m-xt-is? and
+  pool-bf16-kernel @      s" gemv-bf16-f32-forth-fused2" q35m-xt-is? and
+  pool-bf16-gemm-kernel @ s" gemm-bf16-f32-forth-neon"   q35m-xt-is? and ;
+
+: q35m-ops-batch-compatible? ( -- flag )
+  action-of op-quant-q8_0-batch   ['] quantize-f32>q8_0-batch-default =
+  action-of op-bf16-prepare-batch ['] bf16-prepare-batch-default      = and
+  action-of op-matvec-f32         ['] gemv-f32-f32                    = and
+  action-of op-matmul-f32         ['] matmul-f32-f32                  = and
+  q35m-q8-paired?   and
+  q35m-f16-paired?  and
+  q35m-bf16-paired? and ;
+
+: q35m-batch-fallback-reason ( n -- reason )
+  { n }
+  arch-prefill-batch-cfg @ 1 <= if ARCH-BATCH-FB-SEQUENTIAL exit then
+  n 1 <= if ARCH-BATCH-FB-SINGLE-TOKEN exit then
+  q35m-hooks-active? if ARCH-BATCH-FB-HOOK-ACTIVE exit then
+  q35m-ops-batch-compatible? 0= if ARCH-BATCH-FB-CUSTOM-OP exit then
+  ARCH-BATCH-FB-NONE ;
+
+\ Execute one multi-token chunk `ids[0..B-1]` (`B >= 2`) across all trunk layers.
+\ Final RMSNorm (`output_norm.weight`) is evaluated only when `last-chunk?` is true,
+\ copying the last token's hidden state into `q35m-x` (`q35m-hidden`).
+: q35m-chunk-core ( ids B last-chunk? -- )
+  { ids B last? | L0 pos0 cur nxt d }
+  q35m-len-v @ to L0
+  q35m-pos0-v @ L0 + to pos0
+  q35-d-model @ to d
+
+  B 0 ?do
+    ids i cells + @  q35b-xa i d * 4 * +  q35m-embedding
+  loop
+
+  q35b-xa to cur
+  q35b-xb to nxt
+  q35-n-layer @ 0 ?do
+    i q35-full? if
+      L0 q35-kv-len-v !
+      cur nxt pos0 B i q35-block-batch
+    else
+      L0 q35r-len !
+      L0 0= if -1 else q35m-pos0-v @ L0 + 1- then q35r-last-pos !
+      cur nxt pos0 B i q35r-block-batch
+    then
+    cur nxt to cur to nxt
+  loop
+
+  last? if
+    cur B 1- d * 4 * +  q35m-x  d 4 *  move
+    q35m-final-norm
+  then
+
+  B 0 ?do
+    ids i cells + @  q35m-toks L0 i + cells + !
+  loop
+  L0 B + q35m-len-v !
+  L0 B + q35-kv-len-v !
+  L0 B + q35r-len !
+  pos0 B + 1- q35r-last-pos !
+  1 q35m-valid ! ;
+
+: q35m-prefill-batched ( ids n logits-or-0 bcfg -- )
+  { ids n logits bcfg | off bsz }
+  bcfg n min dup q35m-ensure-batch arch-last-eff-batch !
+  ARCH-BATCH-FB-NONE arch-last-batch-fb !
+  PROGRESS-PREFILL 0 n progress
+  0 to off
+  begin off n < while
+    n off - bcfg min to bsz
+    bsz 1 = if
+      ids off cells + @ q35m-core
+    else
+      ids off cells +  bsz  off bsz + n =  q35m-chunk-core
+    then
+    off bsz + to off
+    PROGRESS-PREFILL off n progress
+  repeat
+  logits q35m-logits ;
+
+: q35m-prefill-exec ( ids n logits-or-0 -- )
+  { ids n logits | fb }
+  n q35m-batch-fallback-reason to fb
+  fb ARCH-BATCH-FB-NONE <> if
+    1 arch-last-eff-batch !
+    fb arch-last-batch-fb !
+    ids n logits q35m-prefill-seq exit
+  then
+  ids n logits arch-prefill-batch-cfg @ q35m-prefill-batched ;
 
 : q35m-prefill ( ids n logits-or-0 -- )
   { ids n logits | before }
@@ -648,17 +856,23 @@ Create q35m-sig 25 cells allot
   s" pool-destroy" find-name ?dup if name>interpret execute then
   0 native-backend-active !
   ['] quantize-f32>q8_0-scalar  is op-quant-q8_0
+  ['] quantize-f32>q8_0-batch-default is op-quant-q8_0-batch
+  ['] bf16-prepare-batch-default is op-bf16-prepare-batch
   ['] quantize-f32>q8_1-scalar  is op-quant-q8_1
   ['] gemv-q4-q8-scalar         is matvec-q4-q8
   ['] gemv-q4_1-q8_1-scalar     is op-matvec-q4_1
   ['] gemv-q8_0-q8_0-scalar     is op-matvec-q8_0
+  ['] matmul-q8_0-q8_0-scalar   is op-matmul-q8_0
   ['] f16-row>f32               is op-f16-row>f32
   ['] dot-f16-f32               is op-dot-f16
   ['] gemv-f16-f32              is op-matvec-f16
+  ['] matmul-f16-f32            is op-matmul-f16
   ['] bf16-row>f32              is op-bf16-row>f32
   ['] dot-bf16-f32              is op-dot-bf16
   ['] gemv-bf16-f32             is op-matvec-bf16
+  ['] matmul-bf16-f32           is op-matmul-bf16
   ['] gemv-f32-f32              is op-matvec-f32
+  ['] matmul-f32-f32            is op-matmul-f32
   ['] causal-gqa-attn-cached-f32 is op-attn-cached
   ['] ssm-delta-f32             is op-ssm-delta
   ['] ssm-conv-f32              is op-ssm-conv
@@ -676,10 +890,10 @@ Create q35m-sig 25 cells allot
 : q35m-use-rmsnorm-portable   ( -- ) ['] rms-norm-f32 is op-rmsnorm ;
 : q35m-use-rmsnorm-ggml       ( -- ) ['] rms-norm-f32-ggml is op-rmsnorm ;
 : q35m-use-rmsnorm-ggml-exact ( -- ) ['] rms-norm-f32-ggml-exact is op-rmsnorm ;
-: q35m-use-q8-portable        ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0 ;
-: q35m-use-q8-ggml            ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0 ;
-: q35m-use-f16-portable       ( -- ) ['] dot-f16-f32 is op-dot-f16  ['] gemv-f16-f32 is op-matvec-f16 ;
-: q35m-use-f16-ggml           ( -- ) ['] dot-f16-f32-ggml is op-dot-f16  ['] gemv-f16-f32-ggml is op-matvec-f16 ;
+: q35m-use-q8-portable        ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0  ['] matmul-q8_0-q8_0-scalar is op-matmul-q8_0 ;
+: q35m-use-q8-ggml            ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0    ['] matmul-q8_0-q8_0-ggml is op-matmul-q8_0 ;
+: q35m-use-f16-portable       ( -- ) ['] dot-f16-f32 is op-dot-f16  ['] gemv-f16-f32 is op-matvec-f16  ['] matmul-f16-f32 is op-matmul-f16 ;
+: q35m-use-f16-ggml           ( -- ) ['] dot-f16-f32-ggml is op-dot-f16  ['] gemv-f16-f32-ggml is op-matvec-f16  ['] matmul-f16-f32-ggml is op-matmul-f16 ;
 : q35m-use-delta-portable     ( -- ) ['] ssm-delta-f32 is op-ssm-delta ;
 : q35m-use-delta-ggml         ( -- ) ['] ssm-delta-f32-ggml is op-ssm-delta ;
 : q35m-use-conv-portable      ( -- ) ['] ssm-conv-f32 is op-ssm-conv ;
@@ -709,12 +923,16 @@ Create q35m-sig 25 cells allot
 : q35m-ops-info ( -- )
   ."   op-quant-q8_0    -> " action-of op-quant-q8_0    .xt-name cr
   ."   op-matvec-q8_0   -> " action-of op-matvec-q8_0   .xt-name cr
+  ."   op-matmul-q8_0   -> " action-of op-matmul-q8_0   .xt-name cr
   ."   op-f16-row>f32   -> " action-of op-f16-row>f32   .xt-name cr
   ."   op-matvec-f16    -> " action-of op-matvec-f16    .xt-name cr
+  ."   op-matmul-f16    -> " action-of op-matmul-f16    .xt-name cr
   ."   op-bf16-row>f32  -> " action-of op-bf16-row>f32  .xt-name cr
   ."   op-bf16-prepare  -> " action-of op-bf16-prepare  .xt-name cr
   ."   op-matvec-bf16   -> " action-of op-matvec-bf16   .xt-name cr
+  ."   op-matmul-bf16   -> " action-of op-matmul-bf16   .xt-name cr
   ."   op-matvec-f32    -> " action-of op-matvec-f32    .xt-name cr
+  ."   op-matmul-f32    -> " action-of op-matmul-f32    .xt-name cr
   ."   op-attn-cached   -> " action-of op-attn-cached   .xt-name cr
   ."   op-ssm-delta     -> " action-of op-ssm-delta     .xt-name cr
   ."   op-ssm-conv      -> " action-of op-ssm-conv      .xt-name cr

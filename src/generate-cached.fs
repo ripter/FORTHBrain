@@ -364,6 +364,8 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
       cgen-mark-logits-valid
       utime drop t-all0 - cgen-prefill-us !
     else
+      0 arch-last-eff-batch !
+      ARCH-BATCH-FB-ZERO-TOKENS arch-last-batch-fb !
       0 cgen-prefill-us !
     then
   then
@@ -389,6 +391,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   arch-context-used maxn + arch-context-capacity > if s" cgen: continuation exceeds KV cache capacity" exception throw then
   1 cgen-busy !
   0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
+  0 arch-last-eff-batch !  ARCH-BATCH-FB-ZERO-TOKENS arch-last-batch-fb !
   0 cgen-full-replay !  CGEN-REPLAY-NONE cgen-replay-reason !
   utime drop { t0 }
   maxn (cgen-run-continue-decode) drop

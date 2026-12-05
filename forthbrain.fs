@@ -21,6 +21,12 @@
 \   fb-set-workers ( n -- )                parallel worker count for native mode
 \   fb-configured-workers ( -- n )
 \   fb-worker-count ( -- n )
+\   fb-set-batch-size ( n -- )             prefill batch size in [1, 32] (1 = sequential)
+\   fb-batch-size ( -- n )
+\   fb-last-effective-batch ( -- n )
+\   fb-last-batch-fallback ( -- n )
+\   fb-last-batch-fallback$ ( -- a u )
+\   fb-batch-scratch-bytes ( -- n )
 \
 \ Tokenization/decoding:
 \   fb-tokenize ( text-a text-u ids max-ids -- n-ids )
@@ -108,6 +114,19 @@ fb-init-workers-env
   2dup s" on" str= if 2drop 1 cgen-reuse-on ! exit then
   2drop ;
 fb-init-reuse-env
+: fb-valid-batch-size? ( n -- flag ) dup 1 >= swap ARCH-MAX-PREFILL-BATCH <= and ;
+: fb-init-batch-env ( -- )
+  s" FORTHBRAIN_BATCH_SIZE" getenv { a n }
+  n 0= if exit then
+  a n s" seq" str= a n s" sequential" str= or if
+    1 arch-prefill-batch-cfg ! exit
+  then
+  0 0 a n >number nip 0= if
+    d>s dup fb-valid-batch-size? if arch-prefill-batch-cfg ! else drop then
+  else
+    2drop
+  then ;
+fb-init-batch-env
 
 : fb-loaded? ( -- flag ) fb-ready @ 0<> ;
 : fb-experimental-27b? ( -- flag ) fb-experimental-27b @ 0<> ;
@@ -144,6 +163,11 @@ fb-init-reuse-env
 : fb-last-full-replay? ( -- flag ) fb-loaded? if cgen-full-replay @ 0<> else true then ;
 : fb-last-replay-reason ( -- n ) fb-loaded? if cgen-replay-reason @ else CGEN-REPLAY-EMPTY then ;
 : fb-last-replay-reason$ ( -- a u ) fb-last-replay-reason cgen-replay-reason$ ;
+: fb-batch-size ( -- n ) arch-prefill-batch-cfg @ ;
+: fb-last-effective-batch ( -- n ) fb-loaded? if arch-last-eff-batch @ else 1 then ;
+: fb-last-batch-fallback ( -- n ) fb-loaded? if arch-last-batch-fb @ else ARCH-BATCH-FB-SEQUENTIAL then ;
+: fb-last-batch-fallback$ ( -- a u ) fb-last-batch-fallback arch-batch-fallback$ ;
+: fb-batch-scratch-bytes ( -- n ) fb-loaded? if arch-batch-scratch-bytes else 0 then ;
 : fb-last-encode-us ( -- n ) fb-loaded? if cgen-encode-us @ else 0 then ;
 : fb-last-prefill-us ( -- n ) fb-loaded? if cgen-prefill-us @ else 0 then ;
 : fb-last-decode-us ( -- n ) fb-loaded? if cgen-decode-us @ else 0 then ;
@@ -211,6 +235,13 @@ fb-init-reuse-env
   fb-loaded? fb-reference-profile @ 0= and fb-config @ 1 <> and if
     fb-config @ fb-apply-backend
   then ;
+: fb-set-batch-size ( nb -- )
+  { nb }
+  ?fb-configurable
+  nb fb-valid-batch-size? 0= if
+    s" batch size must be in [1, 32]" exception throw
+  then
+  nb arch-prefill-batch-cfg ! ;
 
 : fb-reset ( -- ) fb-loaded? if cgen-reset then ;
 : fb-rebuild ( -- ) fb-loaded? if cgen-clear-logits-valid 0 arch-rebuild then ;

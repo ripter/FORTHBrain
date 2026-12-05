@@ -46,6 +46,7 @@ require nn-ops.fs
 require quantize.fs
 require f16.fs
 require bf16.fs
+require batch-ops.fs
 require attn-cached.fs
 [defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 
@@ -401,6 +402,24 @@ Variable q35-b-q8-len 0 q35-b-q8-len !
 0 Value q35-gemv-q8-scratch   \ shared Q8_0 activation scratch for q35-gemv
 0 Value q35-gemv-bf16-scratch \ shared BF16-activation scratch for q35-gemv
 
+\ Shared model-level batch workspace pointers (lazily allocated by q35m when B > 1;
+\ 0 bytes allocated at B = 1 so single-token scratch accounting is unchanged).
+Variable q35b-cap       0 q35b-cap !
+Variable q35b-bytes     0 q35b-bytes !
+0 Value q35b-xa
+0 Value q35b-xb
+0 Value q35b-norm
+0 Value q35b-res
+0 Value q35b-bufa
+0 Value q35b-bufb
+0 Value q35b-bufc
+0 Value q35b-beta
+0 Value q35b-alpha
+0 Value q35b-q8
+0 Value q35b-bf16
+0 Value q35-gemm-q8-scratch
+0 Value q35-gemm-bf16-scratch
+
 : q35-prof-reset ( -- )
   0 q35-prof-norm-us !  0 q35-prof-proj-us !  0 q35-prof-rope-us !
   0 q35-prof-attn-us !  0 q35-prof-gate-us !  0 q35-prof-ffn-us !
@@ -638,6 +657,59 @@ Variable q35-prep-bf16-x  0 q35-prep-bf16-x !
     dup s" q35-gemv: unsupported weight type" exception throw
   endcase ;
 
+\ Batched projection helpers (B tokens simultaneously, sharing weight reads)
+Variable q35-bprep-q8-ok   0 q35-bprep-q8-ok !
+Variable q35-bprep-bf16-ok 0 q35-bprep-bf16-ok !
+Variable q35-bprep-bf16-x  0 q35-bprep-bf16-x !
+
+: q35-bprep-reset ( -- )
+  0 q35-bprep-q8-ok !
+  0 q35-bprep-bf16-ok ! ;
+
+: q35-gemm ( tid X Y B -- )
+  { tid X Y B }
+  tid 0 brain-tensor-ne { K }
+  tid 1 brain-tensor-ne { M }
+  tid brain-tensor-type case
+    0  of tid brain-tensor-data drop X Y B M K op-matmul-f32 endof
+    1  of tid brain-tensor-data drop X Y B M K op-matmul-f16 endof
+    30 of
+      tid brain-tensor-data drop
+      X q35-gemm-bf16-scratch B K op-bf16-prepare-batch
+      Y B M K op-matmul-bf16
+    endof
+    8  of
+      X q35-gemm-q8-scratch B K op-quant-q8_0-batch
+      tid brain-tensor-data drop q35-gemm-q8-scratch Y B M K op-matmul-q8_0
+    endof
+    dup s" q35-gemm: unsupported weight type" exception throw
+  endcase ;
+
+: q35-gemm-shared ( tid X Y B -- )
+  { tid X Y B }
+  tid 0 brain-tensor-ne { K }
+  tid 1 brain-tensor-ne { M }
+  tid brain-tensor-type case
+    0  of tid brain-tensor-data drop X Y B M K op-matmul-f32 endof
+    1  of tid brain-tensor-data drop X Y B M K op-matmul-f16 endof
+    30 of
+      tid brain-tensor-data drop
+      q35-bprep-bf16-ok @ 0= if
+        X q35-gemm-bf16-scratch B K op-bf16-prepare-batch q35-bprep-bf16-x !
+        1 q35-bprep-bf16-ok !
+      then
+      q35-bprep-bf16-x @ Y B M K op-matmul-bf16
+    endof
+    8  of
+      q35-bprep-q8-ok @ 0= if
+        X q35-gemm-q8-scratch B K op-quant-q8_0-batch
+        1 q35-bprep-q8-ok !
+      then
+      tid brain-tensor-data drop q35-gemm-q8-scratch Y B M K op-matmul-q8_0
+    endof
+    dup s" q35-gemm: unsupported weight type" exception throw
+  endcase ;
+
 : q35-copy ( src dst n -- ) 4 * move ;
 
 \ Text-only M-RoPE reduces to NEOX RoPE over the first n_rot dimensions.
@@ -815,3 +887,137 @@ Variable q35-cur-pos  -1 q35-cur-pos !
     blk
     q35-block-token
   loop ;
+
+\ ---------------------------------------------------------------------------
+\ Batched full-attention block (`B` causal tokens `[pos0 .. pos0+B-1]`)
+\ Shares weight reads across all `B` tokens on attn_q, attn_k, attn_v,
+\ attn_output, ffn_up, ffn_gate, and ffn_down while advancing KV slots and
+\ causal GQA attention strictly in causal order `t = 0 .. B-1`.
+\ ---------------------------------------------------------------------------
+Variable q35-fb-d
+Variable q35-fb-ff
+Variable q35-fb-nh
+Variable q35-fb-nkv
+Variable q35-fb-hd
+Variable q35-fb-qdim
+Variable q35-fb-kvdim
+Variable q35-fb-qn
+Variable q35-fb-kn
+Variable q35-fb-an
+
+: q35-block-batch-attn-step ( t pos0 blk -- )
+  { t pos0 blk | pos qg-t k-t v-t nvalid }
+  pos0 t + to pos
+  pos q35-cur-pos !
+  q35b-bufa t q35-fb-qdim @ 2 * * 4 * + to qg-t
+  q35b-bufb t q35-fb-kvdim @ * 4 * +    to k-t
+  q35b-bufb q35b-cap @ q35-fb-kvdim @ * 4 * +  t q35-fb-kvdim @ * 4 * + to v-t
+
+  q35-fb-nh @ 0 ?do
+    qg-t i 2 * q35-fb-hd @ * 4 * +                  q35-b-q    i q35-fb-hd @ * 4 * +  q35-fb-hd @ q35-copy
+    qg-t i 2 * q35-fb-hd @ * 4 * + q35-fb-hd @ 4 * + q35-b-gate i q35-fb-hd @ * 4 * +  q35-fb-hd @ q35-copy
+  loop
+  k-t q35-b-k q35-fb-kvdim @ q35-copy
+  v-t q35-b-v q35-fb-kvdim @ q35-copy
+
+  q35-fb-nh @ 0 ?do
+    q35-b-q i q35-fb-hd @ * 4 * +  q35-fb-qn @  q35-b-q i q35-fb-hd @ * 4 * +
+    q35-fb-hd @ q35-eps f@ op-rmsnorm
+  loop
+  q35-fb-nkv @ 0 ?do
+    q35-b-k i q35-fb-hd @ * 4 * +  q35-fb-kn @  q35-b-k i q35-fb-hd @ * 4 * +
+    q35-fb-hd @ q35-eps f@ op-rmsnorm
+  loop
+
+  q35-b-q q35-fb-nh @  q35-fb-hd @ pos q35-n-rot @ q35-rope-neox
+  q35-b-k q35-fb-nkv @ q35-fb-hd @ pos q35-n-rot @ q35-rope-neox
+
+  blk pos q35-write-kv
+  pos q35-nvalid to nvalid
+  nvalid q35-require-positions
+  q35-b-q blk 0 q35-kv-k-ptr blk 0 q35-kv-v-ptr
+  q35-b-attn nvalid 1- q35-fb-nh @ q35-fb-nkv @ q35-fb-hd @ q35-scores
+  op-attn-cached
+
+  q35-b-attn q35-b-gate
+  q35b-bufc t q35-fb-qdim @ * 4 * +
+  q35-fb-qdim @ q35-sigmoid-mul ;
+
+: q35-block-batch-inner ( inp out pos0 B blk -- )
+  { inp out pos0 B blk }
+  blk q35-require-full
+  blk q35-cur-blk !
+  q35-d-model @ q35-fb-d !
+  q35-d-ff @    q35-fb-ff !
+  q35-n-head @  q35-fb-nh !
+  q35-n-kv @    q35-fb-nkv !
+  q35-hd @      q35-fb-hd !
+  q35-fb-nh @  q35-fb-hd @ * q35-fb-qdim !
+  q35-fb-nkv @ q35-fb-hd @ * q35-fb-kvdim !
+  q35b-q8   to q35-gemm-q8-scratch
+  q35b-bf16 to q35-gemm-bf16-scratch
+
+  \ 1. Batched input RMSNorm -> q35b-norm [B, d_model]
+  blk 0 s" attn_norm.weight" q35-ftid brain-tensor-data drop q35-fb-an !
+  B 0 ?do
+    inp       i q35-fb-d @ * 4 * +
+    q35-fb-an @
+    q35b-norm i q35-fb-d @ * 4 * +
+    q35-fb-d @ q35-eps f@ op-rmsnorm
+  loop
+
+  \ 2. Batched QG, K, V projections (single weight sweep per matrix!)
+  q35-bprep-reset
+  blk 2 s" attn_q.weight" q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
+  blk 3 s" attn_k.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
+  blk 4 s" attn_v.weight" q35-ftid q35b-norm
+  q35b-bufb q35b-cap @ q35-fb-kvdim @ * 4 * + B q35-gemm-shared
+
+  \ 3. Causal per-token Q/K norm, RoPE, KV write, causal GQA, sigmoid gate -> q35b-bufc
+  blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop q35-fb-qn !
+  blk 7 s" attn_k_norm.weight" q35-ftid brain-tensor-data drop q35-fb-kn !
+  B 0 ?do
+    i pos0 blk q35-block-batch-attn-step
+  loop
+
+  \ 4. Batched attn_output -> q35b-norm, residual -> q35b-res, post_attn_norm -> q35b-norm
+  blk 5 s" attn_output.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
+  blk 1 s" post_attention_norm.weight" q35-ftid brain-tensor-data drop q35-fb-an !
+  B 0 ?do
+    inp       i q35-fb-d @ * 4 * +
+    q35b-norm i q35-fb-d @ * 4 * +
+    q35b-res  i q35-fb-d @ * 4 * +
+    q35-fb-d @ vec-add-f32
+    q35b-res  i q35-fb-d @ * 4 * +
+    q35-fb-an @
+    q35b-norm i q35-fb-d @ * 4 * +
+    q35-fb-d @ q35-eps f@ op-rmsnorm
+  loop
+
+  \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
+  q35-bprep-reset
+  blk 9 s" ffn_up.weight"   q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
+  blk 8 s" ffn_gate.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
+  B 0 ?do
+    q35b-bufb i q35-fb-ff @ * 4 * +
+    q35b-bufa i q35-fb-ff @ * 4 * +
+    q35b-bufc i q35-fb-ff @ * 4 * +
+    q35-fb-ff @ op-silu-mul
+  loop
+  blk 10 s" ffn_down.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
+  B 0 ?do
+    q35b-res  i q35-fb-d @ * 4 * +
+    q35b-norm i q35-fb-d @ * 4 * +
+    out       i q35-fb-d @ * 4 * +
+    q35-fb-d @ vec-add-f32
+  loop ;
+
+: q35-block-batch ( inp out pos0 B blk -- )
+  ?q35-kv-valid
+  q35-kv-len-v @ q35-save-len !
+  ['] q35-block-batch-inner catch ?dup if
+    >r 2drop 2drop drop
+    q35-save-len @ q35-kv-len-v !
+    0 q35-kv-valid !
+    r> throw
+  then ;

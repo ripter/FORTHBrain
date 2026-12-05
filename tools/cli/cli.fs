@@ -103,7 +103,8 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-profile-info ( -- )
   cli-style-muted ." profile: " cli-style-reset fb-profile$ type
   cli-style-muted ."   backend: " cli-style-reset cli-execution
-  cli-style-muted ."   workers: " cli-style-reset fb-worker-count . cr ;
+  cli-style-muted ."   workers: " cli-style-reset fb-worker-count .
+  cli-style-muted ."   batch: " cli-style-reset fb-batch-size . cr ;
 : cli-qwen-loaded? ( -- flag )
   fb-loaded? if chat-active-id s" qwen" cli-prefix? else false then ;
 : cli-perf-warning ( -- )
@@ -320,6 +321,10 @@ Variable cli-prog-total 0 cli-prog-total !
     ." full(" fb-last-replay-reason$ type ." )"
   else
     ." incremental"
+  then
+  ."  batch=" fb-last-effective-batch cli-dec. ." /" fb-batch-size cli-dec.
+  fb-last-batch-fallback ARCH-BATCH-FB-NONE <> if
+    ." (" fb-last-batch-fallback$ type ." )"
   then cr
   ."   tokenize=" cli-tokenize-us @ cli-.secs
   ."  prefill=" fb-last-prefill-us cli-.secs
@@ -478,7 +483,8 @@ Variable cli-prog-total 0 cli-prog-total !
     ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
     ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
     ."  cache_valid=" fb-cache-valid? if 1 else 0 then .
-    ."  state_reuse=" fb-state-reuse? if 1 else 0 then . cr
+    ."  state_reuse=" fb-state-reuse? if 1 else 0 then .
+    ."  batch_size=" fb-batch-size . cr
   else
     cli-style-warn ." no Brain loaded" cli-style-reset cr
   then
@@ -641,6 +647,20 @@ Variable cli-prog-total 0 cli-prog-total !
     fb-cache-valid? 0= if fb-reset then
   then
   cli-workers-show ;
+: cli-batch-show ( -- )
+  ." batch_size: " fb-batch-size cli-dec.
+  cli-style-muted ."  (mode: " fb-batch-size 1 > if ." batched" else ." sequential" then ." )"
+  fb-batch-scratch-bytes ?dup if ."   scratch=" cli-dec. ." B" then
+  cli-style-reset cr ;
+: cli-batch-arg ( -- n )
+  cli-arg$ { a n }
+  a n s" seq" str= a n s" sequential" str= or if 1 else cli-arg-u then ;
+: cli-batch-command ( -- )
+  cli-arg-n @ 0= if
+    cli-batch-show exit
+  then
+  cli-batch-arg fb-set-batch-size
+  cli-batch-show ;
 : cli-say-command ( -- ) cli-arg$ cli-ask ;
 : cli-quit-command ( -- ) cli-restore-terminal cli-unload bye ;
 : cli-stats-arg ( -- n )
@@ -690,6 +710,14 @@ Variable cli-prog-total 0 cli-prog-total !
   s" 8"  a n cli-prefix? if s" 8"  s" 8 parallel workers" 0 cli-cand+ then
   s" 10" a n cli-prefix? if s" 10" s" 10 parallel workers" 0 cli-cand+ then
   s" 12" a n cli-prefix? if s" 12" s" 12 parallel workers" 0 cli-cand+ then ;
+: cli-comp-batch ( a n -- )
+  { a n }
+  s" 1"   a n cli-prefix? if s" 1"   s" sequential prefill (fallback)" 0 cli-cand+ then
+  s" 2"   a n cli-prefix? if s" 2"   s" batched prefill (2 tokens)"    0 cli-cand+ then
+  s" 4"   a n cli-prefix? if s" 4"   s" batched prefill (4 tokens)"    0 cli-cand+ then
+  s" 8"   a n cli-prefix? if s" 8"   s" batched prefill (8 tokens)"    0 cli-cand+ then
+  s" 16"  a n cli-prefix? if s" 16"  s" batched prefill (16 tokens)"   0 cli-cand+ then
+  s" seq" a n cli-prefix? if s" seq" s" sequential prefill alias"      0 cli-cand+ then ;
 : cli-comp-load ( a n -- )
   { a n }
   s" smollm2" a n cli-prefix? if
@@ -739,6 +767,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-native-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /workers" s" show or set native worker count (1-32)" s" /workers [N]"
   ['] cli-workers-command ['] cli-comp-workers ['] cli-always 2 false cli-register
+  s" /batch" s" show or set prefill batch size (1-32 or seq)" s" /batch [N|seq]"
+  ['] cli-batch-command ['] cli-comp-batch ['] cli-always 2 false cli-register
   \ Sampling
   s" /temperature" s" sampling temperature (0 = greedy)" s" /temperature [N]"
   ['] cli-temperature-command ['] cli-comp-none ['] cli-always 3 false cli-register

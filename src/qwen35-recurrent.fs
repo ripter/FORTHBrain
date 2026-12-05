@@ -855,3 +855,153 @@ Variable q35r-t-blk 0 q35r-t-blk !
     blk
     q35r-block-token
   loop ;
+
+\ ---------------------------------------------------------------------------
+\ Batched Gated DeltaNet recurrent block (`B` causal tokens `[pos0 .. pos0+B-1]`)
+\ Shares weight reads across all `B` tokens on attn_qkv, attn_gate, ssm_beta,
+\ ssm_alpha, ssm_out, ffn_up, ffn_gate, and ffn_down while advancing causal
+\ depthwise conv1d history and Gated DeltaNet recurrent matrices strictly in
+\ causal order `t = 0 .. B-1`.
+\ ---------------------------------------------------------------------------
+Variable q35r-bb-dtb
+Variable q35r-bb-a
+Variable q35r-bb-cw
+Variable q35r-bb-nw
+Variable q35r-bb-an
+
+: q35r-block-batch-rec-step ( t blk -- )
+  { t blk | beta-t alpha-t qkv-t z-t gated-t nv sk vd }
+  q35r-n-v @       to nv
+  q35r-s-k @       to sk
+  q35r-value-dim @ to vd
+  q35b-beta  t nv * 4 * +               to beta-t
+  q35b-alpha t nv * 4 * +               to alpha-t
+  q35b-bufa  t q35r-conv-dim @ * 4 * +  to qkv-t
+  q35b-bufb  t vd * 4 * +               to z-t
+  q35b-bufc  t vd * 4 * +               to gated-t
+
+  beta-t nv q35r-sigmoid
+  alpha-t q35r-bb-dtb @ q35r-bb-a @ q35r-b-g nv q35r-gate
+
+  \ Causal depthwise conv1d + immediate history commit for next token t+1
+  qkv-t
+  blk 0 q35r-conv-ptr
+  q35r-b-conv
+  q35r-b-newhist
+  q35r-bb-cw @
+  q35r-conv-dim @ q35r-kernel @
+  op-ssm-conv
+  q35r-kernel @ 1 > if
+    q35r-b-newhist  blk 0 q35r-conv-ptr  q35r-conv-layer-bytes  move
+  then
+
+  q35r-split
+
+  nv 0 ?do
+    q35r-b-g i 4 * + sf@ fexp q35r-b-decay i 8 * + df!
+  loop
+  blk 0 q35r-state-ptr
+  q35r-b-q q35r-b-k q35r-b-v q35r-b-decay beta-t q35r-b-attn
+  nv q35r-n-k @ sk
+  op-ssm-delta
+
+  nv 0 ?do
+    q35r-b-attn   i sk * 4 * +
+    q35r-bb-nw @
+    q35r-b-swiglu i sk * 4 * +
+    sk q35r-eps f@ op-rmsnorm
+  loop
+  z-t q35r-b-swiglu gated-t vd op-silu-mul ;
+
+: q35r-block-batch-inner ( inp out B blk -- )
+  { inp out B blk | d ff }
+  blk q35r-require-linear
+  q35-d-model @ to d
+  q35-d-ff @    to ff
+  q35b-q8   to q35-gemm-q8-scratch
+  q35b-bf16 to q35-gemm-bf16-scratch
+
+  \ 1. Batched input RMSNorm -> q35b-norm [B, d_model]
+  blk 0 s" attn_norm.weight" q35r-rtid brain-tensor-data drop q35r-bb-an !
+  B 0 ?do
+    inp       i d * 4 * +
+    q35r-bb-an @
+    q35b-norm i d * 4 * +
+    d q35r-eps f@ op-rmsnorm
+  loop
+
+  \ 2. Batched attn_qkv, attn_gate, ssm_beta, ssm_alpha projections
+  q35-bprep-reset
+  blk 2 s" attn_qkv.weight"  q35r-rtid q35b-norm q35b-bufa  B q35-gemm-shared
+  blk 3 s" attn_gate.weight" q35r-rtid q35b-norm q35b-bufb  B q35-gemm-shared
+  blk 4 s" ssm_beta.weight"  q35r-rtid q35b-norm q35b-beta  B q35-gemm-shared
+  blk 5 s" ssm_alpha.weight" q35r-rtid q35b-norm q35b-alpha B q35-gemm-shared
+
+  \ 3. Causal recurrent conv1d + DeltaNet state updates -> q35b-bufc [B, value_dim]
+  blk 11 s" ssm_dt.bias"       q35r-rtid brain-tensor-data drop q35r-bb-dtb !
+  blk 12 s" ssm_a"             q35r-rtid brain-tensor-data drop q35r-bb-a   !
+  blk 10 s" ssm_conv1d.weight" q35r-rtid brain-tensor-data drop q35r-bb-cw  !
+  blk 13 s" ssm_norm.weight"   q35r-rtid brain-tensor-data drop q35r-bb-nw  !
+  B 0 ?do
+    i blk q35r-block-batch-rec-step
+  loop
+
+  \ 4. Batched ssm_out -> q35b-norm, residual -> q35b-res, post_attn_norm -> q35b-norm
+  blk 6 s" ssm_out.weight" q35r-rtid q35b-bufc q35b-norm B q35-gemm
+  blk 1 s" post_attention_norm.weight" q35r-rtid brain-tensor-data drop q35r-bb-an !
+  B 0 ?do
+    inp       i d * 4 * +
+    q35b-norm i d * 4 * +
+    q35b-res  i d * 4 * +
+    d vec-add-f32
+    q35b-res  i d * 4 * +
+    q35r-bb-an @
+    q35b-norm i d * 4 * +
+    d q35r-eps f@ op-rmsnorm
+  loop
+
+  \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
+  q35-bprep-reset
+  blk 8 s" ffn_up.weight"   q35r-rtid q35b-norm q35b-bufa B q35-gemm-shared
+  blk 7 s" ffn_gate.weight" q35r-rtid q35b-norm q35b-bufb B q35-gemm-shared
+  B 0 ?do
+    q35b-bufb i ff * 4 * +
+    q35b-bufa i ff * 4 * +
+    q35b-bufc i ff * 4 * +
+    ff op-silu-mul
+  loop
+  blk 9 s" ffn_down.weight" q35r-rtid q35b-bufc q35b-norm B q35-gemm
+  B 0 ?do
+    q35b-res  i d * 4 * +
+    q35b-norm i d * 4 * +
+    out       i d * 4 * +
+    d vec-add-f32
+  loop ;
+
+Variable q35r-bb-in  0 q35r-bb-in !
+Variable q35r-bb-out 0 q35r-bb-out !
+Variable q35r-bb-pos 0 q35r-bb-pos !
+Variable q35r-bb-cnt 0 q35r-bb-cnt !
+Variable q35r-bb-blk 0 q35r-bb-blk !
+
+: q35r-block-batch ( inp out pos0 B blk -- )
+  q35r-bb-blk ! q35r-bb-cnt ! q35r-bb-pos ! q35r-bb-out ! q35r-bb-in !
+  ?q35r-valid
+  q35r-len @ q35r-bb-cnt @ + q35r-cap @ > if
+    s" q35r: state capacity exhausted" exception throw
+  then
+  q35r-bb-pos @ q35r-last-pos @ > 0= if
+    s" q35r: positions must increase strictly" exception throw
+  then
+  q35r-len @ q35r-save-len !
+  q35r-last-pos @ q35r-save-pos !
+  q35r-bb-pos @ q35r-bb-cnt @ + 1- q35r-last-pos !
+  q35r-bb-in @ q35r-bb-out @ q35r-bb-cnt @ q35r-bb-blk @
+  ['] q35r-block-batch-inner catch ?dup if
+    >r 2drop 2drop
+    q35r-save-len @ q35r-len !
+    q35r-save-pos @ q35r-last-pos !
+    0 q35r-valid !
+    r> throw
+  then
+  q35r-len @ q35r-bb-cnt @ + q35r-len ! ;

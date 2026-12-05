@@ -39,6 +39,7 @@ require ../../src/qwen35-model.fs
 : qwen35-arch-layers ( -- n ) q35m-layers ;
 : qwen35-arch-width ( -- n ) q35-d-model @ ;
 : qwen35-arch-scratch ( -- n ) q35m-scratch-bytes ;
+: qwen35-arch-batch-scratch ( -- n ) q35m-batch-scratch-bytes ;
 
 : qwen35-arch-alloc-hybrid ( max-seq -- ) q35m-alloc ;
 
@@ -84,6 +85,7 @@ require ../../src/qwen35-model.fs
 ' qwen35-arch-layers          is arch-model-layers
 ' qwen35-arch-width           is arch-model-width
 ' qwen35-arch-scratch         is arch-model-scratch-bytes
+' qwen35-arch-batch-scratch   is arch-batch-scratch-bytes
 ' qwen35-arch-context-used    is arch-context-used
 ' qwen35-arch-history         is arch-context-history
 ' qwen35-arch-pos0            is arch-context-pos0
