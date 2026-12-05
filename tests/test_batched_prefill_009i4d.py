@@ -46,6 +46,10 @@ class TestBatchedPrefill009I4D(unittest.TestCase):
         out = run_forth_file(ROOT / "tests/batch-ops-contract-009i4d.fs")
         self.assertIn("009I4D_BATCH_CONTRACT_OK", out)
 
+    def test_02_native_batched_gemm_exactness(self):
+        out = run_forth_file(ROOT / "tests/gemm-native-009i4d.fs")
+        self.assertIn("009I4D_NATIVE_GEMM_OK", out)
+
 
 if __name__ == "__main__":
     unittest.main()

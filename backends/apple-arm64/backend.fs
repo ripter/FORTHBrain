@@ -60,18 +60,29 @@ s" ../../src/ssm-native.fs" included
 ' ssm-delta-f32-native   s" apple.ssm.delta" s" ssm.delta.f32" 0 apple-register drop
 ' ssm-conv-f32-forth-neon  s" apple.ssm.conv"  s" ssm.conv.f32"  0 apple-register drop
 
+s" ../../src/gemm-native.fs" included
+' gemm-q8_0-q8_0-forth-neon s" apple.q8.gemm"   s" gemm.q8_0.q8_0" 0 apple-register drop
+' matmul-q8_0-q8_0-scalar   s" apple.q8.gemm.scalar" s" gemm.q8_0.q8_0" 1 apple-register drop
+' gemm-f16-f32-forth-neon   s" apple.f16.gemm"  s" gemm.f16.f32"   0 apple-register drop
+' matmul-f16-f32            s" apple.f16.gemm.scalar" s" gemm.f16.f32" 1 apple-register drop
+' gemm-bf16-f32-forth-neon  s" apple.bf16.gemm" s" gemm.bf16.f32"  0 apple-register drop
+' matmul-bf16-f32           s" apple.bf16.gemm.scalar" s" gemm.bf16.f32" 1 apple-register drop
+
 s" (forthbrain-bind-native-single)" find-name 0= [IF]
 : (forthbrain-bind-native-single) ( -- )
   model-use-native
   s" attn-use-neon-stages" find-name ?dup if name>interpret execute then
   s" quant.q8_0.f32"  s" op-quant-q8_0"   backend-activate-op drop
   s" gemv.q8_0.q8_0"  s" op-matvec-q8_0"  backend-activate-op drop
+  s" gemm.q8_0.q8_0"  s" op-matmul-q8_0"  backend-activate-op drop
   s" decode.f16.f32"  s" op-f16-row>f32"  backend-activate-op drop
   s" dot.f16.f32"     s" op-dot-f16"      backend-activate-op drop
   s" gemv.f16.f32"    s" op-matvec-f16"   backend-activate-op drop
+  s" gemm.f16.f32"    s" op-matmul-f16"   backend-activate-op drop
   s" decode.bf16.f32" s" op-bf16-row>f32" backend-activate-op drop
   s" dot.bf16.f32"    s" op-dot-bf16"     backend-activate-op drop
   s" gemv.bf16.f32"   s" op-matvec-bf16"  backend-activate-op drop
+  s" gemm.bf16.f32"   s" op-matmul-bf16"  backend-activate-op drop
   s" attn.cached.f32" s" op-attn-cached"  backend-activate-op drop
   s" ssm.delta.f32"   s" op-ssm-delta"    backend-activate-op drop
   s" ssm.conv.f32"    s" op-ssm-conv"     backend-activate-op drop
@@ -107,11 +118,17 @@ s" forthbrain-parallel-on" find-name 0= [IF]
   ['] gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
   ['] gemv-f16-f32-forth-fused2   pool-f16-kernel !
   ['] gemv-bf16-f32-forth-fused2  pool-bf16-kernel !
+  ['] gemm-q8_0-q8_0-forth-neon   pool-q8-gemm-kernel !
+  ['] gemm-f16-f32-forth-neon     pool-f16-gemm-kernel !
+  ['] gemm-bf16-f32-forth-neon    pool-bf16-gemm-kernel !
   ['] pool-gemv      is matvec-q4-q8
   ['] pool-gemv-q8_0 is op-matvec-q8_0
   ['] pool-gemv-q4_1 is op-matvec-q4_1
+  s" op-matmul-q8_0" find-name ?dup if ['] pool-gemm-q8_0 swap name>interpret defer! then
   s" op-matvec-f16"  find-name ?dup if ['] pool-gemv-f16  swap name>interpret defer! then
+  s" op-matmul-f16"  find-name ?dup if ['] pool-gemm-f16  swap name>interpret defer! then
   s" op-matvec-bf16" find-name ?dup if ['] pool-gemv-bf16 swap name>interpret defer! then
+  s" op-matmul-bf16" find-name ?dup if ['] pool-gemm-bf16 swap name>interpret defer! then
   s" op-ssm-delta"   find-name ?dup if ['] pool-ssm-delta swap name>interpret defer! then
   s" op-ssm-conv"    find-name ?dup if ['] pool-ssm-conv  swap name>interpret defer! then ;
 
