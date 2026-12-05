@@ -1,0 +1,185 @@
+{
+  "experiment": "009I.4R.1",
+  "starting_commit": "345fe87fe213b10b4084ec352fe3ee86a17a3150",
+  "review_archive": "experiments/009i4r-performance-review",
+  "environment": {
+    "gforth": "1.0.2 arm64",
+    "host": "Apple M3 Max (Mac15,9)",
+    "native_libdir": "build",
+    "models": {
+      "smollm2": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+      "qwen35_0_8b": "../localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "qwen38_27b": "../localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+    }
+  },
+  "probes": {
+    "model_free": {
+      "program": "tests/performance-remediation-model-free-009i4r1.fs",
+      "covers": [
+        "R1",
+        "R6",
+        "R9",
+        "R11"
+      ],
+      "before": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/before/conversation-probes.log",
+        "growth_prefix_matched_bytes": 0,
+        "growth_prefix_expected_bytes": 4096,
+        "formatter_oom_transient_turns": 1,
+        "formatter_oom_transient_capacity": 8,
+        "wrapped_generic_capacity": 2305843009213693953,
+        "wrapped_qwen_capacity": 2305843009213693953,
+        "empty_qwen38_serializer_ior": -9
+      },
+      "after": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/after/model-free.log",
+        "growth_short": "100/100",
+        "growth_first_boundary_prefix": "4096/4096",
+        "growth_exceeding": "5120/5120",
+        "growth_multi_expansion": "20480/20480",
+        "growth_multi_expansion_capacity": 32768,
+        "growth_utf8_boundary": "4/4 at offset 4094",
+        "growth_serialization_and_reuse": 1,
+        "growth_allocation_failure_safe": 1,
+        "formatter_oom_transient_released": 1,
+        "size_overflow_rejected": 1,
+        "empty_serializer_ok": 1,
+        "formatter_metadata_oom_transient_released": 1,
+        "formatter_copy_oom_transient_released": 1,
+        "formatter_oom_checks": "metadata allocation failure and second-copy failure"
+      },
+      "status": "pass"
+    },
+    "smollm2_continuation": {
+      "program": "tests/performance-remediation-smollm2-009i4r1.fs",
+      "covers": [
+        "R2",
+        "R3"
+      ],
+      "before": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/before/smollm2-continuation.log",
+        "continue_logits_equal_replay": 0,
+        "failed_rebuild_used": 1,
+        "failed_rebuild_cache_valid": 1,
+        "rebuild_continue_used": 2,
+        "second_token_is_old_pending": 1
+      },
+      "after": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/after/smollm2.log",
+        "unchanged_hook_reusable": 1,
+        "changed_hook_continuation_rejected": 1,
+        "rebuilt_continuation_logits_equal_replay": 1,
+        "failed_rebuild_restored_boundary": 1,
+        "failed_rebuild_cache_invalid": 1,
+        "failed_rebuild_recovery_matches_replay": 1
+      },
+      "status": "pass"
+    },
+    "cli_failed_assistant_commit": {
+      "program": "tests/performance-remediation-cli-rollback-009i4r1.fs",
+      "covers": [
+        "R10"
+      ],
+      "before": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/before/conversation-probes.log",
+        "history_turns_after_oom": 2,
+        "context_before": 32,
+        "context_after": 47,
+        "cache_valid": 1,
+        "retry_reason": "prefix-mismatch"
+      },
+      "after": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/after/cli-rollback.log",
+        "history_turns_after_oom": 2,
+        "prior_texts_intact": 1,
+        "context_before": 32,
+        "context_after": 47,
+        "cache_valid": 0,
+        "pending_state_dropped": 1,
+        "retry_full_replay": 1,
+        "retry_reused_tokens": 0,
+        "retry_reason": "state-invalidated",
+        "retry_committed_turns": 4
+      },
+      "status": "pass"
+    },
+    "qwen08b_state_reuse_and_scratch": {
+      "program": "tests/performance-remediation-qwen08b-009i4r1.fs",
+      "covers": [
+        "R4",
+        "R7",
+        "R8"
+      ],
+      "before": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/before/qwen-chunk-recovery.log",
+        "batch_oom_advertised_bytes": 86016,
+        "batch_oom_live_bytes": 57344,
+        "batch_oom_capacity": 0,
+        "rejected_gemm_job_rows": 65,
+        "partition_changed_cache_valid": 1,
+        "partition_changed_reused_tokens": 6,
+        "partition_changed_logits_equal_replay": 0,
+        "partition_changed_layer3_keys_equal_replay": 0
+      },
+      "after": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/after/qwen08b.log",
+        "cancellation_retry_logits_exact": 1,
+        "batch_oom_capacity": 0,
+        "batch_oom_advertised_bytes": 0,
+        "batch_oom_live_values_free": 1,
+        "batch_oom_retry_exact": 1,
+        "rejected_gemm_job_rows_unchanged": 1,
+        "partition_changed_cache_valid": 0,
+        "partition_changed_reused_tokens": 0,
+        "partition_policy_numerics_differ": 1,
+        "partition_invalidation_replay_exact": 1,
+        "partition_continuation_matches_replay": 1
+      },
+      "status": "pass"
+    },
+    "qwen27b_bf16_preparation": {
+      "program": "tests/performance-remediation-qwen27b-009i4r1.fs",
+      "covers": [
+        "R5"
+      ],
+      "before": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/before/qwen27b-bf16-prep.log",
+        "builtin_batch_logits_exact": 1,
+        "custom_sequential_prepare_calls": 49,
+        "custom_effective_batch": 3,
+        "custom_fallback": "none",
+        "custom_batch_prepare_calls": 1,
+        "custom_batch_logits_equal_sequential": 0
+      },
+      "after": {
+        "log": "experiments/009i4r1-performance-remediation/evidence/after/qwen27b.log",
+        "builtin_batch_logits_exact": 1,
+        "custom_sequential_prepare_calls": 49,
+        "custom_effective_batch": 1,
+        "custom_fallback": "custom-op",
+        "custom_fallback_prepare_calls": 49,
+        "custom_fallback_logits_equal_sequential": 1,
+        "restored_builtin_effective_batch": 3,
+        "restored_builtin_fallback": "none",
+        "restored_builtin_logits_equal_sequential": 1,
+        "restored_builtin_batching_ok": 1
+      },
+      "status": "pass"
+    }
+  },
+  "significant_findings": {
+    "R1": "pass",
+    "R2": "pass",
+    "R3": "pass",
+    "R4": "pass",
+    "R5": "pass",
+    "R6": "pass"
+  },
+  "minor_findings": {
+    "R7": "pass",
+    "R8": "pass (rejected-write ordering; no live concurrent corruption demonstrated)",
+    "R9": "pass",
+    "R10": "pass",
+    "R11": "pass"
+  }
+}

@@ -16,7 +16,7 @@ require ../src/qwen-chat.fs
   0 CHAT-SET-EFFORT chat-setting!
   1 CHAT-SET-PRESERVE chat-setting! ;
 
-: chat-qwen38-27b-build ( dst max -- len )
+: (chat-qwen38-27b-build) ( dst max -- len )
   qchat-init
   CHAT-SET-THINKING chat-setting@ qchat-enable-thinking!
   CHAT-SET-EFFORT chat-setting@ qchat-reasoning-effort!
@@ -27,7 +27,14 @@ require ../src/qwen-chat.fs
   chat-turns 0 ?do
     i chat-turn-role i chat-turn$ qchat-add
   loop
-  ['] qchat-build catch ?dup if
+  qchat-build ;
+
+: chat-qwen38-27b-build ( dst max -- len )
+  \ Initialization, message mirroring and serialization share one cleanup
+  \ region. A failure at any copy/serialization stage releases every
+  \ formatter-private copy; the caller's destination buffer remains owned by
+  \ the caller.
+  ['] (chat-qwen38-27b-build) catch ?dup if
     >r qchat-clear r> throw
   then
   { len }

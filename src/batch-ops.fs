@@ -180,4 +180,15 @@ Defer op-matmul-f32         ( W-f32  X-f32  Y-f32 B M K -- )
 ' matmul-bf16-f32                 is op-matmul-bf16
 ' matmul-f32-f32                  is op-matmul-f32
 
+\ Batching is only safe when the single-token preparation and the batched
+\ preparation form a known corresponding pair. `bf16-prepare-batch-default`
+\ either calls the built-in reference preparation per token or passes the
+\ activation through unchanged; it cannot invoke an arbitrary replacement.
+: bf16-prepare-single-known? ( -- flag )
+  action-of op-bf16-prepare { p }
+  p ['] bf16-prepare-bf16 = p ['] bf16-prepare-f32 = or ;
+: bf16-prepare-batch-compatible? ( -- flag )
+  action-of op-bf16-prepare-batch ['] bf16-prepare-batch-default = and
+  bf16-prepare-single-known? ;
+
 [THEN]

@@ -1,0 +1,85 @@
+{
+  "experiment": "009I.4R.1",
+  "starting_commit": "345fe87fe213b10b4084ec352fe3ee86a17a3150",
+  "previous_broad_regression_baseline": {
+    "total": 262,
+    "passed": 262,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "new_tests_added": 5,
+  "broad_unittest_discovery": {
+    "command": "PATH=\"/Users/<user>/local/gforth-1.0.2/bin:$PATH\" TERM=xterm-256color FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/gforth-cache-009\" OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s tests -v",
+    "total": 267,
+    "passed": 267,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 1691.939,
+    "status": "OK",
+    "log": "experiments/009i4r1-performance-remediation/evidence/broad-unittest.log"
+  },
+  "focused_suites_during_implementation": [
+    {
+      "modules": [
+        "tests.test_incremental_conversation_009i4c",
+        "tests.test_batched_prefill_009i4d",
+        "tests.test_performance_009i4a"
+      ],
+      "total": 17,
+      "result": "OK",
+      "elapsed_seconds": 119.401
+    },
+    {
+      "modules": [
+        "tests.test_conversation_usability_009i4d1",
+        "tests.test_chat_sessions_009g1",
+        "tests.test_kv_cache",
+        "tests.test_attn_007d"
+      ],
+      "total": 20,
+      "result": "OK",
+      "elapsed_seconds": 93.631
+    },
+    {
+      "modules": [
+        "tests.test_qwen_model_009g2",
+        "tests.test_qwen_generation_009g3",
+        "tests.test_public_engine_009b",
+        "tests.test_parallel_gemv"
+      ],
+      "total": 42,
+      "result": "OK",
+      "elapsed_seconds": 339.270
+    },
+    {
+      "modules": [
+        "tests.test_performance_remediation_009i4r1",
+        "tests.test_conversation_usability_009i4d1"
+      ],
+      "total": 9,
+      "result": "OK",
+      "elapsed_seconds": 64.608
+    }
+  ],
+  "new_regression_programs": [
+    "tests/performance-remediation-model-free-009i4r1.fs",
+    "tests/performance-remediation-smollm2-009i4r1.fs",
+    "tests/performance-remediation-cli-rollback-009i4r1.fs",
+    "tests/performance-remediation-qwen08b-009i4r1.fs",
+    "tests/performance-remediation-qwen27b-009i4r1.fs"
+  ],
+  "preserved_behaviour_checks": {
+    "dynamic_conversation_history": "pass",
+    "utf8_streaming_correctness": "pass",
+    "exact_prefix_conversation_reuse": "pass",
+    "batched_prompt_processing": "pass",
+    "native_worker_execution": "pass",
+    "numerical_profile_selection": "pass",
+    "activation_interventions": "pass",
+    "replaceable_numerical_operations": "pass",
+    "context_exhaustion_handling": "pass",
+    "experimental_27b_restrictions": "pass"
+  }
+}

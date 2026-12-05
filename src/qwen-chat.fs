@@ -15,6 +15,8 @@
 \ per-message byte limit. qchat-clear releases all turn storage.
 3 constant QCHAT-TURN-REC-CELLS
 8 constant QCHAT-INITIAL-TURNS
+1 cell 8 * 1- lshift 1- constant QCHAT-MAX-CELL
+: qchat-turn-max-cap ( -- n ) QCHAT-MAX-CELL QCHAT-TURN-REC-CELLS cells / ;
 0 Value qchat-turn-recs
 Variable qchat-turn-cap 0 qchat-turn-cap !
 Create qchat-sys QCHAT-SYS-CAP allot
@@ -45,9 +47,18 @@ Variable qchat-sn
   i qchat-turn-addr i qchat-turn-len ;
 
 : qchat-turn-grow ( need -- )
+  dup 0< if drop s" qchat: negative turn capacity request" exception throw then
+  dup qchat-turn-max-cap > if drop s" qchat: turn capacity overflow" exception throw then
   dup qchat-turn-cap @ <= if drop exit then
   { need | newcap new }
-  qchat-turn-cap @ 0= if QCHAT-INITIAL-TURNS else qchat-turn-cap @ 2* then to newcap
+  qchat-turn-cap @ 0= if
+    QCHAT-INITIAL-TURNS
+  else
+    qchat-turn-cap @ dup qchat-turn-max-cap 2/ > if
+      drop s" qchat: turn capacity overflow" exception throw
+    then
+    2*
+  then to newcap
   need newcap > if need to newcap then
   newcap QCHAT-TURN-REC-CELLS * cells allocate throw to new
   qchat-turn-recs 0<> if
@@ -152,7 +163,7 @@ Variable qchat-sn
     qchat-sn @ 0> if qchat-sa @ qchat-sn @ qchat-put then
     qchat-put-im-end qchat-put-nl
   then
-  qchat-turns 0 do
+  qchat-turns 0 ?do
     qchat-put-im-start
     i qchat-turn-role 0= if s" user" else s" assistant" then qchat-put qchat-put-nl
     i qchat-turn-role 1 = qchat-preserve @ and if

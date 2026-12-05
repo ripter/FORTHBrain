@@ -71,6 +71,8 @@ Variable ssm-j-sk
   nvh 1 <= skh 0 <= or if
     st qp kp vp dv bp outp nvh nkh skh ssm-delta-f32-native exit
   then
+  \ Acquire before publishing any worker-visible field.
+  pool-acquire
   st   ssm-j-st  !
   qp   ssm-j-q   !
   kp   ssm-j-k   !
@@ -81,7 +83,10 @@ Variable ssm-j-sk
   nvh  ssm-j-nv  !
   nkh  ssm-j-nk  !
   skh  ssm-j-sk  !
-  ['] ssm-delta-slice pool-run-slices ;
+  ['] ssm-delta-slice ['] (pool-run-slices-acquired) catch ?dup if
+    >r pool-release r> throw
+  then
+  pool-release ;
 
 Variable ssm-c-x
 Variable ssm-c-hist
@@ -112,6 +117,8 @@ Variable ssm-c-k
   cd 64 <= if
     xp hp outp nhp wp cd kk ssm-conv-f32-forth-neon exit
   then
+  \ Acquire before publishing any worker-visible field.
+  pool-acquire
   xp   ssm-c-x    !
   hp   ssm-c-hist !
   outp ssm-c-out  !
@@ -119,5 +126,8 @@ Variable ssm-c-k
   wp   ssm-c-w    !
   cd   ssm-c-cd   !
   kk   ssm-c-k    !
-  ['] ssm-conv-slice pool-run-slices ;
+  ['] ssm-conv-slice ['] (pool-run-slices-acquired) catch ?dup if
+    >r pool-release r> throw
+  then
+  pool-release ;
 [THEN]

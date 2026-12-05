@@ -1,0 +1,463 @@
+{
+  "experiment": "009I.4R.1",
+  "purpose": "bounded sanity check of the ordinary built-in execution path",
+  "archived_baseline": {
+    "source": "experiments/009i4d-batched-prefill/incremental-conversation-benchmarks.json",
+    "mode": "incremental",
+    "batch_size": 8,
+    "median_sum_prefill_us": 973013,
+    "median_sum_ttft_us": 977622,
+    "median_sum_decode_us": 273185,
+    "median_sum_total_us": 1246200,
+    "median_turn5_ttft_us": 195256
+  },
+  "runs": [
+    {
+      "kind": "qwen08b",
+      "mode": "incremental",
+      "batch_size": 8,
+      "chat_id": "qwen38-27b",
+      "reps": 3,
+      "meta": {
+        "kind": "qwen08b",
+        "mode": "incremental",
+        "batch_cfg": "8",
+        "batch_scratch": "610304",
+        "chat_id": "qwen38-27b",
+        "workers": "8",
+        "cap": "256",
+        "open_us": "67398",
+        "profile": "precision"
+      },
+      "median_sum_prefill_us": 961876,
+      "median_sum_ttft_us": 966367,
+      "median_sum_decode_us": 266171,
+      "median_sum_total_us": 1227693,
+      "median_turn5_ttft_us": 190509,
+      "turn5_reply": "COBALT",
+      "effective_batches": [
+        8
+      ],
+      "batch_fallbacks": [
+        "none"
+      ],
+      "replay_reasons": [
+        "empty-state",
+        "none"
+      ],
+      "per_turn": [
+        {
+          "turn": 1,
+          "median_prefill_us": 195875,
+          "median_ttft_us": 196779,
+          "median_decode_us": 15237,
+          "median_total_us": 211097,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "empty-state"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "OK"
+        },
+        {
+          "turn": 2,
+          "median_prefill_us": 215170,
+          "median_ttft_us": 216075,
+          "median_decode_us": 29964,
+          "median_total_us": 244860,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            35,
+            35,
+            35
+          ],
+          "reply": "16"
+        },
+        {
+          "turn": 3,
+          "median_prefill_us": 161082,
+          "median_ttft_us": 161975,
+          "median_decode_us": 160287,
+          "median_total_us": 321399,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            74,
+            74,
+            74
+          ],
+          "reply": "GEMV stands for General Matrix Vector Multiplication."
+        },
+        {
+          "turn": 4,
+          "median_prefill_us": 200132,
+          "median_ttft_us": 201029,
+          "median_decode_us": 15510,
+          "median_total_us": 215547,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            112,
+            112,
+            112
+          ],
+          "reply": "8"
+        },
+        {
+          "turn": 5,
+          "median_prefill_us": 189617,
+          "median_ttft_us": 190509,
+          "median_decode_us": 45173,
+          "median_total_us": 234790,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            146,
+            146,
+            146
+          ],
+          "reply": "COBALT"
+        }
+      ]
+    },
+    {
+      "kind": "qwen08b",
+      "mode": "forced",
+      "batch_size": 8,
+      "chat_id": "qwen38-27b",
+      "reps": 3,
+      "meta": {
+        "kind": "qwen08b",
+        "mode": "forced",
+        "batch_cfg": "8",
+        "batch_scratch": "610304",
+        "chat_id": "qwen38-27b",
+        "workers": "8",
+        "cap": "256",
+        "open_us": "66113",
+        "profile": "precision"
+      },
+      "median_sum_prefill_us": 3010705,
+      "median_sum_ttft_us": 3015327,
+      "median_sum_decode_us": 267036,
+      "median_sum_total_us": 3277971,
+      "median_turn5_ttft_us": 1015943,
+      "turn5_reply": "COBALT",
+      "effective_batches": [
+        8
+      ],
+      "batch_fallbacks": [
+        "none"
+      ],
+      "replay_reasons": [
+        "forced"
+      ],
+      "per_turn": [
+        {
+          "turn": 1,
+          "median_prefill_us": 194528,
+          "median_ttft_us": 195459,
+          "median_decode_us": 15350,
+          "median_total_us": 209936,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "forced"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "OK"
+        },
+        {
+          "turn": 2,
+          "median_prefill_us": 402973,
+          "median_ttft_us": 403856,
+          "median_decode_us": 29773,
+          "median_total_us": 432775,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "forced"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "16"
+        },
+        {
+          "turn": 3,
+          "median_prefill_us": 569267,
+          "median_ttft_us": 570158,
+          "median_decode_us": 161445,
+          "median_total_us": 730417,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "forced"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "GEMV stands for General Matrix Vector Multiplication."
+        },
+        {
+          "turn": 4,
+          "median_prefill_us": 828914,
+          "median_ttft_us": 829911,
+          "median_decode_us": 15619,
+          "median_total_us": 844749,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "forced"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "8"
+        },
+        {
+          "turn": 5,
+          "median_prefill_us": 1015023,
+          "median_ttft_us": 1015943,
+          "median_decode_us": 44849,
+          "median_total_us": 1060094,
+          "effective_batch": [
+            8
+          ],
+          "batch_fallback": [
+            "none"
+          ],
+          "replay_reason": [
+            "forced"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "COBALT"
+        }
+      ]
+    },
+    {
+      "kind": "smollm2",
+      "mode": "incremental",
+      "batch_size": 8,
+      "chat_id": null,
+      "reps": 3,
+      "meta": {
+        "kind": "smollm2",
+        "mode": "incremental",
+        "batch_cfg": "8",
+        "batch_scratch": "0",
+        "chat_id": "smollm2",
+        "workers": "1",
+        "cap": "256",
+        "open_us": "15046",
+        "profile": "default"
+      },
+      "median_sum_prefill_us": 527915,
+      "median_sum_ttft_us": 528833,
+      "median_sum_decode_us": 80424,
+      "median_sum_total_us": 608399,
+      "median_turn5_ttft_us": 110943,
+      "turn5_reply": "GEMV.",
+      "effective_batches": [
+        1
+      ],
+      "batch_fallbacks": [
+        "arch-sequential"
+      ],
+      "replay_reasons": [
+        "empty-state",
+        "none"
+      ],
+      "per_turn": [
+        {
+          "turn": 1,
+          "median_prefill_us": 99473,
+          "median_ttft_us": 99671,
+          "median_decode_us": 15571,
+          "median_total_us": 115044,
+          "effective_batch": [
+            1
+          ],
+          "batch_fallback": [
+            "arch-sequential"
+          ],
+          "replay_reason": [
+            "empty-state"
+          ],
+          "reused_tokens": [
+            0,
+            0,
+            0
+          ],
+          "reply": "COBALT."
+        },
+        {
+          "turn": 2,
+          "median_prefill_us": 116523,
+          "median_ttft_us": 116700,
+          "median_decode_us": 16201,
+          "median_total_us": 132688,
+          "effective_batch": [
+            1
+          ],
+          "batch_fallback": [
+            "arch-sequential"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            36,
+            36,
+            36
+          ],
+          "reply": "12 bytes."
+        },
+        {
+          "turn": 3,
+          "median_prefill_us": 86631,
+          "median_ttft_us": 86808,
+          "median_decode_us": 16880,
+          "median_total_us": 103607,
+          "effective_batch": [
+            1
+          ],
+          "batch_fallback": [
+            "arch-sequential"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            75,
+            75,
+            75
+          ],
+          "reply": "GEMV."
+        },
+        {
+          "turn": 4,
+          "median_prefill_us": 114534,
+          "median_ttft_us": 114711,
+          "median_decode_us": 13377,
+          "median_total_us": 127911,
+          "effective_batch": [
+            1
+          ],
+          "batch_fallback": [
+            "arch-sequential"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            104,
+            104,
+            104
+          ],
+          "reply": "10."
+        },
+        {
+          "turn": 5,
+          "median_prefill_us": 110754,
+          "median_ttft_us": 110943,
+          "median_decode_us": 18395,
+          "median_total_us": 129149,
+          "effective_batch": [
+            1
+          ],
+          "batch_fallback": [
+            "arch-sequential"
+          ],
+          "replay_reason": [
+            "none"
+          ],
+          "reused_tokens": [
+            138,
+            138,
+            138
+          ],
+          "reply": "GEMV."
+        }
+      ]
+    }
+  ],
+  "qwen08b_incremental_vs_archived_ratio": {
+    "median_sum_prefill_us": 0.9886,
+    "median_sum_ttft_us": 0.9885,
+    "median_sum_decode_us": 0.9743,
+    "median_sum_total_us": 0.9851,
+    "median_turn5_ttft_us": 0.9757
+  },
+  "material_regression": false,
+  "normal_batching_and_reuse": true,
+  "status": "ok"
+}

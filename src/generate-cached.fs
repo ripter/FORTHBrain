@@ -35,6 +35,7 @@ Variable cgen-stop-reason    0 cgen-stop-reason !
 Variable cgen-stream-on      1 cgen-stream-on !
 Variable cgen-render-special 0 cgen-render-special !
 Variable cgen-pending-tok   -1 cgen-pending-tok !   \ last emitted token not yet in KV cache (-1 = none)
+Variable cgen-pending-len   -1 cgen-pending-len !   \ committed boundary that produced cgen-pending-tok
 
 \ Separate prefill vs incremental decode diagnostics (microseconds)
 Variable cgen-encode-us      0 cgen-encode-us !
@@ -92,6 +93,14 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   cgen-cur-layer-hook cgen-saved-layer-hook @ = ;
 : cgen-clear-logits-valid ( -- )
   0 cgen-logits-valid !  0 cgen-logits-len !  0 cgen-logits-gen ! ;
+: cgen-forget-pending ( -- )
+  -1 cgen-pending-tok !  -1 cgen-pending-len ! ;
+\ Invalidate reusable neural state after a committed-boundary failure. The
+\ conversation bytes remain authoritative; the next request must replay.
+: cgen-invalidate ( -- )
+  arch-invalidate
+  cgen-clear-logits-valid
+  cgen-forget-pending ;
 : cgen-mark-logits-valid ( -- )
   1 cgen-logits-valid !
   arch-context-used cgen-logits-len !
@@ -123,7 +132,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   cgen-logits-buf cgen-free-one  0 to cgen-logits-buf
   cgen-fmt-buf    cgen-free-one  0 to cgen-fmt-buf
   cgen-step-us    cgen-free-one  0 to cgen-step-us
-  -1 cgen-pending-tok !
+  cgen-forget-pending
   cgen-clear-logits-valid
   0 cgen-saved-layer-hook !
   0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
@@ -153,7 +162,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   arch-model-vocab 4 *   allocate throw to cgen-logits-buf
   GEN-FMT-CAP            allocate throw to cgen-fmt-buf
   cells                  allocate throw to cgen-step-us
-  -1 cgen-pending-tok !
+  cgen-forget-pending
   cgen-clear-logits-valid
   cgen-snapshot-hooks
   0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
@@ -165,7 +174,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   arch-reset
   cgen-clear-logits-valid
   cgen-snapshot-hooks
-  -1 cgen-pending-tok !
+  cgen-forget-pending
   0 cgen-prompt-len !  0 cgen-n-gen !
   0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
   1 cgen-full-replay !  CGEN-REPLAY-EMPTY cgen-replay-reason ! ;
@@ -192,7 +201,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
       \ Feed pending token into KV cache and compute next logits
       cgen-pending-tok @ dup 0< if drop s" cgen: no pending token for decode step" exception throw then
       cgen-logits-buf arch-step
-      -1 cgen-pending-tok !
+      cgen-forget-pending
       utime drop t0 - cgen-decode-fwd-us +!
     then
 
@@ -209,12 +218,13 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
       cgen-render-special @ cgen-stream-on @ and if
         next-tok true tok-stream-push
       then
-      -1 cgen-pending-tok !
+      cgen-forget-pending
       GEN-STOP-EOG cgen-stop-reason !
       leave
     then
 
     next-tok cgen-pending-tok !
+    arch-context-used cgen-pending-len !
 
     cgen-stream-on @ if
       utime drop { tu0 }
@@ -236,7 +246,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   ['] arch-prefill catch ?dup if
     >r 2drop drop
     arch-invalidate cgen-clear-logits-valid
-    -1 cgen-pending-tok !  0 cgen-busy !
+    cgen-forget-pending  0 cgen-busy !
     r> throw
   then ;
 
@@ -244,7 +254,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   ['] (cgen-decode-loop) catch ?dup if
     >r 2drop
     arch-invalidate cgen-clear-logits-valid
-    -1 cgen-pending-tok !  0 cgen-busy !
+    cgen-forget-pending  0 cgen-busy !
     r> throw
   then ;
 
@@ -282,7 +292,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   cgen-clear-logits-valid
   arch-reset
   cgen-snapshot-hooks
-  -1 cgen-pending-tok !
+  cgen-forget-pending
   np cgen-prompt-len !
   0 cgen-reused-tokens !
   np cgen-new-prompt-tokens !
@@ -342,7 +352,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   np reused - to new-np
 
   1 cgen-busy !
-  -1 cgen-pending-tok !
+  cgen-forget-pending
   np cgen-prompt-len !
   reused cgen-reused-tokens !
   new-np cgen-new-prompt-tokens !
@@ -388,6 +398,17 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   { maxn }
   maxn 0< if s" cgen: max-new must be >= 0" exception throw then
   cgen-pending-tok @ 0< if s" cgen: no active sequence to continue (call cgen-from-tokens first)" exception throw then
+  \ Continuation is only valid when the pending token was sampled at the
+  \ currently committed boundary and the applicable layer-hook policy is the
+  \ one under which the cache was built. A failed or partial rebuild changes
+  \ one of these and must be repaired by an explicit rebuild/full replay first.
+  cgen-pending-len @ 0< if s" cgen: pending token provenance is unavailable" exception throw then
+  cgen-pending-len @ arch-context-used <> if
+    s" cgen: pending token does not match the committed boundary" exception throw
+  then
+  cgen-layer-hook-matches? 0= if
+    s" cgen: layer hook changed since the cached sequence was built" exception throw
+  then
   arch-context-used maxn + arch-context-capacity > if s" cgen: continuation exceeds KV cache capacity" exception throw then
   1 cgen-busy !
   0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !

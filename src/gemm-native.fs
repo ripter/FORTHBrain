@@ -62,6 +62,8 @@ Variable gemm-j-raw-xt
   gemm-j-M @
   gemm-j-raw-xt @ execute ;
 
+: (gemm-dispatch-single) ( W X Y B M K sxt -- ) execute ;
+
 : pool-gemm-dispatch ( W X Y B M K row-bytes raw-xt single-xt -- )
   { W X Y B M K rb rxt sxt }
   B 0= M 0= or if exit then
@@ -70,10 +72,15 @@ Variable gemm-j-raw-xt
   then
   M 64 <= if
     pool-acquire
-    W X Y B M K sxt execute
+    W X Y B M K sxt ['] (gemm-dispatch-single) catch ?dup if
+      >r pool-release r> throw
+    then
     pool-release
     exit
   then
+  \ Acquire before publishing any worker-visible job field. A rejected
+  \ submission must not disturb a job owned by another controller.
+  pool-acquire
   W   gemm-j-W !
   X   gemm-j-X !
   Y   gemm-j-Y !
@@ -82,7 +89,10 @@ Variable gemm-j-raw-xt
   K   gemm-j-K !
   rb  gemm-j-rb !
   rxt gemm-j-raw-xt !
-  ['] gemm-run-slice pool-run-slices ;
+  ['] gemm-run-slice ['] (pool-run-slices-acquired) catch ?dup if
+    >r pool-release r> throw
+  then
+  pool-release ;
 
 : pool-gemm-q8_0 ( W X Y B M K -- )
   { W X Y B M K }

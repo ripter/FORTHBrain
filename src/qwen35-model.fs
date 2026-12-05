@@ -66,7 +66,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 35 cells allot
+Create q35m-sig 37 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @             q35m-sig  0 cells + !
@@ -103,9 +103,11 @@ Create q35m-sig 35 cells allot
   action-of op-matmul-f32      q35m-sig 31 cells + !
   pool-q8-gemm-kernel @        q35m-sig 32 cells + !
   pool-f16-gemm-kernel @       q35m-sig 33 cells + !
-  pool-bf16-gemm-kernel @      q35m-sig 34 cells + ! ;
+  pool-bf16-gemm-kernel @      q35m-sig 34 cells + !
+  pool-partition-identity       q35m-sig 35 cells + !
+  pool-partition-compat-nw      q35m-sig 36 cells + ! ;
 
-Create q35m-cur-sig 35 cells allot
+Create q35m-cur-sig 37 cells allot
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @             q35m-sig  0 cells + @ <> if false exit then
@@ -143,6 +145,8 @@ Create q35m-cur-sig 35 cells allot
   pool-q8-gemm-kernel @        q35m-sig 32 cells + @ <> if false exit then
   pool-f16-gemm-kernel @       q35m-sig 33 cells + @ <> if false exit then
   pool-bf16-gemm-kernel @      q35m-sig 34 cells + @ <> if false exit then
+  pool-partition-identity       q35m-sig 35 cells + @ <> if false exit then
+  pool-partition-compat-nw      q35m-sig 36 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -422,6 +426,10 @@ Create q35m-cur-sig 35 cells allot
 
 : q35m-free-one ( addr -- ) ?dup if free throw then ;
 
+\ Staging accounting keeps the published workspace size at zero until every
+\ allocation has succeeded. A failed build frees all partial buffers.
+Variable q35b-staged-bytes 0 q35b-staged-bytes !
+
 : q35m-free-batch ( -- )
   q35b-xa    q35m-free-one  0 to q35b-xa
   q35b-xb    q35m-free-one  0 to q35b-xb
@@ -436,22 +444,14 @@ Create q35m-cur-sig 35 cells allot
   q35b-bf16  q35m-free-one  0 to q35b-bf16
   0 to q35-gemm-q8-scratch
   0 to q35-gemm-bf16-scratch
+  0 q35b-staged-bytes !
   0 q35b-cap !  0 q35b-bytes ! ;
 
 : q35m-bgrab ( bytes -- addr )
-  dup q35b-bytes +! allocate throw ;
+  dup q35b-staged-bytes +! allocate throw ;
 
-\ Lazily allocate unified model-level batch workspace for up to `bcap` tokens.
-\ At B=1 this is never invoked, preserving historical 009G.2/009I.4A byte counts.
-: q35m-ensure-batch ( bcap -- )
+: (q35m-allocate-batch) ( bcap -- )
   { bcap | d qdim kvdim maxa maxb maxc maxk }
-  bcap 1 <= if exit then
-  bcap ARCH-MAX-PREFILL-BATCH > if
-    s" q35m: batch size exceeds maximum prefill batch" exception throw
-  then
-  q35b-cap @ bcap >=
-  bf16-act-reference? 0= q35b-bf16 0<> or and if exit then
-  q35m-free-batch
   q35-d-model @ to d
   q35-n-head @ q35-hd @ * to qdim
   q35-n-kv   @ q35-hd @ * to kvdim
@@ -459,7 +459,7 @@ Create q35m-cur-sig 35 cells allot
   q35-d-ff @ kvdim 2 * max q35r-value-dim @ max to maxb
   q35-d-ff @ qdim max q35r-value-dim @ max to maxc
   d q35-d-ff @ max q35r-conv-dim @ max q35r-value-dim @ max qdim max to maxk
-  0 q35b-bytes !
+  0 q35b-staged-bytes !
   bcap d           batch-f32-bytes q35m-bgrab to q35b-xa
   bcap d           batch-f32-bytes q35m-bgrab to q35b-xb
   bcap d           batch-f32-bytes q35m-bgrab to q35b-norm
@@ -472,7 +472,24 @@ Create q35m-cur-sig 35 cells allot
   bcap maxk        batch-q8-bytes  q35m-bgrab to q35b-q8
   bf16-act-reference? if
     bcap maxk batch-f32-bytes q35m-bgrab to q35b-bf16
+  then ;
+
+\ Lazily allocate unified model-level batch workspace for up to `bcap` tokens.
+\ At B=1 this is never invoked, preserving historical 009G.2/009I.4A byte counts.
+: q35m-ensure-batch ( bcap -- )
+  { bcap }
+  bcap 1 <= if exit then
+  bcap ARCH-MAX-PREFILL-BATCH > if
+    s" q35m: batch size exceeds maximum prefill batch" exception throw
   then
+  q35b-cap @ bcap >=
+  bf16-act-reference? 0= q35b-bf16 0<> or and if exit then
+  q35m-free-batch
+  bcap ['] (q35m-allocate-batch) catch ?dup if
+    q35m-free-batch
+    throw
+  then
+  q35b-staged-bytes @ q35b-bytes !
   bcap q35b-cap ! ;
 
 : q35m-free ( -- )
@@ -707,7 +724,7 @@ Create q35m-cur-sig 35 cells allot
 
 : q35m-ops-batch-compatible? ( -- flag )
   action-of op-quant-q8_0-batch   ['] quantize-f32>q8_0-batch-default =
-  action-of op-bf16-prepare-batch ['] bf16-prepare-batch-default      = and
+  bf16-prepare-batch-compatible? and
   action-of op-matvec-f32         ['] gemv-f32-f32                    = and
   action-of op-matmul-f32         ['] matmul-f32-f32                  = and
   q35m-q8-paired?   and

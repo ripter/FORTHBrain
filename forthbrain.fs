@@ -244,7 +244,17 @@ fb-init-batch-env
   nb arch-prefill-batch-cfg ! ;
 
 : fb-reset ( -- ) fb-loaded? if cgen-reset then ;
-: fb-rebuild ( -- ) fb-loaded? if cgen-clear-logits-valid 0 arch-rebuild then ;
+\ Mark reusable neural state invalid without discarding conversation metadata.
+\ The next incremental request performs an explicit full replay.
+: fb-invalidate ( -- ) fb-loaded? if cgen-invalidate then ;
+: fb-rebuild ( -- )
+  fb-loaded? if
+    cgen-clear-logits-valid
+    0 ['] arch-rebuild catch ?dup if >r cgen-clear-logits-valid r> throw then
+    \ A successful rebuild re-establishes the committed sequence under the
+    \ currently active hook policy; continuation may now be valid again.
+    cgen-snapshot-hooks
+  then ;
 
 : ?fb-profile-change ( -- )
   fb-loaded? 0= if s" engine: load a Qwen Brain first" exception throw then

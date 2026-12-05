@@ -164,7 +164,9 @@ Variable cli-prog-total 0 cli-prog-total !
   need newcap > if need to newcap then
   newcap allocate throw to new
   cli-asst 0<> if
-    new cli-asst cli-asst-len @ move
+    \ Copy the existing response prefix forward before releasing its owner.
+    \ Keep this orientation explicit: `move ( src dst n -- )`.
+    cli-asst new cli-asst-len @ move
     cli-asst free drop
   then
   new to cli-asst
@@ -425,6 +427,9 @@ Variable cli-prog-total 0 cli-prog-total !
      ." context exhausted: prompt=" np . ." tokens, capacity=" capacity .
      ." tokens; /new or reduce conversation history" ;] $tmp ;
 
+: (cli-commit-assistant) ( -- )
+  1 cli-asst cli-asst-len @ chat-add ;
+
 : (cli-generate-turn) ( -- )
   chat-build-alloc { msg mlen | np }
   msg mlen ['] cli-tokenize-message catch ?dup if
@@ -449,7 +454,13 @@ Variable cli-prog-total 0 cli-prog-total !
   1 fb-set-stream
   cli-ids np cli-turn-max @ fb-generate-tokens-incremental drop
   cr
-  1 cli-asst cli-asst-len @ chat-add
+  \ Generation has already advanced the neural sequence. If committing the
+  \ assistant text fails, the text commit is rolled back by cli-ask, but the
+  \ advanced cache/pending state must not remain silently reusable. Mark it
+  \ invalid so the next request performs an explicit full replay.
+  ['] (cli-commit-assistant) catch ?dup if
+    >r fb-invalidate r> throw
+  then
   cli-assistant-reset
   cli-print-stats ;
 : cli-generate-turn ( -- )

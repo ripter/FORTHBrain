@@ -269,8 +269,10 @@ Defer pool-slice-fn ( tid -- )
     then
   then
 
-  \ Main thread computes slice 0 concurrently with workers 1..nw-1
-  0 run-slice
+  \ Main thread computes slice 0 concurrently with workers 1..nw-1. Hold any
+  \ caller-slice exception until every worker has finished, so scratch cannot
+  \ be released while workers still reference it.
+  0 ['] run-slice catch >r
 
   \ Wait for workers 1..nw-1 to finish (bounded spin then Dekker-safe cond_wait)
   pool-spin-limit @ { spins }
@@ -289,7 +291,8 @@ Defer pool-slice-fn ( tid -- )
     0 pool-main-sleep atomic!@ drop
     pool-mtx unlock
   then
-  barrier ;
+  barrier
+  r> ?dup if throw then ;
 
 \ Acquire non-reentrant pool lock via atomic CAS (throws on concurrent reentrant call)
 : pool-acquire ( -- )
@@ -312,7 +315,7 @@ Defer pool-slice-fn ( tid -- )
   K job-K !
   K 5 rshift 18 * job-row-bytes !
   0 job-empty-mode !
-  pool-dispatch-and-wait
+  ['] pool-dispatch-and-wait catch ?dup if >r pool-release r> throw then
   pool-release ;
 
 \ Format-parameterized GEMV submission reusing the exact same persistent worker pool.
@@ -330,7 +333,9 @@ Defer pool-slice-fn ( tid -- )
   K 5 rshift bsz * job-row-bytes !
   kxt job-kernel-xt !
   0 job-empty-mode !
-  pool-dispatch-and-wait
+  ['] pool-dispatch-and-wait catch ?dup if
+    >r saved-xt job-kernel-xt ! pool-release r> throw
+  then
   saved-xt job-kernel-xt !
   pool-release ;
 
@@ -349,7 +354,9 @@ Defer pool-slice-fn ( tid -- )
   rb job-row-bytes !
   kxt job-kernel-xt !
   0 job-empty-mode !
-  pool-dispatch-and-wait
+  ['] pool-dispatch-and-wait catch ?dup if
+    >r saved-xt job-kernel-xt ! pool-release r> throw
+  then
   saved-xt job-kernel-xt !
   pool-release ;
 
@@ -357,19 +364,25 @@ Defer pool-slice-fn ( tid -- )
 : pool-dispatch-empty ( -- )
   pool-acquire
   1 job-empty-mode !
-  pool-dispatch-and-wait
+  ['] pool-dispatch-and-wait catch ?dup if >r pool-release r> throw then
   pool-release ;
 
 \ Generic slice-function dispatch reusing the persistent worker pool.
 \ Stack effect of slice-xt: ( tid -- )
-: pool-run-slices ( slice-xt -- )
-  pool-acquire
+: (pool-run-slices-acquired) ( slice-xt -- )
   { sxt }
   action-of pool-slice-fn { saved-sxt }
   sxt is pool-slice-fn
   0 job-empty-mode !
-  pool-dispatch-and-wait
-  saved-sxt is pool-slice-fn
+  ['] pool-dispatch-and-wait catch ?dup if
+    >r saved-sxt is pool-slice-fn r> throw
+  then
+  saved-sxt is pool-slice-fn ;
+: pool-run-slices ( slice-xt -- )
+  pool-acquire
+  ['] (pool-run-slices-acquired) catch ?dup if
+    >r pool-release r> throw
+  then
   pool-release ;
 
 \ ---------------------------------------------------------------------------

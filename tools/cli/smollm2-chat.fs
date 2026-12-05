@@ -6,6 +6,9 @@
 1024 constant CHAT-SYS-CAP
 3 constant CHAT-TURN-REC-CELLS
 8 constant CHAT-INITIAL-TURNS
+1 cell 8 * 1- lshift 1- constant SMOLLM2-CHAT-MAX-CELL
+: smollm2-chat-turn-max-cap ( -- n )
+  SMOLLM2-CHAT-MAX-CELL CHAT-TURN-REC-CELLS cells / ;
 
 0 Value chat-turn-recs
 Variable chat-turn-cap 0 chat-turn-cap !
@@ -28,9 +31,20 @@ Variable chat-turn-count 0 chat-turn-count !
 : chat-turn-capacity ( -- n ) chat-turn-cap @ ;
 
 : chat-turn-grow ( need -- )
+  dup 0< if drop s" chat: negative turn capacity request" exception throw then
+  dup smollm2-chat-turn-max-cap > if
+    drop s" chat: turn capacity overflow" exception throw
+  then
   dup chat-turn-cap @ <= if drop exit then
   { need | newcap new }
-  chat-turn-cap @ 0= if CHAT-INITIAL-TURNS else chat-turn-cap @ 2* then to newcap
+  chat-turn-cap @ 0= if
+    CHAT-INITIAL-TURNS
+  else
+    chat-turn-cap @ dup smollm2-chat-turn-max-cap 2/ > if
+      drop s" chat: turn capacity overflow" exception throw
+    then
+    2*
+  then to newcap
   need newcap > if need to newcap then
   newcap CHAT-TURN-REC-CELLS * cells allocate throw to new
   chat-turn-recs 0<> if

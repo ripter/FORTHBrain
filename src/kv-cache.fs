@@ -23,6 +23,7 @@
 
 [defined] model-alloc [IF] [ELSE] require model-forward.fs [THEN]
 require progress.fs
+require pool-state.fs
 
 \ ---------------------------------------------------------------------------
 \ Incremental Cached GQA Attention (single query token at position `pos`)
@@ -92,8 +93,8 @@ Variable kv-alloc-us      0 kv-alloc-us !
 \ Forward-declared cached transformer block deferred word (bound below)
 Defer op-transformer-block-cached ( inp out pos blk-idx -- )
 
-\ 11-cell conservative neural configuration signature (excludes sampler & LM head!)
-11 constant KV-SIG-LEN
+\ 13-cell conservative neural configuration signature (excludes sampler & LM head!)
+13 constant KV-SIG-LEN
 Create kv-sig KV-SIG-LEN cells allot
 
 : kv-snapshot-sig ( addr -- )
@@ -108,7 +109,9 @@ Create kv-sig KV-SIG-LEN cells allot
   action-of op-attn-cached              a  7 cells + !
   action-of op-transformer-block-cached a  8 cells + !
   job-kernel-xt @                       a  9 cells + !
-  pool-q41-kernel @                     a 10 cells + ! ;
+  pool-q41-kernel @                     a 10 cells + !
+  pool-partition-identity               a 11 cells + !
+  pool-partition-compat-nw              a 12 cells + ! ;
 
 Create kv-cur-sig KV-SIG-LEN cells allot
 
@@ -447,15 +450,23 @@ Create kv-one-tok 1 cells allot
   ?kv-ready
   ?matvec-quiescent
   kv-busy @ 0<> if drop s" kv: cannot rebuild while cached execution is active" exception throw then
-  { logits }
-  kv-len @ { n }
+  { logits | n saved code }
+  kv-len @ to n
   n 0= if kv-reset exit then
-  n cells allocate throw { saved }
+  n cells allocate throw to saved
   kv-hist-ids saved n cells move
   kv-reset
-  saved n logits ['] model-cached-prefill catch ?dup if
-    saved free throw
-    throw
+  saved n logits ['] model-cached-prefill catch to code
+  code if
+    \ The replay committed a partial prefix into the live cache and reset the
+    \ committed counter/slots. Restore the authoritative token history and
+    \ boundary, then mark the numerical cache invalid so no partial prefix can
+    \ be reused or continued. A later explicit rebuild replays from scratch.
+    saved kv-hist-ids n cells move
+    n kv-len !
+    0 kv-valid !
+    saved free drop
+    code throw
   then
   saved free throw ;
 

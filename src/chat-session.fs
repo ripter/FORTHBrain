@@ -55,6 +55,18 @@
 
 3 constant CHAT-TURN-REC-CELLS
 8 constant CHAT-INITIAL-TURNS
+1 cell 8 * 1- lshift 1- constant CHAT-MAX-CELL
+: chat-checked+ ( a b -- c )
+  { a b }
+  a 0< b 0< or if s" chat: serializer size overflow" exception throw then
+  a b + dup a < if s" chat: serializer size overflow" exception throw then ;
+: chat-checked* ( a b -- c )
+  { a b }
+  a 0< b 0< or if s" chat: serializer size overflow" exception throw then
+  b 0= if 0 exit then
+  a CHAT-MAX-CELL b / > if s" chat: serializer size overflow" exception throw then
+  a b * ;
+: chat-turn-max-cap ( -- n ) CHAT-MAX-CELL CHAT-TURN-REC-CELLS cells / ;
 
 0 Value chat-turn-recs
 Variable chat-turn-cap 0 chat-turn-cap !
@@ -95,9 +107,18 @@ Variable chat-turn-count 0 chat-turn-count !
 \ Grow the metadata array before adding a turn. A failed allocation leaves the
 \ previous array and all existing turn text untouched.
 : chat-turn-grow ( need -- )
+  dup 0< if drop s" chat: negative turn capacity request" exception throw then
+  dup chat-turn-max-cap > if drop s" chat: turn capacity overflow" exception throw then
   dup chat-turn-cap @ <= if drop exit then
   { need | newcap new }
-  chat-turn-cap @ 0= if CHAT-INITIAL-TURNS else chat-turn-cap @ 2* then to newcap
+  chat-turn-cap @ 0= if
+    CHAT-INITIAL-TURNS
+  else
+    chat-turn-cap @ dup chat-turn-max-cap 2/ > if
+      drop s" chat: turn capacity overflow" exception throw
+    then
+    2*
+  then to newcap
   need newcap > if need to newcap then
   newcap CHAT-TURN-REC-CELLS * cells allocate throw to new
   chat-turn-recs 0<> if
@@ -504,7 +525,11 @@ Variable chat-pick -1 chat-pick !
 \ Upper bound for serializer wrappers and reasoning instructions. Turn text is
 \ counted exactly; 256 bytes per turn covers all registered text serializers.
 : chat-build-bound ( -- n )
-  chat-history-bytes  chat-turns 4 + 256 * +  4096 + ;
+  chat-history-bytes
+  chat-turns 4 chat-checked+
+  256 chat-checked*
+  chat-checked+
+  4096 chat-checked+ ;
 
 \ Allocate a build buffer sized for the complete current conversation. The
 \ caller owns and frees the returned buffer. A serializer rejection frees it
