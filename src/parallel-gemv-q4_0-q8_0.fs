@@ -32,6 +32,7 @@ Variable pool-stop       0 pool-stop !
 Variable pool-ready      0 pool-ready !
 Variable pool-epoch      0 pool-epoch !
 Variable pool-done       0 pool-done !
+Variable pool-worker-error 0 pool-worker-error !
 Variable pool-sleeping   0 pool-sleeping !
 Variable pool-main-sleep 0 pool-main-sleep !
 Variable pool-spin-limit 0 pool-spin-limit !   \ 0 = pure blocking; >0 = bounded spin before cond_wait
@@ -191,7 +192,15 @@ Defer pool-slice-fn ( tid -- )
     barrier
     pool-epoch @ to my-epoch
 
-    tid run-slice
+    \ Worker-side exception containment (009I.4R.3): a throwing slice/kernel
+    \ must not terminate this worker thread, or the dispatcher would wait for
+    \ its completion forever. Record the error (last thrower wins; the
+    \ dispatcher reads the cell after the completion barrier) and continue the
+    \ normal completion handshake below. Job completion accounting is
+    \ therefore correct even when a job's slice failed.
+    tid ['] run-slice catch ?dup if
+      pool-worker-error atomic!@ drop
+    then
 
     \ Signal completion (Dekker protocol with pool-main-sleep)
     barrier
@@ -215,7 +224,7 @@ Defer pool-slice-fn ( tid -- )
   dup 1 < over MAX-WORKERS > or if s" invalid worker count" exception throw then
   dup pool-nw !
   0 pool-stop !  0 pool-ready !  0 pool-epoch !  0 pool-done !
-  0 pool-sleeping !  0 pool-main-sleep !  0 pool-busy !
+  0 pool-worker-error !  0 pool-sleeping !  0 pool-main-sleep !  0 pool-busy !
   1 pool-active !
   dup 1 > if
     1 ?do
@@ -251,6 +260,7 @@ Defer pool-slice-fn ( tid -- )
     exit
   then
   0 pool-done !
+  0 pool-worker-error !
   0 pool-main-sleep !
   barrier
   \ Wake workers: pure blocking takes mutex; hybrid uses atomic epoch + Dekker check
@@ -292,7 +302,14 @@ Defer pool-slice-fn ( tid -- )
     pool-mtx unlock
   then
   barrier
-  r> ?dup if throw then ;
+  r> { caller-err }
+  \ Consume any worker-recorded exception now that every worker has completed
+  \ its handshake. A caller-slice error keeps precedence: it is the controller's
+  \ own error and was already held until the workers finished.
+  pool-worker-error @ { worker-err }
+  0 pool-worker-error !
+  caller-err ?dup if throw then
+  worker-err ?dup if throw then ;
 
 \ Acquire non-reentrant pool lock via atomic CAS (throws on concurrent reentrant call)
 : pool-acquire ( -- )

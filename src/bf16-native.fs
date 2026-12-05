@@ -22,7 +22,11 @@ require pool-state.fs
   over 64 <= if
     pool-acquire
     { W x y M K }
-    M 0> if W x y M K pool-bf16-kernel @ execute then
+    M 0> if
+      W x y M K pool-bf16-kernel @ ['] (gemv-dispatch-single) catch ?dup if
+        >r pool-release r> throw
+      then
+    then
     pool-release
     exit
   then

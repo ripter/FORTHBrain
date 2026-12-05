@@ -501,6 +501,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   q35r-free
   q35-free
   0 to q35m-tok-data  0 to q35m-norm-data
+  0 pool-partition-min-m !
   0 q35m-mem-sz !  0 q35m-len-v !  0 q35m-cap-v !  0 q35m-pos0-v !
   0 q35m-valid !  0 q35m-ready ! ;
 
@@ -525,6 +526,9 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   q35m-bind-data
   brain-map-addr @ q35m-bound-map !
   brain-gen-id @ q35m-bound-gen !
+  \ Publish the smallest partitioned matrix height so the pool compatibility
+  \ token can prove align4 stays in its aligned regime for every shape.
+  brain-min-partitioned-m pool-partition-min-m !
   1 q35m-ready ! ;
 
 : q35m-alloc ( max-seq -- )

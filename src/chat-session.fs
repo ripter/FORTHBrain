@@ -102,7 +102,7 @@ Variable chat-turn-count 0 chat-turn-count !
   i chat-turn-addr  i chat-turn-len ;
 : chat-turn-capacity ( -- n ) chat-turn-cap @ ;
 : chat-history-bytes ( -- n )
-  chat-sys-len @  chat-turns 0 ?do i chat-turn-len + loop ;
+  chat-sys-len @  chat-turns 0 ?do i chat-turn-len chat-checked+ loop ;
 
 \ Grow the metadata array before adding a turn. A failed allocation leaves the
 \ previous array and all existing turn text untouched.

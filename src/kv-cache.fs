@@ -184,7 +184,8 @@ Create kv-cur-sig KV-SIG-LEN cells allot
   kv-step-a    kv-free-one  0 to kv-step-a
   kv-step-b    kv-free-one  0 to kv-step-b
   kv-step-norm kv-free-one  0 to kv-step-norm
-  0 kv-cap !  0 kv-len !  0 kv-mem-sz !  0 kv-ready !  0 kv-valid !  0 kv-bound-map ! ;
+  0 kv-cap !  0 kv-len !  0 kv-mem-sz !  0 kv-ready !  0 kv-valid !  0 kv-bound-map !
+  0 pool-partition-min-m ! ;
 
 : kv-grab ( n -- addr )
   dup kv-mem-sz +!
@@ -224,6 +225,9 @@ Create kv-cur-sig KV-SIG-LEN cells allot
   kv-k-base total-half 0 fill
   kv-v-base total-half 0 fill
   0 kv-len !
+  \ Publish the smallest partitioned matrix height so the pool compatibility
+  \ token can prove align4 stays in its aligned regime for every shape.
+  brain-min-partitioned-m pool-partition-min-m !
   brain-map-addr @ kv-bound-map !
   brain-gen-id   @ kv-bound-gen !
   kv-sig kv-snapshot-sig

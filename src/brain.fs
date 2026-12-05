@@ -202,6 +202,24 @@ Variable brain-path-len  0 brain-path-len !
   ?brain-open
   g-ntensors @ 0 ?do i brain-tensor-info loop ;
 
+\ Smallest row count of any 2-D weight matrix above the pool's unpartitioned
+\ inline ceiling (64). The pool GEMV/GEMM wrappers run M <= 64 single-caller;
+\ matrices with 65 <= M < 4*workers are the only shapes whose effective worker
+\ partition (and therefore odd-tail reduction tree) can change with the worker
+\ count. 0 = no such matrix. Requires an open Brain.
+: brain-min-partitioned-m ( -- n )
+  ?brain-open
+  brain-n-tensors 0 { min-m }
+  brain-n-tensors 0 ?do
+    i brain-tensor-ndims 2 = if
+      i 1 brain-tensor-ne { rows }
+      rows 64 > if
+        min-m 0= rows min-m < or if rows to min-m then
+      then
+    then
+  loop
+  min-m ;
+
 : brain-list-kv ( -- )
   ?brain-open
   g-nkv @ 0 ?do
