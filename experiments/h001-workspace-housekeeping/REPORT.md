@@ -137,7 +137,7 @@ preservation requirements preserved.
 
 See `009i5a-prerequisites.md`. Key facts:
 
-- H001 completion commit (new main starting commit for 009I.5A): `3c4087043ed601fa18029cd774e28ff3c3dcc24a`.
+- H001 final completion commit (new main starting commit for 009I.5A): `7f2e6f35e8f50d18b78bd5c61d52edacc6e2229e`.
 - R002 research commit: `0fc033800f7dcf74cbbf6a8e943dd3211779e384`.
 - R002 worktree: `~/dev/.worktrees/FORTHBrain/r002/`.
 - R002.C architecture: `experiments/r002c-hardware-research-corrections/production-integration-architecture.md`.
