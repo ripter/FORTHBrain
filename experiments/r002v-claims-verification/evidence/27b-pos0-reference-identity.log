@@ -1,0 +1,62 @@
+R002.V — 27B position-zero reference-compatible identity re-verification
+token=760 configuration=pure portable + q35m-use-reference-compatible
+gforth=/Users/<user>/local/gforth-1.0.2/bin/gforth-fast
+exit_status=0 timed_out=False wall_seconds=55.3
+--- stdout ---
+Gforth 1.0.2
+Authors: Anton Ertl, Bernd Paysan, Jens Wilke et al., for more type `authors'
+Copyright © 2025,2026 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+Gforth comes with ABSOLUTELY NO WARRANTY; for details type `license'
+Type `help' for basic help
+  ok
+require /Users/<user>/dev/FORTHBrain/src/qwen35-model.fs  ok
+s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf" brain-open  ok
+q35m-validate-target-27b  ok
+q35m-init  ok
+q35m-use-reference-compatible  ok
+16 q35m-alloc  ok
+q35m-reset  ok
+q35m-ops-info   op-quant-q8_0    -> quantize-f32>q8_0-scalar
+  op-matvec-q8_0   -> gemv-q8_0-q8_0-ggml
+  op-matmul-q8_0   -> matmul-q8_0-q8_0-ggml
+  op-f16-row>f32   -> f16-row>f32
+  op-matvec-f16    -> gemv-f16-f32-ggml
+  op-matmul-f16    -> matmul-f16-f32-ggml
+  op-bf16-row>f32  -> bf16-row>f32
+  op-bf16-prepare  -> bf16-prepare-bf16
+  op-matvec-bf16   -> gemv-bf16-f32
+  op-matmul-bf16   -> matmul-bf16-f32
+  op-matvec-f32    -> gemv-f32-f32
+  op-matmul-f32    -> matmul-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-f32
+  op-ssm-delta     -> ssm-delta-f32-ggml
+  op-ssm-conv      -> ssm-conv-f32-ggml
+  op-ssm-l2        -> ssm-l2-f32-ggml
+  op-ssm-sigmoid   -> ssm-sigmoid-f32-ggml
+  op-ssm-gate      -> ssm-gate-f32-ggml
+  op-rmsnorm       -> rms-norm-f32-ggml-exact
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32-ggml
+  op-silu-mul      -> silu-mul-f32-ggml
+ ok
+q35m-vocab 4 * allocate throw Value lbuf  ok
+s" /Users/<user>/dev/FORTHBrain/build/r002v/pos0/hidden.f32" w/o bin create-file throw Value hfd[23D[1As" /Users/<user>/dev/FORTHBrain/build/r002v/pos0/hidden.f32" w/o bin create-file throw Value hfd  ok
+s" /Users/<user>/dev/FORTHBrain/build/r002v/pos0/logits.f32" w/o bin create-file throw Value ofd[23D[1As" /Users/<user>/dev/FORTHBrain/build/r002v/pos0/logits.f32" w/o bin create-file throw Value ofd  ok
+: go compiling 
+  utime drop compiling 
+  760 lbuf q35m-step compiling 
+  q35m-hidden hfd write-file throw compiling 
+  lbuf q35m-vocab 4 * ofd write-file throw compiling 
+  utime drop swap - ." TOTAL_STEP_US=" . cr compiling 
+  hfd close-file throw compiling 
+  ofd close-file throw compiling 
+  lbuf free throw compiling 
+  q35m-free brain-close ;  ok
+go bye TOTAL_STEP_US=55024184 
+
+
+--- stderr ---
+dlopen(/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/gforth-cache-r001/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)

@@ -1,0 +1,21 @@
+[PASS] SmolLM2: Llama-style architecture                                       general.architecture='llama'
+[PASS] SmolLM2: dense 30-layer transformer                                     llama.block_count=30
+[PASS] Qwen3.5-0.8B: 24 layers                                                 block_count=24
+[PASS] Qwen3.5-0.8B: width 1024                                                embedding_length=1024
+[PASS] Qwen3.5-0.8B: FFN 3584                                                  feed_forward_length=3584
+[PASS] Qwen3.5-0.8B: 8 query heads / 2 KV heads                                head_count=8 head_count_kv=2
+[PASS] Qwen3.5-0.8B: full-attention interval 4                                 full_attention_interval=4
+[PASS] Qwen3.5-0.8B: 6 full-attention layers (from tensor names)               full-attention blocks=[3, 7, 11, 15, 19, 23]
+[PASS] Qwen3.5-0.8B: 18 Gated DeltaNet recurrent layers (from tensor names)    recurrent block count=18
+[PASS] Qwen3.5-0.8B: every block is exactly one of the two kinds               classified=24 blocks
+[PASS] Qwen3.5-0.8B: 248,320-way vocabulary                                    token_type array=248320 token_embd.weight rows=248320
+[PASS] Qwen3.8-27B: GGUF block_count is 65 (64 trunk + 1 MTP)                  block_count=65
+[PASS] Qwen3.8-27B: 64-layer text trunk after excluding the MTP block          trunk blocks=0..63 (64 layers)
+[PASS] Qwen3.8-27B: trailing MTP block identified by nextn.* tensors           mtp blocks=[64]
+[PASS] Qwen3.8-27B: 16 full-attention layers in the trunk (from tensor names)  full-attention blocks=[3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63]
+[PASS] Qwen3.8-27B: 48 recurrent layers in the trunk (from tensor names)       recurrent block count=48
+[PASS] Qwen3.8-27B: width 5120 / FFN 17408 / 24 heads / 4 KV heads             width=5120 ffn=17408 heads=24/4
+[PASS] Qwen3.8-27B: no vision tensors in the executed GGUF                     vision-like tensors=[]
+[PASS] Qwen3.8-27B: 248,320-way vocabulary                                     token_type array=248320 output.weight rows=248320
+
+19/19 documented architecture claims verified

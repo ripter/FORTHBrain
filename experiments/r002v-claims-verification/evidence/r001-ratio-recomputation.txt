@@ -1,0 +1,84 @@
+comparable rows: 43
+  forth lower error : 31
+  ties              : 10
+  ggml lower error  : 2
+  win ratio min     : 1.0380x
+  win ratio max     : 54987.7590x
+
+per-row detail (rmse; ratio = ggml/forth):
+  forth-lower-error   rmsnorm                synthetic_n128                             vs_exact_oracle                  forth=forth_rms_norm_f32           ggml=ggml_fused                   f=2.19129e-08 g=3.74922e-08 ratio=1.7110x
+  forth-lower-error   rmsnorm                synthetic_n128                             vs_exact_oracle                  forth=forth_rms_norm_f32           ggml=ggml_unfused                 f=2.19129e-08 g=3.74922e-08 ratio=1.7110x
+  forth-lower-error   rmsnorm                real_27b_l30_t5_attn_norm_n5120            vs_exact_oracle                  forth=forth_rms_norm_f32           ggml=ggml_fused                   f=3.13469e-08 g=3.65571e-08 ratio=1.1662x
+  forth-lower-error   rmsnorm                real_27b_l30_t5_attn_norm_n5120            vs_exact_oracle                  forth=forth_rms_norm_f32           ggml=ggml_unfused                 f=3.13469e-08 g=3.65571e-08 ratio=1.1662x
+  forth-lower-error   rmsnorm                real_27b_l30_t4_ssm_norm_h4_n128           vs_exact_oracle                  forth=forth_rms_norm_f32           ggml=ggml_fused                   f=1.27588e-08 g=3.62041e-08 ratio=2.8376x
+  forth-lower-error   rmsnorm                real_27b_l30_t4_ssm_norm_h4_n128           vs_exact_oracle                  forth=forth_rms_norm_f32           ggml=ggml_unfused                 f=1.27588e-08 g=3.62041e-08 ratio=2.8376x
+  tie-within-1pct     gemv_q8_0              synthetic_64x512                           regime_A_vs_exact_unquantized_x  forth=forth_native_fused2          ggml=ggml_repacked_4x8            f=0.0248191 g=0.0248191 ratio=1.0000x
+  tie-within-1pct     gemv_q8_0              synthetic_64x512                           regime_A_vs_exact_unquantized_x  forth=forth_native_fused2          ggml=ggml_unrepacked              f=0.0248191 g=0.0248191 ratio=1.0000x
+  tie-within-1pct     gemv_q8_0              synthetic_64x512                           regime_A_vs_exact_unquantized_x  forth=forth_scalar_fp64            ggml=ggml_repacked_4x8            f=0.024819 g=0.0248191 ratio=1.0000x
+  tie-within-1pct     gemv_q8_0              synthetic_64x512                           regime_A_vs_exact_unquantized_x  forth=forth_scalar_fp64            ggml=ggml_unrepacked              f=0.024819 g=0.0248191 ratio=1.0000x
+  ggml-lower-error    gemv_q8_0              synthetic_64x512                           regime_B_vs_exact_quantized_dot  forth=forth_native_fused2          ggml=ggml_repacked_4x8            f=3.77151e-07 g=3.68636e-07 ratio=0.9774x
+  ggml-lower-error    gemv_q8_0              synthetic_64x512                           regime_B_vs_exact_quantized_dot  forth=forth_native_fused2          ggml=ggml_unrepacked              f=3.77151e-07 g=3.6088e-07 ratio=0.9569x
+  forth-lower-error   gemv_q8_0              synthetic_64x512                           regime_B_vs_exact_quantized_dot  forth=forth_scalar_fp64            ggml=ggml_repacked_4x8            f=1.16408e-07 g=3.68636e-07 ratio=3.1668x
+  forth-lower-error   gemv_q8_0              synthetic_64x512                           regime_B_vs_exact_quantized_dot  forth=forth_scalar_fp64            ggml=ggml_unrepacked              f=1.16408e-07 g=3.6088e-07 ratio=3.1001x
+  tie-within-1pct     gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_A_vs_exact_unquantized_x  forth=forth_native_fused2          ggml=ggml_repacked_4x8            f=0.00117299 g=0.00117299 ratio=1.0000x
+  tie-within-1pct     gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_A_vs_exact_unquantized_x  forth=forth_native_fused2          ggml=ggml_unrepacked              f=0.00117299 g=0.00117299 ratio=1.0000x
+  tie-within-1pct     gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_A_vs_exact_unquantized_x  forth=forth_scalar_fp64            ggml=ggml_repacked_4x8            f=0.00117299 g=0.00117299 ratio=1.0000x
+  tie-within-1pct     gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_A_vs_exact_unquantized_x  forth=forth_scalar_fp64            ggml=ggml_unrepacked              f=0.00117299 g=0.00117299 ratio=1.0000x
+  forth-lower-error   gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_B_vs_exact_quantized_dot  forth=forth_native_fused2          ggml=ggml_repacked_4x8            f=2.34468e-08 g=3.7021e-08 ratio=1.5789x
+  tie-within-1pct     gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_B_vs_exact_quantized_dot  forth=forth_native_fused2          ggml=ggml_unrepacked              f=2.34468e-08 g=2.33156e-08 ratio=0.9944x
+  forth-lower-error   gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_B_vs_exact_quantized_dot  forth=forth_scalar_fp64            ggml=ggml_repacked_4x8            f=3.45107e-09 g=3.7021e-08 ratio=10.7274x
+  forth-lower-error   gemv_q8_0              real_27b_l30_ssm_out_128x6144_t4           regime_B_vs_exact_quantized_dot  forth=forth_scalar_fp64            ggml=ggml_unrepacked              f=3.45107e-09 g=2.33156e-08 ratio=6.7560x
+  forth-lower-error   gemv_bf16              synthetic_64x512                           regime_A_vs_exact_f32_x          forth=forth_preserve_native_fused2 ggml=ggml_mul_mat_bf16            f=1.6577e-07 g=0.00911533 ratio=54987.7590x
+  forth-lower-error   gemv_bf16              synthetic_64x512                           regime_A_vs_exact_f32_x          forth=forth_preserve_portable      ggml=ggml_mul_mat_bf16            f=1.6577e-07 g=0.00911533 ratio=54987.7590x
+  forth-lower-error   gemv_bf16              real_27b_l3_attn_q_128x5120_t0             regime_A_vs_exact_f32_x          forth=forth_preserve_native_fused2 ggml=ggml_mul_mat_bf16            f=1.33034e-08 g=0.00057596 ratio=43294.0765x
+  forth-lower-error   gemv_bf16              real_27b_l3_attn_q_128x5120_t0             regime_A_vs_exact_f32_x          forth=forth_preserve_portable      ggml=ggml_mul_mat_bf16            f=1.33034e-08 g=0.00057596 ratio=43294.0765x
+  forth-lower-error   deltanet               synthetic_nv6_nk2_sk32                     output_vs_exact_oracle           forth=forth_native_fp64            ggml=ggml_fp32                    f=2.65167e-09 g=4.65698e-09 ratio=1.7562x
+  forth-lower-error   deltanet               synthetic_nv6_nk2_sk32                     output_vs_exact_oracle           forth=forth_portable_fp64          ggml=ggml_fp32                    f=2.65167e-09 g=4.65698e-09 ratio=1.7562x
+  forth-lower-error   deltanet               synthetic_nv6_nk2_sk32                     state_vs_exact_oracle            forth=forth_portable_fp64          ggml=ggml_fp32                    f=1.10733e-08 g=1.24157e-08 ratio=1.1212x
+  forth-lower-error   deltanet               real_27b_l30_t4_48x16x128                  output_vs_exact_oracle           forth=forth_native_fp64            ggml=ggml_fp32                    f=1.27396e-11 g=2.99178e-11 ratio=2.3484x
+  forth-lower-error   deltanet               real_27b_l30_t4_48x16x128                  output_vs_exact_oracle           forth=forth_portable_fp64          ggml=ggml_fp32                    f=1.27396e-11 g=2.99178e-11 ratio=2.3484x
+  forth-lower-error   deltanet               real_27b_l30_t4_48x16x128                  state_vs_exact_oracle            forth=forth_portable_fp64          ggml=ggml_fp32                    f=1.30403e-10 g=1.64475e-10 ratio=1.2613x
+  forth-lower-error   deltanet               real_27b_l62_t7_48x16x128                  output_vs_exact_oracle           forth=forth_native_fp64            ggml=ggml_fp32                    f=7.84896e-11 g=1.84817e-10 ratio=2.3547x
+  forth-lower-error   deltanet               real_27b_l62_t7_48x16x128                  output_vs_exact_oracle           forth=forth_portable_fp64          ggml=ggml_fp32                    f=7.84896e-11 g=1.84817e-10 ratio=2.3547x
+  forth-lower-error   deltanet               real_27b_l62_t7_48x16x128                  state_vs_exact_oracle            forth=forth_portable_fp64          ggml=ggml_fp32                    f=3.09081e-10 g=3.20814e-10 ratio=1.0380x
+  forth-lower-error   gated_recurrent_norm   real_27b_l30_t4_48x128                     vs_exact_oracle                  forth=forth_default_fp64           ggml=ggml_rms_plus_neon_silu      f=4.33111e-09 g=9.53153e-09 ratio=2.2007x
+  forth-lower-error   gated_recurrent_norm   real_27b_l62_t7_48x128                     vs_exact_oracle                  forth=forth_default_fp64           ggml=ggml_rms_plus_neon_silu      f=3.65881e-08 g=6.58163e-08 ratio=1.7988x
+  forth-lower-error   swiglu                 synthetic_range_m12_p12_n1024              vs_exact_oracle                  forth=forth_silu_mul_f32_fp64      ggml=ggml_swiglu_neon_poly_expf   f=2.18403e-07 g=4.76224e-07 ratio=2.1805x
+  forth-lower-error   swiglu                 real_27b_l30_t4_ffn_first2048              vs_exact_oracle                  forth=forth_silu_mul_f32_fp64      ggml=ggml_swiglu_neon_poly_expf   f=3.57413e-09 g=6.9948e-09 ratio=1.9571x
+  forth-lower-error   fp_reductions_dot_f32  gaussian_n128                              vs_exact_oracle                  forth=forth_dot_f32_fp64           ggml=ggml_vec_dot_f32_neon_fp32   f=7.17196e-09 g=1.90018e-06 ratio=264.9451x
+  forth-lower-error   fp_reductions_dot_f32  gaussian_n5120                             vs_exact_oracle                  forth=forth_dot_f32_fp64           ggml=ggml_vec_dot_f32_neon_fp32   f=2.14799e-07 g=5.03299e-05 ratio=234.3123x
+  forth-exact         fp_reductions_dot_f32  cancellation_n128                          vs_exact_oracle                  forth=forth_dot_f32_fp64           ggml=ggml_vec_dot_f32_neon_fp32   f=0 g=1.28057e-09 ratio=inf
+  tie-within-1pct     composed_pipelines_regime_d pipeline_D1_rmsnorm_q8_gemv_l30_t5         vs_exact_regime_A                forth=forth_default_pipeline       ggml=ggml_pipeline                f=0.00960693 g=0.00963478 ratio=1.0029x
+
+ties:
+  gemv_q8_0 / synthetic_64x512 / regime_A_vs_exact_unquantized_x (forth_native_fused2 vs ggml_repacked_4x8, rmse 0.0248191)
+  gemv_q8_0 / synthetic_64x512 / regime_A_vs_exact_unquantized_x (forth_native_fused2 vs ggml_unrepacked, rmse 0.0248191)
+  gemv_q8_0 / synthetic_64x512 / regime_A_vs_exact_unquantized_x (forth_scalar_fp64 vs ggml_repacked_4x8, rmse 0.024819)
+  gemv_q8_0 / synthetic_64x512 / regime_A_vs_exact_unquantized_x (forth_scalar_fp64 vs ggml_unrepacked, rmse 0.024819)
+  gemv_q8_0 / real_27b_l30_ssm_out_128x6144_t4 / regime_A_vs_exact_unquantized_x (forth_native_fused2 vs ggml_repacked_4x8, rmse 0.00117299)
+  gemv_q8_0 / real_27b_l30_ssm_out_128x6144_t4 / regime_A_vs_exact_unquantized_x (forth_native_fused2 vs ggml_unrepacked, rmse 0.00117299)
+  gemv_q8_0 / real_27b_l30_ssm_out_128x6144_t4 / regime_A_vs_exact_unquantized_x (forth_scalar_fp64 vs ggml_repacked_4x8, rmse 0.00117299)
+  gemv_q8_0 / real_27b_l30_ssm_out_128x6144_t4 / regime_A_vs_exact_unquantized_x (forth_scalar_fp64 vs ggml_unrepacked, rmse 0.00117299)
+  gemv_q8_0 / real_27b_l30_ssm_out_128x6144_t4 / regime_B_vs_exact_quantized_dot (forth_native_fused2 vs ggml_unrepacked, rmse 2.34468e-08)
+  composed_pipelines_regime_d / pipeline_D1_rmsnorm_q8_gemv_l30_t5 / vs_exact_regime_A (forth_default_pipeline vs ggml_pipeline, rmse 0.00960693)
+
+losses (ggml closer to the exact oracle):
+  gemv_q8_0 / synthetic_64x512 / regime_B_vs_exact_quantized_dot (forth_native_fused2 vs ggml_repacked_4x8): forth=3.77151e-07 ggml=3.68636e-07 ratio=0.9774x
+  gemv_q8_0 / synthetic_64x512 / regime_B_vs_exact_quantized_dot (forth_native_fused2 vs ggml_unrepacked): forth=3.77151e-07 ggml=3.6088e-07 ratio=0.9569x
+
+published-claim checks:
+  (a) 'lower error on every evaluated family': DOES NOT HOLD (2 losses, 10 ties out of 43 comparisons)
+  (b) 'factors from about 1.96x to 43,300x': observed win range 1.04x..54987.76x
+      wins below the published minimum: 11
+        rmsnorm / synthetic_n128 / vs_exact_oracle (forth_rms_norm_f32 vs ggml_fused) = 1.7110x
+        rmsnorm / synthetic_n128 / vs_exact_oracle (forth_rms_norm_f32 vs ggml_unfused) = 1.7110x
+        rmsnorm / real_27b_l30_t5_attn_norm_n5120 / vs_exact_oracle (forth_rms_norm_f32 vs ggml_fused) = 1.1662x
+        rmsnorm / real_27b_l30_t5_attn_norm_n5120 / vs_exact_oracle (forth_rms_norm_f32 vs ggml_unfused) = 1.1662x
+        gemv_q8_0 / real_27b_l30_ssm_out_128x6144_t4 / regime_B_vs_exact_quantized_dot (forth_native_fused2 vs ggml_repacked_4x8) = 1.5789x
+        deltanet / synthetic_nv6_nk2_sk32 / output_vs_exact_oracle (forth_native_fp64 vs ggml_fp32) = 1.7562x
+        deltanet / synthetic_nv6_nk2_sk32 / output_vs_exact_oracle (forth_portable_fp64 vs ggml_fp32) = 1.7562x
+        deltanet / synthetic_nv6_nk2_sk32 / state_vs_exact_oracle (forth_portable_fp64 vs ggml_fp32) = 1.1212x
+        deltanet / real_27b_l30_t4_48x16x128 / state_vs_exact_oracle (forth_portable_fp64 vs ggml_fp32) = 1.2613x
+        deltanet / real_27b_l62_t7_48x16x128 / state_vs_exact_oracle (forth_portable_fp64 vs ggml_fp32) = 1.0380x
+        gated_recurrent_norm / real_27b_l62_t7_48x128 / vs_exact_oracle (forth_default_fp64 vs ggml_rms_plus_neon_silu) = 1.7988x
+      wins above the published maximum: 3
