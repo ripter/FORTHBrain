@@ -1,0 +1,92 @@
+{
+  "assignment": "H001",
+  "generated_by": "DeepSeek V4 Flash Latest",
+  "generated_at": "2026-12-06",
+  "summary": {
+    "artifacts_moved": 77,
+    "artifacts_removed": 0,
+    "artifacts_preserved": 1,
+    "artifacts_requiring_owner_review": 2,
+    "worktrees_retired": 1,
+    "worktrees_retained": 1,
+    "research_branches_preserved": 2,
+    "disk_reclaimed_gb_measured": 3,
+    "disk_reclaimed_note": "df on ~/dev: 206Gi free before R001 retirement, 209Gi free after. Approx. 3 GiB reclaimed (R001 worktree was 2.5G, of which model duplicates and generated build content accounted for most). Measured via `df -h` before/after and `du -sh` of the removed directory."
+  },
+  "moved": [
+    {
+      "from": "build/tmp/*.fs, build/tmp/*.txt (77 scattered one-off probe/scratch files at repository build/tmp root)",
+      "to": "build/tmp/h001/quarantine/009i4r3-legacy-probes/",
+      "reason": "Temporary one-off investigation probes from the 009i4r3 pool-safety work; evidence for those probes is committed under experiments/009i4r3-pool-safety/. Consolidated into the new canonical temporary-artifact structure per H001 §7/§9. Preserved, not deleted.",
+      "type": "active temporary artifact -> quarantined temporary artifact"
+    },
+    {
+      "from": "R002 worktree path /Users/<user>/dev/FORTHBrain-r002",
+      "to": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+      "reason": "Relocate registered worktree to canonical worktree location (git worktree move). R002 is required for upcoming production integration.",
+      "type": "worktree relocation"
+    }
+  ],
+  "removed": [
+    {
+      "path": "/Users/<user>/dev/FORTHBrain-r001 (worktree directory)",
+      "reason": "R001 research fully committed (0 unique commits vs main), clean status, no active processes, no unique uncommitted/untracked work. Retired with normal `git worktree remove`. Branch research/numerical-fidelity-r001 retained.",
+      "method": "git worktree remove (non-forced)",
+      "type": "retired worktree"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "build/tmp/h001/quarantine/009i4r3-legacy-probes/ (77 files)",
+      "reason": "Legacy one-off probes preserved in quarantine rather than deleted.",
+      "type": "preserved temporary artifacts"
+    },
+    {
+      "path": "70 legacy probe files' evidence already committed in experiments/009i4r3-pool-safety/evidence/",
+      "reason": "The reproducible evidence for the legacy probes remains committed; probes preserved in quarantine for completeness.",
+      "type": "preserved committed evidence"
+    }
+  ],
+  "requiring_owner_review": [
+    {
+      "path": "/var/folders/7q/gswjs6k54fx6y9pk9kj4vksm0000gn/T/opencode (harness system temp)",
+      "detail": "Contains empty session scaffolds (fb-009a1-final, fb-009a1-final2, fb-009a1-isolated, fb-009b-iso, forthbrain-008a-review, forthbrain-008a.AU1KFely), cmake dependency junk (forthbrain-008b-clean-build), and diagnostics (t_bad.fs, t_none.fs, t_ok.fs, test-reg.fs, r4-min.fs, r4.out, final-integrity.json, 009i4r2-focused.log, fail.log, sha.txt). Some files have timestamps indicating recent/concurrent activity (2026-12-06 10:26), so nothing was removed. A transient 009hr-generated.zajuv session dir disappeared between inspections (harness-managed).",
+      "recommendation": "Leave in place; the harness manages this directory. ~447MB total includes unrelated pytorch-mps-evaluation. Owner may remove stale scaffolds after confirming no active session uses them.",
+      "type": "owner review - active harness temp"
+    },
+    {
+      "path": "/tmp/forthbrain-docs-focused.log",
+      "detail": "Reproducible test log from a docs-focused run (Dec 4).",
+      "recommendation": "Disposable; belongs in system tmp. Left in place.",
+      "type": "owner review - disposable log"
+    }
+  ],
+  "retired_worktrees": [
+    {
+      "path": "/Users/<user>/dev/FORTHBrain-r001",
+      "branch_retained": "research/numerical-fidelity-r001 @ ee7126ffc97a78f2714d97830705cdd1efee555a",
+      "method": "git worktree remove (non-forced)"
+    }
+  ],
+  "retained_worktrees": [
+    {
+      "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+      "branch": "research/m3-max-optimization-r002 @ 0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+      "required_for": "Upcoming 009I.5A production integration"
+    }
+  ],
+  "preserved_research_branches": [
+    "refs/heads/research/numerical-fidelity-r001",
+    "refs/heads/research/m3-max-optimization-r002"
+  ],
+  "avoided_operations": [
+    "git clean -fdx",
+    "git reset --hard",
+    "forced worktree removal",
+    "unqualified recursive deletion",
+    "reflog expire",
+    "destructive git gc",
+    "history rewrite",
+    "remote push/publish"
+  ]
+}

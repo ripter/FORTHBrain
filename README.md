@@ -544,6 +544,9 @@ a guided reading list.
 - [`docs/architectures.md`](docs/architectures.md) — adding model architecture
   packages.
 - [`docs/backends.md`](docs/backends.md) — adding numerical backend packages.
+- [`docs/development-workspace.md`](docs/development-workspace.md) — development
+  workspace layout: canonical repository, worktrees, temporary-artifact
+  conventions, and cleanup procedures.
 - [`experiments/`](experiments/) — immutable experiment archives and
   reproduction material.
 - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — licensing and provenance.

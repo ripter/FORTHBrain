@@ -41,3 +41,79 @@ At the completion of an assignment:
 - Report the starting and final commit hashes and verify the working tree is clean (except any explicitly documented unrelated user changes).
 - Do not leave a completed experiment uncommitted.
 - Do not publish or push to a remote repository without explicit user authorization.
+
+## Canonical repository
+
+`~/dev/FORTHBrain/` is the authoritative development repository (`main`).
+
+## Worktrees
+
+All new FORTHBrain worktrees must be created under:
+
+`~/dev/.worktrees/FORTHBrain/<assignment-id>/`
+
+Assignment identifiers are lowercase (examples: `r001`, `r002`, `r003`).
+Agents must not create additional FORTHBrain repositories or worktrees directly
+under `~/dev/` or arbitrary filesystem locations without explicit authorization.
+
+## Temporary files
+
+Place temporary project-specific scripts, data, images, logs and captures
+under:
+
+`build/tmp/<assignment-id>/`
+
+relative to the current checkout. Do not scatter temporary artifacts throughout
+the repository, home directory, desktop, unrelated project directories or
+arbitrary agent workspace locations.
+
+If an external tool requires system temporary storage, use a uniquely named
+temporary directory and clean it up when safe.
+
+## Isolation
+
+Each worktree owns its own:
+
+- Build output.
+- Temporary files.
+- Generated binaries.
+- Runtime caches.
+- Experimental captures.
+
+Do not share mutable build or scratch state across worktrees unless explicitly
+designed and authorized. Do not use the canonical repository's `build/tmp/`
+temporary area from an isolated research worktree; use the checkout-local
+`build/tmp/<assignment-id>/`.
+
+## Permanent evidence
+
+Promote reproducibility-critical evidence from temporary storage into the
+appropriate experiment archive (`experiments/<assignment-id>/`) before
+completing an assignment. Do not leave the only copy of important research
+evidence in an ignored directory.
+
+## Assignment completion
+
+Before completing an assignment, agents must:
+
+- Commit completed and tested work.
+- Identify temporary artifacts that can safely be removed.
+- Remove their own confirmed disposable temporary artifacts where appropriate.
+- Preserve useful evidence.
+- Report any remaining temporary artifacts requiring retention.
+- Report whether the worktree should remain active or can be retired.
+
+## Worktree retirement
+
+Remove completed, inactive worktrees only after verifying that their committed
+history and all unique work are preserved. Retain research branches unless
+explicitly authorized otherwise. Use normal `git worktree remove` (not forced).
+
+## Safety
+
+Never perform broad destructive cleanup merely to achieve a clean Git status.
+Never delete unfamiliar untracked files. Never discard user work. Never remove
+model weights as part of routine housekeeping.
+
+Preserve existing AGENTS.md requirements, particularly model authorization,
+commit discipline and historical archive preservation.
