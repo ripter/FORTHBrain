@@ -1,0 +1,33 @@
+R002P INFO no experimental kernel file
+R002P GEMV ref=bf16.fused2 cand=bf16.fused2
+R002P GEMM ref=bf16.gemm.raw cand=bf16.gemm.raw gate=0 
+R002P KERNEL bf16.rowloop kind=0 
+R002P KERNEL bf16.fused2 kind=0 
+R002P KERNEL bf16.fused4 kind=0 
+R002P KERNEL f16.rowloop kind=0 
+R002P KERNEL f16.fused2 kind=0 
+R002P KERNEL f16.fused4 kind=0 
+R002P KERNEL bf16.gemm.raw kind=1 
+R002P KERNEL f16.gemm.raw kind=1 
+R002P KERNEL bf16.portable kind=0 
+R002P KERNEL f16.portable kind=0 
+R002P PASS GEMV label=real-attn-q M=4096 K=1024 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=856  cand_us=852  ref_gbs=9799775.70093458  cand_gbs=9845784.03755869  scratch=40960 
+R002P PASS GEMV label=real-attn-q M=4096 K=1024 nw=8 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=167  cand_us=168  ref_gbs=50231185.6287425  cand_gbs=49932190.4761905  scratch=40960 
+R002P PASS GEMV label=real-ffn M=3584 K=1024 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=751  cand_us=747  ref_gbs=9773677.76298269  cand_gbs=9826013.38688086  scratch=36864 
+R002P PASS GEMV label=real-ffn M=3584 K=1024 nw=8 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=151  cand_us=153  ref_gbs=48609483.4437086  cand_gbs=47974065.3594771  scratch=36864 
+R002P PASS GEMV label=tail-M65 M=65 K=1024 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=6  ref_us=13  cand_us=14  ref_gbs=10240000.  cand_gbs=9508571.42857143  scratch=8712 
+R002P PASS GEMV label=tail-M65 M=65 K=1024 nw=8 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=6  ref_us=50  cand_us=45  ref_gbs=2662400.  cand_gbs=2958222.22222222  scratch=8712 
+R002P PASS GEMV label=tail-M128 M=128 K=1024 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=9  ref_us=26  cand_us=26  ref_gbs=10082461.5384615  cand_gbs=10082461.5384615  scratch=9216 
+R002P PASS GEMV label=tail-K33 M=512 K=33 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=4  cand_us=4  ref_gbs=8448000.  cand_gbs=8448000.  scratch=4360 
+R002P PASS GEMV label=tail-K33 M=512 K=33 nw=8 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=48  cand_us=40  ref_gbs=704000.  cand_gbs=844800.  scratch=4360 
+R002P PASS GEMV label=tail-M1 M=1 K=1024 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=0  cand_us=0  ref_gbs=0.  cand_gbs=0.  scratch=8200 
+R002P PASS GEMV label=small-M8 M=8 K=128 nw=1 special=0  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=0  ref_us=0  cand_us=0  ref_gbs=0.  cand_gbs=0.  scratch=1088 
+R002P PASS GEMV label=special M=128 K=256 nw=1 special=1  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=128  ref_us=6  cand_us=6  ref_gbs=10922666.6666667  cand_gbs=10922666.6666667  scratch=3072 
+R002P PASS GEMV label=special M=128 K=256 nw=8 special=1  ref=bf16.fused2 cand=bf16.fused2 bytes_differ=0  maxabs=0.  nan=128  ref_us=56  cand_us=42  ref_gbs=1170285.71428571  cand_gbs=1560380.95238095  scratch=3072 
+R002P PASS GEMM label=gemm-real M=4096 K=1024 B=2 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw bytes_differ=0  maxabs=0.  nan=0  ref_us=1589  cand_us=1570  ref_gbs=10558348.6469478  cand_gbs=10686124.8407643  scratch=81920 
+R002P PASS GEMM label=gemm-real M=4096 K=1024 B=4 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw bytes_differ=0  maxabs=0.  nan=0  ref_us=2759  cand_us=2760  ref_gbs=12161809.3512142  cand_gbs=12157402.8985507  scratch=163840 
+R002P PASS GEMM label=gemm-real M=4096 K=1024 B=8 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw bytes_differ=0  maxabs=0.  nan=0  ref_us=5453  cand_us=5429  ref_gbs=12306778.653952  cand_gbs=12361183.2750046  scratch=327680 
+R002P PASS GEMM label=gemm-real M=4096 K=1024 B=8 nw=8  ref=bf16.gemm.raw cand=bf16.gemm.raw bytes_differ=0  maxabs=0.  nan=0  ref_us=755  cand_us=753  ref_gbs=88885912.5827815  cand_gbs=89121997.3439575  scratch=327680 
+R002P PASS GEMM label=gemm-ffn M=3584 K=1024 B=4 nw=8  ref=bf16.gemm.raw cand=bf16.gemm.raw bytes_differ=0  maxabs=0.  nan=0  ref_us=364  cand_us=364  ref_gbs=80659692.3076923  cand_gbs=80659692.3076923  scratch=147456 
+R002P PASS GEMM label=gemm-B1 M=4096 K=1024 B=1 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw bytes_differ=0  maxabs=0.  nan=0  ref_us=1125  cand_us=1049  ref_gbs=7456540.44444444  cand_gbs=7996766.4442326  scratch=40960 
+R002P DONE
