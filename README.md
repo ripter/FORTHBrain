@@ -399,11 +399,20 @@ archives preserve failed and corrected results alongside successful ones.
 
 - **Independent mathematical oracles.** R001 used exact rational arithmetic and
   high-precision decimal evaluation to compare FORTHBrain's precision-preserving
-  kernels with pinned GGML on tested operations. FORTHBrain's default kernels
-  showed lower local numerical error on every evaluated operation family, by
-  factors from about `1.96x` to `43,300x`. This is a local mathematical-accuracy
-  result, not a claim of universal behavioral or performance superiority. See
-  [`experiments/r001-numerical-fidelity/`](experiments/r001-numerical-fidelity/).
+  kernels with pinned GGML on tested operations. Across the `43` archived
+  comparisons that have both a FORTHBrain and a pinned-GGML result against the
+  exact oracle, FORTHBrain's portable binary64 kernels were closer to exact
+  arithmetic in `31`, `10` were ties within 1%, and `2` were marginal losses; the
+  winning comparisons range from about `1.04x` to `54,988x`. The often-quoted
+  `1.96x` (SwiGLU) and `43,300x` (BF16 GEMV Regime A) figures are individual
+  real-27B comparisons, not a range covering the suite. The native `fused2`
+  Q8_0 GEMV that production binds is not established as more accurate than
+  pinned GGML unrepacked. This is a local mathematical-accuracy result on
+  isolated operations; it is not a claim about model behavior, complete-model
+  accuracy, or superiority over any other engine. See
+  [`experiments/r001-numerical-fidelity/`](experiments/r001-numerical-fidelity/)
+  and the
+  [numerical accuracy erratum](experiments/r002e-research-errata/numerical-accuracy-erratum.md).
 
 - **Reference-compatible numerical contracts.** R001's opt-in reference-
   compatible profile made 48/48 representative 27B block outputs bit-identical
@@ -449,8 +458,8 @@ Engineering milestones and longer-term research projects are distinct.
 
 | Priority | Item | Type | Status |
 | ---: | --- | --- | --- |
-| 1 | Complete-model performance engineering | Engineering | Next assignment (009I.4) |
-| 2 | Incremental conversation state reuse | Engineering | Planned |
+| 1 | Complete-model performance engineering | Engineering | Completed (009I.4 series through 009I.4R.3; R002 hardware optimization next) |
+| 2 | Incremental conversation state reuse | Engineering | Completed (009I.4C, 009I.4D.1) |
 | 3 | OpenAI-compatible API server | Engineering | Planned |
 | 4 | Brainware persistence and sharing | Research/engineering | Exploratory |
 | 5 | Advanced self-optimization | Research | Exploratory |

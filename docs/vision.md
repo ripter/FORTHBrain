@@ -175,8 +175,8 @@ distinct from longer-term research projects.
 
 | Priority | Item | Type | Current status |
 | ---: | --- | --- | --- |
-| 1 | Complete-model performance engineering | Engineering | Next assignment (009I.4) |
-| 2 | Incremental conversation state reuse | Engineering | Planned |
+| 1 | Complete-model performance engineering | Engineering | Completed (009I.4 series through 009I.4R.3; R002 hardware optimization next) |
+| 2 | Incremental conversation state reuse | Engineering | Completed (009I.4C, 009I.4D.1) |
 | 3 | OpenAI-compatible API server | Engineering | Planned |
 | 4 | Brainware persistence and sharing | Research/engineering | Exploratory |
 | 5 | Advanced self-optimization | Research | Exploratory |

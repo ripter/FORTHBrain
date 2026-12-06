@@ -1,0 +1,35 @@
+R002E GEMV ref=bf16.fused2 cand=wrong.bf16.offset cand_pool_safe=0 
+R002E GEMM ref=bf16.gemm.raw cand=bf16.gemm.raw cand_pool_safe=1  gate=0 
+R002P KERNEL bf16.rowloop kind=0  pool_safe=1 
+R002P KERNEL bf16.fused2 kind=0  pool_safe=1 
+R002P KERNEL bf16.fused4 kind=0  pool_safe=1 
+R002P KERNEL f16.rowloop kind=0  pool_safe=1 
+R002P KERNEL f16.fused2 kind=0  pool_safe=1 
+R002P KERNEL f16.fused4 kind=0  pool_safe=1 
+R002P KERNEL bf16.gemm.raw kind=1  pool_safe=1 
+R002P KERNEL f16.gemm.raw kind=1  pool_safe=1 
+R002P KERNEL bf16.portable kind=0  pool_safe=0 
+R002P KERNEL f16.portable kind=0  pool_safe=0 
+R002P KERNEL wrong.bf16.f32acc kind=0  pool_safe=0 
+R002P KERNEL wrong.bf16.offset kind=0  pool_safe=0 
+R002E FAIL GEMV label=real-attn-q M=4096 K=1024 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=16326  maxabs=1194452889303740000000000000000000000.  nan=0  ref_us=810  cand_us=30125  ref_us_nw=0  wbytes=8388608  bytes=8409088  cand_gbs=0.279139850622407  cand_gibs=0.25996924435944  cand_w_gbs=0.27846001659751  scratch=8425472 
+R002E SKIP GEMV label=real-attn-q M=4096 K=1024 nw=8  ref=bf16.fused2 cand=wrong.bf16.offset reason=candidate-not-pool-safe
+R002E FAIL GEMV label=real-ffn M=3584 K=1024 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=14291  maxabs=1194452889303740000000000000000000000.  nan=0  ref_us=726  cand_us=27357  ref_us_nw=0  wbytes=7340032  bytes=7358464  cand_gbs=0.268979200935775  cand_gibs=0.25050640193352  cand_w_gbs=0.268305442848266  scratch=7372800 
+R002E SKIP GEMV label=real-ffn M=3584 K=1024 nw=8  ref=bf16.fused2 cand=wrong.bf16.offset reason=candidate-not-pool-safe
+R002E FAIL GEMV label=tail-M65 M=65 K=1024 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=259  maxabs=infinity  nan=17  ref_us=13  cand_us=491  ref_us_nw=0  wbytes=133120  bytes=137476  cand_gbs=0.279991853360489  cand_gibs=0.26076273374305  cand_w_gbs=0.27112016293279  scratch=137736 
+R002E SKIP GEMV label=tail-M65 M=65 K=1024 nw=8  ref=bf16.fused2 cand=wrong.bf16.offset reason=candidate-not-pool-safe
+R002E FAIL GEMV label=tail-M128 M=128 K=1024 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=511  maxabs=infinity  nan=36  ref_us=26  cand_us=967  ref_us_nw=0  wbytes=262144  bytes=266752  cand_gbs=0.275855222337125  cand_gibs=0.256910195888137  cand_w_gbs=0.271089968976215  scratch=267264 
+R002E FAIL GEMV label=tail-K33 M=512 K=33 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=2043  maxabs=30750002616108700000000000000000.  nan=0  ref_us=3  cand_us=149  ref_us_nw=0  wbytes=33792  bytes=35972  cand_gbs=0.241422818791946  cand_gibs=0.224842521168242  cand_w_gbs=0.226791946308725  scratch=38020 
+R002E SKIP GEMV label=tail-K33 M=512 K=33 nw=8  ref=bf16.fused2 cand=wrong.bf16.offset reason=candidate-not-pool-safe
+R002E FAIL GEMV label=tail-M1 M=1 K=1024 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=4  maxabs=45957693885011100000000000000000000000.  nan=0  ref_us=1  cand_us=8  ref_us_nw=0  wbytes=2048  bytes=6148  cand_gbs=0.7685  cand_gibs=0.715721398591995  cand_w_gbs=0.256  scratch=6152 
+R002E FAIL GEMV label=small-M8 M=8 K=128 nw=1 special=0  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=31  maxabs=142940546046611000000000000000.  nan=0  ref_us=0  cand_us=8  ref_us_nw=0  wbytes=2048  bytes=2592  cand_gbs=0.324  cand_gibs=0.301748514175415  cand_w_gbs=0.256  scratch=2624 
+R002E FAIL GEMV label=special M=128 K=256 nw=1 special=1  ref=bf16.fused2 cand=wrong.bf16.offset ref_mode=serial bytes_differ=192  maxabs=0.  nan=128  ref_us=6  cand_us=281  ref_us_nw=0  wbytes=65536  bytes=67072  cand_gbs=0.238690391459075  cand_gibs=0.222297749909642  cand_w_gbs=0.233224199288256  scratch=67584 
+R002E SKIP GEMV label=special M=128 K=256 nw=8  ref=bf16.fused2 cand=wrong.bf16.offset reason=candidate-not-pool-safe
+R002E PASS GEMM label=gemm-real M=4096 K=1024 B=2 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw ref_mode=serial bytes_differ=0  maxabs=0.  nan=0  ref_us=1428  cand_us=1443  ref_us_nw=0  wbytes=8388608  bytes=32770  cand_gbs=0.0227096327096327  cand_gibs=0.021149993603707  cand_w_gbs=5.81331115731116  scratch=32770 
+R002E PASS GEMM label=gemm-real M=4096 K=1024 B=4 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw ref_mode=serial bytes_differ=0  maxabs=0.  nan=0  ref_us=2485  cand_us=2481  ref_us_nw=0  wbytes=8388608  bytes=32772  cand_gbs=0.0132091898428053  cand_gibs=0.0123020166929861  cand_w_gbs=3.38113986295848  scratch=32772 
+R002E PASS GEMM label=gemm-real M=4096 K=1024 B=8 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw ref_mode=serial bytes_differ=0  maxabs=0.  nan=0  ref_us=5080  cand_us=5068  ref_us_nw=0  wbytes=8388608  bytes=32776  cand_gbs=0.0064672454617206  cand_gibs=0.0060230916940799  cand_w_gbs=1.65521073401736  scratch=32776 
+R002E PASS GEMM label=gemm-real M=4096 K=1024 B=8 nw=8  ref=bf16.gemm.raw cand=bf16.gemm.raw ref_mode=serial bytes_differ=0  maxabs=0.  nan=0  ref_us=5183  cand_us=779  ref_us_nw=831  wbytes=8388608  bytes=32776  cand_gbs=0.0420744544287548  cand_gibs=0.0391848892241296  cand_w_gbs=10.768431322208  scratch=32776 
+R002E PASS GEMM label=gemm-ffn M=3584 K=1024 B=4 nw=8  ref=bf16.gemm.raw cand=bf16.gemm.raw ref_mode=serial bytes_differ=0  maxabs=0.  nan=0  ref_us=2489  cand_us=364  ref_us_nw=350  wbytes=7340032  bytes=28676  cand_gbs=0.0787802197802198  cand_gibs=0.0733697971144875  cand_w_gbs=20.1649230769231  scratch=28676 
+R002E PASS GEMM label=gemm-B1 M=4096 K=1024 B=1 nw=1  ref=bf16.gemm.raw cand=bf16.gemm.raw ref_mode=serial bytes_differ=0  maxabs=0.  nan=0  ref_us=956  cand_us=952  ref_us_nw=0  wbytes=8388608  bytes=32769  cand_gbs=0.034421218487395  cand_gibs=0.0320572578230826  cand_w_gbs=8.81156302521008  scratch=32769 
+R002E SUMMARY pass=6 fail=8  skip=5 info=0 
+R002E DONE

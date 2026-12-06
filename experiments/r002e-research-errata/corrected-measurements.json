@@ -1,0 +1,471 @@
+{
+  "experiment": "R002.E",
+  "bandwidth_unit_defect": {
+    "affected_tools": [
+      "experiments/r002s-m3-max-optimization-spike/tools/bench-kernels-small.fs",
+      "experiments/r002p-hardware-research-preparation/tools/r002p-harness.fs"
+    ],
+    "historical_expression": "bytes / median_us * 1000",
+    "historical_label": "GB/s",
+    "error_factor": 1000000.0,
+    "correct_decimal_gbs": "bytes / (median_us * 1000)",
+    "correct_binary_gibs": "bytes / (median_us * 1073.741824)",
+    "historical_files_preserved": true,
+    "corrected_tools": [
+      "experiments/r002e-research-errata/tools/r002e-kernel-bench.fs",
+      "experiments/r002e-research-errata/tools/r002e-harness.fs"
+    ]
+  },
+  "unit_selftest": [
+    {
+      "bytes": 1000000000,
+      "us": 1000000,
+      "tool_gbs": 1.0,
+      "tool_gibs": 0.931322574615479,
+      "recomputed_gbs": 1.0,
+      "recomputed_gibs": 0.9313225746154785
+    },
+    {
+      "bytes": 1073741824,
+      "us": 1000000,
+      "tool_gbs": 1.073741824,
+      "tool_gibs": 1.0,
+      "recomputed_gbs": 1.073741824,
+      "recomputed_gibs": 1.0
+    },
+    {
+      "bytes": 2147483648,
+      "us": 15625,
+      "tool_gbs": 137.438953472,
+      "tool_gibs": 128.0,
+      "recomputed_gbs": 137.438953472,
+      "recomputed_gibs": 128.0
+    },
+    {
+      "bytes": 3899392,
+      "us": 64,
+      "tool_gbs": 60.928,
+      "tool_gibs": 56.7436218261719,
+      "recomputed_gbs": 60.928,
+      "recomputed_gibs": 56.743621826171875
+    },
+    {
+      "bytes": 8388608,
+      "us": 360,
+      "tool_gbs": 23.3016888888889,
+      "tool_gibs": 21.7013888888889,
+      "recomputed_gbs": 23.30168888888889,
+      "recomputed_gibs": 21.70138888888889
+    }
+  ],
+  "kernel_bandwidth_entries": [
+    {
+      "key": "q8_0_ffn_gate_M3584_K1024_nw1",
+      "weight_bytes": 3899392,
+      "r002s_json_reported_gbs": 62.89,
+      "r002s_raw_log_printed_value": 60928000.0,
+      "r002s_raw_log_implied_median_us": 64.0,
+      "corrected_from_archived_raw_gbs": 60.928,
+      "json_vs_archived_raw_consistent": false,
+      "json_value_reconstructible_from_archived_raw": false,
+      "json_value_status": "UNVERIFIED: not reconstructible from any archived raw capture",
+      "r002b_fresh_gbs": 63.924459,
+      "r002e_targeted_runs": [
+        {
+          "run": "kernel-bench-corrected-run1.log",
+          "wbytes": 3899392,
+          "bytes": 3917824,
+          "med_us": 63,
+          "w_gbs": 61.8951111111111,
+          "gbs": 62.1876825396825,
+          "gibs": 57.9167926122272
+        },
+        {
+          "run": "kernel-bench-corrected-run2.log",
+          "wbytes": 3899392,
+          "bytes": 3917824,
+          "med_us": 56,
+          "w_gbs": 69.632,
+          "gbs": 69.9611428571429,
+          "gibs": 65.1563916887556
+        },
+        {
+          "run": "kernel-bench-corrected-run3.log",
+          "wbytes": 3899392,
+          "bytes": 3917824,
+          "med_us": 56,
+          "w_gbs": 69.632,
+          "gbs": 69.9611428571429,
+          "gibs": 65.1563916887556
+        }
+      ],
+      "r002e_median_us": 56,
+      "r002e_median_w_gbs": 69.632,
+      "r002e_min_max_w_gbs": [
+        61.8951,
+        69.632
+      ]
+    },
+    {
+      "key": "q8_0_ffn_gate_M3584_K1024_nw8",
+      "weight_bytes": 3899392,
+      "r002s_json_reported_gbs": 99.98,
+      "r002s_raw_log_printed_value": 99984410.2564103,
+      "r002s_raw_log_implied_median_us": 39.0,
+      "corrected_from_archived_raw_gbs": 99.98441,
+      "json_vs_archived_raw_consistent": true,
+      "json_value_reconstructible_from_archived_raw": false,
+      "json_value_status": "consistent with the archived raw log",
+      "r002b_fresh_gbs": 97.4848,
+      "r002e_targeted_runs": [
+        {
+          "run": "kernel-bench-corrected-run1.log",
+          "wbytes": 3899392,
+          "bytes": 3917824,
+          "med_us": 31,
+          "w_gbs": 125.786838709677,
+          "gbs": 126.381419354839,
+          "gibs": 117.701868857107
+        },
+        {
+          "run": "kernel-bench-corrected-run2.log",
+          "wbytes": 3899392,
+          "bytes": 3917824,
+          "med_us": 60,
+          "w_gbs": 64.9898666666667,
+          "gbs": 65.2970666666667,
+          "gibs": 60.8126322428385
+        },
+        {
+          "run": "kernel-bench-corrected-run3.log",
+          "wbytes": 3899392,
+          "bytes": 3917824,
+          "med_us": 42,
+          "w_gbs": 92.8426666666667,
+          "gbs": 93.2815238095238,
+          "gibs": 86.8751889183408
+        }
+      ],
+      "r002e_median_us": 42,
+      "r002e_median_w_gbs": 92.8427,
+      "r002e_min_max_w_gbs": [
+        64.9899,
+        125.7868
+      ]
+    },
+    {
+      "key": "f16_attn_q_M4096_K1024_nw1",
+      "weight_bytes": 8388608,
+      "r002s_json_reported_gbs": 21.29,
+      "r002s_raw_log_printed_value": 23301688.8888889,
+      "r002s_raw_log_implied_median_us": 360.0,
+      "corrected_from_archived_raw_gbs": 23.301689,
+      "json_vs_archived_raw_consistent": false,
+      "json_value_reconstructible_from_archived_raw": false,
+      "json_value_status": "UNVERIFIED: not reconstructible from any archived raw capture",
+      "r002b_fresh_gbs": 23.301689,
+      "r002e_targeted_runs": [
+        {
+          "run": "kernel-bench-corrected-run1.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 359,
+          "w_gbs": 23.3665961002786,
+          "gbs": 23.423643454039,
+          "gibs": 21.8149679284906
+        },
+        {
+          "run": "kernel-bench-corrected-run2.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 422,
+          "w_gbs": 19.8782180094787,
+          "gbs": 19.9267488151659,
+          "gibs": 18.5582310102562
+        },
+        {
+          "run": "kernel-bench-corrected-run3.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 360,
+          "w_gbs": 23.3016888888889,
+          "gbs": 23.3585777777778,
+          "gibs": 21.7543707953559
+        }
+      ],
+      "r002e_median_us": 360,
+      "r002e_median_w_gbs": 23.3017,
+      "r002e_min_max_w_gbs": [
+        19.8782,
+        23.3666
+      ]
+    },
+    {
+      "key": "f16_attn_q_M4096_K1024_nw8",
+      "weight_bytes": 8388608,
+      "r002s_json_reported_gbs": 108.94,
+      "r002s_raw_log_printed_value": 110376421.052632,
+      "r002s_raw_log_implied_median_us": 76.0,
+      "corrected_from_archived_raw_gbs": 110.376421,
+      "json_vs_archived_raw_consistent": false,
+      "json_value_reconstructible_from_archived_raw": false,
+      "json_value_status": "UNVERIFIED: not reconstructible from any archived raw capture",
+      "r002b_fresh_gbs": 110.376421,
+      "r002e_targeted_runs": [
+        {
+          "run": "kernel-bench-corrected-run1.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 114,
+          "w_gbs": 73.5842807017544,
+          "gbs": 73.7639298245614,
+          "gibs": 68.698013037966
+        },
+        {
+          "run": "kernel-bench-corrected-run2.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 86,
+          "w_gbs": 97.5419534883721,
+          "gbs": 97.7800930232558,
+          "gibs": 91.0648079805596
+        },
+        {
+          "run": "kernel-bench-corrected-run3.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 82,
+          "w_gbs": 102.300097560976,
+          "gbs": 102.549853658537,
+          "gibs": 95.5069937357088
+        }
+      ],
+      "r002e_median_us": 86,
+      "r002e_median_w_gbs": 97.542,
+      "r002e_min_max_w_gbs": [
+        73.5843,
+        102.3001
+      ]
+    },
+    {
+      "key": "bf16_attn_q_M4096_K1024_nw1",
+      "weight_bytes": 8388608,
+      "r002s_json_reported_gbs": 21.56,
+      "r002s_raw_log_printed_value": 21129994.9622166,
+      "r002s_raw_log_implied_median_us": 397.0,
+      "corrected_from_archived_raw_gbs": 21.129995,
+      "json_vs_archived_raw_consistent": false,
+      "json_value_reconstructible_from_archived_raw": false,
+      "json_value_status": "UNVERIFIED: not reconstructible from any archived raw capture",
+      "r002b_fresh_gbs": 20.116566,
+      "r002e_targeted_runs": [
+        {
+          "run": "kernel-bench-corrected-run1.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 388,
+          "w_gbs": 21.6201237113402,
+          "gbs": 21.6729072164948,
+          "gibs": 20.1844677482684
+        },
+        {
+          "run": "kernel-bench-corrected-run2.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 438,
+          "w_gbs": 19.1520730593607,
+          "gbs": 19.1988310502283,
+          "gibs": 17.8803047633062
+        },
+        {
+          "run": "kernel-bench-corrected-run3.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 389,
+          "w_gbs": 21.5645449871465,
+          "gbs": 21.6171928020566,
+          "gibs": 20.1325796563705
+        }
+      ],
+      "r002e_median_us": 389,
+      "r002e_median_w_gbs": 21.5645,
+      "r002e_min_max_w_gbs": [
+        19.1521,
+        21.6201
+      ]
+    },
+    {
+      "key": "bf16_attn_q_M4096_K1024_nw8",
+      "weight_bytes": 8388608,
+      "r002s_json_reported_gbs": 104.86,
+      "r002s_raw_log_printed_value": 104857600.0,
+      "r002s_raw_log_implied_median_us": 80.0,
+      "corrected_from_archived_raw_gbs": 104.8576,
+      "json_vs_archived_raw_consistent": true,
+      "json_value_reconstructible_from_archived_raw": false,
+      "json_value_status": "consistent with the archived raw log",
+      "r002b_fresh_gbs": 113.359568,
+      "r002e_targeted_runs": [
+        {
+          "run": "kernel-bench-corrected-run1.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 75,
+          "w_gbs": 111.848106666667,
+          "gbs": 112.121173333333,
+          "gibs": 104.420979817708
+        },
+        {
+          "run": "kernel-bench-corrected-run2.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 126,
+          "w_gbs": 66.576253968254,
+          "gbs": 66.7387936507937,
+          "gibs": 62.1553451295883
+        },
+        {
+          "run": "kernel-bench-corrected-run3.log",
+          "wbytes": 8388608,
+          "bytes": 8409088,
+          "med_us": 72,
+          "w_gbs": 116.508444444444,
+          "gbs": 116.792888888889,
+          "gibs": 108.77185397678
+        }
+      ],
+      "r002e_median_us": 75,
+      "r002e_median_w_gbs": 111.8481,
+      "r002e_min_max_w_gbs": [
+        66.5763,
+        116.5084
+      ]
+    }
+  ],
+  "elementwise_entries": {
+    "silu_mul": {
+      "r002s_json_reported_ns": 75,
+      "r002s_raw_log_ns": null,
+      "r002b_fresh_ns": null,
+      "status": "raw log line absent in the archived capture"
+    },
+    "vec_add": {
+      "r002s_json_reported_ns": 56,
+      "r002s_raw_log_ns": 57,
+      "r002b_fresh_ns": 57,
+      "status": "inconsistent with the archived raw log"
+    },
+    "rms_norm": {
+      "r002s_json_reported_ns": 117,
+      "r002s_raw_log_ns": 113,
+      "r002b_fresh_ns": 93,
+      "status": "inconsistent with the archived raw log"
+    }
+  },
+  "weight_traffic_and_headroom": {
+    "model": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "trunk_blocks": 64,
+    "trunk_block_range": [
+      0,
+      63
+    ],
+    "mtp_blocks_excluded": [
+      64
+    ],
+    "trunk_weight_bytes": 26984032256,
+    "lm_head_weight_bytes": 2542817280,
+    "embedding_bytes_excluded": 1350860800,
+    "decode_weight_bytes_per_token": 29526849536,
+    "decode_weight_gb_decimal": 29.5268,
+    "by_ggml_type_bytes": {
+      "bf16": 4891607040,
+      "f32": 10582016,
+      "q8_0": 24624660480
+    },
+    "r002s_reported_bytes": 29526829056,
+    "delta_bytes_vs_r002s": 20480,
+    "delta_pct_vs_r002s": 0.0001,
+    "theoretical_floor_ms_per_token_at_r002s_ceiling": 232.221,
+    "theoretical_tok_per_s_at_r002s_ceiling": 4.3063,
+    "theoretical_tok_per_s_at_125_4_gbs": 4.247,
+    "note": "bytes are tensor payload bytes from the GGUF directory; the engine reads each trunk tensor once per generated token and the LM head once per token."
+  },
+  "oracle_repeatability": {
+    "case": "real-attn-q M=4096 K=1024 nw=8 (archived harness case)",
+    "pre_correction_defective_fill": {
+      "repetitions": 60,
+      "pooled_portable_reference_varies": 6,
+      "pooled_native_candidate_varies": 0
+    },
+    "corrected_fill": {
+      "repetitions": 60,
+      "pooled_portable_reference_varies": 1,
+      "pooled_native_candidate_varies": 0
+    }
+  },
+  "harness_reproduction": {
+    "harness-archived-oracle-wrong": {
+      "completed": true,
+      "PASS": 7,
+      "FAIL": 7,
+      "SKIP": 5,
+      "INFO": 0
+    },
+    "harness-archived-wrong-f32acc": {
+      "completed": true,
+      "PASS": 6,
+      "FAIL": 8,
+      "SKIP": 5,
+      "INFO": 0
+    },
+    "harness-archived-wrong-offset": {
+      "completed": true,
+      "PASS": 6,
+      "FAIL": 8,
+      "SKIP": 5,
+      "INFO": 0
+    },
+    "harness-corrected-good-oracle": {
+      "completed": true,
+      "PASS": 19,
+      "FAIL": 0,
+      "SKIP": 0,
+      "INFO": 0
+    },
+    "harness-corrected-oracle-wrong": {
+      "completed": true,
+      "PASS": 19,
+      "FAIL": 0,
+      "SKIP": 0,
+      "INFO": 0
+    },
+    "harness-corrected-wrong-f32acc": {
+      "completed": true,
+      "PASS": 8,
+      "FAIL": 11,
+      "SKIP": 0,
+      "INFO": 0
+    },
+    "harness-corrected-wrong-offset": {
+      "completed": true,
+      "PASS": 8,
+      "FAIL": 11,
+      "SKIP": 0,
+      "INFO": 0
+    },
+    "harness-oracle-incumbent": {
+      "completed": true,
+      "PASS": 19,
+      "FAIL": 0,
+      "SKIP": 0,
+      "INFO": 1
+    },
+    "harness-selfcheck": {
+      "completed": true,
+      "PASS": 19,
+      "FAIL": 0,
+      "SKIP": 0,
+      "INFO": 1
+    }
+  }
+}

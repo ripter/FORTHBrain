@@ -138,10 +138,19 @@ See [`009g1-chat-sessions`](../experiments/009g1-chat-sessions/),
 ### 3.5 Independent oracles and R001
 
 R001 compared FORTHBrain's precision-preserving kernels with pinned GGML using
-independent exact rational and high-precision decimal oracles. On the tested
-operations and inputs, FORTHBrain's default kernels had lower local numerical
-error than pinned GGML, by factors from about `1.96x` to `43,300x`. The report
-separates:
+independent exact rational and high-precision decimal oracles. Across the `43`
+archived comparisons that have both a FORTHBrain and a pinned-GGML result
+against the exact oracle, FORTHBrain's portable binary64 kernels were closer to
+exact arithmetic in `31`, `10` were ties within 1%, and `2` were marginal
+losses; the winning comparisons range from about `1.04x` to `54,988x`. The
+often-quoted `1.96x` (SwiGLU) and `43,300x` (BF16 GEMV Regime A) figures are
+individual real-27B comparisons, not a range covering the suite, and the native
+`fused2` Q8_0 GEMV that production binds is not established as more accurate
+than pinned GGML unrepacked. These are local mathematical-accuracy measurements
+of isolated operations; they do not establish improved model behavior or
+complete-model accuracy. See the
+[numerical accuracy erratum](../experiments/r002e-research-errata/numerical-accuracy-erratum.md).
+The report separates:
 
 - **mathematical accuracy** — distance from exact arithmetic;
 - **reference compatibility** — matching a chosen external implementation;
