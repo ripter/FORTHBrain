@@ -40,6 +40,14 @@ require pool-state.fs
 ' gemm-f16-f32-forth-neon   pool-f16-gemm-kernel !
 ' gemm-bf16-f32-forth-neon  pool-bf16-gemm-kernel !
 
+\ 009I.5A / R002.C Step 1 — publish the concrete GEMM dispatch tokens into the
+\ kernel-contract records so pool-gemm-* dispatches the published raw/single pair
+\ (architecture section 2.4). The op-level tokens (gemv-xt / op-mm-xt) are
+\ completed by the binding layer (backends/apple-arm64/backend.fs).
+kernel-contract-q8   ' gemm-q8_0-q8_0-raw  pool-q8-gemm-kernel @  contract-publish-gemm-tokens
+kernel-contract-f16  ' gemm-f16-f32-raw   pool-f16-gemm-kernel @ contract-publish-gemm-tokens
+kernel-contract-bf16 ' gemm-bf16-f32-raw  pool-bf16-gemm-kernel @ contract-publish-gemm-tokens
+
 \ Persistent worker-pool slice state for batched GEMM
 Variable gemm-j-W
 Variable gemm-j-X
@@ -99,21 +107,30 @@ Variable gemm-j-raw-xt
   B M K ?batch-bmk
   K ?batch-q8-k
   B 1 = if W X Y M K pool-gemv-q8_0 exit then
-  W X Y B M K  K 5 rshift 34 *  ['] gemm-q8_0-q8_0-raw  pool-q8-gemm-kernel @
+  kernel-contract-q8 B M K W contract-check-dispatch
+  W X Y B M K  K 5 rshift 34 *
+  kernel-contract-q8 contract-gemm-raw-xt    @
+  kernel-contract-q8 contract-gemm-single-xt @
   pool-gemm-dispatch ;
 
 : pool-gemm-bf16 ( W X Y B M K -- )
   { W X Y B M K }
   B M K ?batch-bmk
   B 1 = if W X Y M K pool-gemv-bf16 exit then
-  W X Y B M K  K 2 *  ['] gemm-bf16-f32-raw  pool-bf16-gemm-kernel @
+  kernel-contract-bf16 B M K W contract-check-dispatch
+  W X Y B M K  K 2 *
+  kernel-contract-bf16 contract-gemm-raw-xt    @
+  kernel-contract-bf16 contract-gemm-single-xt @
   pool-gemm-dispatch ;
 
 : pool-gemm-f16 ( W X Y B M K -- )
   { W X Y B M K }
   B M K ?batch-bmk
   B 1 = if W X Y M K pool-gemv-f16 exit then
-  W X Y B M K  K 2 *  ['] gemm-f16-f32-raw  pool-f16-gemm-kernel @
+  kernel-contract-f16 B M K W contract-check-dispatch
+  W X Y B M K  K 2 *
+  kernel-contract-f16 contract-gemm-raw-xt    @
+  kernel-contract-f16 contract-gemm-single-xt @
   pool-gemm-dispatch ;
 
 [THEN]

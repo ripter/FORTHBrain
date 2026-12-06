@@ -36,6 +36,7 @@ require backends.fs
 require pool-state.fs
 require progress.fs
 require batch-config.fs
+require kernel-contract.fs
 
 Variable q35m-inited      0 q35m-inited !
 Variable q35m-ready       0 q35m-ready !
@@ -66,7 +67,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 37 cells allot
+Create q35m-sig 44 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @             q35m-sig  0 cells + !
@@ -105,9 +106,18 @@ Create q35m-sig 37 cells allot
   pool-f16-gemm-kernel @       q35m-sig 33 cells + !
   pool-bf16-gemm-kernel @      q35m-sig 34 cells + !
   pool-partition-identity       q35m-sig 35 cells + !
-  pool-partition-compat-nw      q35m-sig 36 cells + ! ;
+  pool-partition-compat-nw      q35m-sig 36 cells + !
+  \ 009I.5A / R002.C Step 1 — kernel-contract record address and tier for every
+  \ family slot plus the active numerical profile (D2 state invalidation).
+  kernel-contract-q8              q35m-sig 37 cells + !
+  kernel-contract-q8    contract-tier-field @  q35m-sig 38 cells + !
+  kernel-contract-f16             q35m-sig 39 cells + !
+  kernel-contract-f16   contract-tier-field @  q35m-sig 40 cells + !
+  kernel-contract-bf16            q35m-sig 41 cells + !
+  kernel-contract-bf16  contract-tier-field @  q35m-sig 42 cells + !
+  kernel-contract-profile         q35m-sig 43 cells + ! ;
 
-Create q35m-cur-sig 37 cells allot
+Create q35m-cur-sig 44 cells allot
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @             q35m-sig  0 cells + @ <> if false exit then
@@ -147,6 +157,13 @@ Create q35m-cur-sig 37 cells allot
   pool-bf16-gemm-kernel @      q35m-sig 34 cells + @ <> if false exit then
   pool-partition-identity       q35m-sig 35 cells + @ <> if false exit then
   pool-partition-compat-nw      q35m-sig 36 cells + @ <> if false exit then
+  kernel-contract-q8               q35m-sig 37 cells + @ <> if false exit then
+  kernel-contract-q8    contract-tier-field @  q35m-sig 38 cells + @ <> if false exit then
+  kernel-contract-f16              q35m-sig 39 cells + @ <> if false exit then
+  kernel-contract-f16   contract-tier-field @  q35m-sig 40 cells + @ <> if false exit then
+  kernel-contract-bf16             q35m-sig 41 cells + @ <> if false exit then
+  kernel-contract-bf16  contract-tier-field @  q35m-sig 42 cells + @ <> if false exit then
+  kernel-contract-profile          q35m-sig 43 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -682,49 +699,30 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   PROGRESS-PREFILL n n progress
   logits q35m-logits ;
 
-: q35m-xt-is? ( xt c-addr u -- flag )
-  find-name ?dup if name>interpret = else drop false then ;
-
 : q35m-hooks-active? ( -- flag )
   action-of q35-attn-gate-hook ['] 2drop <>
   action-of q35-ffn-act-hook   ['] 2drop <> or
   action-of q35r-conv-hook     ['] 2drop <> or
   action-of q35m-layer-hook    ['] q35m-noop-layer-hook <> or ;
 
+\ 009I.5A / R002.C Step 1 — the batch-gate pairing checks become property checks
+\ against the published kernel-contract records (production-integration-architecture.md
+\ section 2.3). No hardcoded kernel names are consulted; a custom or undeclared
+\ operation family fails closed (B1).
 : q35m-q8-paired? ( -- flag )
-  action-of op-matvec-q8_0 { mv }
-  action-of op-matmul-q8_0 { mm }
-  mv ['] gemv-q8_0-q8_0-scalar = mm ['] matmul-q8_0-q8_0-scalar = and if true exit then
-  mv ['] gemv-q8_0-q8_0-ggml   = mm ['] matmul-q8_0-q8_0-ggml   = and if true exit then
-  mv s" gemv-q8_0-q8_0-forth-fused2" q35m-xt-is?
-  mm s" gemm-q8_0-q8_0-forth-neon"   q35m-xt-is? and if true exit then
-  mv s" pool-gemv-q8_0" q35m-xt-is?
-  mm s" pool-gemm-q8_0" q35m-xt-is? and
-  pool-q8-kernel @      s" gemv-q8_0-q8_0-forth-fused2" q35m-xt-is? and
-  pool-q8-gemm-kernel @ s" gemm-q8_0-q8_0-forth-neon"   q35m-xt-is? and ;
+  kernel-contract-q8
+  action-of op-matvec-q8_0 action-of op-matmul-q8_0
+  contract-pair-eligible? ;
 
 : q35m-f16-paired? ( -- flag )
-  action-of op-matvec-f16 { mv }
-  action-of op-matmul-f16 { mm }
-  mv ['] gemv-f16-f32      = mm ['] matmul-f16-f32      = and if true exit then
-  mv ['] gemv-f16-f32-ggml = mm ['] matmul-f16-f32-ggml = and if true exit then
-  mv s" gemv-f16-f32-forth-fused2" q35m-xt-is?
-  mm s" gemm-f16-f32-forth-neon"   q35m-xt-is? and if true exit then
-  mv s" pool-gemv-f16" q35m-xt-is?
-  mm s" pool-gemm-f16" q35m-xt-is? and
-  pool-f16-kernel @      s" gemv-f16-f32-forth-fused2" q35m-xt-is? and
-  pool-f16-gemm-kernel @ s" gemm-f16-f32-forth-neon"   q35m-xt-is? and ;
+  kernel-contract-f16
+  action-of op-matvec-f16 action-of op-matmul-f16
+  contract-pair-eligible? ;
 
 : q35m-bf16-paired? ( -- flag )
-  action-of op-matvec-bf16 { mv }
-  action-of op-matmul-bf16 { mm }
-  mv ['] gemv-bf16-f32 = mm ['] matmul-bf16-f32 = and if true exit then
-  mv s" gemv-bf16-f32-forth-fused2" q35m-xt-is?
-  mm s" gemm-bf16-f32-forth-neon"   q35m-xt-is? and if true exit then
-  mv s" pool-gemv-bf16" q35m-xt-is?
-  mm s" pool-gemm-bf16" q35m-xt-is? and
-  pool-bf16-kernel @      s" gemv-bf16-f32-forth-fused2" q35m-xt-is? and
-  pool-bf16-gemm-kernel @ s" gemm-bf16-f32-forth-neon"   q35m-xt-is? and ;
+  kernel-contract-bf16
+  action-of op-matvec-bf16 action-of op-matmul-bf16
+  contract-pair-eligible? ;
 
 : q35m-ops-batch-compatible? ( -- flag )
   action-of op-quant-q8_0-batch   ['] quantize-f32>q8_0-batch-default =
@@ -903,7 +901,14 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   ['] rms-norm-f32              is op-rmsnorm
   ['] rope-norm-f32             is op-rope
   ['] silu-mul-f32              is op-silu-mul
-  ['] sigmoid-mul-f32           is op-sigmoid-mul ;
+  ['] sigmoid-mul-f32           is op-sigmoid-mul
+  \ 009I.5A — publish TIER-SCALAR kernel-contract records for the portable set.
+  kernel-contract-q8 ['] gemv-q8_0-q8_0-scalar ['] matmul-q8_0-q8_0-scalar
+  s" gemv-q8_0-q8_0-scalar" s" matmul-q8_0-q8_0-scalar" contract-publish-scalar
+  kernel-contract-f16 ['] gemv-f16-f32 ['] matmul-f16-f32
+  s" gemv-f16-f32" s" matmul-f16-f32" contract-publish-scalar
+  kernel-contract-bf16 ['] gemv-bf16-f32 ['] matmul-bf16-f32
+  s" gemv-bf16-f32" s" matmul-bf16-f32" contract-publish-scalar ;
 
 \ Explicit, non-default rounding-mode selection (Experiment 009H.1 / R001).  The
 \ mathematical portable reference remains the default; this only changes the
@@ -911,10 +916,22 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 : q35m-use-rmsnorm-portable   ( -- ) ['] rms-norm-f32 is op-rmsnorm ;
 : q35m-use-rmsnorm-ggml       ( -- ) ['] rms-norm-f32-ggml is op-rmsnorm ;
 : q35m-use-rmsnorm-ggml-exact ( -- ) ['] rms-norm-f32-ggml-exact is op-rmsnorm ;
-: q35m-use-q8-portable        ( -- ) ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0  ['] matmul-q8_0-q8_0-scalar is op-matmul-q8_0 ;
-: q35m-use-q8-ggml            ( -- ) ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0    ['] matmul-q8_0-q8_0-ggml is op-matmul-q8_0 ;
-: q35m-use-f16-portable       ( -- ) ['] dot-f16-f32 is op-dot-f16  ['] gemv-f16-f32 is op-matvec-f16  ['] matmul-f16-f32 is op-matmul-f16 ;
-: q35m-use-f16-ggml           ( -- ) ['] dot-f16-f32-ggml is op-dot-f16  ['] gemv-f16-f32-ggml is op-matvec-f16  ['] matmul-f16-f32-ggml is op-matmul-f16 ;
+: q35m-use-q8-portable ( -- )
+  ['] gemv-q8_0-q8_0-scalar is op-matvec-q8_0  ['] matmul-q8_0-q8_0-scalar is op-matmul-q8_0
+  kernel-contract-q8 ['] gemv-q8_0-q8_0-scalar ['] matmul-q8_0-q8_0-scalar
+  s" gemv-q8_0-q8_0-scalar" s" matmul-q8_0-q8_0-scalar" contract-publish-scalar ;
+: q35m-use-q8-ggml ( -- )
+  ['] gemv-q8_0-q8_0-ggml is op-matvec-q8_0  ['] matmul-q8_0-q8_0-ggml is op-matmul-q8_0
+  kernel-contract-q8 ['] gemv-q8_0-q8_0-ggml ['] matmul-q8_0-q8_0-ggml
+  s" gemv-q8_0-q8_0-ggml" s" matmul-q8_0-q8_0-ggml" contract-publish-ggml ;
+: q35m-use-f16-portable ( -- )
+  ['] dot-f16-f32 is op-dot-f16  ['] gemv-f16-f32 is op-matvec-f16  ['] matmul-f16-f32 is op-matmul-f16
+  kernel-contract-f16 ['] gemv-f16-f32 ['] matmul-f16-f32
+  s" gemv-f16-f32" s" matmul-f16-f32" contract-publish-scalar ;
+: q35m-use-f16-ggml ( -- )
+  ['] dot-f16-f32-ggml is op-dot-f16  ['] gemv-f16-f32-ggml is op-matvec-f16  ['] matmul-f16-f32-ggml is op-matmul-f16
+  kernel-contract-f16 ['] gemv-f16-f32-ggml ['] matmul-f16-f32-ggml
+  s" gemv-f16-f32-ggml" s" matmul-f16-f32-ggml" contract-publish-ggml ;
 : q35m-use-delta-portable     ( -- ) ['] ssm-delta-f32 is op-ssm-delta ;
 : q35m-use-delta-ggml         ( -- ) ['] ssm-delta-f32-ggml is op-ssm-delta ;
 : q35m-use-conv-portable      ( -- ) ['] ssm-conv-f32 is op-ssm-conv ;

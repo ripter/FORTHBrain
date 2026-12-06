@@ -86,7 +86,16 @@ s" (forthbrain-bind-native-single)" find-name 0= [IF]
   s" attn.cached.f32" s" op-attn-cached"  backend-activate-op drop
   s" ssm.delta.f32"   s" op-ssm-delta"    backend-activate-op drop
   s" ssm.conv.f32"    s" op-ssm-conv"     backend-activate-op drop
-  1 native-backend-active ! ;
+  1 native-backend-active !
+
+  \ 009I.5A / R002.C Step 1 — publish TIER-FUSED2 kernel-contract records for the
+  \ native single-worker binding set (production-integration-architecture.md 2.3).
+  kernel-contract-q8   ['] gemv-q8_0-q8_0-forth-fused2 ['] gemm-q8_0-q8_0-raw  ['] gemm-q8_0-q8_0-forth-neon
+  s" gemv-q8_0-q8_0-forth-fused2" s" gemm-q8_0-q8_0-forth-neon" contract-publish-fused2
+  kernel-contract-f16  ['] gemv-f16-f32-forth-fused2  ['] gemm-f16-f32-raw   ['] gemm-f16-f32-forth-neon
+  s" gemv-f16-f32-forth-fused2" s" gemm-f16-f32-forth-neon" contract-publish-fused2
+  kernel-contract-bf16 ['] gemv-bf16-f32-forth-fused2 ['] gemm-bf16-f32-raw  ['] gemm-bf16-f32-forth-neon
+  s" gemv-bf16-f32-forth-fused2" s" gemm-bf16-f32-forth-neon" contract-publish-fused2 ;
 [THEN]
 
 s" forthbrain-use-native" find-name 0= [IF]
@@ -130,7 +139,28 @@ s" forthbrain-parallel-on" find-name 0= [IF]
   s" op-matvec-bf16" find-name ?dup if ['] pool-gemv-bf16 swap name>interpret defer! then
   s" op-matmul-bf16" find-name ?dup if ['] pool-gemm-bf16 swap name>interpret defer! then
   s" op-ssm-delta"   find-name ?dup if ['] pool-ssm-delta swap name>interpret defer! then
-  s" op-ssm-conv"    find-name ?dup if ['] pool-ssm-conv  swap name>interpret defer! then ;
+  s" op-ssm-conv"    find-name ?dup if ['] pool-ssm-conv  swap name>interpret defer! then
+
+  \ 009I.5A / R002.C Step 1 — publish TIER-FUSED2 pooled contract records. The
+  \ op-level tokens are the pool wrappers; dispatch tokens the concrete kernels
+  \ (architecture section 2.4). Sanity assertion: the pool GEMM kernel slots must
+  \ agree with the declared single-call tokens.
+  pool-q8-gemm-kernel @ ['] gemm-q8_0-q8_0-forth-neon <>
+  abort" 009I.5A: q8 pooled record / pool kernel mismatch"
+  pool-f16-gemm-kernel @ ['] gemm-f16-f32-forth-neon <>
+  abort" 009I.5A: f16 pooled record / pool kernel mismatch"
+  pool-bf16-gemm-kernel @ ['] gemm-bf16-f32-forth-neon <>
+  abort" 009I.5A: bf16 pooled record / pool kernel mismatch"
+
+  kernel-contract-q8
+  ['] pool-gemv-q8_0 ['] gemm-q8_0-q8_0-raw pool-q8-gemm-kernel @ ['] pool-gemm-q8_0
+  s" pool-gemv-q8_0" s" pool-gemm-q8_0" contract-publish-pooled-fused2
+  kernel-contract-f16
+  ['] pool-gemv-f16 ['] gemm-f16-f32-raw pool-f16-gemm-kernel @ ['] pool-gemm-f16
+  s" pool-gemv-f16" s" pool-gemm-f16" contract-publish-pooled-fused2
+  kernel-contract-bf16
+  ['] pool-gemv-bf16 ['] gemm-bf16-f32-raw pool-bf16-gemm-kernel @ ['] pool-gemm-bf16
+  s" pool-gemv-bf16" s" pool-gemm-bf16" contract-publish-pooled-fused2 ;
 
 : forthbrain-parallel-off ( -- )
   ?matvec-quiescent

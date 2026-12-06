@@ -22,6 +22,7 @@
 [defined] op-quant-q8_0 [IF] [ELSE] require quantize.fs [THEN]
 [defined] op-matvec-f16 [IF] [ELSE] require f16.fs [THEN]
 [defined] op-matvec-bf16 [IF] [ELSE] require bf16.fs [THEN]
+require kernel-contract.fs
 
 s" op-matmul-q8_0" find-name 0= [IF]
 
@@ -179,6 +180,16 @@ Defer op-matmul-f32         ( W-f32  X-f32  Y-f32 B M K -- )
 ' matmul-f16-f32                  is op-matmul-f16
 ' matmul-bf16-f32                 is op-matmul-bf16
 ' matmul-f32-f32                  is op-matmul-f32
+
+\ 009I.5A / R002.C Step 1 — publish TIER-SCALAR kernel-contract records for the
+\ portable default binding set (op actions bound above). The binding words in
+\ src/qwen35-model.fs and the backends republish as the active set changes.
+kernel-contract-q8 ' gemv-q8_0-q8_0-scalar ' matmul-q8_0-q8_0-scalar
+s" gemv-q8_0-q8_0-scalar" s" matmul-q8_0-q8_0-scalar" contract-publish-scalar
+kernel-contract-f16 ' gemv-f16-f32 ' matmul-f16-f32
+s" gemv-f16-f32" s" matmul-f16-f32" contract-publish-scalar
+kernel-contract-bf16 ' gemv-bf16-f32 ' matmul-bf16-f32
+s" gemv-bf16-f32" s" matmul-bf16-f32" contract-publish-scalar
 
 \ Batching is only safe when the single-token preparation and the batched
 \ preparation form a known corresponding pair. `bf16-prepare-batch-default`
