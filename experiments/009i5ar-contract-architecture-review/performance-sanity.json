@@ -1,0 +1,429 @@
+{
+  "implementation_start": "b7306a1ed8b55ca5b3c46dd99f9ad08db29a638d",
+  "implementation_end": "cb98303283b3ebd68d2effd89e035be385acdd53",
+  "host": {
+    "hardware": "Mac15,9, Apple M3 Max, 12P+4E, 128 GiB",
+    "os": "macOS 27.2.1",
+    "gforth": "1.0.2 arm64 (gforth-fast)"
+  },
+  "method": "Serial ABBA processes; same local model, immutable dylib copies and libcc cache, 8 workers, B=8 and greedy w2. Discard first model sample and first call batch per dispatch shape. No model advisor or other review workload ran during timing. No CPU pinning or control of external load.",
+  "decode_forwards_per_trial": 7,
+  "dispatch_shape": {
+    "family": "BF16",
+    "batch": 2,
+    "k": 32,
+    "m": [
+      8,
+      96
+    ]
+  },
+  "runs": {
+    "timing-0-start": {
+      "model": [
+        {
+          "prefill_us": 94430,
+          "decode_us": 104159,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 76928,
+          "decode_us": 104816,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 77318,
+          "decode_us": 102941,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 76554,
+          "decode_us": 101384,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 78916,
+          "decode_us": 101544,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        }
+      ],
+      "dispatch": [
+        {
+          "m": 8,
+          "reps": 1000,
+          "elapsed_us": 82
+        },
+        {
+          "m": 96,
+          "reps": 1000,
+          "elapsed_us": 1393
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 8036
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6748
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 7751
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6797
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 7812
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6688
+        }
+      ],
+      "medians_after_warmups": {
+        "prefill_us": 77123.0,
+        "decode_us": 102242.5,
+        "gemm_m8_ns_per_call": 78.12,
+        "gemm_m96_ns_per_call": 1349.6
+      }
+    },
+    "timing-1-final": {
+      "model": [
+        {
+          "prefill_us": 92572,
+          "decode_us": 103932,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 75899,
+          "decode_us": 103116,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 75795,
+          "decode_us": 102312,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 76039,
+          "decode_us": 102029,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 75467,
+          "decode_us": 102435,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        }
+      ],
+      "dispatch": [
+        {
+          "m": 8,
+          "reps": 1000,
+          "elapsed_us": 95
+        },
+        {
+          "m": 96,
+          "reps": 1000,
+          "elapsed_us": 1517
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 9279
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6719
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 9318
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 7299
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 9300
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6608
+        }
+      ],
+      "medians_after_warmups": {
+        "prefill_us": 75847.0,
+        "decode_us": 102373.5,
+        "gemm_m8_ns_per_call": 93.0,
+        "gemm_m96_ns_per_call": 1343.8
+      }
+    },
+    "timing-2-final": {
+      "model": [
+        {
+          "prefill_us": 94393,
+          "decode_us": 104525,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 76334,
+          "decode_us": 103024,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 77008,
+          "decode_us": 100553,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 75980,
+          "decode_us": 100903,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 75576,
+          "decode_us": 99412,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        }
+      ],
+      "dispatch": [
+        {
+          "m": 8,
+          "reps": 1000,
+          "elapsed_us": 101
+        },
+        {
+          "m": 96,
+          "reps": 1000,
+          "elapsed_us": 1313
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 9563
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6363
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 9567
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6376
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 9506
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6367
+        }
+      ],
+      "medians_after_warmups": {
+        "prefill_us": 76157.0,
+        "decode_us": 100728.0,
+        "gemm_m8_ns_per_call": 95.63,
+        "gemm_m96_ns_per_call": 1273.4
+      }
+    },
+    "timing-3-start": {
+      "model": [
+        {
+          "prefill_us": 94612,
+          "decode_us": 101472,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 78340,
+          "decode_us": 100660,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 77528,
+          "decode_us": 100509,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 76664,
+          "decode_us": 99871,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        },
+        {
+          "prefill_us": 76336,
+          "decode_us": 100294,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20
+        }
+      ],
+      "dispatch": [
+        {
+          "m": 8,
+          "reps": 1000,
+          "elapsed_us": 83
+        },
+        {
+          "m": 96,
+          "reps": 1000,
+          "elapsed_us": 1325
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 8042
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 6074
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 7995
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 5909
+        },
+        {
+          "m": 8,
+          "reps": 100000,
+          "elapsed_us": 8001
+        },
+        {
+          "m": 96,
+          "reps": 5000,
+          "elapsed_us": 5834
+        }
+      ],
+      "medians_after_warmups": {
+        "prefill_us": 77096.0,
+        "decode_us": 100401.5,
+        "gemm_m8_ns_per_call": 80.01,
+        "gemm_m96_ns_per_call": 1181.8
+      }
+    }
+  },
+  "paired_change_percent_final_vs_start": {
+    "prefill_us": [
+      -1.6544999546179495,
+      -1.2179620213759512
+    ],
+    "decode_us": [
+      0.12812675746387558,
+      0.3251943447060146
+    ],
+    "gemm_m8_ns_per_call": [
+      19.047619047619047,
+      19.522559680039976
+    ],
+    "gemm_m96_ns_per_call": [
+      -0.42975696502667304,
+      7.750888475207329
+    ]
+  },
+  "finding": "No material 0.8B model overhead resolved in this sample; B=8 held. Tiny inline GEMM added about 15 ns per call. Worker-dispatched microbenchmark moved in opposite directions across pairs; do not infer a trend."
+}

@@ -1,0 +1,688 @@
+{
+  "implementation_start": "b7306a1ed8b55ca5b3c46dd99f9ad08db29a638d",
+  "implementation_end": "cb98303283b3ebd68d2effd89e035be385acdd53",
+  "model_sha256": {
+    "Qwen3.5-0.8B-UD-Q8_K_XL.gguf": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+    "Qwen3.8-27B-UD-Q8_K_XL.gguf": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
+  },
+  "workload": {
+    "path": "fb-generate-tokens -> arch-prefill -> q35m-prefill -> q35m-prefill-exec",
+    "requested_batch": 8,
+    "requested_generation": 8,
+    "workers": {
+      "08b": 8,
+      "27b": 10
+    },
+    "contexts": {
+      "08b": 320,
+      "27b": 128
+    },
+    "prompts": {
+      "w2": 13,
+      "long32": 32
+    },
+    "sampler": "greedy except for the explicitly labelled fixed-token trial",
+    "logits_per_vector": 248320
+  },
+  "archived_reference": {
+    "claimed_producer": "b7306a1ed8b55ca5b3c46dd99f9ad08db29a638d",
+    "manifest": "../009i5a/evidence/pre-change/reference-manifest.json",
+    "post_digest_report": "../009i5a/evidence/a2-identity.json",
+    "limitation": "The archive contains pre-change vectors and reported post digests, but no original post binaries, per-run resolved bindings, model digest attestations, or pre-change execution logs."
+  },
+  "fresh_final_vs_archived_bytes_compared": 7946240,
+  "fresh_final_vs_archive": {
+    "08b-w2-prefill.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+      "observed_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10"
+    },
+    "08b-w2-decode.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+      "observed_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c"
+    },
+    "08b-long32-prefill.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "c16c1df5a9c0f06b6892965360c5a33ba504cd40fa60712a1f825feb2b51a2db",
+      "observed_sha256": "c16c1df5a9c0f06b6892965360c5a33ba504cd40fa60712a1f825feb2b51a2db"
+    },
+    "08b-long32-decode.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "58e87cd55c6c3bf62118831c9ba668b7ace417baeb6b0f8aabc534ccd02e001d",
+      "observed_sha256": "58e87cd55c6c3bf62118831c9ba668b7ace417baeb6b0f8aabc534ccd02e001d"
+    },
+    "27b-w2-prefill.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "863a1a72e7dd8f656cab1b9174bfda4d4a4eea663de4287e42d4b1e6235f62f8",
+      "observed_sha256": "863a1a72e7dd8f656cab1b9174bfda4d4a4eea663de4287e42d4b1e6235f62f8"
+    },
+    "27b-w2-decode.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "696f00b722245fcf36462517f275787d5e405ea1172cca466fff6d335fa44f67",
+      "observed_sha256": "696f00b722245fcf36462517f275787d5e405ea1172cca466fff6d335fa44f67"
+    },
+    "27b-long32-prefill.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+      "observed_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c"
+    },
+    "27b-long32-decode.bin": {
+      "bytes": 993280,
+      "bytes_differ": 0,
+      "reference_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+      "observed_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c"
+    }
+  },
+  "production_observations": {
+    "08b-w2": {
+      "prefill": {
+        "workers": 8,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 13
+      },
+      "decode": {
+        "emitted": 8,
+        "stop": 0,
+        "workers": 8,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 20,
+        "pending": 3242,
+        "ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242
+        ],
+        "forward_steps": 7
+      }
+    },
+    "08b-long32": {
+      "prefill": {
+        "workers": 8,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 32
+      },
+      "decode": {
+        "emitted": 8,
+        "stop": 0,
+        "workers": 8,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 39,
+        "pending": 3242,
+        "ids": [
+          12675,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242
+        ],
+        "forward_steps": 7
+      }
+    },
+    "27b-w2": {
+      "prefill": {
+        "workers": 10,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 13
+      },
+      "decode": {
+        "emitted": 8,
+        "stop": 0,
+        "workers": 10,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 20,
+        "pending": 3242,
+        "ids": [
+          9419,
+          0,
+          2500,
+          628,
+          353,
+          1438,
+          488,
+          3242
+        ],
+        "forward_steps": 7
+      }
+    },
+    "27b-long32": {
+      "prefill": {
+        "workers": 10,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 32
+      },
+      "decode": {
+        "emitted": 1,
+        "stop": 1,
+        "workers": 10,
+        "eff": 8,
+        "fallback": "none",
+        "compatible": 1,
+        "committed": 32,
+        "pending": -1,
+        "ids": [
+          248046
+        ],
+        "forward_steps": 0
+      }
+    }
+  },
+  "independent_before_after": {
+    "native-08b-w2": {
+      "before": {
+        "prefill": {
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 3242,
+          "ids": [
+            9419,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "after": {
+        "prefill": {
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 3242,
+          "ids": [
+            9419,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+        "observed_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10"
+      },
+      "decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+        "observed_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c"
+      }
+    },
+    "native-08b-long32": {
+      "before": {
+        "prefill": {
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 32
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 39,
+          "pending": 3242,
+          "ids": [
+            12675,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "after": {
+        "prefill": {
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 32
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 8,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 39,
+          "pending": 3242,
+          "ids": [
+            12675,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "c16c1df5a9c0f06b6892965360c5a33ba504cd40fa60712a1f825feb2b51a2db",
+        "observed_sha256": "c16c1df5a9c0f06b6892965360c5a33ba504cd40fa60712a1f825feb2b51a2db"
+      },
+      "decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "58e87cd55c6c3bf62118831c9ba668b7ace417baeb6b0f8aabc534ccd02e001d",
+        "observed_sha256": "58e87cd55c6c3bf62118831c9ba668b7ace417baeb6b0f8aabc534ccd02e001d"
+      }
+    },
+    "portable-08b-w2": {
+      "before": {
+        "prefill": {
+          "workers": 1,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 1,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 3242,
+          "ids": [
+            9419,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "after": {
+        "prefill": {
+          "workers": 1,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 1,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 3242,
+          "ids": [
+            9419,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+        "observed_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f"
+      },
+      "decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+        "observed_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4"
+      }
+    },
+    "serial-08b-w2": {
+      "before": {
+        "prefill": {
+          "workers": 1,
+          "eff": 1,
+          "fallback": "batch-size-1",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 1,
+          "eff": 1,
+          "fallback": "batch-size-1",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 3242,
+          "ids": [
+            9419,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "after": {
+        "prefill": {
+          "workers": 1,
+          "eff": 1,
+          "fallback": "batch-size-1",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 1,
+          "eff": 1,
+          "fallback": "batch-size-1",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 3242,
+          "ids": [
+            9419,
+            0,
+            2500,
+            628,
+            353,
+            1438,
+            488,
+            3242
+          ],
+          "forward_steps": 7
+        }
+      },
+      "prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+        "observed_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f"
+      },
+      "decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+        "observed_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4"
+      }
+    },
+    "hook-08b-w2": {
+      "before": {
+        "prefill": {
+          "workers": 8,
+          "eff": 1,
+          "fallback": "hook-active",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 8,
+          "eff": 1,
+          "fallback": "hook-active",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 13,
+          "ids": [
+            9419,
+            0,
+            353,
+            2688,
+            1167,
+            16451,
+            18,
+            13
+          ],
+          "forward_steps": 7
+        }
+      },
+      "after": {
+        "prefill": {
+          "workers": 8,
+          "eff": 1,
+          "fallback": "hook-active",
+          "compatible": 1,
+          "committed": 13
+        },
+        "decode": {
+          "emitted": 8,
+          "stop": 0,
+          "workers": 8,
+          "eff": 1,
+          "fallback": "hook-active",
+          "compatible": 1,
+          "committed": 20,
+          "pending": 13,
+          "ids": [
+            9419,
+            0,
+            353,
+            2688,
+            1167,
+            16451,
+            18,
+            13
+          ],
+          "forward_steps": 7
+        }
+      },
+      "prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "8733b0180774a7f32f14f7166ef9dcd98a98b4e8694d6345bf08a0385bf3c860",
+        "observed_sha256": "8733b0180774a7f32f14f7166ef9dcd98a98b4e8694d6345bf08a0385bf3c860"
+      },
+      "decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "45e2c4448c18fee7a5f4c868c281475f841f1c896bb2b9d7fde37456a910e045",
+        "observed_sha256": "45e2c4448c18fee7a5f4c868c281475f841f1c896bb2b9d7fde37456a910e045"
+      }
+    },
+    "forced-27b-long32": {
+      "before": {
+        "prefill": {
+          "workers": 10,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 32
+        },
+        "decode": {
+          "emitted": 2,
+          "stop": 0,
+          "workers": 10,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 33,
+          "pending": 9419,
+          "ids": [
+            9419,
+            9419
+          ],
+          "forward_steps": 1
+        }
+      },
+      "after": {
+        "prefill": {
+          "workers": 10,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 32
+        },
+        "decode": {
+          "emitted": 2,
+          "stop": 0,
+          "workers": 10,
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1,
+          "committed": 33,
+          "pending": 9419,
+          "ids": [
+            9419,
+            9419
+          ],
+          "forward_steps": 1
+        }
+      },
+      "prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+        "observed_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c"
+      },
+      "decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "c37fc55d0a458ef6f0bf3287a52a9af4bed3266123f5997986017d0033adc58f",
+        "observed_sha256": "c37fc55d0a458ef6f0bf3287a52a9af4bed3266123f5997986017d0033adc58f"
+      }
+    }
+  },
+  "serial_portable_reference": {
+    "definition": "Fresh portable-only process, 1 worker, B=1, same w2 history and committed decode token sequence",
+    "comparisons": {
+      "native-prefill": {
+        "bytes": 993280,
+        "bytes_differ": 732349,
+        "reference_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+        "observed_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+        "finite_logits_compared": 248320,
+        "max_abs": 0.30622267723083496,
+        "rmse": 0.05671012772307855,
+        "cosine": 0.9998005348648147,
+        "argmax_reference": 9419,
+        "argmax_observed": 9419
+      },
+      "native-decode": {
+        "bytes": 993280,
+        "bytes_differ": 711152,
+        "reference_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+        "observed_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+        "finite_logits_compared": 248320,
+        "max_abs": 0.3043644428253174,
+        "rmse": 0.05381965779095238,
+        "cosine": 0.9999284692388992,
+        "argmax_reference": 3242,
+        "argmax_observed": 3242
+      },
+      "portable-prefill": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+        "observed_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+        "finite_logits_compared": 248320,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "cosine": 1.0,
+        "argmax_reference": 9419,
+        "argmax_observed": 9419
+      },
+      "portable-decode": {
+        "bytes": 993280,
+        "bytes_differ": 0,
+        "reference_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+        "observed_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+        "finite_logits_compared": 248320,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "cosine": 1.0,
+        "argmax_reference": 3242,
+        "argmax_observed": 3242
+      }
+    },
+    "criterion": "Native vs portable difference is descriptive; byte identity is required within the same implementation/profile across commits."
+  },
+  "coverage": "All elements of the two output vectors per case, not all intermediate steps. Archived 27B long32 emits EOG at the first sample and contains the same vector twice; fixed-token trial separately exercises one real decode step on both revisions."
+}
