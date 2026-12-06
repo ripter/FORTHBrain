@@ -1,0 +1,79 @@
+R002.B — external load observation (methodology caveat evidence)
+
+The round's methodology requires no competing load during timed passes.
+An unrelated workload was intermittently active on this host. Correctness
+results are unaffected; timings may be. Per-step load averages are archived
+in evidence/steps.jsonl; the summary below is derived from them.
+
+== per-step 1-minute load average (before -> after) ==
+  build-insn-probe                         [3.55, 3.7, 3.34] -> [3.55, 3.7, 3.34]  (nw/threads see steps.jsonl)
+  build-insn-bench                         [3.55, 3.7, 3.34] -> [3.55, 3.7, 3.34]  (nw/threads see steps.jsonl)
+  build-dram-bw                            [3.55, 3.7, 3.34] -> [3.55, 3.7, 3.34]  (nw/threads see steps.jsonl)
+  build-llama-bench                        [3.55, 3.7, 3.34] -> [3.55, 3.7, 3.34]  (nw/threads see steps.jsonl)
+  gate-fullstack-identity-probe            [2.53, 2.44, 2.66] -> [2.53, 2.44, 2.66]  (nw/threads see steps.jsonl)
+  gate-27b-1w-vs-10w-identity-a            [2.53, 2.44, 2.66] -> [2.41, 2.42, 2.65]  (nw/threads see steps.jsonl)
+  gate-27b-1w-vs-10w-identity-b            [2.41, 2.42, 2.65] -> [2.41, 2.42, 2.65]  (nw/threads see steps.jsonl)
+  hw-insn-probe                            [2.41, 2.42, 2.65] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  hw-insn-bench                            [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  hw-dram-read-bw                          [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-small-08b-real-tensors              [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw1                         [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw2                         [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw4                         [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw6                         [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw8                         [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw10                        [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw12                        [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-08b-nw16                        [3.82, 2.71, 2.75] -> [3.82, 2.71, 2.75]  (nw/threads see steps.jsonl)
+  kern-iso-27b-nw1                         [3.82, 2.71, 2.75] -> [3.59, 2.68, 2.74]  (nw/threads see steps.jsonl)
+  kern-iso-27b-nw4                         [3.59, 2.68, 2.74] -> [3.59, 2.68, 2.74]  (nw/threads see steps.jsonl)
+  kern-iso-27b-nw8                         [3.59, 2.68, 2.74] -> [3.59, 2.68, 2.74]  (nw/threads see steps.jsonl)
+  kern-iso-27b-nw10                        [3.59, 2.68, 2.74] -> [3.59, 2.68, 2.74]  (nw/threads see steps.jsonl)
+  kern-iso-27b-nw12                        [3.59, 2.68, 2.74] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-iso-27b-nw16                        [4.34, 2.85, 2.8] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-batched-gemm-vs-gemv-sweep          [4.34, 2.85, 2.8] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-r002p-harness-selfcheck             [4.34, 2.85, 2.8] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-r002p-wrong-offset-rejected         [4.34, 2.85, 2.8] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-r002p-wrong-f32acc-rejected         [4.34, 2.85, 2.8] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-r002p-oracle-incumbent              [4.34, 2.85, 2.8] -> [4.34, 2.85, 2.8]  (nw/threads see steps.jsonl)
+  kern-r002p-oracle-wrong-rejected         [4.34, 2.85, 2.8] -> [4.08, 2.82, 2.79]  (nw/threads see steps.jsonl)
+  model-08b-decode-8w                      [4.08, 2.82, 2.79] -> [4.08, 2.82, 2.79]  (nw/threads see steps.jsonl)
+  model-27b-decode-10w                     [4.08, 2.82, 2.79] -> [4.59, 2.97, 2.85]  (nw/threads see steps.jsonl)
+  model-08b-portable-1w                    [4.59, 2.97, 2.85] -> [2.42, 2.74, 2.77]  (nw/threads see steps.jsonl)
+  model-08b-native-1w                      [2.42, 2.74, 2.77] -> [2.31, 2.71, 2.76]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw1                      [2.31, 2.71, 2.76] -> [2.31, 2.71, 2.76]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw2                      [2.31, 2.71, 2.76] -> [2.36, 2.71, 2.76]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw4                      [2.36, 2.71, 2.76] -> [2.36, 2.71, 2.76]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw6                      [2.36, 2.71, 2.76] -> [2.36, 2.71, 2.76]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw8                      [2.36, 2.71, 2.76] -> [2.36, 2.71, 2.76]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw10                     [2.36, 2.71, 2.76] -> [3.13, 2.87, 2.81]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw12                     [3.13, 2.87, 2.81] -> [3.13, 2.87, 2.81]  (nw/threads see steps.jsonl)
+  model-sweep-08b-nw16                     [3.13, 2.87, 2.81] -> [3.13, 2.87, 2.81]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw1                      [3.13, 2.87, 2.81] -> [2.36, 2.69, 2.75]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw2                      [2.36, 2.69, 2.75] -> [3.1, 2.83, 2.8]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw4                      [3.1, 2.83, 2.8] -> [3.78, 3.02, 2.86]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw6                      [3.78, 3.02, 2.86] -> [4.53, 3.24, 2.95]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw8                      [4.53, 3.24, 2.95] -> [6.41, 3.76, 3.14]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw10                     [6.41, 3.76, 3.14] -> [7.99, 4.29, 3.34]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw12                     [7.99, 4.29, 3.34] -> [9.29, 4.82, 3.56]  (nw/threads see steps.jsonl)
+  model-sweep-27b-nw16                     [9.29, 4.82, 3.56] -> [9.2, 5.12, 3.69]  (nw/threads see steps.jsonl)
+  ref-llama-08b-nt1-nt8                    [9.2, 5.12, 3.69] -> [8.94, 5.13, 3.71]  (nw/threads see steps.jsonl)
+  ref-llama-27b-nt10-nt12                  [8.94, 5.13, 3.71] -> [14.04, 7.58, 4.79]  (nw/threads see steps.jsonl)
+
+== post-round process snapshot (command lines truncated; unrelated project content omitted) ==
+  round finished 2026-12-06T01:01:37Z
+  --- stray gforth/python processes before post-round work ---
+  pid=86292 ppid=7635 elapsed=00:34 cpu=0.0% cmd=/bin/zsh -c source [redacted shell snapshot] 2>/dev/nu…
+  pid=79744 ppid=79743 elapsed=05-01:34:54 cpu=0.1% cmd=[redacted local mcp process]
+  --- load ---
+  20:01  up 5 days, 22:37, 7 users, load averages: 13.15 7.50 4.77
+  --- wrong-candidate rejection via working-copy nw=1 variant ---
+  --- 27B position-zero reference-compatible identity ---
+
+== interpretation ==
+Baseline 1-minute load was ~2.3 during single-threaded steps and rose to
+8.94 -> 14.04 during the pinned llama.cpp 27B reference step, which uses
+10-12 threads. The processes above belong to another session working in an
+unrelated project plus a long-running gateway process; neither was started,
+stopped, or otherwise disturbed by this round. Full unredacted logs remain
+in the ignored build/r002b/ directory.

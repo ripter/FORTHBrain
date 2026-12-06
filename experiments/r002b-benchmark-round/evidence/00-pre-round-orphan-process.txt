@@ -1,0 +1,28 @@
+R002.B pre-round environment note — pre-existing orphaned process
+captured: 2026-12-06T00:36:55Z
+
+== ps (before termination) ==
+  PID  PPID STARTED                       ELAPSED      TIME  %CPU    RSS COMMAND
+46634     1 Sat Dec  5 17:53:01 2026     01:43:54 103:53.16  99.9   9808 gforth-fast
+
+== open regular files ==
+gforth-fa 46634 <user>  cwd    DIR               1,15    31264           104655961 /private/tmp
+gforth-fa 46634 <user>  txt    REG               1,15   394720           105073482 /Users/<user>/local/gforth-1.0.2/bin/gforth-fast-1.0.2-arm64
+gforth-fa 46634 <user>  txt    REG               1,15    81288 1152921500312625671 /usr/share/locale/en_US.UTF-8/LC_COLLATE
+gforth-fa 46634 <user>  txt    REG               1,15    56960           105073527 /Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgflibc.0.so
+gforth-fa 46634 <user>  txt    REG               1,15    56768           105073506 /Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgfpthread.0.so
+gforth-fa 46634 <user>  txt    REG               1,15  4129088 1152921500312613838 /usr/lib/dyld
+gforth-fa 46634 <user>  txt    REG               1,15  2240324           105073548 /Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/gforth.fi
+gforth-fa 46634 <user>    5u   REG               1,15   245517            96785643 /Users/<user>/.local/share/gforth/history
+
+== note ==
+PID 46634 was an orphaned bare 'gforth-fast' REPL (PPID 1, no script argument,
+no model file open) spinning at 100% CPU for ~95 minutes before this round.
+It predates the R002.V/R002.B work and appears to be a leftover from the
+R002.S/R002.P session. It was terminated with user approval before any timed
+measurement so that the round satisfies the R002.S/009I.4A requirement of no
+competing load during timed passes.
+
+== termination ==
+SIGTERM at 2026-12-06T00:37:05Z did not stop the spin; SIGKILL followed.
+post-termination check: process gone

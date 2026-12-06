@@ -1,0 +1,27 @@
+
+/Users/<user>/dev/FORTHBrain/build/009i4a/bench-isolated-scaling.fs:79:18: warning: redefined t0
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/main.fs:0:1: warning: original location
+/Users/<user>/dev/FORTHBrain/build/009i4a/bench-isolated-scaling.fs:90:18: warning: redefined t0
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/main.fs:0:1: warning: original locationDISPATCH_STAT spin=0 nw=12 reps=200 med_200_us=7131 min_200_us=5909 max_200_us=7600
+DISPATCH_STAT spin=5000 nw=12 reps=200 med_200_us=222 min_200_us=215 max_200_us=3596
+DISPATCH_STAT spin=200000 nw=12 reps=200 med_200_us=219 min_200_us=216 max_200_us=227
+ISO_GEMV model=27B label=ssm_alpha_48x5120 fmt=q8_0 kernel=fused2 M=48 K=5120 bytes=261120 nw=12 med_us=22 min_us=1 max_us=50
+ISO_GEMV model=27B label=ssm_alpha_48x5120 fmt=q8_0 kernel=fused4 M=48 K=5120 bytes=261120 nw=12 med_us=2 min_us=1 max_us=2
+ISO_GEMV model=27B label=attn_gate_6144x5120 fmt=q8_0 kernel=fused2 M=6144 K=5120 bytes=33423360 nw=12 med_us=202 min_us=185 max_us=293
+ISO_GEMV model=27B label=attn_gate_6144x5120 fmt=q8_0 kernel=fused4 M=6144 K=5120 bytes=33423360 nw=12 med_us=226 min_us=160 max_us=329
+ISO_GEMV model=27B label=ssm_out_5120x6144 fmt=q8_0 kernel=fused2 M=5120 K=6144 bytes=33423360 nw=12 med_us=196 min_us=184 max_us=289
+ISO_GEMV model=27B label=attn_qkv_10240x5120 fmt=q8_0 kernel=fused2 M=10240 K=5120 bytes=55705600 nw=12 med_us=370 min_us=359 max_us=378
+ISO_GEMV model=27B label=attn_qkv_10240x5120 fmt=q8_0 kernel=fused4 M=10240 K=5120 bytes=55705600 nw=12 med_us=427 min_us=400 max_us=465
+ISO_GEMV model=27B label=ffn_gate_17408x5120 fmt=q8_0 kernel=rowloop M=17408 K=5120 bytes=94699520 nw=12 med_us=732 min_us=708 max_us=745
+ISO_GEMV model=27B label=ffn_gate_17408x5120 fmt=q8_0 kernel=fused2 M=17408 K=5120 bytes=94699520 nw=12 med_us=720 min_us=709 max_us=779
+ISO_GEMV model=27B label=ffn_gate_17408x5120 fmt=q8_0 kernel=fused4 M=17408 K=5120 bytes=94699520 nw=12 med_us=771 min_us=765 max_us=794
+ISO_GEMV model=27B label=ffn_down_5120x17408 fmt=q8_0 kernel=rowloop M=5120 K=17408 bytes=94699520 nw=12 med_us=699 min_us=689 max_us=734
+ISO_GEMV model=27B label=ffn_down_5120x17408 fmt=q8_0 kernel=fused2 M=5120 K=17408 bytes=94699520 nw=12 med_us=741 min_us=728 max_us=765
+ISO_GEMV model=27B label=ffn_down_5120x17408 fmt=q8_0 kernel=fused4 M=5120 K=17408 bytes=94699520 nw=12 med_us=764 min_us=748 max_us=816
+ISO_GEMV model=27B label=attn_k_1024x5120 fmt=bf16 kernel=fused2 M=1024 K=5120 bytes=10485760 nw=12 med_us=93 min_us=88 max_us=127
+ISO_GEMV model=27B label=attn_k_1024x5120 fmt=bf16 kernel=fused4 M=1024 K=5120 bytes=10485760 nw=12 med_us=110 min_us=71 max_us=123
+ISO_GEMV model=27B label=attn_q_12288x5120 fmt=bf16 kernel=rowloop M=12288 K=5120 bytes=125829120 nw=12 med_us=1003 min_us=1000 max_us=1023
+ISO_GEMV model=27B label=attn_q_12288x5120 fmt=bf16 kernel=fused2 M=12288 K=5120 bytes=125829120 nw=12 med_us=961 min_us=941 max_us=973
+ISO_GEMV model=27B label=attn_q_12288x5120 fmt=bf16 kernel=fused4 M=12288 K=5120 bytes=125829120 nw=12 med_us=1066 min_us=1032 max_us=1095
+ISO_GEMV model=27B label=output_248320x5120 fmt=bf16 kernel=fused2 M=248320 K=5120 bytes=2542796800 nw=12 med_us=20355 min_us=20039 max_us=20686
+ISO_GEMV model=27B label=output_248320x5120 fmt=bf16 kernel=fused4 M=248320 K=5120 bytes=2542796800 nw=12 med_us=20889 min_us=20733 max_us=21036

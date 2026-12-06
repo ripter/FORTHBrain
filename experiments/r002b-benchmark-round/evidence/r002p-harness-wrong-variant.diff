@@ -1,0 +1,52 @@
+21,28c21,28
+< require ../../../src/brain.fs
+< require ../../../src/backends.fs
+< require ../../../src/model-native.fs
+< require ../../../src/f16-native.fs
+< require ../../../src/bf16-native.fs
+< require ../../../src/gemm-native.fs
+< require ../../../src/batch-ops.fs
+< require r002p-common.fs
+---
+> require ../../src/brain.fs
+> require ../../src/backends.fs
+> require ../../src/model-native.fs
+> require ../../src/f16-native.fs
+> require ../../src/bf16-native.fs
+> require ../../src/gemm-native.fs
+> require ../../src/batch-ops.fs
+> require ./r002p-common.fs
+311c311,313
+<   \ --- BF16-style GEMV, representative real dims ---
+---
+>   \ GEMV cases at nw=1 only: the wrong candidates are portable Forth kernels
+>   \ and are not intended for worker-pool dispatch (they exist only to prove
+>   \ the harness rejects incorrect results).
+313d314
+<   s" real-attn-q" 4096 1024 8 0 3 run-gemv-case
+315,319c316
+<   s" real-ffn"    3584 1024 8 0 3 run-gemv-case
+<   \ --- synthetic / tail / boundary dims ---
+<   s" tail-M65"    65   1024 1 0 3 run-gemv-case
+<   s" tail-M65"    65   1024 8 0 3 run-gemv-case
+<   s" tail-M128"   128  1024 1 0 3 run-gemv-case
+---
+>   s" tail-M65"    65   1024 1 0 3 run-gemv-case
+321,322d317
+<   s" tail-K33"    512  33   8 0 3 run-gemv-case
+<   s" tail-M1"     1    1024 1 0 3 run-gemv-case
+324,328c319
+<   \ --- exceptional values ---
+<   s" special"     128  256  1 1 3 run-gemv-case
+<   s" special"     128  256  8 1 3 run-gemv-case
+<   \ --- batched GEMM ---
+<   s" gemm-real"   4096 1024 2  1 3 run-gemm-case
+---
+>   \ GEMM cases remain incumbent-vs-incumbent self-checks (kind-1 kernels).
+330,333d320
+<   s" gemm-real"   4096 1024 8  1 3 run-gemm-case
+<   s" gemm-real"   4096 1024 8  8 3 run-gemm-case
+<   s" gemm-ffn"    3584 1024 4  8 3 run-gemm-case
+<   s" gemm-B1"     4096 1024 1  1 3 run-gemm-case
+335d321
+< 
