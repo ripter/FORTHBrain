@@ -137,7 +137,7 @@ preservation requirements preserved.
 
 See `009i5a-prerequisites.md`. Key facts:
 
-- H001 main HEAD containing the full housekeeping deliverable (new main starting commit for 009I.5A): `b033e6778202935194051f465f76d8b0d66e0bb9`. Verify with `git rev-parse HEAD` before starting 009I.5A.
+- H001 main HEAD containing the full housekeeping deliverable (new main starting commit for 009I.5A): final main `3cdd62f312a7470f56b8d679a01a57d18101e98a`. Verify with `git rev-parse HEAD` before starting 009I.5A.
 - R002 research commit: `0fc033800f7dcf74cbbf6a8e943dd3211779e384`.
 - R002 worktree: `~/dev/.worktrees/FORTHBrain/r002/`.
 - R002.C architecture: `experiments/r002c-hardware-research-corrections/production-integration-architecture.md`.

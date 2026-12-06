@@ -6,7 +6,7 @@ Prepared by H001 (workspace housekeeping). H001 did **not** implement 009I.5A.
 
 | Prerequisite | Value |
 |--------------|-------|
-| New main starting commit after H001 | `b033e6778202935194051f465f76d8b0d66e0bb9` (H001 main HEAD containing the full housekeeping deliverable; main was at `da846f3201be47561b40715b43b484be4ae579b1` when H001 began). Re-verify with `git rev-parse HEAD` in `~/dev/FORTHBrain` before starting 009I.5A. |
+| New main starting commit after H001 | final main HEAD `3cdd62f312a7470f56b8d679a01a57d18101e98a` (H001 main; contains the full housekeeping deliverable; main was at `da846f3201be47561b40715b43b484be4ae579b1` when H001 began). Re-verify with `git rev-parse HEAD` in `~/dev/FORTHBrain` before starting 009I.5A. |
 | R002 research worktree location | `~/dev/.worktrees/FORTHBrain/r002/` |
 | Verified R002 research commit | `0fc033800f7dcf74cbbf6a8e943dd3211779e384` (branch `research/m3-max-optimization-r002`) |
 | R002.C architecture recommendations | `~/dev/.worktrees/FORTHBrain/r002/experiments/r002c-hardware-research-corrections/production-integration-architecture.md` and `candidate-qualification.md` |
