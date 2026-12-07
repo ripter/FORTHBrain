@@ -1,0 +1,50 @@
+{
+  "method": "0.8B w2 native, 8 workers, 3 timing rounds; bounded sanity, not a hardware campaign",
+  "prefill_ms": [
+    94.75,
+    77.53,
+    78.25,
+    79.85,
+    79.5,
+    93.96,
+    76.18,
+    76.29,
+    75.41,
+    74.8,
+    92.73,
+    75.34,
+    76.62,
+    76.69,
+    76.47
+  ],
+  "decode_ms": [
+    100.49,
+    100.33,
+    101.31,
+    101.28,
+    100.62,
+    101.13,
+    100.92,
+    100.63,
+    100.81,
+    100.32,
+    100.49,
+    99.65,
+    100.41,
+    99.39,
+    100.52
+  ],
+  "prefill_median_ms": 76.69,
+  "decode_median_ms": 100.52,
+  "review_reference_prefill_ranges_ms": [
+    76.5,
+    94.4
+  ],
+  "review_reference_decode_ranges_ms": [
+    101.4,
+    104.8
+  ],
+  "dispatch_microbenchmark_ns_per_call_m8": "12.0-12.3 ms / 100000 calls vs review 7.7-8.0 ms (~40 ns/call additional at the direct/pooled GEMM dispatch boundary)",
+  "model_level_overhead": "no material model-level overhead: median prefill ~76.5 ms and decode ~100.8 ms fall inside the review's pre-change ranges; contract checks run at wrapper/dispatch boundaries, not inside numerical loops",
+  "review_reference_dispatch_m8_ns_per_call": "~77-80 ns pre-change; this run ~120-123 ns (documented, bounded)"
+}

@@ -1,0 +1,249 @@
+.F.....................................................................................F..........F...F..........................................EE.....F.......F..F..........F...FF..................F...F...........F....FF...F.................................
+======================================================================
+ERROR: setUpClass (test_qwen27b_bf16_activation_009i2a1.TestQwen27bBf16Activation009I2A1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen27b_bf16_activation_009i2a1.py", line 317, in setUpClass
+    _, bdir = probe(f"proj_{short}_t{t}_reference", name,
+              ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    x_t[t], "reference")
+                    ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen27b_bf16_activation_009i2a1.py", line 258, in probe
+    raise AssertionError(f"probe {tag}: {out[-2000:]}")
+AssertionError: probe proj_attn_q_t0_reference: BF16_ACT=1 
+K=5120 
+PREPARED_DIFFERS=1 
+PREPARE_KERNEL=1 
+GEMV_KERNEL_NATIVE=0 
+WEIGHTS=MODEL
+M=12288 
+N=5120 
+BACKEND=gemv-bf16-f32
+Q27B_BF16_PROBE_OK
+FINAL_DEPTH=1 
+
+
+======================================================================
+ERROR: setUpClass (test_qwen27b_block_execution_009i2a.TestQwen27bBlockExecution009I2A)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen27b_block_execution_009i2a.py", line 200, in setUpClass
+    raise AssertionError(f"driver {layer} {mode}: {text[-2000:]}")
+AssertionError: driver 0 portable: SEQ=8 
+POS0=0 
+LAYER=0 
+FULL=0 
+BF16_ACT=0 
+D_MODEL=5120 
+D_FF=17408 
+N_HEAD=24 
+N_KV=4 
+HEAD_DIM=256 
+N_ROT=64 
+N_FULL=16 
+N_LINEAR=48 
+KV_MEM=0 
+REC_MEM=156893184 
+SCRATCH=650240 
+OP_BF16=gemv-bf16-f32
+OP_Q8=gemv-q8_0-q8_0-scalar
+OP_RMSNORM=rms-norm-f32
+OP_ATTN=causal-gqa-attn-cached-f32
+OP_SSM_DELTA=ssm-delta-f32
+OP_SSM_CONV=ssm-conv-f32
+VALID=1 
+KV_LEN=0 
+LEN=8 
+Q27_BLOCK_OK
+FINAL_DEPTH=1 
+
+
+======================================================================
+FAIL: test_02_exception_identity_and_stack_hygiene (test_009hr1_remediation.Test009HR1Forth.test_02_exception_identity_and_stack_hygiene)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_009hr1_remediation.py", line 285, in test_02_exception_identity_and_stack_hygiene
+    self.assertEqual(d["RECURRENT_DEPTH"], "0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '0'
+- 1
++ 0
+
+
+======================================================================
+FAIL: test_03_cache_lifecycle_validity_and_failure_recovery (test_kv_cache.TestKVCache.test_03_cache_lifecycle_validity_and_failure_recovery)
+Test cap=1, overflow, invalid tokens, reset zeroing, validity policy, atomic mid-token rollback, reentrancy, sentinels.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_kv_cache.py", line 401, in test_03_cache_lifecycle_validity_and_failure_recovery
+    self.assertEqual(pr.returncode, 0, pr.stderr + pr.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : CAP0_REJ_OK
+EMPTY_CAP1_OK
+FULL_CAP1_OK
+OVF_CAP1_OK
+REALLOC_OK
+BAD_NEG_OK
+BAD_HI_OK
+BAD_PREF_OK
+LEN_ZERO_AFTER_BAD_OK
+RESET_LEN0_OK
+RESET_ZEROED_OK
+SAMP_VALID_OK
+SAMP_VALID2_OK
+NEURAL_STALE_OK
+STALE_STEP_REJ_OK
+REBUILD_OK
+EXPLICIT_INV_OK
+INV_REJ_OK
+MID_FAIL_CAUGHT_OK
+ROLLBACK_LEN_OK
+ROLLBACK_ZERO_OK
+RETRY_COMMIT_OK
+REENT_REJ_OK
+DEPTH=1 
+
+
+======================================================================
+FAIL: test_04_causal_mask_pos0_parallel_safety_and_intervention (test_model_forward.TestModelForward.test_04_causal_mask_pos0_parallel_safety_and_intervention)
+Test end-to-end causal invariance, pos0=5, 4T consistency, safety guards, and blk.15 intervention.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_model_forward.py", line 559, in test_04_causal_mask_pos0_parallel_safety_and_intervention
+    self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : STACK_DEPTH=1 
+
+
+======================================================================
+FAIL: test_04_complete_model_regression_and_programmability (test_opt_007a.TestOpt007A.test_04_complete_model_regression_and_programmability)
+Full 30-layer regression suite under Exp 007A native defaults + preserved portable path + intervention.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_opt_007a.py", line 549, in test_04_complete_model_regression_and_programmability
+    self.assertEqual(p.returncode, 0, p.stderr + p.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_06_partial_failure_cleanup (test_qwen27b_compatibility_009i1.Test009I1.test_06_partial_failure_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen27b_compatibility_009i1.py", line 324, in test_06_partial_failure_cleanup
+    self.assertEqual(int(f[f"FAIL_AT_{n}_DEPTH"]), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_03_reproduce_baseline_recurrent_failures (test_qwen27b_q8_recurrent_009i2a2.TestQwen27bQ8Recurrent009i2a2.test_03_reproduce_baseline_recurrent_failures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen27b_q8_recurrent_009i2a2.py", line 255, in test_03_reproduce_baseline_recurrent_failures
+    self.assertEqual(kv.get("FINAL_DEPTH"), "0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '0'
+- 1
++ 0
+
+
+======================================================================
+FAIL: test_06_q8_state_invalidation_and_hooks (test_qwen27b_q8_recurrent_009i2a2.TestQwen27bQ8Recurrent009i2a2.test_06_q8_state_invalidation_and_hooks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen27b_q8_recurrent_009i2a2.py", line 319, in test_06_q8_state_invalidation_and_hooks
+    self.assertIn("FINAL_DEPTH=0", proc.stdout)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FINAL_DEPTH=0' not found in 'SCALAR_VALID_BEFORE=1 \nGGML_INVALIDATED_REC=1 \nINVALID_STEP_THREW=1 \nGGML_VALID_AFTER_RESET=1 \nSCALAR_INVALIDATED_REC=1 \nSCALAR_REPLAY_BIT_EQUAL=1 \nMODEL_VALID_BEFORE=1 \nMODEL_INVALIDATED=1 \nHOOK_FIRED=1 \nQ8_STATE_OK\nFINAL_DEPTH=1 \n'
+
+======================================================================
+FAIL: test_04_block_output_matches_pinned_llama (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_04_block_output_matches_pinned_llama)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_full_attention_009e.py", line 196, in test_04_block_output_matches_pinned_llama
+    self.assertEqual(info["FINAL_DEPTH"], "0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '0'
+- 1
++ 0
+
+
+======================================================================
+FAIL: test_08_persistent_kv_lifecycle (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_08_persistent_kv_lifecycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_full_attention_009e.py", line 293, in test_08_persistent_kv_lifecycle
+    self.assertIn("FINAL_DEPTH=0", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FINAL_DEPTH=0' not found in 'SEQ=23 \nN_FULL=6 \nPASS prefill_committed_all_tokens\nPASS prefill_cache_valid\nPASS reset_clears_length\nPASS reset_marks_valid\nPASS step_replay_bit_identical\nPASS second_replay_bit_identical\nPASS capacity_5_accepts_5\nPASS capacity_5_rejects_6\nPASS capacity_failure_rolls_back_length\nPASS capacity_failure_invalidates_cache\nPASS equal_position_rejected\nPASS equal_position_rolls_back\nPASS gapped_positions_accepted\nPASS same_operation_keeps_valid\nPASS operation_change_invalidates\nPASS same_hook_keeps_valid\nPASS hook_change_invalidates\nKV_FAILS=0 \nQ35_KV_DONE\nFINAL_DEPTH=1 \n'
+
+======================================================================
+FAIL: test_09_activation_intervention (test_qwen_full_attention_009e.TestQwenFullAttention009E.test_09_activation_intervention)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_full_attention_009e.py", line 310, in test_09_activation_intervention
+    self.assertIn("FINAL_DEPTH=0", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FINAL_DEPTH=0' not found in 'PASS baseline_cache_valid\nPASS hook_install_invalidates_cache\nPASS observation_preserves_output\nPASS observation_saw_activations\nPASS observation_without_write_preserves_output\nPASS identity_intervention_preserves_output\nSCALE_MAXDIFF=0.563459992408752 \nPASS localized_intervention_changes_output\nPASS restoration_reproduces_output\nPASS restored_cache_valid_after_reset\nIV_FAILS=0 \nQ35_INTERVENTION_DONE\nFINAL_DEPTH=1 \n'
+
+======================================================================
+FAIL: test_06_lifecycle_guards (test_qwen_model_009g2.TestQwenModel009G2.test_06_lifecycle_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_model_009g2.py", line 472, in test_06_lifecycle_guards
+    self.assertFalse(f.get(k), k)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 1 is not false : DEPTH_ZERO
+
+======================================================================
+FAIL: test_10_architecture_boundary (test_qwen_model_009g2.TestQwenModel009G2.test_10_architecture_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_model_009g2.py", line 544, in test_10_architecture_boundary
+    self.assertEqual(f.get("DEPTH_ZERO"), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_02_block_outputs_match_pinned_llama (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_02_block_outputs_match_pinned_llama)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_recurrent_009f.py", line 191, in test_02_block_outputs_match_pinned_llama
+    self.assertEqual(info["FINAL_DEPTH"], "0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '0'
+- 1
++ 0
+
+
+======================================================================
+FAIL: test_07_state_lifecycle (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_07_state_lifecycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_recurrent_009f.py", line 356, in test_07_state_lifecycle
+    self.assertIn("FINAL_DEPTH=0", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FINAL_DEPTH=0' not found in 'SEQ=23 \nN_LINEAR=18 \nMEM_BYTES=20201472 \nPASS alloc_starts_empty\nPASS alloc_marks_valid\nPASS initial_conv_history_zero\nPASS initial_recurrent_state_zero\nPASS prefill_committed_all_tokens\nPASS prefill_valid\nPASS reset_clears_length\nPASS reset_marks_valid\nPASS step_replay_bit_identical\nPASS second_replay_bit_identical\nPASS capacity_5_accepts_5\nPASS capacity_5_rejects_6\nPASS capacity_failure_rolls_back_length\nPASS capacity_precondition_keeps_state_valid\nPASS inner_failure_reported\nPASS inner_failure_rolls_back_length\nPASS inner_failure_invalidates_state\nPASS duplicate_position_rejected\nPASS duplicate_position_keeps_length\nPASS duplicate_position_keeps_state_valid\nPASS gapped_position_accepted\nPASS same_operation_keeps_valid\nPASS operation_change_invalidates\nPASS hook_change_invalidates\nPASS reset_after_hook_restores_valid\nPASS direct_state_modification_keeps_valid\nPASS direct_state_modification_changes_output\nRS_FAILS=0 \nQ35R_STATE_DONE\nFINAL_DEPTH=1 \n'
+
+======================================================================
+FAIL: test_08_intervention (test_qwen_recurrent_009f.TestQwenRecurrent009F.test_08_intervention)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_recurrent_009f.py", line 380, in test_08_intervention
+    self.assertIn("FINAL_DEPTH=0", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FINAL_DEPTH=0' not found in 'PASS baseline_state_valid\nPASS hook_install_invalidates_state\nPASS observation_preserves_output\nPASS observation_preserves_state\nPASS observation_saw_conv_activations\nPASS identity_intervention_preserves_output\nPASS identity_intervention_preserves_state\nSCALE_MAXDIFF=0.119210213422775 \nPASS localized_intervention_changes_output\nPASS localized_intervention_changes_state\nPASS restoration_reproduces_output\nPASS restoration_reproduces_state\nPASS restored_state_valid\nIV_FAILS=0 \nQ35R_INTERVENTION_DONE\nFINAL_DEPTH=1 \n'
+
+======================================================================
+FAIL: test_01_synthetic_delta_and_backend (test_qwen_ssm_009h1.TestQwenSSM009H1.test_01_synthetic_delta_and_backend)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_qwen_ssm_009h1.py", line 260, in test_01_synthetic_delta_and_backend
+    self.assertEqual(d.get("FINAL_DEPTH"), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 256 tests in 1138.222s
+
+FAILED (failures=16, errors=2)
+BROAD2_EXIT=1

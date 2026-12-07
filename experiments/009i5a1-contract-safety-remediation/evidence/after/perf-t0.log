@@ -1,0 +1,45 @@
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/009i5a1/cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+  op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> pool-gemv-q8_0
+  op-matmul-q8_0   -> pool-gemm-q8_0
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> pool-gemv-f16
+  op-matmul-f16    -> pool-gemm-f16
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> pool-gemv-bf16
+  op-matmul-bf16   -> pool-gemm-bf16
+  op-matvec-f32    -> gemv-f32-f32
+  op-matmul-f32    -> matmul-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> pool-ssm-delta
+  op-ssm-conv      -> pool-ssm-conv
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+NATIVE_WORD=1 
+POOL_STATE=8 0 
+GEMV_SLOTS gemv-q8_0-q8_0-forth-fused2 gemv-f16-f32-forth-fused2 gemv-bf16-f32-forth-fused2
+GEMM_RECORD q8 gemm-q8_0-q8_0-forth-neon gemm-q8_0-q8_0-raw
+GEMM_RECORD f16 gemm-f16-f32-forth-neon gemm-f16-f32-raw
+GEMM_RECORD bf16 gemm-bf16-f32-forth-neon gemm-bf16-f32-raw
+TIMING prefill_us=94749  decode_us=100489  workers=8  eff=8  fallback=none compatible=1  committed=20 
+TIMING prefill_us=77528  decode_us=100326  workers=8  eff=8  fallback=none compatible=1  committed=20 
+TIMING prefill_us=78253  decode_us=101312  workers=8  eff=8  fallback=none compatible=1  committed=20 
+TIMING prefill_us=79853  decode_us=101282  workers=8  eff=8  fallback=none compatible=1  committed=20 
+TIMING prefill_us=79504  decode_us=100618  workers=8  eff=8  fallback=none compatible=1  committed=20 
+DISPATCH m=8  reps=1000  elapsed_us=124 
+DISPATCH m=96  reps=1000  elapsed_us=1357 
+DISPATCH m=8  reps=100000  elapsed_us=11987 
+DISPATCH m=96  reps=5000  elapsed_us=6529 
+DISPATCH m=8  reps=100000  elapsed_us=11992 
+DISPATCH m=96  reps=5000  elapsed_us=6624 
+DISPATCH m=8  reps=100000  elapsed_us=12307 
+DISPATCH m=96  reps=5000  elapsed_us=6447 
+MODEL_REVIEW_OK

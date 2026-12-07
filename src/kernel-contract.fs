@@ -323,8 +323,10 @@ Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
   rec gv gr gs om 0 TIER-FUSED2 contract-publish-tokens
   rec 0 1 1 0 0 0 1 contract-publish-props
   rec naa nal nua nul contract-publish-names
-  slot @ { conc }
-  rec conc slot 0 contract-publish-actual ;
+  slot @ rec contract-conc-gemv-xt  !
+  slot    rec contract-pool-gemv-slot !
+  0       rec contract-k-blk         !
+  CONTRACT-LAYOUT-MAGIC rec 14 cells + ! ;
 
 
 \ GEMM dispatch-token subset (gemm-native.fs load). Only raw/single are written so
