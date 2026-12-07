@@ -163,7 +163,7 @@ untracked recovery drafts byte-identical and still untracked.
 
 - Canonical checkout `main`, start
   `a3a8820fad8ce7040a4cf3f3efc64515b399b4d7`, final HEAD
-  `262c278892be4e4449411f232777450190a63e8c`; R002 worktree read-only at
+  `c041dd10bd32f9caff35f5b4ec6582079e4ef3ac`; R002 worktree read-only at
   `0fc033800f7dcf74cbbf6a8e943dd3211779e384`.
 - Model: DeepSeek V4 Flash Latest (`openrouter/~deepseek/deepseek-v4-flash-latest`).
   It is not a Claude or Anthropic model and is eligible under AGENTS.md. No
