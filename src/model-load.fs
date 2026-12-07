@@ -245,6 +245,12 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   arch-selected-id to sn to sid
   idx arch-package-id to pn to pid
   sid sn pid pn str= if exit then
+  \ A selection recorded by a successful pre-flight is not a loaded model:
+  \ switching to another package remains possible until something is loaded.
+  brain-open? 0= if
+    0 arch-sel-set !
+    exit
+  then
   ." model loading: " sid sn type ." is active; the requested file needs the " pid pn type ." package" cr
   s" arch: one architecture per process; restart to load a different Brain" exception throw ;
 
@@ -294,7 +300,7 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   cls ml-class-v ! ;
 
 : ml-classify ( -- )
-  { | aa au idx ca cu }
+  { | aa au idx ca cu pa pu }
   \ 1. architecture identity from metadata
   s" general.architecture"
   s" model loading: GGUF has no general.architecture metadata" ml-kv-required
@@ -328,7 +334,15 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
       then
     loop
     s" model loading: unsupported configuration" exception throw
-  then ;
+  then
+  \ Record the resolved package as the process selection so the upcoming
+  \ swap short-circuits in arch-load-index instead of re-including the
+  \ package source (which would emit redefinition noise). arch-load-index
+  \ re-binds the defers and clears the selection on validation failure.
+  idx arch-package-id to pu to pa
+  pa arch-sel-buf pu move
+  pu arch-sel-len !
+  1 arch-sel-set ! ;
 
 : (fb-load-check) ( a u -- )
   { a u | maddr fsize fd }

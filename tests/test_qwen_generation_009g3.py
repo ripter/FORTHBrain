@@ -262,15 +262,17 @@ class TestQwenGeneration009G3(unittest.TestCase):
             "switch_diagnostic": "arch: one architecture per process",
         }
 
-    def test_08_unsupported_qwen_configuration_fails_closed(self):
+    def test_08_graduated_27b_loads_through_ordinary_load(self):
+        """010A graduation: the Qwen3.8-27B loads through the ordinary
+        /load command (previously the experimental opt-in was required)."""
         if self.cli_27b is None:
             self.skipTest("27B inspection model not present")
-        self.assertIn("load failed:", self.cli_27b)
-        self.assertIn("unsupported configuration", self.cli_27b)
-        self.assertIn("Qwen3.5-0.8B", self.cli_27b)
-        self.assertNotIn("model loaded", self.cli_27b)
-        self.metrics["unsupported_27b"] = {
-            "rejected": True, "diagnostic_contains": "unsupported configuration",
+        self.assertIn("model loaded", self.cli_27b)
+        self.assertIn("config=qwen35-27b", self.cli_27b)
+        self.assertIn("class=supported", self.cli_27b)
+        self.metrics["graduated_27b"] = {
+            "ordinary_load": True, "config": "qwen35-27b",
+            "class": "supported",
         }
 
     def test_09_hybrid_rebuild_and_pending_accounting(self):
