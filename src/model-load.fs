@@ -45,13 +45,14 @@ Create ml-lim-a ML-MAX-ENTRIES cells allot
 Create ml-lim-n ML-MAX-ENTRIES cells allot
 Variable ml-entries 0 ml-entries !
 
-: ml-register { pa pu ca cu cls la lu }
+: ml-register ( pkg-a pkg-u cfg-a cfg-u cls lim-a lim-u -- )
+  { pa pu ca cu cls la lu | i }
   ml-entries @ ML-MAX-ENTRIES >= if s" ml: support table full" exception throw then
-  ml-entries @ { i }
-  pa ml-pkg-a i cells + !  pu ml-pkg-n i cells + !
-  ca ml-cfg-a i cells + !  cu ml-cfg-n i cells + !
-  cls ml-class i cells + !
-  la ml-lim-a i cells + !  lu ml-lim-n i cells + !
+  ml-entries @ to i
+  pa i cells ml-pkg-a + !  pu i cells ml-pkg-n + !
+  ca i cells ml-cfg-a + !  cu i cells ml-cfg-n + !
+  cls i cells ml-class + !
+  la i cells ml-lim-a + !  lu i cells ml-lim-n + !
   1 ml-entries +! ;
 
 s" smollm2" s" smollm2-135m" ML-CLASS-SUPPORTED
@@ -74,7 +75,8 @@ Create ml-cfg-buf 64 allot    Variable ml-cfg-len 0 ml-cfg-len !
 Create ml-quant-buf 192 allot Variable ml-quant-len 0 ml-quant-len !
 Create ml-lim-buf 512 allot   Variable ml-lim-len 0 ml-lim-len !
 
-: ml-copy { src-a src-u dst-addr max }
+: ml-copy ( src-a src-u dst-addr max -- len )
+  { src-a src-u dst-addr max }
   src-u max > if max to src-u then
   src-a dst-addr src-u move
   src-u ;
@@ -120,7 +122,7 @@ Defer ml-27b-flag! ( flag -- )
 
 Create ml-path-buf 512 allot
 
-: ml-strip-ws { a u }
+: ml-strip-ws ( a u -- a u ) { a u }
   begin u 0> a c@ bl = a c@ 9 = or while
     a 1+ to a  u 1- to u
   repeat
@@ -131,13 +133,14 @@ Create ml-path-buf 512 allot
     2drop s" model loading: cannot expand '~' (HOME unset)" exception throw
   then ;
 
-: ml-expand-path { a u }
-  a u ml-strip-ws { sa su }
+: ml-expand-path ( a u -- a u )
+  { a u | sa su ha hu }
+  a u ml-strip-ws to su to sa
   su 0= if s" model loading: empty model path" exception throw then
   sa c@ [char] ~ <> if sa su exit then
   su 1 = if
     \ "~" alone -> HOME
-    ml-home { ha hu }
+    ml-home to hu to ha
     hu ml-path-buf 512 ml-copy drop
     ml-path-buf hu
     exit
@@ -146,14 +149,14 @@ Create ml-path-buf 512 allot
     ." model loading: unsupported '~' form (only '~' and '~/path' expand; use an absolute path otherwise): " sa su type cr
     s" model loading: unsupported '~' form" exception throw
   then
-  ml-home { ha hu }
+  ml-home to hu to ha
   hu su + 512 >= if s" model loading: expanded model path too long" exception throw then
   ha ml-path-buf hu move
   [char] / ml-path-buf hu + c!
   sa 1+ ml-path-buf hu 1+ + su 1- move
   ml-path-buf hu 1+ su 1- + ;
 
-: ml-path-stat { a u }
+: ml-path-stat ( a u -- ) { a u }
   a u file-status 0<> if
     ." model loading: file not found or unreadable: " a u type cr
     s" model loading: file not found or unreadable" exception throw
@@ -196,26 +199,31 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   ml-sv-kv @ g-kv-tab !  ml-sv-tt @ g-t-tab !
   ml-sv-base @ g-base !  ml-sv-gsize @ g-size ! ;
 
-: ml-inspect-map { a u }
-  a u r/o open-file throw { fd }
-  fd file-size throw drop { fsize }
+: ml-inspect-map ( a u -- maddr fsize fd )
+  { a u | fd fsize maddr }
+  a u r/o open-file throw to fd
+  fd file-size throw drop to fsize
   fsize 0 <= if
     fd close-file drop
     s" model loading: model file is empty" exception throw
   then
-  0 fsize PROT_READ MAP_PRIVATE fd fileno 0 mmap { maddr }
+  0 fsize PROT_READ MAP_PRIVATE fd fileno 0 mmap to maddr
   maddr MAP_FAILED = if
     fd close-file drop
     s" model loading: could not map model file" exception throw
   then
   maddr fsize fd ;
 
-: ml-inspect-done { maddr fsize fd }
+: ml-inspect-done ( maddr fsize fd -- )
+  { maddr fsize fd }
+  \ Free the scratch GGUF tables (they were the inspection parse's own
+  \ allocations; the live tables' pointers were saved separately).
   gguf-free-tables
   maddr fsize munmap drop
   fd close-file drop ;
 
-: ml-kv-required { ka ku da du }
+: ml-kv-required ( key-a key-u diag-a diag-u -- c-addr u )
+  { ka ku da du }
   ka ku brain-kv-find dup 0< if
     drop da du type cr
     s" model loading: required GGUF metadata missing" exception throw
@@ -226,14 +234,16 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   then
   brain-kv-str ;
 
-: ml-package-loaded? { idx }
-  idx arch-package-marker { ma mu }
+: ml-package-loaded? ( idx -- flag )
+  { idx | ma mu }
+  idx arch-package-marker to mu to ma
   ma mu find-name 0<> ;
 
-: ml-package-ok { idx }
+: ml-package-ok ( idx -- )
+  { idx | sid sn pid pn }
   arch-selected? 0= if exit then
-  arch-selected-id { sid sn }
-  idx arch-package-id { pid pn }
+  arch-selected-id to sn to sid
+  idx arch-package-id to pn to pid
   sid sn pid pn str= if exit then
   ." model loading: " sid sn type ." is active; the requested file needs the " pid pn type ." package" cr
   s" arch: one architecture per process; restart to load a different Brain" exception throw ;
@@ -243,14 +253,16 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
 \ package is not yet loaded in this process it is included here (one package
 \ per process: a selected different package is already refused by
 \ ml-package-ok).
-: ml-config-of-inspect { idx }
+: ml-config-of-inspect ( idx -- c-addr u )
+  { idx }
   idx ml-package-loaded? 0= if
     idx arch-package-source arch-source-abs included
   then
   arch-config-id ;
 
-: ml-lookup-class { pa pu ca cu }
-  -1 { found }
+: ml-lookup-class ( pkg-a pkg-u cfg-a cfg-u -- class | -1 )
+  { pa pu ca cu | found }
+  -1 to found
   ml-entries @ 0 ?do
     i cells ml-pkg-a + @ i cells ml-pkg-n + @ pa pu str=
     i cells ml-cfg-a + @ i cells ml-cfg-n + @ ca cu str= and if
@@ -261,12 +273,34 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   found 0< if -1 exit then
   found cells ml-class + @ ;
 
+: ml-publish-class ( pkg-a pkg-u cfg-a cfg-u -- )
+  { pa pu ca cu | cls }
+  pa pu ca cu ml-lookup-class to cls
+  cls 0< if
+    ML-CLASS-EXPERIMENTAL to cls
+    s" validated configuration not yet listed in the supported set (support status is separate from numerical experimentation)" ml-store-lim
+    -1 ml-match !
+  else
+    ml-entries @ 0 ?do
+      i cells ml-class + @ cls =
+      i cells ml-pkg-a + @ i cells ml-pkg-n + @ pa pu str= and
+      i cells ml-cfg-a + @ i cells ml-cfg-n + @ ca cu str= and if
+        i ml-match !
+        i cells ml-lim-a + @ i cells ml-lim-n + @ ml-store-lim
+        leave
+      then
+    loop
+  then
+  cls ml-class-v ! ;
+
 : ml-classify ( -- )
+  { | aa au idx ca cu }
   \ 1. architecture identity from metadata
   s" general.architecture"
-  s" model loading: GGUF has no general.architecture metadata" ml-kv-required { aa au }
+  s" model loading: GGUF has no general.architecture metadata" ml-kv-required
+  to au to aa
   arch-catalog-load
-  aa au arch-find-architecture { idx }
+  aa au arch-find-architecture to idx
   idx 0< if
     ." model loading: unsupported model architecture '" aa au type ." '(registered:" cr
     arch-pkg-count @ 0 ?do
@@ -284,7 +318,7 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   \ 4. validated configuration (the package's own pure probe); the support
   \    classification itself is published by ml-record-loaded after the live
   \    load so the public words keep describing the loaded model.
-  idx ml-config-of-inspect { ca cu }
+  idx ml-config-of-inspect to cu to ca
   cu 0= if
     ." model loading: no validated configuration for architecture " aa au type cr
     ." model loading: supported configurations:" cr
@@ -296,13 +330,18 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
     s" model loading: unsupported configuration" exception throw
   then ;
 
-: (fb-load-check) { a u }
-  a u ml-inspect-map { maddr fsize fd }
+: (fb-load-check) ( a u -- )
+  { a u | maddr fsize fd }
+  a u ml-inspect-map
+  to fd to fsize to maddr
   ml-save-live
   1 brain-is-open !
-  \ The scratch tables are still the live globals here: free/unmap them before
-  \ restoring the saved live pointers, otherwise the restored tables would be
-  \ freed by the cleanup.
+  \ The scratch parse allocates only the tables the file needs: a file with
+  \ zero tensors leaves g-t-tab (and a zero-KV file leaves g-kv-tab) stale
+  \ from a previous parse, which would make the cleanup free already-freed
+  \ memory. Reset the pointers so the cleanup owns exactly this parse's
+  \ allocations, then restore the saved live pointers afterwards.
+  0 g-kv-tab !  0 g-t-tab !
   maddr fsize ['] gguf-parse-mapped catch ?dup if
     >r maddr fsize fd ml-inspect-done ml-restore-live r> throw
   then
@@ -312,8 +351,9 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   maddr fsize fd ml-inspect-done
   ml-restore-live ;
 
-: fb-load-check { a u }
-  a u ml-expand-path { ea eu }
+: fb-load-check ( a u -- )
+  { a u | ea eu }
+  a u ml-expand-path to eu to ea
   eu BRAIN-PATH-MAX > if s" model loading: model path too long (max 255)" exception throw then
   ea eu ml-path-stat
   ea eu (fb-load-check) ;
@@ -325,13 +365,13 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
 
 Create ml-qcount 64 cells allot
 
-: ml-qappend { a u }
+: ml-qappend ( a u -- ) { a u }
   u 0= if exit then
   ml-quant-len @ u + 192 u> if exit then
   a ml-quant-buf ml-quant-len @ + u move
   u ml-quant-len +! ;
 : ml-uappend ( u -- ) 0 <# #s #> ml-qappend ;
-: ml-cappend { c }
+: ml-cappend ( c -- ) { c }
   ml-quant-len @ 1+ 192 u> if exit then
   c ml-quant-buf ml-quant-len @ + c!
   1 ml-quant-len +! ;
@@ -356,33 +396,15 @@ Create ml-qcount 64 cells allot
     then
   loop ;
 
-: ml-publish-class { pa pu ca cu }
-  pa pu ca cu ml-lookup-class { cls }
-  cls 0< if
-    ML-CLASS-EXPERIMENTAL to cls
-    s" validated configuration not yet listed in the supported set (support status is separate from numerical experimentation)" ml-store-lim
-    -1 ml-match !
-  else
-    ml-entries @ 0 ?do
-      i cells ml-class + @ cls =
-      i cells ml-pkg-a + @ i cells ml-pkg-n + @ pa pu str= and
-      i cells ml-cfg-a + @ i cells ml-cfg-n + @ ca cu str= and if
-        i ml-match !
-        i cells ml-lim-a + @ i cells ml-lim-n + @ ml-store-lim
-        leave
-      then
-    loop
-  then
-  cls ml-class-v ! ;
-
 : ml-record-loaded ( -- )
+  { | ca cu pa pu }
   \ configuration identity from the live package
-  arch-config-id { ca cu }
+  arch-config-id to cu to ca
   ca cu ml-store-cfg
   cu 0= if
     0 ml-class-v !  0 ml-lim-len !  -1 ml-match !
   else
-    arch-selected-id { pa pu }
+    arch-selected-id to pu to pa
     pa pu ca cu ml-publish-class
   then
   \ legacy 27B identity flag now reports the loaded configuration

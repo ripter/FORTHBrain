@@ -15,15 +15,25 @@ require ../../src/qwen35-model.fs
 
 : qwen35-arch-loaded ( -- ) ;
 
+\ Null-safe u32 metadata read: -1 when the key is absent or not a uint32.
+: q35-meta-u32-safe ( c-addr u -- n | -1 )
+  { na nu }
+  na nu brain-kv-find dup 0< if drop -1 exit then
+  dup brain-kv-type GGUF-T-UINT32 <> if drop -1 exit then
+  brain-kv-u32 ;
+: q35-meta-u32-is? ( c-addr u n -- flag )
+  >r q35-meta-u32-safe r> = ;
+
 \ The registry entry is intentionally configuration-scoped. These are the
 \ validated 0.8B text-trunk dimensions; a different qwen35 model fails closed.
 : qwen35-arch-supported? ( -- flag )
-  s" qwen35.block_count" q35-meta-u32 24 =
-  s" qwen35.embedding_length" q35-meta-u32 1024 = and
-  s" qwen35.feed_forward_length" q35-meta-u32 3584 = and
-  s" qwen35.attention.head_count" q35-meta-u32 8 = and
-  s" qwen35.attention.head_count_kv" q35-meta-u32 2 = and
-  s" qwen35.full_attention_interval" q35-meta-u32 4 = and ;
+  s" qwen35.block_count" 24 q35-meta-u32-is? 0= if false exit then
+  s" qwen35.embedding_length" 1024 q35-meta-u32-is? 0= if false exit then
+  s" qwen35.feed_forward_length" 3584 q35-meta-u32-is? 0= if false exit then
+  s" qwen35.attention.head_count" 8 q35-meta-u32-is? 0= if false exit then
+  s" qwen35.attention.head_count_kv" 2 q35-meta-u32-is? 0= if false exit then
+  s" qwen35.full_attention_interval" 4 q35-meta-u32-is? 0= if false exit then
+  true ;
 
 \ 010A: configuration identity of the currently visible Brain (pure metadata
 \ probe; safe to run against scratch inspection tables). Empty when no
