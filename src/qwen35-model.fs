@@ -740,15 +740,18 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   contract-pair-eligible? ;
 
 : q35m-ops-batch-compatible? ( -- flag )
-  \ Note: bf16-prepare-batch-compatible? follows a preceding flag on the stack
-  \ (its internal `and` consumes the caller's flag); keep the original chain.
-  action-of op-quant-q8_0-batch   ['] quantize-f32>q8_0-batch-default =
-  bf16-prepare-batch-compatible? and
-  action-of op-matvec-f32         ['] gemv-f32-f32                    = and
-  action-of op-matmul-f32         ['] matmul-f32-f32                  = and
-  q35m-q8-paired?   and
-  q35m-f16-paired?  and
-  q35m-bf16-paired? and ;
+  contract-gate-clear
+  action-of op-quant-q8_0-batch ['] quantize-f32>q8_0-batch-default <>
+  if kernel-contract-q8 GATE-FAIL-QUANT-BATCH pair-fail exit then
+  bf16-prepare-batch-compatible? 0=
+  if kernel-contract-bf16 GATE-FAIL-BF16-PREP pair-fail exit then
+  action-of op-matvec-f32 ['] gemv-f32-f32 <>
+  if 0 GATE-FAIL-F32-MV pair-fail exit then
+  action-of op-matmul-f32 ['] matmul-f32-f32 <>
+  if 0 GATE-FAIL-F32-MM pair-fail exit then
+  q35m-q8-paired? 0= if false exit then
+  q35m-f16-paired? 0= if false exit then
+  q35m-bf16-paired? ;
 
 \ Diagnostic identifying the family and field that made the batch gate fail
 \ (acceptance B2). Valid only immediately after q35m-ops-batch-compatible?

@@ -1,26 +1,7 @@
-\ FORTHBrain Experiment 009I.5A.1 — Contract-aware kernel-contract records with
-\ actual-binding verification (R002.C Step 1 remediation).
-\
-\ Implements the behaviour-preserving kernel-contract record design from
-\ experiments/r002c-hardware-research-corrections/production-integration-architecture.md
-\ section 2: one record per operation family (Q8_0, FP16, BF16) that explicitly
-\ associates the GEMV and GEMM implementations that are contractually compatible.
-\
-\ 009I.5A.1 adds the independent-review corrections:
-\   * The batch-eligibility gate verifies the ACTUAL selected execution bindings
-\     (live op actions, the concrete pooled GEMV behind the wrapper, the concrete
-\     raw/single GEMM dispatch tokens) rather than trusting a registered record or
-\     a public wrapper identity. An unregistered or incompatible kernel behind a
-\     known pooled wrapper cannot inherit that wrapper's compatibility (C5/D2).
-\   * Records carry the concrete-dispatch identity cells (conc-gemv-xt,
-\     pool-gemv-slot) and a GEMV qualification table so a numerically different
-\     GEMV cannot claim an incompatible tier (C5, B4/B5).
-\   * Dispatch-time precondition enforcement (C1-C4, D3/D4) guards the actual
-\     execution path, including the B=1 GEMV branch, direct op invocation and
-\     worker slices, and is safe on checked Gforth (division-by-zero fix).
-\
-\ The records are plain Forth cells with no native dependency, so portable
-\ execution and independently loadable backends are unaffected.
+\ R002.C Step 1 — active dispatch records and independently qualified
+\ implementations. Publishing tokens selects a configuration; it does not
+\ qualify a numerical implementation. The gate checks the live dispatch
+\ chain and the independently established tier of each concrete operation.
 
 s" kernel-contract-q8" find-name 0= [IF]
 
@@ -53,14 +34,16 @@ s" kernel-contract-q8" find-name 0= [IF]
 \ 16  conc-gemv-xt   concrete GEMV kernel the op-level path dispatches (slot value for pooled)
 \ 17  pool-gemv-slot address of the mutable pool slot (0 = non-pooled)
 \ 18  k-blk          K granularity in Q8_0 blocks (0 = none); K must be a multiple of k-blk*32
-\ 19  reserved
+\ 19–21  pool descriptor installed by the dispatch implementation:
+\        actual GEMV slot and the canonical GEMV/GEMM wrapper tokens.
 
-Create kernel-contract-q8   20 cells allot
-kernel-contract-q8 20 cells 0 fill
-Create kernel-contract-f16  20 cells allot
-kernel-contract-f16 20 cells 0 fill
-Create kernel-contract-bf16 20 cells allot
-kernel-contract-bf16 20 cells 0 fill
+22 cells constant /kernel-contract
+Create kernel-contract-q8   /kernel-contract allot
+kernel-contract-q8 /kernel-contract erase
+Create kernel-contract-f16  /kernel-contract allot
+kernel-contract-f16 /kernel-contract erase
+Create kernel-contract-bf16 /kernel-contract allot
+kernel-contract-bf16 /kernel-contract erase
 
 Variable kernel-contract-profile 0 kernel-contract-profile !
 \ Explicit numerical profile tier (0 = none). TIER-ALT-ROWLOOP records are
@@ -86,6 +69,7 @@ Variable kernel-contract-profile 0 kernel-contract-profile !
 : contract-conc-gemv-xt    ( rec -- a ) 16 cells + ;
 : contract-pool-gemv-slot  ( rec -- a ) 17 cells + ;
 : contract-k-blk           ( rec -- a ) 18 cells + ;
+: contract-pool-descriptor ( rec -- a ) 19 cells + ;
 
 \ --- gate diagnostic ------------------------------------------------------------
 \ `contract-pair-eligible?` records why the last gate evaluation failed so a
@@ -116,9 +100,12 @@ $5A15A1 constant CONTRACT-LAYOUT-MAGIC
 14 constant GATE-FAIL-BF16-PREP
 15 constant GATE-FAIL-F32-MV
 16 constant GATE-FAIL-F32-MM
+17 constant GATE-FAIL-RAW-TIER
+18 constant GATE-FAIL-SINGLE-TIER
 
 Variable contract-gate-fail-rec  0 contract-gate-fail-rec !
 Variable contract-gate-fail-code GATE-FAIL-NONE contract-gate-fail-code !
+: contract-gate-clear ( -- ) 0 contract-gate-fail-rec ! GATE-FAIL-NONE contract-gate-fail-code ! ;
 \ Record a gate failure reason and return the `false` flag for `exit` chains.
 : pair-fail ( rec code -- false )
   swap contract-gate-fail-rec !
@@ -136,13 +123,15 @@ Variable contract-gate-fail-code GATE-FAIL-NONE contract-gate-fail-code !
     GATE-FAIL-NOT-BATCH-CAP of s" kernel is not batch-capable" endof
     GATE-FAIL-NOT-WINV      of s" kernel is not worker-invariant" endof
     GATE-FAIL-NOT-POOL-SAFE of s" kernel is not pool-safe" endof
-    GATE-FAIL-ACTUAL-MISMATCH of s" live pooled GEMV does not match the record" endof
+    GATE-FAIL-ACTUAL-MISMATCH of s" live bindings do not match the record" endof
     GATE-FAIL-TIER-MISMATCH of s" actual GEMV tier does not match the declared tier" endof
     GATE-FAIL-QUANT-BATCH  of s" op-quant-q8_0-batch is not the portable default" endof
     GATE-FAIL-BF16-PREP    of s" batched activation preparation is not compatible" endof
     GATE-FAIL-F32-MV       of s" op-matvec-f32 is not the portable default" endof
     GATE-FAIL-F32-MM       of s" op-matmul-f32 is not the portable default" endof
-    s" unknown"
+    GATE-FAIL-RAW-TIER     of s" raw GEMM tier does not match the record" endof
+    GATE-FAIL-SINGLE-TIER  of s" inline GEMM tier does not match the record" endof
+    drop s" unknown" exit
   endcase ;
 : contract-rec-label ( rec -- a u )
   dup kernel-contract-q8  = if drop s" q8"   exit then
@@ -168,71 +157,73 @@ Variable contract-diag-len 0 contract-diag-len !
   contract-gate-fail-code @ contract-gate-code$ contract-diag-append
   contract-diagnostic-buf contract-diag-len @ ;
 
-\ --- GEMV tier qualification -----------------------------------------------------
-\ 009I.5A.1: execution-tier fidelity is enforced by requiring the *concrete GEMV
-\ that actually executes* (contract-actual-matches-conc?) to equal the concrete
-\ token the record declares at publication. That catches an unregistered kernel
-\ swapped behind a pooled wrapper and a rowloop GEMV claiming FUSED2 without a
-\ separate tier-lookup table, whose loop machinery is unreliable under
-\ gforth-fast on this host. The declared tier remains an eligibility criterion
-\ (contract-tier-eligible?) and is part of the persistent-state signature.
-\ A declared tier that no longer matches the executed concrete GEMV therefore
-\ invalidates state conservatively (the signature captures the tier value).
-
-\ --- pooled wrapper / forwarding-wrapper resolution --------------------------
-\ A pooled op-level GEMV wrapper takes its actual numerical implementation from a
-\ mutable slot. The gate must resolve the *concrete* kernel that will execute and
-\ compare it with the record's declared concrete token so that swapping the slot
-\ under an unchanged wrapper can never inherit the wrapper's compatibility.
-\
-\ The wrapper->slot association is resolved by the LIVE word identity at gate
-\ time (find-name) so a load-order change or variable redefinition can never
-\ make the gate compare against a stale slot capture.
-: contract-var-addr ( a u -- addr )
-  find-name dup 0= abort" contract: pooled slot variable missing"
-  name>interpret execute ;
-: contract-pooled-gemv-slot ( xt -- addr|0 )
-  { xt }
-  s" pool-gemv-q8_0" find-name ?dup if name>interpret xt = if s" pool-q8-kernel" contract-var-addr exit then then
-  s" pool-gemv-q4_1" find-name ?dup if name>interpret xt = if s" pool-q41-kernel" contract-var-addr exit then then
-  s" pool-gemv-f16"  find-name ?dup if name>interpret xt = if s" pool-f16-kernel" contract-var-addr exit then then
-  s" pool-gemv-bf16" find-name ?dup if name>interpret xt = if s" pool-bf16-kernel" contract-var-addr exit then then
-  0 ;
-
-\ A custom op-level wrapper may be *explicitly declared* to forward to a family
-\ pool slot (valid registered replacement). It is then resolved to the slot's
-\ concrete kernel; a custom wrapper that forwards nowhere is resolved to itself.
-Create contract-forward-tbl  16 cells allot  \ pairs (wrapper-xt slot-addr), max 8
-Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
-: contract-register-forwarding ( wrapper-xt slot-addr -- )
-  { wxt slot }
-  contract-forward-tbl-n @ 8 >= if s" contract: forwarding table full" exception throw then
-  wxt  contract-forward-tbl contract-forward-tbl-n @ 2 * cells + !
-  slot contract-forward-tbl cell+ contract-forward-tbl-n @ 2 * cells + !
-  1 contract-forward-tbl-n +! ;
-: contract-forward-slot ( xt -- addr|0 )
-  >r 0
-  begin
-    dup contract-forward-tbl-n @ < while
-      contract-forward-tbl over 2 * cells + @ r@ = if
-        contract-forward-tbl cell+ over 2 * cells + @
-        swap drop rdrop exit
-      then
-      1+
+\ Proven numerical identities are keyed by family, ABI role and exact token.
+\ A backend installs these once, separately from selecting an active pair.
+0 constant CONTRACT-GEMV
+1 constant CONTRACT-RAW
+2 constant CONTRACT-INLINE
+48 constant MAX-CONTRACT-QUALIFICATIONS
+Create contract-qualifications MAX-CONTRACT-QUALIFICATIONS 4 * cells allot
+Variable contract-qualification-count 0 contract-qualification-count !
+: contract-qualification ( index -- addr ) 4 * cells contract-qualifications + ;
+: contract-kernel-tier ( rec role xt -- tier )
+  { rec role xt }
+  0 begin dup contract-qualification-count @ < while
+    dup contract-qualification
+    dup @ rec = over cell+ @ role = and over 2 cells + @ xt = and if
+      3 cells + @ nip exit
+    then
+    drop 1+
   repeat
-  drop rdrop 0 ;
+  drop TIER-NONE ;
+: contract-qualify-kernel ( rec role xt tier -- )
+  { rec role xt tier }
+  rec 0= xt 0= or role CONTRACT-INLINE u> or
+  tier TIER-NONE = or tier TIER-EXPERIMENTAL u>= or
+  if s" contract: invalid numerical qualification" exception throw then
+  rec role xt contract-kernel-tier dup tier = if drop exit then
+  TIER-NONE <> if s" contract: conflicting numerical qualification" exception throw then
+  contract-qualification-count @ MAX-CONTRACT-QUALIFICATIONS >=
+  if s" contract: qualification table full" exception throw then
+  contract-qualification-count @ contract-qualification
+  rec over ! role over cell+ ! xt over 2 cells + ! tier swap 3 cells + !
+  1 contract-qualification-count +! ;
+: contract-qualify-pair ( rec gemv raw inline tier -- )
+  { rec mv raw inline tier }
+  rec CONTRACT-GEMV mv tier contract-qualify-kernel
+  rec CONTRACT-RAW raw tier contract-qualify-kernel
+  rec CONTRACT-INLINE inline tier contract-qualify-kernel ;
 
-\ Resolve the concrete GEMV kernel that actually executes for the record's
-\ op-level token `mv`. For a pooled record the concrete kernel is the live slot
-\ value when `mv` is a recognised pooled wrapper or a declared forwarder;
-\ otherwise the op-level token itself executes and is the concrete kernel.
-\ Read-only local group only; no return-stack juggling inside local words.
-: contract-resolve-actual-gemv ( rec mv -- xt )
-  { rec mv }
-  rec contract-pool-gemv-slot @ 0= if mv exit then
-  mv contract-pooled-gemv-slot dup if @ exit then drop
-  mv contract-forward-slot dup if @ exit then drop
-  mv ;
+: contract-register-pool ( rec slot gemv-wrapper gemm-wrapper -- )
+  { rec slot mv mm }
+  rec contract-pool-descriptor
+  dup @ if
+    dup @ slot <> over cell+ @ mv <> or over 2 cells + @ mm <> or
+    abort" contract: conflicting pool descriptor"
+    drop exit
+  then
+  slot over ! mv over cell+ ! mm swap 2 cells + ! ;
+
+\ Define and register an exact forwarder. A caller-supplied opaque word cannot
+\ gain eligibility by claiming to forward to a known wrapper.
+8 constant MAX-CONTRACT-FORWARDERS
+Create contract-forwarders MAX-CONTRACT-FORWARDERS cells allot
+Variable contract-forwarder-count 0 contract-forwarder-count !
+: contract-forward-target ( xt -- xt )
+  { xt }
+  0 begin dup contract-forwarder-count @ < while
+    dup cells contract-forwarders + @ xt = if drop xt >body @ exit then
+    1+
+  repeat
+  drop xt ;
+: contract-forwarder: ( target "name" -- )
+  dup 0= abort" contract: null forwarding target"
+  contract-forwarder-count @ MAX-CONTRACT-FORWARDERS >= abort" contract: forwarding table full"
+  contract-forward-target
+  create ,
+  latestxt contract-forwarder-count @ cells contract-forwarders + !
+  1 contract-forwarder-count +!
+  does> @ execute ;
 
 \ --- publication ---------------------------------------------------------------
 \ ( rec gemv-xt gemm-raw-xt gemm-single-xt op-mm-xt rowbytes tier min-align
@@ -273,14 +264,12 @@ Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
   mx rec contract-max-b           !
   ps rec contract-pool-safe       ! ;
 
-\ Part 3 — diagnostic names (never used for gating): ( rec na-a na-len nu-a nu-len -- )
-: contract-publish-names ( rec na-a na-len nu-a nu-len -- )
-  { rec naa nal nua nul }
-  naa rec contract-name-a !         nal rec contract-name-a 1 cells + !
-  nua rec contract-name-u !         nul rec contract-name-u 1 cells + ! ;
+\ Store the family display name; the legacy second name has no record cells.
+: contract-publish-names ( rec name-a name-u second-a second-u -- )
+  2drop { rec addr len }
+  addr rec contract-name-a ! len rec contract-name-u ! ;
 
 \ Part 4 — actual-binding cells: ( rec conc-gemv-xt pool-gemv-slot k-blk -- )
-\ The layout marker is stored after publication names so it is never overwritten.
 : contract-publish-actual ( rec conc slot kblk -- )
   { rec conc slot kblk }
   conc rec contract-conc-gemv-xt   !
@@ -323,7 +312,8 @@ Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
   rec gv gr gs om 0 TIER-FUSED2 contract-publish-tokens
   rec 0 1 1 0 0 0 1 contract-publish-props
   rec naa nal nua nul contract-publish-names
-  slot @ rec contract-conc-gemv-xt  !
+  slot 0<> slot rec contract-pool-descriptor @ = and if slot @ else 0 then
+  rec contract-conc-gemv-xt !
   slot    rec contract-pool-gemv-slot !
   0       rec contract-k-blk         !
   CONTRACT-LAYOUT-MAGIC rec 14 cells + ! ;
@@ -359,55 +349,49 @@ Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
   then
   false ;
 
-\ One record per family carries the op-level GEMV and GEMM tokens together, so a
-\ batched prefill can never pair a GEMV from one record with a GEMM from another:
-\ membership requires the current op actions to equal this record's declared
-\ tokens. Names (name-a/name-u) are never consulted.
-\
-\ 009I.5A.1 — actual-binding verification:
-\   * For pooled records (pool-gemv-slot != 0) the op-level GEMM must be EXACTLY
-\     the recorded op wrapper (the inline single ABI cannot substitute).
-\   * The concrete GEMV actually executing (pool slot value behind a recognised
-\     wrapper/forwarder, or the op token itself) must equal the declared concrete
-\     GEMV and its qualified tier must equal the declared tier, so an
-\     unregistered or incompatible kernel cannot inherit wrapper compatibility
-\     (C5) and a rowloop GEMV cannot claim FUSED2 (B4/B5).
-\   * Unit-test records that publish no concrete-binding cells stay property-only.
-\ Actual-binding consistency helpers. Read-only local groups only (gforth-fast
-\ miscompiles `to`/multiple local groups in one definition).
-: contract-actual-matches-conc? ( rec mv -- flag )
-  { rec mv }
-  rec contract-conc-gemv-xt @ 0= if true exit then
-  rec mv contract-resolve-actual-gemv
-  rec contract-conc-gemv-xt @ = ;
-\ Whether the recorded op-level GEMM token is the correct one for this record:
-\ pooled records require exactly the recorded op wrapper; non-pooled records
-\ accept the concrete single token (they are equal for production publications).
-: contract-pair-mm-ok? ( rec mm -- flag )
-  { rec mm }
-  rec contract-layout-extended? if
-    rec contract-pool-gemv-slot @ 0<> if
-      mm rec contract-op-mm-xt @ = exit
-    then
-  then
-  mm rec contract-gemm-single-xt @ = mm rec contract-op-mm-xt @ = or ;
+: contract-direct-bindings? ( rec mv mm -- flag )
+  { rec mv mm }
+  mv rec contract-conc-gemv-xt @ =
+  mm rec contract-gemm-single-xt @ = and ;
+: contract-pooled-bindings? ( rec mv mm slot -- flag )
+  { rec mv mm slot }
+  rec contract-pool-descriptor { pool }
+  pool @ slot <> if false exit then
+  mv contract-forward-target pool cell+ @ =
+  mm contract-forward-target pool 2 cells + @ = and
+  slot @ rec contract-conc-gemv-xt @ = and
+  rec contract-gemm-raw-xt @ rec contract-gemm-single-xt @ <> and ;
+: contract-actual-bindings? ( rec mv mm -- flag )
+  { rec mv mm }
+  rec contract-pool-gemv-slot @ { slot }
+  slot if
+    rec mv mm slot contract-pooled-bindings?
+  else
+    rec mv mm contract-direct-bindings?
+  then ;
 
 : contract-pair-eligible? ( rec mv mm -- flag )
   { rec mv mm }
+  contract-gate-clear
   rec 0= if rec GATE-FAIL-NO-REC pair-fail exit then
   rec contract-gemv-xt @ 0=        if rec GATE-FAIL-GEMV-UNSET pair-fail exit then
   rec contract-gemm-raw-xt @ 0=    if rec GATE-FAIL-RAW-UNSET pair-fail exit then
   rec contract-gemm-single-xt @ 0= if rec GATE-FAIL-SINGLE-UNSET pair-fail exit then
   mv rec contract-gemv-xt @ <> if rec GATE-FAIL-MV-MISMATCH pair-fail exit then
-  rec mm contract-pair-mm-ok? 0= if rec GATE-FAIL-MM-MISMATCH pair-fail exit then
+  mm rec contract-op-mm-xt @ <> if rec GATE-FAIL-MM-MISMATCH pair-fail exit then
   rec contract-tier-field @ contract-tier-eligible? 0= if rec GATE-FAIL-TIER pair-fail exit then
   rec contract-batch-capable    @ 0= if rec GATE-FAIL-NOT-BATCH-CAP pair-fail exit then
   rec contract-worker-invariant @ 0= if rec GATE-FAIL-NOT-WINV pair-fail exit then
   rec contract-pool-safe       @ 0= if rec GATE-FAIL-NOT-POOL-SAFE pair-fail exit then
-  rec contract-layout-extended? if
-    rec mv contract-actual-matches-conc? 0= if rec GATE-FAIL-ACTUAL-MISMATCH pair-fail exit then
-  then
-  GATE-FAIL-NONE contract-gate-fail-code !
+  rec contract-layout-extended? 0= if rec GATE-FAIL-ACTUAL-MISMATCH pair-fail exit then
+  rec mv mm contract-actual-bindings? 0= if rec GATE-FAIL-ACTUAL-MISMATCH pair-fail exit then
+  rec contract-tier-field @ { tier }
+  rec CONTRACT-GEMV rec contract-conc-gemv-xt @ contract-forward-target contract-kernel-tier
+  tier <> if rec GATE-FAIL-TIER-MISMATCH pair-fail exit then
+  rec CONTRACT-RAW rec contract-gemm-raw-xt @ contract-forward-target contract-kernel-tier
+  tier <> if rec GATE-FAIL-RAW-TIER pair-fail exit then
+  rec CONTRACT-INLINE rec contract-gemm-single-xt @ contract-forward-target contract-kernel-tier
+  tier <> if rec GATE-FAIL-SINGLE-TIER pair-fail exit then
   true ;
 
 \ --- dispatch-time precondition enforcement (C1-C4, D3, D4) ---------------------
@@ -419,17 +403,28 @@ Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
 \ checked Gforth (C2). Step-1 production records declare permissive values
 \ (parity=0, min-k=0, k-blk=0, max-b=0, min-align=0, pool-safe/winv=true) so
 \ incumbent execution is byte-identical.
-: contract-check-dispatch ( rec B M K W -- )
-  { rec B M K W }
-  rec 0= if s" contract: no record for dispatch" exception throw then
+: contract-check-worker ( rec -- )
+  { rec }
   rec contract-layout-extended? if
     rec contract-pool-safe @ 0= if s" contract: kernel is not pool-safe (dispatch refused)" exception throw then
     rec contract-worker-invariant @ 0= if s" contract: kernel is not worker-invariant (dispatch refused)" exception throw then
-  then
-  rec contract-m-parity @ { mp }
-  mp 0<> M 1 and 0<> and if
+  then ;
+
+: contract-check-row-shape ( rec M W -- )
+  { rec M W }
+  rec contract-m-parity @ 0<> M 1 and 0<> and if
     s" contract: odd M violates m-parity precondition" exception throw
   then
+  rec contract-min-align-field @ { ma }
+  ma 0<> if
+    W 0= if s" contract: W null violates min-align precondition" exception throw then
+    W ma mod 0<> if s" contract: W alignment below min-align precondition" exception throw then
+  then ;
+
+: contract-check-gemv ( rec M K W -- )
+  { rec M K W }
+  rec 0= if exit then
+  rec M W contract-check-row-shape
   rec contract-min-k @ { mk }
   mk 0<> mk K > and if
     s" contract: K below min-k precondition" exception throw
@@ -441,44 +436,16 @@ Variable contract-forward-tbl-n 0 contract-forward-tbl-n !
         s" contract: K violates block-count granularity" exception throw
       then
     then
-  then
+  then ;
+
+: contract-check-dispatch ( rec B M K W -- )
+  { rec B M K W }
+  rec 0= if s" contract: no record for dispatch" exception throw then
+  rec contract-check-worker
+  rec M K W contract-check-gemv
   rec contract-max-b @ { mx }
   mx 0<> B mx > and if
     s" contract: B above max-b precondition" exception throw
-  then
-  rec contract-min-align-field @ { ma }
-  ma 0<> if
-    W 0= if s" contract: W null violates min-align precondition" exception throw then
-    W ma mod 0<> if s" contract: W alignment below min-align precondition" exception throw then
-  then ;
-
-\ GEMV variant of the dispatch precondition core (no batch / no worker-pool
-\ dimension; used by the single-vector GEMV execution path). `rec = 0` is
-\ permissive so families without a contract record (e.g. Q4_1) are unaffected.
-: contract-check-gemv ( rec M K W -- )
-  { rec M K W }
-  rec 0= if exit then
-  rec contract-m-parity @ { mp }
-  mp 0<> M 1 and 0<> and if
-    s" contract: odd M violates GEMV m-parity precondition" exception throw
-  then
-  rec contract-min-k @ { mk }
-  mk 0<> mk K > and if
-    s" contract: K below GEMV min-k precondition" exception throw
-  then
-  rec contract-layout-extended? { ext }
-  ext if
-    rec contract-k-blk @ { kb }
-    kb 0<> if
-      K kb 32 * mod 0<> if
-        s" contract: K violates block-count granularity" exception throw
-      then
-    then
-  then
-  rec contract-min-align-field @ { ma }
-  ma 0<> if
-    W 0= if s" contract: W null violates min-align precondition" exception throw then
-    W ma mod 0<> if s" contract: W alignment below min-align precondition" exception throw then
   then ;
 
 \ --- diagnostics ------------------------------------------------------------------

@@ -5,7 +5,7 @@ s" causal-gqa-attn-cached-neon-stages" find-name 0= [IF]
 \ (`src/arm64/bind-attn-cached.fs` and `src/arm64/bind.fs`) against the shared
 \ `src/attn-cached.fs` contract without loading SmolLM2 `kv-cache.fs` or `model-forward.fs`.
 
-require attn-cached.fs
+[defined] op-attn-cached [IF] [ELSE] require attn-cached.fs [THEN]
 require arm64/bind.fs
 require arm64/bind-attn-cached.fs
 

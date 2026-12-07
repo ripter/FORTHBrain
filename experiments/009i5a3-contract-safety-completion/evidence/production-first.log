@@ -1,0 +1,21 @@
+incumbent batch=8  workers=2  fallback=none compatible=1  diagnostic=<none> gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+B2 q8: gemv token unset
+B2 q8: gemm-raw token unset
+B2 q8: gemm-single token unset
+B2 f16: gemv token unset
+B2 f16: gemm-raw token unset
+B2 f16: gemm-single token unset
+B2 bf16: gemv token unset
+B2 bf16: gemm-raw token unset
+B2 bf16: gemm-single token unset
+B1 custom_GEMV_calls=744 
+C5 mixed publication batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: raw GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=rowloop-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+C5 raw-only mixed batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: raw GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=rowloop-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+C5 inline-only mixed batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: inline GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+C5 opaque wrapper batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: live pooled GEMV does not match the record gemv=pool-gemv-q8_0 gemm=opaque-gemm concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+C5 hidden GEMV batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: live pooled GEMV does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+C5 republished GEMV as FUSED2 batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: actual GEMV tier does not match the declared tier gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=rowloop-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+B4/B5 no rowloop profile batch=1  workers=2  fallback=custom-op compatible=0  diagnostic=q8: tier is not batch-eligible gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=rowloop-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+B5 profiled rowloop: serial_equal=1 incumbent_equal=0 batch=8  workers=2  fallback=none compatible=1  diagnostic=<none> gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=rowloop-raw inline=rowloop-inline raw_calls=186  inline_calls=0 
+C5 registered equivalent: incumbent_equal=1 batch=8  workers=2  fallback=none compatible=1  diagnostic=<none> gemv=equivalent-gemv gemm=equivalent-gemm concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=measured-fused2-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=186  inline_calls=0 
+009I5A3_PRODUCTION_CONTRACT_OK

@@ -93,6 +93,18 @@ cond  pool-fin
 Defer pool-partitioner
 ' partition-align4 is pool-partitioner
 
+\ Restricted dispatches can publish a checked plan under the pool lock.
+\ Ordinary jobs continue to use the configured partitioner directly.
+Create pool-row-plan MAX-WORKERS 2 * cells allot
+Variable pool-row-plan-active 0 pool-row-plan-active !
+: pool-row-plan-entry ( tid -- addr ) 2 * cells pool-row-plan + ;
+: pool-row-range ( tid M -- r0 count )
+  pool-row-plan-active @ if
+    drop pool-row-plan-entry dup @ swap cell+ @
+  else
+    pool-nw @ swap pool-partitioner
+  then ;
+
 \ ---------------------------------------------------------------------------
 \ Kernel selection policy (Forth-controlled; explicit or shape-based rule)
 \ ---------------------------------------------------------------------------
@@ -116,6 +128,7 @@ Defer pool-partitioner
   0 max pool-spin-limit ! ;
 
 : pool-set-partitioner ( xt -- )
+  pool-busy @ abort" cannot change partitioner while parallel execution is active"
   is pool-partitioner ;
 
 \ Simple experimental kernel-selection rule based on Experiment 003 measurements:
@@ -138,7 +151,7 @@ Defer pool-partitioner
 
 \ Execute assigned slice for worker `tid` (used by both worker threads and main thread).
 : gemv-run-slice ( tid -- )
-  pool-nw @ job-M @ pool-partitioner { r0 cnt }
+  job-M @ pool-row-range { r0 cnt }
   cnt 0 <= if exit then
   job-W @ r0 job-row-bytes @ * +
   job-x @
@@ -317,6 +330,7 @@ Defer pool-slice-fn ( tid -- )
   1 0 pool-busy atomic?!@ 0<> if s" concurrent reentrant pool call unsupported" exception throw then ;
 
 : pool-release ( -- )
+  0 pool-row-plan-active !
   0 pool-busy atomic!@ drop ;
 
 \ Public steady-state GEMV submission on persistent Forth worker pool.
@@ -358,10 +372,9 @@ Defer pool-slice-fn ( tid -- )
 
 \ Row-byte-parameterized GEMV submission for arbitrary element-byte formats (e.g., FP16/BF16).
 \ Stack effect: ( W x y M K row-bytes kernel-xt -- )
-: pool-gemv-rowbytes ( W x y M K row-bytes kernel-xt -- )
-  pool-acquire
+: (pool-gemv-rows-acquired) ( W x y M K row-bytes kernel-xt -- )
   { W x y M K rb kxt }
-  M 0= if pool-release exit then
+  M 0= if exit then
   job-kernel-xt @ { saved-xt }
   W job-W !
   x job-x !
@@ -372,9 +385,15 @@ Defer pool-slice-fn ( tid -- )
   kxt job-kernel-xt !
   0 job-empty-mode !
   ['] pool-dispatch-and-wait catch ?dup if
-    >r saved-xt job-kernel-xt ! pool-release r> throw
+    >r saved-xt job-kernel-xt ! r> throw
   then
-  saved-xt job-kernel-xt !
+  saved-xt job-kernel-xt ! ;
+
+: pool-gemv-rowbytes ( W x y M K row-bytes kernel-xt -- )
+  pool-acquire
+  ['] (pool-gemv-rows-acquired) catch ?dup if
+    >r pool-release r> throw
+  then
   pool-release ;
 
 \ Public empty-task dispatch for measuring pure synchronization overhead.

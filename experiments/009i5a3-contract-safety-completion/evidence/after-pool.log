@@ -1,0 +1,35 @@
+GEMM family=2  M=64 calls=1  inline=1 canaries=1
+GEMM family=2  M=67 calls=3  raw=1 ldy=67 canaries=1
+RESTORED family=2  exact_serial_oracle=1
+GEMM family=3  M=64 calls=1  inline=1 canaries=1
+GEMM family=3  M=67 calls=3  raw=1 ldy=67 canaries=1
+RESTORED family=3  exact_serial_oracle=1
+GEMM family=1  M=64 calls=1  inline=1 canaries=1
+GEMM family=1  M=67 calls=3  raw=1 ldy=67 canaries=1
+RESTORED family=1  exact_serial_oracle=1
+POOL_ERRORS inline=-9421 worker=-9422 nesting=rejected actual_retry=exact
+C1 odd whole GEMM refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C1 odd whole B=1 refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C1 even inline GEMM refused=0  calls=1  odd=0  unaligned=0  untouched=0  canaries=1 
+C1 two odd GEMM slices refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C1 two odd B=1 GEMV slices refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C1 even worker path depth before=0 C1 two even GEMM slices refused=0  calls=2  odd=0  unaligned=1  untouched=0  canaries=1 
+C1 even worker path depth after=0 
+C2 misaligned GEMM base refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C2 aligned base with misaligned GEMM slice refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C2 aligned base with misaligned B=1 GEMV slice refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C2 misaligned B=1 slices with aligned Y refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C2 direct GEMV misaligned W with aligned Y refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C2 aligned GEMM slice starts (rows 0,32; counts 32,34) refused=0  calls=2  odd=0  unaligned=0  untouched=0  canaries=1 
+C2 aligned inline control refused=0  calls=1  odd=0  unaligned=0  untouched=0  canaries=1 
+C3 K=224 refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C3 K=288 refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C3 K=256 refused=0  calls=1  odd=0  unaligned=0  untouched=0  canaries=1 
+C4 pooled B above cap refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C4 direct B above cap refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+C4 pooled B at cap refused=0  calls=1  odd=0  unaligned=0  untouched=0  canaries=1 
+D4 worker-dependent GEMM refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+D4 worker-dependent GEMV refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+D3 unsafe GEMM refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+D3 unsafe GEMV refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1 
+FINAL_DEPTH=0 

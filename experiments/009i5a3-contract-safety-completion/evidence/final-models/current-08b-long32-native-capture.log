@@ -1,0 +1,33 @@
+  op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> pool-gemv-q8_0
+  op-matmul-q8_0   -> pool-gemm-q8_0
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> pool-gemv-f16
+  op-matmul-f16    -> pool-gemm-f16
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> pool-gemv-bf16
+  op-matmul-bf16   -> pool-gemm-bf16
+  op-matvec-f32    -> gemv-f32-f32
+  op-matmul-f32    -> matmul-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> pool-ssm-delta
+  op-ssm-conv      -> pool-ssm-conv
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+NATIVE_WORD=1 
+POOL_STATE=8 0 
+GEMV_SLOTS gemv-q8_0-q8_0-forth-fused2 gemv-f16-f32-forth-fused2 gemv-bf16-f32-forth-fused2
+GEMM_RECORD q8 gemm-q8_0-q8_0-forth-neon gemm-q8_0-q8_0-raw
+GEMM_RECORD f16 gemm-f16-f32-forth-neon gemm-f16-f32-raw
+GEMM_RECORD bf16 gemm-bf16-f32-forth-neon gemm-bf16-f32-raw
+PROMPT_TOKENS=32  VOCAB=248320 
+PREFILL workers=8  eff=8  fallback=none compatible=1  committed=32 
+DECODE emitted=8  stop=0  workers=8  eff=8  fallback=none compatible=1  committed=39  pending=3242  ids=12675 0 2500 628 353 1438 488 3242 
+HOOK_CALLS=0 
+MODEL_REVIEW_OK

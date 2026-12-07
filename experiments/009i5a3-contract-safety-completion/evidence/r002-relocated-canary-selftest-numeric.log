@@ -1,0 +1,45 @@
+R002C_CANARY_START
+R002C_MODE selftest_injection=2 
+R002C_BINDING sweep=bf16.r002.f2_pw candidate_xt=r002-bf16-f2-pw reference_xt=gemv-bf16-f32-forth-fused2
+R002C_FAIL kind=gemv sweep=bf16.r002.f2_pw M=1 K=0  canary_bytes_bad=0 bytes_differ_vs_reference=1 
+R002C_SWEEP kind=gemv sweep=bf16.r002.f2_pw cases=96 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.f2_pw_ldnp candidate_xt=r002-bf16-f2-pw-ldnp reference_xt=gemv-bf16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=bf16.r002.f2_pw_ldnp cases=96 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.f4_acc4_pw candidate_xt=r002-bf16-f4-acc4-pw reference_xt=gemv-bf16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=bf16.r002.f4_acc4_pw cases=96 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.row1_4acc candidate_xt=r002-bf16-row1-4acc-pw reference_xt=gemv-bf16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=bf16.r002.row1_4acc cases=96 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.row1_8acc candidate_xt=r002-bf16-row1-8acc-pw reference_xt=gemv-bf16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=bf16.r002.row1_8acc cases=96 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.f2_pw candidate_xt=r002-f16-f2-pw reference_xt=gemv-f16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=f16.r002.f2_pw cases=96 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.f2_pw_ldnp candidate_xt=r002-f16-f2-pw-ldnp reference_xt=gemv-f16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=f16.r002.f2_pw_ldnp cases=96 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.f4_acc4_pw candidate_xt=r002-f16-f4-acc4-pw reference_xt=gemv-f16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=f16.r002.f4_acc4_pw cases=96 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.row1_4acc candidate_xt=r002-f16-row1-4acc-pw reference_xt=gemv-f16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=f16.r002.row1_4acc cases=96 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.row1_8acc candidate_xt=r002-f16-row1-8acc-pw reference_xt=gemv-f16-f32-forth-fused2
+R002C_SWEEP kind=gemv sweep=f16.r002.row1_8acc cases=96 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.gemm_b4_pw candidate_xt=r002-bf16-gemm-b4-pw reference_xt=gemm-bf16-f32-raw
+R002C_SWEEP kind=gemm sweep=bf16.r002.gemm_b4_pw cases=60 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.gemm_alloc candidate_xt=r002-bf16-gemm-pw-alloc reference_xt=gemm-bf16-f32-raw
+R002C_SWEEP kind=gemm sweep=bf16.r002.gemm_alloc cases=60 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.gemm_b4_pw candidate_xt=r002-f16-gemm-b4-pw reference_xt=gemm-f16-f32-raw
+R002C_SWEEP kind=gemm sweep=f16.r002.gemm_b4_pw cases=60 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.gemm_alloc candidate_xt=r002-f16-gemm-pw-alloc reference_xt=gemm-f16-f32-raw
+R002C_SWEEP kind=gemm sweep=f16.r002.gemm_alloc cases=60 cumulative_fails=1 
+R002C_BINDING sweep=bf16.r002.gemm_l1tile candidate_xt=r002-bf16-gemm-l1tile reference_xt=gemm-bf16-f32-raw
+R002C_SWEEP kind=gemm sweep=bf16.r002.gemm_l1tile cases=60 cumulative_fails=1 
+R002C_BINDING sweep=f16.r002.gemm_l1tile candidate_xt=r002-f16-gemm-l1tile reference_xt=gemm-f16-f32-raw
+R002C_SWEEP kind=gemm sweep=f16.r002.gemm_l1tile cases=60 cumulative_fails=1 
+R002C_CONFIG sweep=bf16.r002.row1_8acc effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+R002C_NW_INVARIANCE sweep=bf16.r002.row1_8acc M=4096 K=1024 nw=8 bytes_differ=0 
+R002C_CONFIG sweep=bf16.r002.row1_8acc effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+R002C_NW_INVARIANCE sweep=bf16.r002.row1_8acc M=1025 K=5120 nw=8 bytes_differ=0 
+R002C_CONFIG sweep=f16.r002.row1_8acc effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+R002C_NW_INVARIANCE sweep=f16.r002.row1_8acc M=4096 K=1024 nw=8 bytes_differ=0 
+R002C_CONFIG sweep=f16.r002.row1_8acc effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+R002C_NW_INVARIANCE sweep=f16.r002.row1_8acc M=1025 K=5120 nw=8 bytes_differ=0 
+R002C_CANARY_DONE
+R002C_SUMMARY cases=1324 fails=1  canary_bytes_bad_total=0 bytes_differ_total=1  status=FAIL

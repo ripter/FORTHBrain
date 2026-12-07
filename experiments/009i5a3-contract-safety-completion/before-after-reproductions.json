@@ -1,0 +1,92 @@
+{
+  "starting_commit": "88b20f33f2fa65d8780525b34970f82ec92d4d1f",
+  "before_probes": "Unmodified 009I.5A.2 contract-adverse and run_pool probes on a Git-archive snapshot",
+  "B2": {
+    "before": [
+      "q8 raw absent batch=1  fallback=custom-op compatible=0  diagnostic=<none>",
+      "f16 gemv absent batch=1  fallback=custom-op compatible=0  diagnostic=<none>",
+      "bf16 single absent batch=1  fallback=custom-op compatible=0  diagnostic=bf16: gemm-single token unset"
+    ],
+    "after": [
+      "q8: gemv token unset",
+      "q8: gemm-raw token unset",
+      "q8: gemm-single token unset",
+      "f16: gemv token unset",
+      "f16: gemm-raw token unset",
+      "f16: gemm-single token unset",
+      "bf16: gemv token unset",
+      "bf16: gemm-raw token unset",
+      "bf16: gemm-single token unset"
+    ]
+  },
+  "C1_C2": {
+    "results": {
+      "C1 odd whole GEMM": {
+        "before": "C1 odd whole GEMM refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1",
+        "after": "C1 odd whole GEMM refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1"
+      },
+      "C1 two odd B=1 GEMV slices": {
+        "before": "C1 two odd B=1 GEMV slices refused=0  calls=2  odd=2  unaligned=1  untouched=0  canaries=1",
+        "after": "C1 two odd B=1 GEMV slices refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1"
+      },
+      "C2 misaligned GEMM base": {
+        "before": "C2 misaligned GEMM base refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1",
+        "after": "C2 misaligned GEMM base refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1"
+      },
+      "C2 aligned base with misaligned GEMM slice": {
+        "before": "C2 aligned base with misaligned GEMM slice refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1",
+        "after": "C2 aligned base with misaligned GEMM slice refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1"
+      },
+      "C2 misaligned B=1 slices with aligned Y": {
+        "before": "C2 misaligned B=1 slices with aligned Y refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1",
+        "after": "C2 misaligned B=1 slices with aligned Y refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1"
+      },
+      "C2 direct GEMV misaligned W with aligned Y": {
+        "before": "C2 direct GEMV misaligned W with aligned Y refused=0  calls=1  odd=0  unaligned=1  untouched=1  canaries=1",
+        "after": "C2 direct GEMV misaligned W with aligned Y refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1"
+      },
+      "C2 aligned GEMM slice starts (rows 0,32; counts 32,34)": {
+        "before": "C2 aligned GEMM slice starts (rows 0,32; counts 32,34) refused=1  calls=0  odd=0  unaligned=0  untouched=1  canaries=1",
+        "after": "C2 aligned GEMM slice starts (rows 0,32; counts 32,34) refused=0  calls=2  odd=0  unaligned=0  untouched=0  canaries=1"
+      }
+    },
+    "even_worker_shape_stack_depth": {
+      "before": [
+        0,
+        2
+      ],
+      "after": [
+        0,
+        0
+      ]
+    }
+  },
+  "C5": {
+    "before": {
+      "effective_batch": 8,
+      "fallback": "none",
+      "rowloop_entries": 186,
+      "same_complete_logits_as_incumbent": false
+    },
+    "after": {
+      "effective_batch": 1,
+      "fallback": "custom-op",
+      "rowloop_entries": 0,
+      "same_complete_logits_as_forced_sequential": true
+    },
+    "equivalent": {
+      "batch": 8,
+      "fallback": "none",
+      "q8_0_raw_invocations_08b": 186,
+      "q8_0_raw_invocations_27b": 3520,
+      "different_logit_bytes": 0
+    }
+  },
+  "raw_logs": [
+    "evidence/before-gate.log",
+    "evidence/before-pool.log",
+    "evidence/after-pool.log",
+    "evidence/production-final-08b.log",
+    "evidence/production-final-27b.log"
+  ]
+}

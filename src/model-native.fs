@@ -34,27 +34,7 @@ require pool-state.fs
 \ family pool slot.
 
 : pool-gemv-q8_0 ( W x y M K -- )
-  kernel-contract-q8 2 pick 1 pick 5 pick contract-check-gemv
-  over 64 <= if
-    pool-acquire
-    { W x y M K }
-    M 0> if
-      W x y M K pool-q8-kernel @ ['] (gemv-dispatch-single) catch ?dup if
-        >r pool-release r> throw
-      then
-    then
-    pool-release
-    exit
-  then
-  kernel-contract-q8 contract-layout-extended? if
-    kernel-contract-q8 contract-pool-safe @ 0= if
-    s" pool-gemv-q8_0: selected GEMV is not pool-safe (worker dispatch refused)" exception throw
-    then
-    kernel-contract-q8 contract-worker-invariant @ 0= if
-    s" pool-gemv-q8_0: selected GEMV is not worker-invariant (worker dispatch refused)" exception throw
-    then
-  then
-  34 pool-q8-kernel @ pool-gemv-ex ;
+  dup 5 rshift 34 * pool-q8-kernel @ kernel-contract-q8 pool-contract-gemv ;
 
 : pool-gemv-q4_1 ( W x y M K -- )
   over 64 <= if
@@ -69,10 +49,6 @@ require pool-state.fs
     exit
   then
   20 pool-q41-kernel @ pool-gemv-ex ;
-
-\ The pooled GEMV wrapper -> pool-slot association is resolved live by name at
-\ gate time (see contract-pooled-gemv-slot in kernel-contract.fs), so no load
-\ order registration is required here.
 
 : model-use-exp007-baseline ( -- )
   ?matvec-quiescent

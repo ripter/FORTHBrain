@@ -19,6 +19,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -56,8 +57,16 @@ def run_fs(script: Path, env_extra: dict | None = None, timeout: int = 2400) -> 
 
 class TestGroupBCD(unittest.TestCase):
     def test_synthetic_records(self):
-        out = run_fs(TOOLS / "009i5a-acceptance-bcd.fs")
-        self.assertIn("009I5A_BCD_OK", out)
+        out = run_fs(ROOT / "tests/kernel-contract-009i5a3.fs")
+        self.assertIn("009I5A3_CONTRACT_OK", out)
+
+    def test_independent_backend_selection(self):
+        out = run_fs(
+            ROOT / "tests/contract-lifecycle-009i5a3.fs",
+            {"FORTHBRAIN_PORTABLE_CORE": "1"},
+            timeout=60,
+        )
+        self.assertIn("009I5A3_LIFECYCLE_OK", out)
 
     def test_contract_module_preserves_load_stack(self):
         script = (
@@ -86,6 +95,39 @@ class TestGroupB1(unittest.TestCase):
         self.assertIn("I5A_B1", out)
         self.assertIn("eff=1", out)
         self.assertIn("fb=custom-op", out)
+
+    def test_actual_contract_bindings(self):
+        out = run_fs(
+            ROOT / "tests/production-contract-009i5a3.fs",
+            {"REVIEW_MODEL": str(MODEL_08B), "REVIEW_LARGE": "0"},
+            timeout=120,
+        )
+        self.assertIn("009I5A3_PRODUCTION_CONTRACT_OK", out)
+
+    def test_raw_rebinding_replays_like_a_fresh_process(self):
+        scratch = ROOT / "build/tmp/009i5a3"
+        scratch.mkdir(parents=True, exist_ok=True)
+        script = ROOT / "tests/contract-state-009i5a3.fs"
+        fresh = {}
+        with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+            for case in ("qualified", "incompatible", "rowloop"):
+                with self.subTest(case=case):
+                    vectors = []
+                    for order in ("incremental", "fresh"):
+                        capture = Path(tmp) / f"{case}-{order}.bin"
+                        out = run_fs(script, {
+                            "REVIEW_MODEL": str(MODEL_08B),
+                            "TEST_STATE_CASE": case,
+                            "TEST_STATE_ORDER": order,
+                            "TEST_LOGITS": str(capture),
+                        }, timeout=120)
+                        self.assertIn("009I5A3_STATE_OK", out)
+                        vectors.append(capture.read_bytes())
+                    self.assertEqual(len(vectors[0]), 248320 * 4)
+                    self.assertEqual(vectors[0], vectors[1])
+                    fresh[case] = vectors[1]
+        if {"qualified", "rowloop"} <= fresh.keys():
+            self.assertNotEqual(fresh["qualified"], fresh["rowloop"])
 
 
 if __name__ == "__main__":

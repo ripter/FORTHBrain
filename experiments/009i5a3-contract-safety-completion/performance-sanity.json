@@ -1,0 +1,168 @@
+{
+  "workload": "Qwen3.5-0.8B, native, 8 workers, effective batch 8, 13 prompt tokens, seven committed decode steps",
+  "design": "ABBA processes on the same host and model with byte-identical native libraries. Sample 0 is warmup.",
+  "runs": [
+    {
+      "revision": "baseline",
+      "log": "evidence/timing-final-1-baseline.log",
+      "samples": [
+        {
+          "sample": 0,
+          "prefill_us": 95591,
+          "decode_us": 100796,
+          "total_us": 196387
+        },
+        {
+          "sample": 1,
+          "prefill_us": 78598,
+          "decode_us": 100674,
+          "total_us": 179272
+        },
+        {
+          "sample": 2,
+          "prefill_us": 77872,
+          "decode_us": 100289,
+          "total_us": 178161
+        },
+        {
+          "sample": 3,
+          "prefill_us": 76881,
+          "decode_us": 99244,
+          "total_us": 176125
+        },
+        {
+          "sample": 4,
+          "prefill_us": 77292,
+          "decode_us": 99370,
+          "total_us": 176663
+        }
+      ]
+    },
+    {
+      "revision": "current",
+      "log": "evidence/timing-final-2-current.log",
+      "samples": [
+        {
+          "sample": 0,
+          "prefill_us": 97524,
+          "decode_us": 100925,
+          "total_us": 198449
+        },
+        {
+          "sample": 1,
+          "prefill_us": 79074,
+          "decode_us": 100437,
+          "total_us": 179511
+        },
+        {
+          "sample": 2,
+          "prefill_us": 78532,
+          "decode_us": 100989,
+          "total_us": 179521
+        },
+        {
+          "sample": 3,
+          "prefill_us": 79119,
+          "decode_us": 101657,
+          "total_us": 180776
+        },
+        {
+          "sample": 4,
+          "prefill_us": 80148,
+          "decode_us": 101070,
+          "total_us": 181218
+        }
+      ]
+    },
+    {
+      "revision": "current",
+      "log": "evidence/timing-final-3-current.log",
+      "samples": [
+        {
+          "sample": 0,
+          "prefill_us": 96653,
+          "decode_us": 100367,
+          "total_us": 197020
+        },
+        {
+          "sample": 1,
+          "prefill_us": 79892,
+          "decode_us": 103680,
+          "total_us": 183572
+        },
+        {
+          "sample": 2,
+          "prefill_us": 78354,
+          "decode_us": 99385,
+          "total_us": 177740
+        },
+        {
+          "sample": 3,
+          "prefill_us": 80336,
+          "decode_us": 100694,
+          "total_us": 181030
+        },
+        {
+          "sample": 4,
+          "prefill_us": 78895,
+          "decode_us": 99809,
+          "total_us": 178704
+        }
+      ]
+    },
+    {
+      "revision": "baseline",
+      "log": "evidence/timing-final-4-baseline.log",
+      "samples": [
+        {
+          "sample": 0,
+          "prefill_us": 95911,
+          "decode_us": 100575,
+          "total_us": 196486
+        },
+        {
+          "sample": 1,
+          "prefill_us": 76591,
+          "decode_us": 100318,
+          "total_us": 176909
+        },
+        {
+          "sample": 2,
+          "prefill_us": 78173,
+          "decode_us": 101053,
+          "total_us": 179226
+        },
+        {
+          "sample": 3,
+          "prefill_us": 78588,
+          "decode_us": 100454,
+          "total_us": 179042
+        },
+        {
+          "sample": 4,
+          "prefill_us": 78023,
+          "decode_us": 99439,
+          "total_us": 177462
+        }
+      ]
+    }
+  ],
+  "warm_medians_us": {
+    "baseline": {
+      "prefill_us": 77947.5,
+      "decode_us": 100303.5,
+      "total_us": 177811.5
+    },
+    "current": {
+      "prefill_us": 79096.5,
+      "decode_us": 100841.5,
+      "total_us": 180148.5
+    }
+  },
+  "relative_change_pct": {
+    "prefill_us": 1.4740690849610383,
+    "decode_us": 0.5363721106441899,
+    "total_us": 1.3143131912165318
+  },
+  "scope": "Bounded sanity check, not a throughput campaign or a statistical equivalence claim."
+}

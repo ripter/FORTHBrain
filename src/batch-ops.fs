@@ -184,6 +184,12 @@ Defer op-matmul-f32         ( W-f32  X-f32  Y-f32 B M K -- )
 \ 009I.5A / R002.C Step 1 — publish TIER-SCALAR kernel-contract records for the
 \ portable default binding set (op actions bound above). The binding words in
 \ src/qwen35-model.fs and the backends republish as the active set changes.
+kernel-contract-q8 ' gemv-q8_0-q8_0-scalar ' matmul-q8_0-q8_0-scalar dup TIER-SCALAR contract-qualify-pair
+kernel-contract-f16 ' gemv-f16-f32 ' matmul-f16-f32 dup TIER-SCALAR contract-qualify-pair
+kernel-contract-bf16 ' gemv-bf16-f32 ' matmul-bf16-f32 dup TIER-SCALAR contract-qualify-pair
+kernel-contract-q8 ' gemv-q8_0-q8_0-ggml ' matmul-q8_0-q8_0-ggml dup TIER-GGML contract-qualify-pair
+kernel-contract-f16 ' gemv-f16-f32-ggml ' matmul-f16-f32-ggml dup TIER-GGML contract-qualify-pair
+
 kernel-contract-q8 ' gemv-q8_0-q8_0-scalar ' matmul-q8_0-q8_0-scalar
 s" gemv-q8_0-q8_0-scalar" s" matmul-q8_0-q8_0-scalar" contract-publish-scalar
 kernel-contract-f16 ' gemv-f16-f32 ' matmul-f16-f32
@@ -199,7 +205,7 @@ s" gemv-bf16-f32" s" matmul-bf16-f32" contract-publish-scalar
   action-of op-bf16-prepare { p }
   p ['] bf16-prepare-bf16 = p ['] bf16-prepare-f32 = or ;
 : bf16-prepare-batch-compatible? ( -- flag )
-  action-of op-bf16-prepare-batch ['] bf16-prepare-batch-default = and
-  bf16-prepare-single-known? ;
+  action-of op-bf16-prepare-batch ['] bf16-prepare-batch-default =
+  bf16-prepare-single-known? and ;
 
 [THEN]
