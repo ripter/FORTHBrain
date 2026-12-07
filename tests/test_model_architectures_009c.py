@@ -95,12 +95,17 @@ class TestModelArchitectures009C(unittest.TestCase):
         self.assertIn("BADARCH_REJECTED=", self.badarch)
         self.assertIn("LOADED_AFTER_BAD=0", self.badarch)
 
-    def test_05_real_qwen_architecture_is_rejected_before_execution(self):
+    def test_05_real_qwen_architecture_graduated_to_supported(self):
+        """010A graduation: the registered qwen35 architecture selects the
+        real Qwen3.8-27B file through the ordinary arch-select path (the
+        27B was previously rejected by the config-scoped validator). The
+        entirely unregistered 'qwen2' architecture is still rejected by
+        engine-badarch-009b.fs."""
         if self.qwen is None:
             self.skipTest("Qwen reference model not present")
         self.assertIn("QWEN_ARCH=qwen35", self.qwen)
-        self.assertIn("QWEN_REJECTED=", self.qwen)
-        self.assertIn("QWEN_SELECTED=0", self.qwen)
+        self.assertNotIn("QWEN_REJECTED=1", self.qwen)
+        self.assertIn("QWEN_SELECTED=1", self.qwen)
         self.assertIn("QWEN_MODEL_ALLOC_ABSENT=1", self.qwen)
         self.assertIn("QWEN_REJECTION_DONE", self.qwen)
 
