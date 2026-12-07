@@ -1,0 +1,54 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Complete-model numerical parity evidence: candidate vs incumbent, sequential vs batched, batch sizes 1..16, incremental reuse, and selection-change replay.",
+  "method": "Complete logit vectors (vocab x 4 bytes = 993,280 bytes for both Qwen models) captured through the production entry points (fb-generate-tokens -> q35m-prefill-exec) and compared byte-for-byte. Prompts are the established R002 w2 (13 ids) and long32 (32 ids) fixtures.",
+  "qwen35_08b": {
+    "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "workers": 8,
+    "batch_eligibility": {"eff_batch": 8, "fallback": "none", "sig": "match", "prompts": ["w2", "long32"]},
+    "captures": {
+      "prefill_w2": {"incumbent_b8_vs_b1": 0, "candidate_b8_vs_b1": 0, "incumbent_b8_vs_candidate_b8": 0, "incumbent_b1_vs_candidate_b1": 0},
+      "decode_w2_8_tokens": {"incumbent_b8_vs_b1": 0, "candidate_b8_vs_b1": 0, "incumbent_b8_vs_candidate_b8": 0, "incumbent_b1_vs_candidate_b1": 0},
+      "prefill_long32": {"incumbent_b8_vs_b1": 0, "candidate_b8_vs_b1": 0, "incumbent_b8_vs_candidate_b8": 0, "incumbent_b1_vs_candidate_b1": 0},
+      "decode_long32_8_tokens": {"incumbent_b8_vs_b1": 0, "candidate_b8_vs_b1": 0, "incumbent_b8_vs_candidate_b8": 0, "incumbent_b1_vs_candidate_b1": 0}
+    },
+    "batch_size_matrix": {
+      "requested_chunk_sizes": [1, 2, 4, 8, 16],
+      "configs": ["cand-fresh", "unchanged"],
+      "orders": ["fresh", "incremental"],
+      "all_captures_pairwise_byte_identical": true,
+      "capture_count": 22,
+      "note": "includes the sequential (requested b1, fallback sequential) versus batched (b2..b16) comparison and partial final batches (16-token prompt at b8 gives a 7-token final chunk after 9-token reuse at continue depth 8)"
+    }
+  },
+  "qwen38_27b": {
+    "model": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "workers": 10,
+    "batch_eligibility": {"eff_batch": 8, "fallback": "none", "sig": "match", "prompts": ["w2", "long32"]},
+    "captures": {
+      "prefill_w2": {"incumbent_vs_candidate_bytes_differ": 0},
+      "decode_w2_8_committed_tokens": {"incumbent_vs_candidate_bytes_differ": 0},
+      "prefill_long32": {"incumbent_vs_candidate_bytes_differ": 0},
+      "decode_long32_8_committed_tokens": {"incumbent_vs_candidate_bytes_differ": 0}
+    },
+    "note": "bounded representative workloads: production prefill plus eight actual committed decode steps per capture (the decode path is exercised on real layers)",
+    "b16_evidence": {
+      "requested_batch_16_long32_prefill": {"eff_batch": 16, "fallback": "none", "sig": "match"},
+      "b16_vs_b8_candidate_prefill_bytes_differ": 0,
+      "b16_vs_b8_incumbent_prefill_bytes_differ": 0,
+      "b16_vs_b8_incumbent_decode_bytes_differ": 0
+    }
+  },
+  "selection_change_replay": {
+    "case": "candidate selected mid-sequence after an incumbent prefix",
+    "observed": {
+      "signature": "mismatch",
+      "cache": "invalid",
+      "pending_continuation": "refused (throw -2081)",
+      "reuse": 0,
+      "replay_reason": "state-invalidated",
+      "replay_logits_vs_fresh_candidate": "0 differing bytes"
+    }
+  },
+  "conclusion": "The strict-parity candidates preserve complete-model numerical identity with the incumbent at every supported batch size, in sequential and batched execution, across incremental conversation reuse, fresh replay, and selection changes, on both Qwen models. No new numerical contract is introduced."
+}

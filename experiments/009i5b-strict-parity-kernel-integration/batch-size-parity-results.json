@@ -1,0 +1,30 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Batch-size parity results (section 9 of the assignment): strict numerical parity across supported batch sizes and equivalent sequential execution.",
+  "driver": "tests/r002-strict-state-009i5b.fs (production entry points; complete 993,280-byte logit vector written per run)",
+  "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf (workers 8)",
+  "captures": {
+    "configs": ["cand-fresh (candidate selected before any inference)", "unchanged (incumbent)", "cand (candidate selected mid-sequence)"],
+    "requested_chunk_sizes": [1, 2, 4, 8, 16],
+    "orders": ["fresh", "incremental"],
+    "total_captures": 22,
+    "all_pairwise_byte_identical": true
+  },
+  "covered_requirements": {
+    "sequential_vs_batched_prefill": "requested b1 (fallback sequential) is byte-identical to b2/b4/b8/b16 (batched)",
+    "changes_in_requested_prefill_chunk_size": "every requested chunk size produces byte-identical logits; the chunk-size interface boundary is unchanged",
+    "partial_final_batches": "16-token prompt at requested b8: 9-token reuse + 7-token final chunk (partial final batch) byte-identical to every other arrangement",
+    "incremental_conversation_reuse": "candidate retains 9-token reuse on continuation, identical to incumbent (strict-parity candidate is unaffected by the documented chunk-size boundary)",
+    "fresh_replay_equivalence": "fresh runs byte-identical to incremental runs for every configuration and batch size",
+    "changes_between_incumbent_and_candidate_selection": "selection change invalidates the state signature, refuses the pending continuation, replays with reason state-invalidated, and produces a vector byte-identical to a fresh candidate run",
+    "existing_numerical_configuration_invalidation_behavior": "unchanged (signature-driven invalidation verified; see persistent-state-validation.json)",
+    "b16": "supported at requested b16 (batched; byte-identical; 0.8B full matrix and a 27B long32 prefill+decode capture: eff_batch=16, fb=none, byte-identical to b8 and to the incumbent)"
+  },
+  "effective_batch_evidence": {
+    "candidate_b8_request": {"eff_batch": 8, "fallback": "none"},
+    "candidate_b16_request": {"eff_batch": 16, "fallback": "none"},
+    "candidate_b1_request": {"eff_batch": 1, "fallback": "sequential"},
+    "selection_change_run": {"eff_batch": 8, "fallback": "none"}
+  },
+  "conclusion": "Strict numerical parity holds across all supported batch sizes and equivalent sequential execution. The candidate requires no numerical contract change and no interface boundary change."
+}

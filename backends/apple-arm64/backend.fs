@@ -60,6 +60,8 @@ s" ../../src/ssm-native.fs" included
 ' ssm-delta-f32-native   s" apple.ssm.delta" s" ssm.delta.f32" 0 apple-register drop
 ' ssm-conv-f32-forth-neon  s" apple.ssm.conv"  s" ssm.conv.f32"  0 apple-register drop
 
+s" ../../src/r002-strict-native.fs" included
+
 s" ../../src/gemm-native.fs" included
 ' gemm-q8_0-q8_0-forth-neon s" apple.q8.gemm"   s" gemm.q8_0.q8_0" 0 apple-register drop
 ' matmul-q8_0-q8_0-scalar   s" apple.q8.gemm.scalar" s" gemm.q8_0.q8_0" 1 apple-register drop
@@ -166,4 +168,48 @@ s" forthbrain-parallel-on" find-name 0= [IF]
   ?matvec-quiescent
   pool-active @ if pool-destroy then
   forthbrain-use-native ;
+[THEN]
+
+s" forthbrain-use-r002-strict" find-name 0= [IF]
+\ 009I.5B / R002.C Step 2 — explicit selection of the qualified strict-parity
+\ BF16/FP16 GEMV candidates (`r002-bf16-f2-pw-ldnp`, `r002-f16-f2-pw-ldnp`).
+\
+\ Selection is explicit and reversible; the incumbent binding words
+\ (`forthbrain-use-native`, `forthbrain-parallel-on`) remain the production
+\ defaults and are never modified by these words. The batch gate, signature and
+\ dispatch preconditions are untouched: selection changes only the two op GEMV
+\ bindings (single mode) or the two pool GEMV slots (pooled mode), then
+\ republishes the contract records so the declared concrete token matches the
+\ live binding (R002.C E2). The GEMM tokens of both records remain the
+\ incumbent fused2 pair, so prefill batching is retained and the GEMV/GEMM
+\ execution pair stays numerically compatible.
+
+: (r002-strict-publish-single) ( -- )
+  kernel-contract-f16 ['] r002-f16-f2-pw-ldnp  ['] gemm-f16-f32-raw  ['] gemm-f16-f32-forth-neon
+  s" r002-f16-f2-pw-ldnp" s" gemm-f16-f32-forth-neon" contract-publish-fused2
+  kernel-contract-bf16 ['] r002-bf16-f2-pw-ldnp ['] gemm-bf16-f32-raw  ['] gemm-bf16-f32-forth-neon
+  s" r002-bf16-f2-pw-ldnp" s" gemm-bf16-f32-forth-neon" contract-publish-fused2 ;
+
+: (r002-strict-publish-pooled) ( -- )
+  kernel-contract-f16
+  ['] pool-gemv-f16 ['] gemm-f16-f32-raw pool-f16-gemm-kernel @ ['] pool-gemm-f16 pool-f16-kernel
+  s" pool-gemv-f16" s" pool-gemm-f16" contract-publish-pooled-fused2
+  kernel-contract-bf16
+  ['] pool-gemv-bf16 ['] gemm-bf16-f32-raw pool-bf16-gemm-kernel @ ['] pool-gemm-bf16 pool-bf16-kernel
+  s" pool-gemv-bf16" s" pool-gemm-bf16" contract-publish-pooled-fused2 ;
+
+: forthbrain-use-r002-strict ( -- )
+  ?matvec-quiescent
+  pool-active @ if pool-destroy then
+  (forthbrain-bind-native-single)
+  ['] r002-f16-f2-pw-ldnp is op-matvec-f16
+  ['] r002-bf16-f2-pw-ldnp is op-matvec-bf16
+  (r002-strict-publish-single) ;
+
+: forthbrain-parallel-r002-strict ( nw -- )
+  dup 1 <= if drop forthbrain-use-r002-strict exit then
+  forthbrain-parallel-on
+  ['] r002-f16-f2-pw-ldnp pool-f16-kernel !
+  ['] r002-bf16-f2-pw-ldnp pool-bf16-kernel !
+  (r002-strict-publish-pooled) ;
 [THEN]

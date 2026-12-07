@@ -1,0 +1,53 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Focused candidate qualification results: exact accumulation-tree compatibility, binary64 accumulation, rounding semantics, shape and tail handling, ABI, worker invariance, canary protection, and the deliberate FP32-accumulation control.",
+  "tooling": [
+    "tools/009i5b-canary.fs (adapted from the pinned R002.C canary; 96 edge shapes per candidate plus worker invariance at nw=8 and nw=10)",
+    "tools/009i5b-adversarial.fs (adapted from the R002 adversarial fixture; exact 3.875 cancellation at K=264, M=8)",
+    "probes/smoke.fs (binding and gate checks)"
+  ],
+  "canary": {
+    "command": "gforth-fast tools/009i5b-canary.fs",
+    "summary": {"cases": 198, "fails": 0, "canary_bytes_bad_total": 0, "bytes_differ_total": 0, "status": "PASS", "exit": 0},
+    "components": {
+      "byte_parity_sweeps": "96 edge cases per candidate (M in {0,1,2,3,4,5,7,65} x K in {0,1,7,8,9,15,16,17,33,513,5120,8200}) against the production fused2 incumbent, with 64-byte canary guards on both sides of every buffer: 0 differing bytes",
+      "buffer_canary_protection": "all 6 guard regions intact in every case",
+      "selftest_canary_injection": {"mode": "R002C_SELFTEST=canary", "exit": 1, "fails": 1, "canary_bytes_bad_total": 1},
+      "selftest_numeric_injection": {"mode": "R002C_SELFTEST=numeric", "exit": 1, "fails": 1, "bytes_differ_total": 1}
+    }
+  },
+  "worker_invariance": {
+    "serial_reference": "computed serially (nw=1, no pool) per the R002.E correction",
+    "cases": [
+      {"kernel": "r002-bf16-f2-pw-ldnp", "M": 4096, "K": 1024, "nw": 8, "bytes_differ": 0},
+      {"kernel": "r002-bf16-f2-pw-ldnp", "M": 1025, "K": 5120, "nw": 8, "bytes_differ": 0},
+      {"kernel": "r002-bf16-f2-pw-ldnp", "M": 1025, "K": 5120, "nw": 10, "bytes_differ": 0},
+      {"kernel": "r002-f16-f2-pw-ldnp", "M": 4096, "K": 1024, "nw": 8, "bytes_differ": 0},
+      {"kernel": "r002-f16-f2-pw-ldnp", "M": 1025, "K": 5120, "nw": 8, "bytes_differ": 0},
+      {"kernel": "r002-f16-f2-pw-ldnp", "M": 1025, "K": 5120, "nw": 10, "bytes_differ": 0}
+    ],
+    "odd_m": "odd M=1025 exercised at 27B shape K=5120 at both production worker counts"
+  },
+  "adversarial_binary64_control": {
+    "fixture": "K=264, M=8; exact mathematical row sum 3.875 (0x40780000); a binary32 accumulator loses 0.015625 terms at 2^24 entirely",
+    "cases": [
+      {"kernel": "wrong.bf16.f32acc", "expected": "DETECTED", "mismatches": 8, "remark": "deliberate FP32-accumulation control remains detectable"},
+      {"kernel": "bf16.portable (serial reference)", "mismatches": 0},
+      {"kernel": "f16.portable (serial reference)", "mismatches": 0},
+      {"kernel": "gemv-bf16-f32-forth-fused2 (incumbent)", "mismatches": 0},
+      {"kernel": "gemv-f16-f32-forth-fused2 (incumbent)", "mismatches": 0},
+      {"kernel": "r002-bf16-f2-pw-ldnp", "mismatches": 0},
+      {"kernel": "r002-f16-f2-pw-ldnp", "mismatches": 0}
+    ],
+    "summary": {"cases": 7, "fails": 0, "status": "PASS", "exit": 0}
+  },
+  "contract_identity": {
+    "accumulation_tree": "exact fused2 4-accumulator binary64 tree; fmla.2d only; single fcvtn binary32 rounding at row completion (R002.C disassembly record, re-verified by instruction-identical rebuild)",
+    "abi": "( W x y M K -- ), identical to the production fused2 GEMV; libcc glue only",
+    "shape_restrictions": "none on M parity (odd M verified), none on K in {0..8200} (K<=8192 prewidened path plus the >8192 fallback path",
+    "weight_activation_alignment": "no alignment requirement (min-align=0); canary bytes protect every buffer edge",
+    "tail_handling": "K tails 1,7,8,9,15,16,17 and K=0 exercised; 1-row odd-M tail exercised",
+    "heap": "no heap allocation in the timed path (stack pre-widening only; verified by the canary's stack-probe geometry and the R002C record)"
+  },
+  "conclusion": "Both candidates reproduce the production fused2 contract byte-for-byte on every focused check, remain worker-invariant at the production worker counts, and the deliberate FP32-accumulation violation is still detectable."
+}

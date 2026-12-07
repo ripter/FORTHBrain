@@ -134,6 +134,26 @@ cannot be continued; restart generation from the prompt. An unchanged active
 configuration can keep using its prefix, including after an unrelated kernel
 registration.
 
+## Qualified strict-parity BF16/FP16 selection (009I.5B)
+
+`backends/apple-arm64/backend.fs` also publishes two explicit selection words
+for the qualified strict-parity GEMV candidates (`r002-bf16-f2-pw-ldnp`,
+`r002-f16-f2-pw-ldnp`; see
+`experiments/009i5b-strict-parity-kernel-integration/`):
+
+- `forthbrain-use-r002-strict` — single-worker selection: binds the two
+  candidate GEMVs into `op-matvec-bf16` / `op-matvec-f16` and republishes the
+  `TIER-FUSED2` contract records (GEMM tokens unchanged).
+- `forthbrain-parallel-r002-strict ( nw -- )` — pooled selection: installs the
+  candidates into the pool GEMV slots and republishes the pooled records.
+
+The production defaults (`forthbrain-use-native`, `forthbrain-parallel-on`)
+are unchanged; selection is explicit and reversible. The batch gate, dispatch
+preconditions and state signature are untouched: selection changes only the
+two op GEMV bindings or pool slots, so batched prefill and the GEMM pairing
+are retained. Selecting or clearing the candidates changes the Qwen state
+signature and replays an invalidated prefix like any other binding change.
+
 ## Rules
 
 - Do not edit the neural execution core for a normal backend contribution.

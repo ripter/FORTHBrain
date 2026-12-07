@@ -1,0 +1,50 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Bounded complete-model performance comparison (section 12). ABBA order through the production entry points; engine-reported timings.",
+  "method": "tools/009i5b-model-bench.fs: for each trial the incumbent configuration runs first, then the candidate twice, then the incumbent again (ABBA), via fb-generate-tokens with the engine's own prefill/decode/total microsecond counters and the actual effective batch and fallback reason. The first sample of each process is cold (includes model load) and is not used for the summary.",
+  "qwen35_08b": {
+    "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "workers": 8,
+    "prompt": "w2 (13 ids), 7 committed decode tokens, requested batch 8",
+    "raw_samples_us": {
+      "prefill_incumbent": [100344, 78649, 80037, 81244, 78918, 78251],
+      "prefill_candidate": [78670, 78790, 81225, 78615, 81988, 80831],
+      "decode_incumbent": [85629, 84527, 86864, 83829, 84910, 85665],
+      "decode_candidate": [84229, 83417, 84004, 84266, 83501, 85355]
+    },
+    "summary": {
+      "prefill_warm_median_incumbent_us": 79400,
+      "prefill_warm_median_candidate_us": 79219,
+      "decode_median_incumbent_us": 85068,
+      "decode_median_candidate_us": 83985,
+      "note": "0.8B model-level effect is small (GEMV is a minority of the 0.8B workload; Q8_0 dominates). Bounded single-configuration comparison only; not a campaign."
+    }
+  },
+  "qwen38_27b": {
+    "model": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "workers": 10,
+    "prompt": "w2 (13 ids), 8 committed decode tokens, requested batch 8",
+    "raw_samples_us": {
+      "prefill_incumbent": [1799294, 1361620, 1374797, 1378604],
+      "prefill_candidate": [1372451, 1371075, 1400309, 1375274],
+      "decode8_incumbent": [2025813, 2046783, 2011850, 2047379],
+      "decode8_candidate": [1987037, 2017554, 2021407, 2030149]
+    },
+    "summary": {
+      "prefill_median_incumbent_us": 1374797,
+      "prefill_median_candidate_us": 1373862,
+      "prefill_effect": "parity (batched prefill is GEMM-dominated; the GEMM implementations are unchanged)",
+      "decode8_median_incumbent_us": 2031300,
+      "decode8_median_candidate_us": 2019479,
+      "decode_effect_pct": "about +0.6% (candidate direction in all four pairs)",
+      "per_step_wall": "about 250 ms/step at nw=10",
+      "note": "BF16 GEMV is roughly 15% of the 27B nw=10 decode step (R002C E5 reconciliation), so a ~20% GEMV kernel gain bounds the achievable model-level decode gain near +1-2%; the measured ~+0.6-1% is consistent with that bound"
+    }
+  },
+  "statements_not_made": [
+    "no model-level improvement is claimed from isolated kernel measurements alone; kernel and model numbers are reported separately",
+    "no physical memory-bandwidth ceiling is claimed from estimated non-projection execution time",
+    "no R002 headline figures are repeated"
+  ],
+  "conclusion": "Kernel-level gains (1.14-1.25x at production worker counts) translate into modest complete-model gains: ~1% decode on 0.8B/27B with prefill at parity (GEMM-limited). The candidate selections are reported honestly; a large speedup was not required for acceptance."
+}

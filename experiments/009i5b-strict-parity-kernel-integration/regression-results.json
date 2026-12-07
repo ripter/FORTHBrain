@@ -1,0 +1,51 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Final broad regression discovery after Step-2 stabilization.",
+  "command": "TERM=xterm-256color python3 -m unittest discover -s tests",
+  "command_exit_status": 0,
+  "environment": {
+    "gforth": "ARM64 Gforth 1.0.2 (/Users/<user>/local/gforth-1.0.2/bin/gforth-fast)",
+    "python": "3.14.8",
+    "terminal": "xterm-256color",
+    "models": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf, Qwen3.8-27B-UD-Q8_K_XL.gguf, SmolLM2-135M-Instruct-Q4_0.gguf all present",
+    "native_build": "backends/apple-arm64/build.sh run before the regression; the four pre-existing dylibs rebuild byte-identical to the pre-assignment SHA-256 set"
+  },
+  "discovery": {
+    "discovered": 286,
+    "baseline_discovery": 282,
+    "added_by_this_assignment": 4,
+    "type": "unittest discovery"
+  },
+  "results": {
+    "ran": 286,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 286,
+    "duration_s": 1739.232,
+    "summary": "OK",
+    "exit_status": 0
+  },
+  "added_tests": {
+    "tests/test_009i5b_acceptance.py": [
+      "test_strict_selection_and_gate (model-free smoke)",
+      "test_canary_against_production_incumbents (198-case canary)",
+      "test_adversarial_binary64_control",
+      "test_batch_size_parity_and_incumbent_identity (0.8B matrix, 22 captures)"
+    ]
+  },
+  "focused_suites_during_implementation": [
+    {"09i5b_acceptance": "4/4"},
+    {"09i5a_acceptance": "9/9"},
+    {"smollm2_backend_model_attn": "25/25"},
+    {"smoke_canary_adversarial_invocation_custom_fallback": "all clean"}
+  ],
+  "preserved_runs": [
+    "build/tmp/009i5b/broad-regression.out (final clean run, SHA-256 recorded in archive-integrity.json)",
+    "one interrupted earlier attempt (dots only) preserved under build/tmp/009i5b/"
+  ],
+  "notes": [
+    "No failures occurred; no failed run needed preservation beyond the documented interrupted attempt.",
+    "The historical intermittent worker mismatch and the wider-module native SIGILL limitation remain separately documented and unresolved; they did not prevent validation."
+  ]
+}

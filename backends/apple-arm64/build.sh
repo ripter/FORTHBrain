@@ -26,6 +26,15 @@ clang -arch arm64 -dynamiclib build/ssm-forth-neon.o -o build/libforth_ssm.dylib
 clang -c -arch arm64 -mcpu=native+dotprod build/gemm-forth-neon.s -o build/gemm-forth-neon.o
 clang -arch arm64 -dynamiclib build/gemm-forth-neon.o -o build/libforth_gemm.dylib
 
+# 2d. 009I.5B qualified strict-parity R002 BF16/FP16 GEMV candidates
+# (only the strict fused2 pre-widened LDNP kernels are emitted)
+"$GFORTH_BIN" src/arm64/emit-r002-strict-bf16.fs > build/r002-strict-bf16.s
+clang -c -arch arm64 build/r002-strict-bf16.s -o build/r002-strict-bf16.o
+clang -arch arm64 -dynamiclib build/r002-strict-bf16.o -o build/libforth_r002_strict_bf16.dylib
+"$GFORTH_BIN" src/arm64/emit-r002-strict-f16.fs > build/r002-strict-f16.s
+clang -c -arch arm64 build/r002-strict-f16.s -o build/r002-strict-f16.o
+clang -arch arm64 -dynamiclib build/r002-strict-f16.o -o build/libforth_r002_strict_f16.dylib
+
 # 3. Independent pinned GGML FP16/BF16 validation driver (never linked into FORTHBrain)
 GGML_INC=build/pinned-ggml-source/ggml/include
 LLAMA_INC=build/pinned-ggml-source/include
@@ -50,5 +59,9 @@ DIS=build/disassembly-009h.txt
     objdump --disassemble build/libforth_ssm.dylib
     echo "=== FORTH-AUTHORED ARM64 NEON+SDOT GEMM (libforth_gemm.dylib) ==="
     objdump --disassemble build/libforth_gemm.dylib
+    echo "=== 009I.5B STRICT-PARITY R002 BF16 (libforth_r002_strict_bf16.dylib) ==="
+    objdump --disassemble build/libforth_r002_strict_bf16.dylib
+    echo "=== 009I.5B STRICT-PARITY R002 FP16 (libforth_r002_strict_f16.dylib) ==="
+    objdump --disassemble build/libforth_r002_strict_f16.dylib
 } > "$DIS"
 echo "Built Experiment 009H/009H.1/009I.4D FP16, BF16, SSM, and GEMM native libraries."

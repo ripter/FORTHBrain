@@ -1,0 +1,32 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Persistent-state compatibility evidence for the strict-parity candidate selection (sections 9 and 10 of the assignment).",
+  "driver": "tests/r002-strict-state-009i5b.fs (production entry points; state driver mirrors the 009I.5A.5 structure)",
+  "cases": {
+    "unchanged": {
+      "description": "incumbent control",
+      "incremental": {"signature": "match", "cache": "valid", "pending_throw": 0, "reused": 9, "new": 7, "full_replay": false, "reason": "none"}
+    },
+    "cand-fresh": {
+      "description": "candidate selected before any inference (clean candidate run)",
+      "incremental": {"signature": "match", "cache": "valid", "pending_throw": 0, "reused": 9, "new": 7, "full_replay": false, "reason": "none",
+                      "note": "the qualified strict-parity replacement retains incremental reuse and batching, exactly like the incumbent"},
+      "fresh": {"batch": 8, "fallback": "none"}
+    },
+    "cand": {
+      "description": "candidate selected mid-sequence after an incumbent prefix (no re-snapshot)",
+      "incremental": {"signature": "mismatch", "cache": "invalid", "pending_throw": -2081, "reused": 0, "new": 16, "full_replay": true,
+                      "replay_reason": "state-invalidated", "batch": 8, "fallback": "none"},
+      "replay_logits_byte_identical_to_fresh_candidate": true
+    }
+  },
+  "properties_preserved": [
+    "interface-boundary: requested prefill chunk size is not part of the state signature; strict-parity candidates are numerically identical across both paths, so no boundary change is needed",
+    "signature-driven invalidation is unchanged and not redesigned",
+    "hooks and interventions: unchanged (q35m-hooks-active? still forces sequential execution; batch gate untouched)",
+    "custom-operation fallback: unchanged (undeclared operations still fail closed)",
+    "worker-partition compatibility and the qualification/forwarder tables are untouched",
+    "configuration changes must be completed between inference calls with an idle pool (unchanged requirement; the selection words acquire ?matvec-quiescent through the incumbent binding words)"
+  ],
+  "conclusion": "Persistent-state behavior is fully compatible: candidate selection from a clean start retains incremental reuse; mid-sequence selection invalidates and replays exactly like any binding change, and the strict-parity replay is byte-identical."
+}

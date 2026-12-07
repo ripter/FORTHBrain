@@ -1,0 +1,114 @@
+{
+  "assignment": "009I.5B",
+  "purpose": "Production binding validation for the qualified strict-parity BF16/FP16 GEMV candidates.",
+  "date_utc": "2026-12-07",
+  "candidates": {
+    "r002-bf16-f2-pw-ldnp": {
+      "implementation_source": "src/arm64/generate-r002-strict.fs (byte-for-byte copy of R002 experiments/r002-m3-max-hardware-optimization/kernels/generate-r002-u16-gemv.fs)",
+      "dylib": "build/libforth_r002_strict_bf16.dylib (function _r002_bf16_f2_pw_ldnp)",
+      "identity_vs_research": {
+        "method": "objdump instruction-encoding comparison of _r002_bf16_f2_pw_ldnp against the archived R002 build/r002/libforth_r002_bf16.dylib",
+        "encoding_identical": true,
+        "instructions": 253
+      },
+      "binding_word": "r002-bf16-f2-pw-ldnp (src/arm64/bind-r002-strict.fs)",
+      "qualification": {
+        "role": "CONTRACT-GEMV",
+        "tier": "TIER-FUSED2",
+        "registered_by": "src/r002-strict-native.fs (loaded through backends/apple-arm64/backend.fs)",
+        "record_fields": {
+          "gemv-xt": "r002-bf16-f2-pw-ldnp token",
+          "gemm-raw-xt": "gemm-bf16-f32-raw (unchanged incumbent)",
+          "gemm-single-xt": "gemm-bf16-f32-forth-neon (unchanged incumbent)",
+          "contract-tier": "TIER-FUSED2",
+          "min-align": 0,
+          "batch-capable": true,
+          "worker-invariant": true,
+          "m-parity": 0,
+          "min-k": 0,
+          "max-b": 0,
+          "pool-safe": true
+        }
+      }
+    },
+    "r002-f16-f2-pw-ldnp": {
+      "implementation_source": "src/arm64/generate-r002-strict.fs (byte-for-byte copy of the R002 generator)",
+      "dylib": "build/libforth_r002_strict_f16.dylib (function _r002_f16_f2_pw_ldnp)",
+      "identity_vs_research": {
+        "method": "objdump instruction-encoding comparison against the archived R002 build/r002/libforth_r002_f16.dylib",
+        "encoding_identical": true,
+        "instructions": 250
+      },
+      "binding_word": "r002-f16-f2-pw-ldnp (src/arm64/bind-r002-strict.fs)",
+      "qualification": {
+        "role": "CONTRACT-GEMV",
+        "tier": "TIER-FUSED2",
+        "registered_by": "src/r002-strict-native.fs",
+        "record_fields": {
+          "gemv-xt": "r002-f16-f2-pw-ldnp token",
+          "gemm-raw-xt": "gemm-f16-f32-raw (unchanged incumbent)",
+          "gemm-single-xt": "gemm-f16-f32-forth-neon (unchanged incumbent)",
+          "contract-tier": "TIER-FUSED2",
+          "min-align": 0,
+          "batch-capable": true,
+          "worker-invariant": true,
+          "m-parity": 0,
+          "min-k": 0,
+          "max-b": 0,
+          "pool-safe": true
+        }
+      }
+    }
+  },
+  "selection_words": {
+    "forthbrain-use-r002-strict": {
+      "effect": "single-worker selection: binds the candidates into op-matvec-bf16 / op-matvec-f16 and republishes the FUSED2 contract records (GEMM tokens unchanged)",
+      "defined_in": "backends/apple-arm64/backend.fs"
+    },
+    "forthbrain-parallel-r002-strict": {
+      "effect": "pooled selection (nw): installs the candidates into pool-bf16-kernel / pool-f16-kernel and republishes the pooled records",
+      "defined_in": "backends/apple-arm64/backend.fs"
+    }
+  },
+  "binding_checks": {
+    "pooled_bindings_observed": {
+      "op-matvec-bf16": "pool-gemv-bf16",
+      "op-matvec-f16": "pool-gemv-f16",
+      "op-matmul-bf16": "pool-gemm-bf16",
+      "op-matmul-f16": "pool-gemm-f16",
+      "pool-bf16-kernel": "r002-bf16-f2-pw-ldnp",
+      "pool-f16-kernel": "r002-f16-f2-pw-ldnp",
+      "bf16-conc-gemv": "r002-bf16-f2-pw-ldnp",
+      "f16-conc-gemv": "r002-f16-f2-pw-ldnp",
+      "bf16-gemm-raw": "gemm-bf16-f32-raw",
+      "f16-gemm-raw": "gemm-f16-f32-raw",
+      "record-tier": "TIER-FUSED2 for both families",
+      "evidence": "probes/smoke.fs"
+    },
+    "gate_eligibility": {
+      "pooled_bf16_pair": "eligible (contract-pair-eligible?)",
+      "pooled_f16_pair": "eligible",
+      "q8_pair": "eligible (unchanged)",
+      "single_worker_bf16_pair": "eligible",
+      "single_worker_f16_pair": "eligible",
+      "restored_incumbent_pairs": "eligible",
+      "q35m-ops-batch-compatible": "true in real-model runs (0.8B and 27B, w2 and long32, batch 8)"
+    },
+    "incremental_reuse_and_batching": {
+      "candidate_selected_from_start": "signature matches, cache valid, 9-token reuse on continuation (identical to incumbent)",
+      "candidate_selected_mid_sequence": "signature mismatch, cache invalidated, pending continuation refused (-2081), full replay recorded as state-invalidated, replay logs byte-identical to a fresh candidate run",
+      "batched_prefill_with_candidate": "eff_batch=8, fallback=none at nw=8 (0.8B) and nw=10 (27B), both prompts",
+      "evidence": "tests/r002-strict-state-009i5b.fs, probes, evidence/logs"
+    },
+    "actual_dispatch": {
+      "method": "counting proxies installed in the pool slots; pool-gemv-{bf16,f16} dispatched; per-slice slot-token invocation counted",
+      "result": "8/8 slices invoke the slot token for each format (clean run); a second run showed the documented intermittent worker flake and is preserved as received",
+      "evidence": "probes/invocation.fs, evidence/logs/invocation-1.out, invocation-2.out"
+    }
+  },
+  "notes": [
+    "The R002.C architecture note 'max-b=1' for Step-2 records is not applicable as published: under the 009I.5A.1 dispatch-time enforcement a max-b of 1 would refuse every batched GEMM dispatch and break the E2 batched-prefill requirement. The candidate is a GEMV and only ever executes at B=1; the record's GEMM side retains the incumbent permissive semantics (max-b=0). This is the minimal contract-preserving interpretation.",
+    "Selection changes the Qwen state signature (pool-*-kernel cells are signature inputs), which replays an invalidated prefix exactly like any binding change; strict parity makes the replay byte-identical.",
+    "No profile tier is required: both candidates qualify as TIER-FUSED2 without any numerical profile (009I.5A.6: no profile may be introduced to admit a candidate that does not otherwise qualify)."
+  ]
+}
