@@ -165,8 +165,15 @@ Defer arch-ops-summary
 Defer arch-execution-kind
 Defer arch-use-precision
 Defer arch-use-reference
+\ 010A: pure metadata probe returning the validated configuration id of the
+\ currently visible Brain (live or inspection tables), e.g. "qwen35-27b", or
+\ the empty string when no validated configuration matches. Packages override
+\ it; the engine uses it for classification without duplicating package
+\ selection logic.
+Defer arch-config-id ( -- c-addr u )
 
 : arch-none ( -- ) s" arch: no architecture implementation selected" exception throw ;
+: arch-none-config ( -- c-addr u ) 0 0 ;
 : arch-no-profiles ( -- ) s" numerical profiles are available for Qwen Brains" exception throw ;
 : arch-none-history ( -- addr len ) 0 0 ;
 : arch-zero-pos0 ( -- n ) 0 ;
@@ -200,6 +207,7 @@ Defer arch-use-reference
 ' arch-none is arch-execution-kind
 ' arch-no-profiles is arch-use-precision
 ' arch-no-profiles is arch-use-reference
+' arch-none-config is arch-config-id
 
 : ?arch-ready ( -- )
   ?brain-open
@@ -240,6 +248,7 @@ Defer arch-use-reference
   ['] arch-none is arch-invalidate
   ['] arch-no-profiles is arch-use-precision
   ['] arch-no-profiles is arch-use-reference
+  ['] arch-none-config is arch-config-id
   idx arch-package-source arch-source-abs included
   begin depth arch-base-depth @ > while drop repeat
   idx arch-package-id arch-sel-buf swap move

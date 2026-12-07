@@ -11,6 +11,23 @@ require ../../src/act-probe.fs
 
 : smollm2-arch-loaded ( -- ) ;
 
+\ 010A: configuration identity of the currently visible Brain (pure metadata
+\ probe; safe to run against scratch inspection tables). The graduated,
+\ validated configuration is the SmolLM2-135M dimension set; any other llama
+\ model reports the empty configuration and fails closed in ordinary loading.
+: smollm2-meta-u32-is? { na nu exp }
+  na nu brain-kv-find dup 0< if drop false exit then
+  brain-kv-u32 exp = ;
+: smollm2-arch-config-id ( -- c-addr u )
+  ?brain-open
+  s" llama.block_count" 30 smollm2-meta-u32-is? 0= if 0 0 exit then
+  s" llama.embedding_length" 576 smollm2-meta-u32-is? 0= if 0 0 exit then
+  s" llama.feed_forward_length" 1536 smollm2-meta-u32-is? 0= if 0 0 exit then
+  s" llama.attention.head_count" 9 smollm2-meta-u32-is? 0= if 0 0 exit then
+  s" llama.attention.head_count_kv" 3 smollm2-meta-u32-is? 0= if 0 0 exit then
+  s" llama.vocab_size" 49152 smollm2-meta-u32-is? 0= if 0 0 exit then
+  s" smollm2-135m" ;
+
 : smollm2-arch-validate ( -- )
   ?brain-open
   s" general.architecture" brain-kv-find dup 0< if
@@ -18,7 +35,13 @@ require ../../src/act-probe.fs
   then
   brain-kv-str s" llama" str= 0= if
     s" smollm2: architecture metadata is not llama" exception throw
-  then ;
+  then
+  smollm2-arch-config-id dup 0= if
+    2drop
+    s" smollm2: unsupported configuration; only the validated SmolLM2-135M (30 layers, width 576, vocab 49152) is registered"
+    exception throw
+  then
+  2drop ;
 
 : smollm2-arch-alloc ( max-seq -- )
   { n }
@@ -85,3 +108,4 @@ require ../../src/act-probe.fs
 ' smollm2-arch-ops           is arch-ops-info
 ' smollm2-arch-ops-summary   is arch-ops-summary
 ' smollm2-arch-execution-kind is arch-execution-kind
+' smollm2-arch-config-id     is arch-config-id

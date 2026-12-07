@@ -43,7 +43,40 @@ Variable cli-scan-n
 Variable cli-trim-ch
 Variable cli-forth-exit 0 cli-forth-exit !
 Variable cli-stats 0 cli-stats !
+\ 010A: qualified strict-parity kernel selection (0 = stock family, 1 = single,
+\ N > 1 = strict N-worker pool). Kept in the CLI so ordinary users select the
+\ integrated R002 kernels without research-specific Forth knowledge; the
+\ engine's /ops command shows the resulting bindings.
+Variable cli-strict 0 cli-strict !
 Variable cli-interactive 0 cli-interactive !
+
+\ 010A — qualified optimized kernel selection through ordinary configuration.
+\ The integrated strict-parity BF16/FP16 kernels (009I.5B) are selectable with
+\ /strict [N]; N workers (1 = single) match forgeforthbrain's
+\ forthbrain-parallel-r002-strict. Production defaults are untouched until the
+\ user opts in; /portable and /native return to the stock binding families.
+: cli-apply-strict ( -- )
+  cli-strict @ 0= if exit then
+  fb-loaded? 0= if exit then
+  fb-config @ 1 = if exit then              \ portable selected: keep stock portable
+  fb-reference-profile @ if exit then       \ reference profile is portable-only
+  \ The strict-parity backend words exist only once the Apple native backend
+  \ has been loaded, so resolve them at run time.
+  s" forthbrain-use-r002-strict" find-name ?dup 0= if
+    0 cli-strict !
+    exit
+  then
+  name>interpret { single-xt }
+  cli-strict @ 1 <= if
+    single-xt execute
+  else
+    s" forthbrain-parallel-r002-strict" find-name ?dup 0= if
+      0 cli-strict !
+      exit
+    then
+    name>interpret { par-xt }
+    cli-strict @ par-xt execute
+  then ;
 Variable cli-tokenize-us 0 cli-tokenize-us !
 Variable cli-prog-drawn 0 cli-prog-drawn !
 Variable cli-prog-phase -1 cli-prog-phase !
@@ -84,12 +117,17 @@ Variable cli-prog-total 0 cli-prog-total !
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
     2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
   then ;
+: cli-qwen27-path ( -- c-addr u )
+  s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
+    2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+  then ;
 : cli-resolve-path ( a n -- a n )
   { a n }
   a n s" smollm2" str= if
     s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" exit
   then
   a n s" qwen35-0.8b" str= if cli-qwen-path exit then
+  a n s" qwen35-27b" str= if cli-qwen27-path exit then
   a n ;
 : cli-xt-name$ ( xt -- c-addr u ) >name name>string ;
 : cli-error ( n -- ) error$ type ;
@@ -376,16 +414,25 @@ Variable cli-prog-total 0 cli-prog-total !
 : (cli-load-with) ( a n open-xt -- )
   { a n opener }
   n 512 > if s" model path too long" exception throw then
-  fb-loaded? if cli-unload then
+  \ 010A: pre-flight inspection first. On failure the loaded Brain, its
+  \ conversation and any activation-observation state are all preserved.
+  a n ['] fb-load-check catch ?dup if throw then
+  \ The replacement is validated: retire the current session state, then load.
+  fb-loaded? if act-restore act-obs-free then
+  chat-clear
+  cli-assistant-reset
   a n cli-load-context @ opener execute
   ['] cli-chat-select catch ?dup if
     fb-close
     throw
   then
   cli-apply-sampler
+  cli-apply-strict
   n cli-path-len ! a cli-path n move
   cli-style-ok ." model loaded" cli-style-reset ." : " cli-path cli-path-len @ type cr
   cli-style-muted fb-info cli-style-reset
+  cli-style-muted ." support: " cli-style-reset fb-support-class$ type
+  cli-style-muted ."   limitations: " cli-style-reset fb-model-limitations$ type cr
   cli-profile-info
   cli-perf-warning
   cli-style-muted ." ready. type a message, or /help for commands" cli-style-reset cr ;
@@ -397,10 +444,16 @@ Variable cli-prog-total 0 cli-prog-total !
     exit
   then
   fb-progress-off ;
-: cli-load ( a n -- ) cli-resolve-path ['] fb-open cli-load-with ;
+: cli-load ( a n -- )
+  { a n }
+  a n cli-resolve-path
+  ['] fb-load cli-load-with ;
+\ 010A legacy alias: same underlying mechanism as /load (fb-load); the ordinary
+\ command now handles the Qwen3.8-27B as a supported configuration.
 : cli-load-experimental-27b ( a n -- )
   dup 0= if 2drop s" /load-experimental-27b requires a GGUF path" exception throw then
-  ['] fb-open-experimental-27b cli-load-with ;
+  cli-style-muted ." note: /load-experimental-27b is deprecated; /load loads Qwen3.8-27B directly" cli-style-reset cr
+  cli-load ;
 
 \ Tokenize the complete serialized prompt into a byte-sized temporary ID buffer.
 \ This lets an over-capacity conversation be reported as context exhaustion
@@ -538,11 +591,24 @@ Variable cli-prog-total 0 cli-prog-total !
   2dup s" 1" str= if 2drop 1 exit then
   2dup s" 0" str= if 2drop 0 exit then
   2drop s" /thinking requires on or off" exception throw ;
+: cli-model-info ( -- )
+  fb-loaded? if
+    cli-style-muted ." support:  " cli-style-reset fb-support-class$ type cr
+    cli-style-muted ." config:   " cli-style-reset fb-model-config$ type cr
+    cli-style-muted ." arch:     " cli-style-reset fb-model-architecture$ type cr
+    cli-style-muted ." name:     " cli-style-reset fb-model-name$ type cr
+    fb-model-params ?dup if
+      cli-style-muted ." params:   " cli-style-reset cli-dec. cr
+    then
+    cli-style-muted ." quant:    " cli-style-reset fb-model-quant$ type cr
+    cli-style-muted ." work:     " cli-style-reset fb-model-bytes cli-dec. ."  B (state+scratch+batch)" cr
+  then ;
 : cli-info ( -- )
   fb-loaded? if
     cli-style-muted ." status: " cli-style-reset cli-style-ok ." loaded" cli-style-reset cr
     cli-style-muted ." model:  " cli-style-reset cli-.path cr
     cli-profile-info
+    cli-model-info
   else
     cli-style-muted ." status: " cli-style-reset cli-style-warn ." no Brain loaded" cli-style-reset ."  (use /load)" cr
     cli-style-muted ." model:  " cli-style-reset cli-.path ."  (not loaded)" cr
@@ -701,11 +767,32 @@ Variable cli-prog-total 0 cli-prog-total !
   cli-arg-n @ 0= if cli-context else cli-arg-u cli-context! then ;
 : cli-thinking-command ( -- )
   cli-arg-n @ 0= if cli-thinking else cli-thinking-arg cli-thinking! then ;
+: cli-strict-command ( -- )
+  cli-arg-n @ 0= if 1 else cli-arg-u then
+  dup fb-valid-workers? 0= if
+    drop s" /strict workers must be in [1, 32]" exception throw
+  then
+  fb-reference-profile @ if
+    cli-style-err ." /strict is a native configuration; /profile reference requires portable execution" cli-style-reset cr
+    exit
+  then
+  dup cli-strict !
+  fb-set-workers
+  fb-config @ 1 <> if fb-use-native then
+  cli-apply-strict
+  cli-strict @ 1 <= if
+    cli-style-ok ." strict-parity kernels selected (single worker)" cli-style-reset cr
+  else
+    cli-style-ok ." strict-parity kernels selected (" cli-style-reset
+    cli-strict @ cli-dec. cli-style-ok ." workers)" cli-style-reset cr
+  then ;
 : cli-portable-command ( -- )
+  0 cli-strict !
   fb-use-portable
   cli-style-warn ." portable execution selected" cli-style-reset cr
   cli-perf-warning ;
 : cli-native-command ( -- )
+  0 cli-strict !
   fb-use-native
   cli-style-ok ." native execution selected" cli-style-reset cr ;
 : cli-workers-show ( -- )
@@ -721,7 +808,13 @@ Variable cli-prog-total 0 cli-prog-total !
   fb-loaded? if
     fb-cache-valid? 0= if fb-reset then
   then
-  cli-workers-show ;
+  cli-workers-show
+  \ 010A: with strict-parity kernels active, /workers re-applies the strict
+  \ selection at the new worker count.
+  cli-strict @ 0<> if
+    fb-workers @ cli-strict !
+    cli-apply-strict
+  then ;
 : cli-batch-show ( -- )
   ." batch_size: " fb-batch-size cli-dec.
   cli-style-muted ."  (mode: " fb-batch-size 1 > if ." batched" else ." sequential" then ." )"
@@ -801,6 +894,9 @@ Variable cli-prog-total 0 cli-prog-total !
   s" qwen35-0.8b" a n cli-prefix? if
     s" qwen35-0.8b" s" named reference Brain" 0 cli-cand+
   then
+  s" qwen35-27b" a n cli-prefix? if
+    s" qwen35-27b" s" named reference Brain" 0 cli-cand+
+  then
   a n cli-path-complete ;
 
 Variable cli-registered 0 cli-registered !
@@ -819,9 +915,9 @@ Variable cli-registered 0 cli-registered !
   s" /say" s" send text beginning with a slash" s" /say TEXT"
   ['] cli-say-command ['] cli-comp-none ['] cli-always 1 false cli-register
   \ Brain
-  s" /load" s" load a Brain by name or GGUF path" s" /load [NAME|PATH]"
+  s" /load" s" load a supported Brain by name or GGUF path" s" /load [NAME|PATH]"
   ['] cli-load-command ['] cli-comp-load ['] cli-always 2 false cli-register
-  s" /load-experimental-27b" s" opt in for the exact Qwen3.8-27B Brain"
+  s" /load-experimental-27b" s" deprecated alias; /load handles Qwen3.8-27B"
   s" /load-experimental-27b PATH"
   ['] cli-load-experimental-27b-command ['] cli-path-complete ['] cli-always 2 false cli-register
   s" /brains" s" list named reference models and local presence" s" /brains"
@@ -842,6 +938,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-native-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /workers" s" show or set native worker count (1-32)" s" /workers [N]"
   ['] cli-workers-command ['] cli-comp-workers ['] cli-always 2 false cli-register
+  s" /strict" s" use the qualified strict-parity native kernels" s" /strict [N]"
+  ['] cli-strict-command ['] cli-comp-workers ['] cli-always 2 false cli-register
   s" /batch" s" show or set prefill batch size (1-32 or seq)" s" /batch [N|seq]"
   ['] cli-batch-command ['] cli-comp-batch ['] cli-always 2 false cli-register
   \ Sampling

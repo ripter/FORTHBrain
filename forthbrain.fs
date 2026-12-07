@@ -5,11 +5,24 @@
 \
 \ Lifecycle and ownership:
 \   fb-open ( path-a path-u max-seq -- )   opens GGUF Brain + generation state
-\   fb-open-experimental-27b ( path-a path-u max-seq -- ) explicit per load
-\   fb-experimental-27b? ( -- flag )
+\   fb-open-experimental-27b ( path-a path-u max-seq -- ) deprecated legacy alias
+\   fb-load-check ( path-a path-u -- )     010A pre-flight; preserves loaded model
+\   fb-load ( path-a path-u max-seq -- )   010A unified load (check + swap)
+\   fb-experimental-27b? ( -- flag )       true when the loaded config is qwen35-27b
 \   fb-close ( -- )                        releases generation state and Brain
 \   fb-loaded? ( -- flag )
 \   fb-reset ( -- )                        clears KV/cache state
+\
+\ 010A model information and support classification (engine-level; the future
+\ API server exposes the same words without re-inspecting the model):
+\   fb-support-class ( -- n )  fb-support-class$ ( -- a u )
+\       1 supported / 2 experimental / 3 unsupported / 0 none
+\   fb-model-config$ ( -- a u )      validated configuration id (e.g. qwen35-27b)
+\   fb-model-name$ / fb-model-architecture$ ( -- a u )
+\   fb-model-params ( -- n )         0 when the GGUF omits general.parameter_count
+\   fb-model-quant$ ( -- a u )       tensor-type histogram (name=count ...)
+\   fb-model-bytes ( -- n )          engine working-set estimate (state+scratch+batch)
+\   fb-model-limitations$ ( -- a u ) documented limitations of the configuration
 \
 \ Execution configuration:
 \   fb-use-portable ( -- )
@@ -86,6 +99,7 @@
 \ control. Reentrant generation is rejected by the underlying implementation.
 
 require src/architectures.fs
+require src/model-load.fs
 require src/act-contract.fs
 require src/generate-cached.fs
 require src/backends.fs
@@ -96,6 +110,11 @@ Variable fb-workers 1 fb-workers !
 Variable fb-ready 0 fb-ready !
 Variable fb-experimental-27b 0 fb-experimental-27b !
 Variable fb-reference-profile 0 fb-reference-profile !
+
+\ 010A: the engine-level loader records the legacy 27B identity flag from the
+\ loaded configuration (true for qwen35-27b through any load path).
+: fb-27b-flag! ( flag -- ) fb-experimental-27b ! ;
+' fb-27b-flag! is ml-27b-flag!
 
 : fb-valid-workers? ( n -- flag ) dup 1 >= swap 32 <= and ;
 : fb-init-workers-env ( -- )
@@ -281,7 +300,9 @@ fb-init-batch-env
   then
   brain-open? if brain-close then
   false fb-experimental-27b !
-  0 fb-ready ! ;
+  0 fb-ready !
+  \ 010A: classification and working-set state refers to the closed Brain.
+  0 ml-class-v !  0 ml-bytes-v ! ;
 
 : (fb-open) ( path-a path-u max-seq experimental-27b? -- )
   { pa pu maxseq experimental }
@@ -303,11 +324,23 @@ fb-init-batch-env
     brain-close nip throw
   then
   PROGRESS-LOAD 3 4 progress
-  experimental fb-experimental-27b !
   1 fb-ready !
   PROGRESS-LOAD 4 4 progress ;
-: fb-open ( path-a path-u max-seq -- ) false (fb-open) ;
-: fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ;
+: fb-open ( path-a path-u max-seq -- ) false (fb-open) ml-record-loaded ;
+: fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ml-record-loaded ;
+
+\ 010A — unified model loading. fb-load-check validates the candidate file
+\ (path, GGUF structure, architecture package, tokenizer and configuration,
+\ classification) with an already-loaded model fully preserved; only after it
+\ passes is the previous Brain released and the new model opened, validated,
+\ configured and initialized. Any failure after the pre-flight leaves the
+\ engine cleanly unloaded with a diagnostic. The CLI and the future API server
+\ both call this interface; architecture selection logic is engine-level only.
+: fb-load ( path-a path-u max-seq -- )
+  { pa pu maxseq }
+  pa pu fb-load-check
+  pa pu maxseq false (fb-open)
+  ml-record-loaded ;
 
 : fb-chat-template ( -- a u )
   fb-loaded? 0= if 0 0 exit then
@@ -365,12 +398,18 @@ fb-init-batch-env
 : fb-info ( -- )
   ." fb_loaded=" fb-loaded? if 1 else 0 then .
   fb-loaded? if
+    ."  model=" fb-model-name$ type
+    ."  arch=" fb-model-architecture$ type
+    ."  config=" fb-model-config$ type
+    ."  class=" fb-support-class$ type
     ."  layers=" fb-model-layers .
     ."  width=" fb-model-width .
     ."  vocab=" fb-model-vocab .
     ."  context=" fb-model-context .
     ."  cache=" fb-context-used . ." /" fb-context-capacity .
-    ."  config=" fb-config @ .
-    fb-experimental-27b? if ."  experimental=Qwen3.8-27B" then
+    ."  exec=" fb-config @ .
+    fb-model-params ?dup if ."  params=" . else ."  params=unknown" then
+    ."  quant=" fb-model-quant$ type
+    ."  work=" fb-model-bytes . ." B"
     arch-ops-summary
   then cr ;

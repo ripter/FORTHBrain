@@ -5,8 +5,11 @@
 \ (embedding -> all trunk layers -> final norm -> vocabulary projection) with
 \ whole-model hybrid state in src/qwen35-model.fs.
 \
-\ Ordinary selection is restricted to Qwen3.5-0.8B. The experimental selector
-\ reuses the same execution contract for the exact Qwen3.8-27B text trunk.
+\ 010A: ordinary selection accepts the two independently validated qwen35
+\ configurations — the Qwen3.5-0.8B text trunk and the graduated Qwen3.8-27B
+\ text trunk (previously experimental-only). Every other qwen35 configuration
+\ fails closed. The experimental selector remains as a deprecated engine-level
+\ alias that additionally demands the exact recorded 27B profile.
 
 require ../../src/qwen35-model.fs
 
@@ -22,12 +25,23 @@ require ../../src/qwen35-model.fs
   s" qwen35.attention.head_count_kv" q35-meta-u32 2 = and
   s" qwen35.full_attention_interval" q35-meta-u32 4 = and ;
 
+\ 010A: configuration identity of the currently visible Brain (pure metadata
+\ probe; safe to run against scratch inspection tables). Empty when no
+\ validated configuration matches.
+: qwen35-arch-config-id ( -- c-addr u )
+  ?brain-open
+  qwen35-arch-supported? if s" qwen35-0.8b" exit then
+  q35m-target-27b-profile? if s" qwen35-27b" exit then
+  0 0 ;
+
 : qwen35-arch-validate ( -- )
   ?brain-open
-  qwen35-arch-supported? 0= if
-    s" qwen35: unsupported configuration; only the validated Qwen3.5-0.8B text trunk (24 layers, width 1024, vocab 248320) is registered"
+  qwen35-arch-config-id dup 0= if
+    2drop
+    s" qwen35: unsupported configuration; supported configurations: Qwen3.5-0.8B (24 layers, width 1024, vocab 248320) and the Qwen3.8-27B text trunk"
     exception throw
   then
+  2drop
   q35m-init ;
 : qwen35-arch-validate-experimental-27b ( -- )
   q35m-validate-target-27b q35m-init ;
@@ -103,3 +117,4 @@ require ../../src/qwen35-model.fs
 ' qwen35-arch-execution-kind  is arch-execution-kind
 ' qwen35-arch-use-precision   is arch-use-precision
 ' q35m-use-reference-compatible is arch-use-reference
+' qwen35-arch-config-id       is arch-config-id
