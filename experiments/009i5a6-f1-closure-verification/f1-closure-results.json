@@ -1,0 +1,1033 @@
+{
+  "assignment": "009I.5A.6 \u2014 final F-1 closure verification",
+  "model": {
+    "name": "MiniMax-M4",
+    "provider_id": "openrouter",
+    "model_id": "minimax/minimax-m4",
+    "claude_or_anthropic": false,
+    "eligible_under_agents_md": true,
+    "delegated_subagents": 0
+  },
+  "repository": {
+    "canonical": "/Users/<user>/dev/FORTHBrain",
+    "branch": "main",
+    "expected_start_head": "72f8e527acdeeacea206bd468df096c7c14a8c7f",
+    "actual_start_head": "72f8e527acdeeacea206bd468df096c7c14a8c7f",
+    "previous_independent_review": "e9aaaf82c0d0412b2c89298d2a08f58a0c374930",
+    "r002_worktree": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "r002_expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "r002_actual_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "production_diff_previous_review_to_start_head": [
+      "docs/backends.md",
+      "src/qwen35-model.fs",
+      "tests/contract-signature-009i5a5.fs",
+      "tests/contract-state-009i5a5.fs",
+      "tests/test_009i5a_acceptance.py"
+    ],
+    "production_code_modified_by_this_assignment": false
+  },
+  "f1_reproduction_cases": {
+    "unchanged": {
+      "archived_009i5a4_probe_c_on_head": {
+        "incremental_exit_code": 0,
+        "first_failed_assertion": null,
+        "completed": true,
+        "fresh_exit_code": 0
+      },
+      "corrected_expectation_probe": {
+        "incremental": {
+          "case": "unchanged",
+          "order": "incremental",
+          "path": "incremental",
+          "gate": "-1",
+          "signature": "-1",
+          "cache": "-1",
+          "pending_throw": "0",
+          "reused": "9",
+          "new": "7",
+          "full_replay": "0",
+          "reason": "none",
+          "batch": "7",
+          "fallback": "none",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        },
+        "fresh": {
+          "case": "unchanged",
+          "order": "fresh",
+          "path": "fresh",
+          "gate": "-1",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "0",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "forced",
+          "batch": "8",
+          "fallback": "none",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        }
+      },
+      "live_incremental_vs_live_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "live_fresh_vs_archived_corrected_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_incremental_vs_before_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_fresh_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      }
+    },
+    "incompatible": {
+      "archived_009i5a4_probe_c_on_head": {
+        "incremental_exit_code": 0,
+        "first_failed_assertion": null,
+        "completed": true,
+        "fresh_exit_code": 0
+      },
+      "corrected_expectation_probe": {
+        "incremental": {
+          "case": "incompatible",
+          "order": "incremental",
+          "path": "incremental",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "-2081",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "state-invalidated",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        },
+        "fresh": {
+          "case": "incompatible",
+          "order": "fresh",
+          "path": "fresh",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "0",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "forced",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        }
+      },
+      "live_incremental_vs_live_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "live_fresh_vs_archived_corrected_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_incremental_vs_before_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_fresh_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      }
+    },
+    "gap-batchcapable": {
+      "archived_009i5a4_probe_c_on_head": {
+        "incremental_exit_code": 1,
+        "first_failed_assertion": "GAP batch-capable: signature still matches",
+        "completed": false,
+        "fresh_exit_code": 0
+      },
+      "corrected_expectation_probe": {
+        "incremental": {
+          "case": "gap-batchcapable",
+          "order": "incremental",
+          "path": "incremental",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "-2081",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "state-invalidated",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        },
+        "fresh": {
+          "case": "gap-batchcapable",
+          "order": "fresh",
+          "path": "fresh",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "0",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "forced",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        }
+      },
+      "live_incremental_vs_live_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "live_fresh_vs_archived_corrected_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_incremental_vs_before_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_fresh_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      }
+    },
+    "gap-qualify": {
+      "archived_009i5a4_probe_c_on_head": {
+        "incremental_exit_code": 1,
+        "first_failed_assertion": "GAP qualify: signature still matches",
+        "completed": false,
+        "fresh_exit_code": 0
+      },
+      "corrected_expectation_probe": {
+        "incremental": {
+          "case": "gap-qualify",
+          "order": "incremental",
+          "path": "incremental",
+          "gate": "-1",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "-2081",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "state-invalidated",
+          "batch": "8",
+          "fallback": "none",
+          "replacement_calls": "0",
+          "bad_calls": "1488"
+        },
+        "fresh": {
+          "case": "gap-qualify",
+          "order": "fresh",
+          "path": "fresh",
+          "gate": "-1",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "0",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "forced",
+          "batch": "8",
+          "fallback": "none",
+          "replacement_calls": "0",
+          "bad_calls": "1488"
+        }
+      },
+      "live_incremental_vs_live_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "live_fresh_vs_archived_corrected_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_incremental_vs_before_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_fresh_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      }
+    },
+    "gap-forwarder": {
+      "archived_009i5a4_probe_c_on_head": {
+        "incremental_exit_code": 1,
+        "first_failed_assertion": "GAP forwarder: signature still matches",
+        "completed": false,
+        "fresh_exit_code": 0
+      },
+      "corrected_expectation_probe": {
+        "incremental": {
+          "case": "gap-forwarder",
+          "order": "incremental",
+          "path": "incremental",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "-2081",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "state-invalidated",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "1488",
+          "bad_calls": "0"
+        },
+        "fresh": {
+          "case": "gap-forwarder",
+          "order": "fresh",
+          "path": "fresh",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "0",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "forced",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        }
+      },
+      "live_incremental_vs_live_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "live_fresh_vs_archived_corrected_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_incremental_vs_before_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      },
+      "archived_before_fresh_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "second_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5"
+      }
+    },
+    "forwarded-gemv": {
+      "archived_009i5a4_probe_c_on_head": {
+        "note": "The archived 009I.5A.4 probe C has no forwarded-gemv case; this case was introduced by the 009I.5A.5 correction evidence and is reproduced here with its published fixture."
+      },
+      "corrected_expectation_probe": {
+        "incremental": {
+          "case": "forwarded-gemv",
+          "order": "incremental",
+          "path": "incremental",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "-2081",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "state-invalidated",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        },
+        "fresh": {
+          "case": "forwarded-gemv",
+          "order": "fresh",
+          "path": "fresh",
+          "gate": "0",
+          "signature": "0",
+          "cache": "0",
+          "pending_throw": "0",
+          "reused": "0",
+          "new": "16",
+          "full_replay": "1",
+          "reason": "forced",
+          "batch": "1",
+          "fallback": "custom-op",
+          "replacement_calls": "0",
+          "bad_calls": "0"
+        }
+      },
+      "live_incremental_vs_live_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a",
+        "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+      },
+      "live_fresh_vs_archived_corrected_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a",
+        "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+      },
+      "archived_before_incremental_vs_before_fresh": {
+        "bytes": 993280,
+        "different_bytes": 704965,
+        "first_sha256": "d42e08d5f294515e5e012bf5cd4507936d8bd56e001f0ca2fc917163a2150e02",
+        "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+      },
+      "archived_after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a",
+        "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+      },
+      "archived_before_fresh_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a",
+        "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+      }
+    }
+  },
+  "required_confirmations": {
+    "incompatible_cached_state_invalidated": true,
+    "incompatible_pending_continuation_rejected": true,
+    "incompatible_prefix_not_reused": true,
+    "recomputed_outputs_match_independent_fresh_execution": true,
+    "unchanged_configuration_retains_incremental_reuse": true,
+    "qualified_equivalent_replacement_retains_batching": true
+  },
+  "fused2_to_rowloop_review": {
+    "historical_differing_bytes": 704965,
+    "reported_differing_bytes": 704965,
+    "historical_match": true,
+    "corrected_replay_vs_fresh_differing_bytes": 0,
+    "corrected_replay_matches_archived_corrected_fresh": true,
+    "rowloop_control_live": {
+      "bytes": 993280,
+      "different_bytes": 705310,
+      "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+      "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+    },
+    "rowloop_control_archived": {
+      "bytes": 993280,
+      "different_bytes": 705310,
+      "first_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+      "second_sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a"
+    },
+    "public_continuation_control": {
+      "continued_incremental_vs_continued_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "7c95267f2ef5c1da46536deb6ae6c13094768d3d9c235cf561d1e4ba971acdb1",
+        "second_sha256": "7c95267f2ef5c1da46536deb6ae6c13094768d3d9c235cf561d1e4ba971acdb1"
+      }
+    }
+  },
+  "archived_evidence_verification": {
+    "six_08b_replay_cases": {
+      "cases": [
+        "unchanged",
+        "incompatible",
+        "gap-batchcapable",
+        "gap-qualify",
+        "gap-forwarder",
+        "forwarded-gemv"
+      ],
+      "all_zero_differing_bytes": true,
+      "logit_manifest": {
+        "entries": 60,
+        "problems": [],
+        "all_verified": true
+      }
+    },
+    "bounded_27b_replay_case": {
+      "after_incremental_vs_after_fresh": {
+        "bytes": 993280,
+        "different_bytes": 0,
+        "first_sha256": "2889e76fc3432880de9b218a3f77132c8597cdce280d5760b8bcd8a32eeba552",
+        "second_sha256": "2889e76fc3432880de9b218a3f77132c8597cdce280d5760b8bcd8a32eeba552"
+      }
+    },
+    "ten_incumbent_captures": {
+      "08b-w2-native-capture": {
+        "prefill": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+          "second_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10"
+        },
+        "decode": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+          "second_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c"
+        }
+      },
+      "08b-w2-native-hook": {
+        "prefill": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "8733b0180774a7f32f14f7166ef9dcd98a98b4e8694d6345bf08a0385bf3c860",
+          "second_sha256": "8733b0180774a7f32f14f7166ef9dcd98a98b4e8694d6345bf08a0385bf3c860"
+        },
+        "decode": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "45e2c4448c18fee7a5f4c868c281475f841f1c896bb2b9d7fde37456a910e045",
+          "second_sha256": "45e2c4448c18fee7a5f4c868c281475f841f1c896bb2b9d7fde37456a910e045"
+        }
+      },
+      "08b-w2-portable-capture": {
+        "prefill": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+          "second_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f"
+        },
+        "decode": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+          "second_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4"
+        }
+      },
+      "08b-w2-serial-capture": {
+        "prefill": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+          "second_sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f"
+        },
+        "decode": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+          "second_sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4"
+        }
+      },
+      "27b-long32-native-force-step": {
+        "prefill": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+          "second_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c"
+        },
+        "decode": {
+          "bytes": 993280,
+          "different_bytes": 0,
+          "first_sha256": "c37fc55d0a458ef6f0bf3287a52a9af4bed3266123f5997986017d0033adc58f",
+          "second_sha256": "c37fc55d0a458ef6f0bf3287a52a9af4bed3266123f5997986017d0033adc58f"
+        }
+      }
+    },
+    "broad_regression": {
+      "archived_record": {
+        "discovered": 282,
+        "executed": 282,
+        "passes": 282,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0,
+        "failed_tests": [],
+        "error_entries": [],
+        "started_utc": "2026-12-07T15:20:06Z",
+        "finished_utc": "2026-12-07T15:49:40Z",
+        "elapsed_seconds": 1773.499,
+        "wall_seconds_including_discovery": 1774.0,
+        "summary": "OK",
+        "exit_code": 0,
+        "clean": true,
+        "log": {
+          "path": "evidence/logs/broad.log",
+          "sha256": "d628b62d092bb8ff36378a8c3520494bcfebbfa05c62ac593b86d776dcb3b85d"
+        }
+      },
+      "log_sha256_matches_record": true,
+      "ran_line": "Ran 282 tests in 1773.499s",
+      "ok_count": 282,
+      "failure_or_error_lines": 0,
+      "skipped_count": 0,
+      "summary_line": "OK",
+      "environment_log_sha256_matches": true,
+      "discovery_log_sha256_matches": true,
+      "discovery_log_value": "282",
+      "current_tree_discovery_count": "282",
+      "focused_acceptance_rerun": "9 tests, OK (see REPORT.md)"
+    },
+    "bounded_performance_comparison": {
+      "order": [
+        "baseline",
+        "candidate",
+        "candidate",
+        "baseline"
+      ],
+      "trees": {
+        "baseline": {
+          "warm_samples_us": [
+            177888,
+            175447,
+            175898,
+            176358,
+            178447,
+            177082,
+            175888,
+            175422
+          ],
+          "recomputed_median_us": 176128.0,
+          "archived_median_us": 176128.0,
+          "log_sha256_matches": true
+        },
+        "candidate": {
+          "warm_samples_us": [
+            176692,
+            177223,
+            176323,
+            178664,
+            177599,
+            177930,
+            176560,
+            174993
+          ],
+          "recomputed_median_us": 176957.5,
+          "archived_median_us": 176957.5,
+          "log_sha256_matches": true
+        }
+      },
+      "recomputed_ratio": 1.0047096429869187,
+      "recomputed_percent": 0.4709642986918672,
+      "archived_ratio": 1.0047096429869187
+    },
+    "live_capture_digests": {
+      "corrected-forwarded-gemv-fresh.bin": {
+        "bytes": 993280,
+        "sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a",
+        "identical_archived_009i5a5_vectors": [
+          "state-after-08b-forwarded-gemv-fresh.bin",
+          "state-after-08b-forwarded-gemv-incremental.bin",
+          "state-before-08b-forwarded-gemv-fresh.bin"
+        ]
+      },
+      "corrected-forwarded-gemv-incremental.bin": {
+        "bytes": 993280,
+        "sha256": "84b64df7f2b1f610b80c9007d9dd15166fd45559f1b283a73b2de3cf3776953a",
+        "identical_archived_009i5a5_vectors": [
+          "state-after-08b-forwarded-gemv-fresh.bin",
+          "state-after-08b-forwarded-gemv-incremental.bin",
+          "state-before-08b-forwarded-gemv-fresh.bin"
+        ]
+      },
+      "corrected-gap-batchcapable-fresh.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-gap-batchcapable-incremental.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-gap-forwarder-fresh.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-gap-forwarder-incremental.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-gap-qualify-fresh.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-gap-qualify-incremental.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-incompatible-fresh.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-incompatible-incremental.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-unchanged-fresh.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      },
+      "corrected-unchanged-incremental.bin": {
+        "bytes": 993280,
+        "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+        "identical_archived_009i5a5_vectors": [
+          "before-gap-batchcapable.bin",
+          "before-gap-forwarder.bin",
+          "before-gap-qualify.bin",
+          "before-incompatible.bin",
+          "before-unchanged.bin",
+          "state-after-08b-gap-batchcapable-fresh.bin",
+          "state-after-08b-gap-batchcapable-incremental.bin",
+          "state-after-08b-gap-forwarder-fresh.bin",
+          "state-after-08b-gap-forwarder-incremental.bin",
+          "state-after-08b-gap-qualify-fresh.bin",
+          "state-after-08b-gap-qualify-incremental.bin",
+          "state-after-08b-incompatible-fresh.bin",
+          "state-after-08b-incompatible-incremental.bin",
+          "state-after-08b-unchanged-fresh.bin",
+          "state-after-08b-unchanged-incremental.bin",
+          "state-before-08b-gap-batchcapable-fresh.bin",
+          "state-before-08b-gap-batchcapable-incremental.bin",
+          "state-before-08b-gap-forwarder-fresh.bin",
+          "state-before-08b-gap-forwarder-incremental.bin",
+          "state-before-08b-gap-qualify-fresh.bin",
+          "state-before-08b-gap-qualify-incremental.bin",
+          "state-before-08b-incompatible-fresh.bin",
+          "state-before-08b-incompatible-incremental.bin",
+          "state-before-08b-unchanged-fresh.bin",
+          "state-before-08b-unchanged-incremental.bin"
+        ]
+      }
+    }
+  },
+  "boundary_observations": {
+    "requested_chunk_size": {
+      "probe": "probes/chunk-size-boundary.fs",
+      "log": "evidence/logs/chunk-size-boundary.log",
+      "observed": {
+        "gate_eligible": true,
+        "signature_matches": true,
+        "cache_valid": true,
+        "pending_continuation_accepted": true,
+        "reused": 9,
+        "new": 7,
+        "full_replay": false,
+        "effective_batch": 1,
+        "fallback": "batch-size-1"
+      },
+      "interpretation": "The requested prefill chunk size is not part of the state signature. A prefix computed at batch 8 is reused after the requested chunk size is reduced to 1, and the new tokens then execute sequentially. This is the documented 009I.5A.5 interface boundary ('requested chunk size retains its existing semantics within a batch-capable configuration'), not one of the three F-1 mutations. It is numerically benign for the incumbent 0.8B configuration, whose batched and sequential prefill are byte-identical, and for strict-parity candidates, which by definition agree across both paths. It would matter only for a future candidate whose batched path differs numerically from its sequential path."
+    }
+  },
+  "assessment": "A"
+}
