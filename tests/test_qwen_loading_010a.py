@@ -28,6 +28,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location(
+    "bench_pids", ROOT / "tools" / "bench-pids.py")
+bench_pids = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bench_pids)
+PID_DIR = ROOT / "build/tmp/010a/pids"
+
 GFORTH = os.environ.get(
     "GFORTH_FAST", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
 QWEN08 = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
@@ -50,13 +57,13 @@ def base_env(out: Path, workers: int, batch: int) -> dict[str, str]:
 
 
 def run_fs(script: Path, env: dict, timeout: int = 3600) -> str:
-    proc = subprocess.run([GFORTH, str(script)], cwd=ROOT, env=env,
-                          capture_output=True, text=True, timeout=timeout,
-                          errors="replace")
-    if proc.returncode != 0:
-        raise AssertionError(f"{script.name} exited {proc.returncode}:\n"
-                             f"{proc.stdout[-6000:]}\n{proc.stderr[-6000:]}")
-    return proc.stdout
+    rc, combined = bench_pids.run_recorded(
+        [GFORTH, str(script)], env={**env, "PYTHONIOENCODING": "utf-8"},
+        cwd=ROOT, pid_dir=PID_DIR, timeout=timeout, task=f"010a-{script.stem}")
+    if rc != 0:
+        raise AssertionError(f"{script.name} exited {rc}:\n"
+                             f"{combined[-6000:]}")
+    return combined
 
 
 class TestQwen08BLoading010A(unittest.TestCase):

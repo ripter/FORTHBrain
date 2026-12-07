@@ -18,6 +18,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location(
+    "bench_pids", ROOT / "tools" / "bench-pids.py")
+bench_pids = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bench_pids)
+PID_DIR = ROOT / "build/tmp/010a/pids"
+
 GFORTH = os.environ.get(
     "GFORTH_FAST", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
 SMALL = ROOT / "build/models/SmolLM2-135M-Instruct-Q4_0.gguf"
@@ -46,13 +53,13 @@ def run_fs(script: Path, env_extra: dict | None = None, timeout: int = 1800) -> 
     env = base_env()
     if env_extra:
         env.update(env_extra)
-    proc = subprocess.run([GFORTH, str(script)], cwd=ROOT, env=env,
-                          capture_output=True, text=True, timeout=timeout,
-                          errors="replace")
-    if proc.returncode != 0:
-        raise AssertionError(f"{script.name} exited {proc.returncode}:\n"
-                             f"{proc.stdout[-5000:]}\n{proc.stderr[-5000:]}")
-    return proc.stdout
+    rc, combined = bench_pids.run_recorded(
+        [GFORTH, str(script)], env=env, cwd=ROOT, pid_dir=PID_DIR,
+        timeout=timeout, task=f"010a-ml-{script.stem}")
+    if rc != 0:
+        raise AssertionError(f"{script.name} exited {rc}:\n"
+                             f"{combined[-5000:]}")
+    return combined
 
 
 def prepare_fixtures() -> dict[str, str]:

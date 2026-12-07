@@ -102,6 +102,13 @@ Before completing an assignment, agents must:
 - Preserve useful evidence.
 - Report any remaining temporary artifacts requiring retention.
 - Report whether the worktree should remain active or can be retired.
+- Verify that no assignment-owned benchmark or capture processes remain
+  running: benchmark and capture drivers record the PIDs they own under
+  `build/tmp/<assignment-id>/pids/` (shared helpers in `tools/bench-pids.py`)
+  and must leave no live ownership records. Identity is verified (pid +
+  command line + start time) before any termination; never terminate a
+  process whose recorded identity does not match, and never touch unrelated
+  user processes.
 
 ## Worktree retirement
 
