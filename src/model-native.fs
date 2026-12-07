@@ -10,6 +10,7 @@ s" model-use-native" find-name 0= [IF]
 
 require model-portable.fs
 require interactive-parallel.fs
+require kernel-contract.fs
 require arm64/bind-q8_0-q8_0.fs
 require arm64/bind-q4_1-q8_1.fs
 require arm64/bind-quantize.fs
@@ -29,7 +30,11 @@ require pool-state.fs
 ' gemv-q8_0-q8_0-forth-fused2 pool-q8-kernel !
 ' gemv-q4_1-q8_1-forth-fused2 pool-q41-kernel !
 
+\ 009I.5A.1 — the pooled GEMV wrappers resolve their concrete kernel from the
+\ family pool slot.
+
 : pool-gemv-q8_0 ( W x y M K -- )
+  kernel-contract-q8 2 pick 1 pick 5 pick contract-check-gemv
   over 64 <= if
     pool-acquire
     { W x y M K }
@@ -40,6 +45,14 @@ require pool-state.fs
     then
     pool-release
     exit
+  then
+  kernel-contract-q8 contract-layout-extended? if
+    kernel-contract-q8 contract-pool-safe @ 0= if
+    s" pool-gemv-q8_0: selected GEMV is not pool-safe (worker dispatch refused)" exception throw
+    then
+    kernel-contract-q8 contract-worker-invariant @ 0= if
+    s" pool-gemv-q8_0: selected GEMV is not worker-invariant (worker dispatch refused)" exception throw
+    then
   then
   34 pool-q8-kernel @ pool-gemv-ex ;
 
@@ -56,6 +69,10 @@ require pool-state.fs
     exit
   then
   20 pool-q41-kernel @ pool-gemv-ex ;
+
+\ The pooled GEMV wrapper -> pool-slot association is resolved live by name at
+\ gate time (see contract-pooled-gemv-slot in kernel-contract.fs), so no load
+\ order registration is required here.
 
 : model-use-exp007-baseline ( -- )
   ?matvec-quiescent

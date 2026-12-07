@@ -153,13 +153,13 @@ s" forthbrain-parallel-on" find-name 0= [IF]
   abort" 009I.5A: bf16 pooled record / pool kernel mismatch"
 
   kernel-contract-q8
-  ['] pool-gemv-q8_0 ['] gemm-q8_0-q8_0-raw pool-q8-gemm-kernel @ ['] pool-gemm-q8_0
+  ['] pool-gemv-q8_0 ['] gemm-q8_0-q8_0-raw pool-q8-gemm-kernel @ ['] pool-gemm-q8_0 pool-q8-kernel
   s" pool-gemv-q8_0" s" pool-gemm-q8_0" contract-publish-pooled-fused2
   kernel-contract-f16
-  ['] pool-gemv-f16 ['] gemm-f16-f32-raw pool-f16-gemm-kernel @ ['] pool-gemm-f16
+  ['] pool-gemv-f16 ['] gemm-f16-f32-raw pool-f16-gemm-kernel @ ['] pool-gemm-f16 pool-f16-kernel
   s" pool-gemv-f16" s" pool-gemm-f16" contract-publish-pooled-fused2
   kernel-contract-bf16
-  ['] pool-gemv-bf16 ['] gemm-bf16-f32-raw pool-bf16-gemm-kernel @ ['] pool-gemm-bf16
+  ['] pool-gemv-bf16 ['] gemm-bf16-f32-raw pool-bf16-gemm-kernel @ ['] pool-gemm-bf16 pool-bf16-kernel
   s" pool-gemv-bf16" s" pool-gemm-bf16" contract-publish-pooled-fused2 ;
 
 : forthbrain-parallel-off ( -- )

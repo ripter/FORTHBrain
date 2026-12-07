@@ -67,7 +67,7 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 44 cells allot
+Create q35m-sig 50 cells allot
 
 : q35m-snapshot ( -- )
   brain-map-addr @             q35m-sig  0 cells + !
@@ -108,16 +108,25 @@ Create q35m-sig 44 cells allot
   pool-partition-identity       q35m-sig 35 cells + !
   pool-partition-compat-nw      q35m-sig 36 cells + !
   \ 009I.5A / R002.C Step 1 — kernel-contract record address and tier for every
-  \ family slot plus the active numerical profile (D2 state invalidation).
+  \ family slot (D2 state invalidation).
   kernel-contract-q8              q35m-sig 37 cells + !
   kernel-contract-q8    contract-tier-field @  q35m-sig 38 cells + !
   kernel-contract-f16             q35m-sig 39 cells + !
   kernel-contract-f16   contract-tier-field @  q35m-sig 40 cells + !
   kernel-contract-bf16            q35m-sig 41 cells + !
   kernel-contract-bf16  contract-tier-field @  q35m-sig 42 cells + !
-  kernel-contract-profile         q35m-sig 43 cells + ! ;
+  \ 009I.5A.1 — capture the effective numerical execution policy, not just the
+  \ outer operation identities: the actual raw/single GEMM dispatch tokens from
+  \ the records and the numerical profile VALUE (not its address).
+  kernel-contract-profile @       q35m-sig 43 cells + !
+  kernel-contract-q8   contract-gemm-raw-xt @    q35m-sig 44 cells + !
+  kernel-contract-q8   contract-gemm-single-xt @ q35m-sig 45 cells + !
+  kernel-contract-f16  contract-gemm-raw-xt @    q35m-sig 46 cells + !
+  kernel-contract-f16  contract-gemm-single-xt @ q35m-sig 47 cells + !
+  kernel-contract-bf16 contract-gemm-raw-xt @    q35m-sig 48 cells + !
+  kernel-contract-bf16 contract-gemm-single-xt @ q35m-sig 49 cells + ! ;
 
-Create q35m-cur-sig 44 cells allot
+Create q35m-cur-sig 50 cells allot
 
 : q35m-sig-matches? ( -- flag )
   brain-map-addr @             q35m-sig  0 cells + @ <> if false exit then
@@ -163,7 +172,13 @@ Create q35m-cur-sig 44 cells allot
   kernel-contract-f16   contract-tier-field @  q35m-sig 40 cells + @ <> if false exit then
   kernel-contract-bf16             q35m-sig 41 cells + @ <> if false exit then
   kernel-contract-bf16  contract-tier-field @  q35m-sig 42 cells + @ <> if false exit then
-  kernel-contract-profile          q35m-sig 43 cells + @ <> if false exit then
+  kernel-contract-profile @        q35m-sig 43 cells + @ <> if false exit then
+  kernel-contract-q8   contract-gemm-raw-xt @    q35m-sig 44 cells + @ <> if false exit then
+  kernel-contract-q8   contract-gemm-single-xt @ q35m-sig 45 cells + @ <> if false exit then
+  kernel-contract-f16  contract-gemm-raw-xt @    q35m-sig 46 cells + @ <> if false exit then
+  kernel-contract-f16  contract-gemm-single-xt @ q35m-sig 47 cells + @ <> if false exit then
+  kernel-contract-bf16 contract-gemm-raw-xt @    q35m-sig 48 cells + @ <> if false exit then
+  kernel-contract-bf16 contract-gemm-single-xt @ q35m-sig 49 cells + @ <> if false exit then
   true ;
 
 : q35m-bind-data ( -- )
@@ -725,6 +740,8 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   contract-pair-eligible? ;
 
 : q35m-ops-batch-compatible? ( -- flag )
+  \ Note: bf16-prepare-batch-compatible? follows a preceding flag on the stack
+  \ (its internal `and` consumes the caller's flag); keep the original chain.
   action-of op-quant-q8_0-batch   ['] quantize-f32>q8_0-batch-default =
   bf16-prepare-batch-compatible? and
   action-of op-matvec-f32         ['] gemv-f32-f32                    = and
@@ -732,6 +749,11 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   q35m-q8-paired?   and
   q35m-f16-paired?  and
   q35m-bf16-paired? and ;
+
+\ Diagnostic identifying the family and field that made the batch gate fail
+\ (acceptance B2). Valid only immediately after q35m-ops-batch-compatible?
+\ returned false.
+: q35m-gate-diagnostic$ ( -- a u ) contract-gate-diagnostic$ ;
 
 : q35m-batch-fallback-reason ( n -- reason )
   { n }

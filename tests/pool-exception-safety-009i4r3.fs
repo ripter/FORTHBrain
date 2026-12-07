@@ -94,7 +94,11 @@ Create fp16-scales
 0 Value out-ref  0 Value out-after
 
 : alloc-fixtures ( -- )
-  M-ROWS 34 * allocate throw to wbuf
+  \ 009I.5A.1 — correct the pre-existing fixture defect: M-ROWS 34 * under-allocates
+  \ the Q8_0 weight buffer. fill-q8 writes M-ROWS * (K-ROWS/32) blocks of 34 bytes
+  \ (65 * 4 * 34 = 8,840 bytes), i.e. 6,630 bytes past a 2,210-byte allocation,
+  \ which can contaminate adjacent heap and flake the post-failure retry check.
+  M-ROWS K-ROWS 32 / * 34 * allocate throw to wbuf
   4 34 * allocate throw to xbuf
   M-ROWS 4 * 64 + allocate throw to out-ref
   M-ROWS 4 * 64 + allocate throw to out-after
