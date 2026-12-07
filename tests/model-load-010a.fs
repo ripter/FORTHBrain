@@ -9,6 +9,14 @@
 \ tests/test_model_load_010a.py (which also creates the symlinks).
 require ../forthbrain.fs
 
+\ Ambient-stack hygiene: a cold libcc cache can leave garbage below the
+\ script's own data while its ABI modules compile at require time; purge
+\ both stacks so argument passing is deterministic.
+: clr-stacks ( -- )
+  begin fdepth 0> while fdrop repeat
+  begin depth  0> while drop  repeat ;
+clr-stacks
+
 : check ( flag a u -- ) rot if 2drop else exception throw then ;
 : expects-fail ( a u n -- )   \ load must throw
   { a u n }
