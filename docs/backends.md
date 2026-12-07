@@ -108,6 +108,32 @@ python3 -m unittest -v tests.test_autotune
 
 Also run the existing numerical/regression suites relevant to your operation.
 
+## Qwen3.5 numerical selection and cached state
+
+Use the engine's backend and precision selectors for built-in choices. At the
+operation level, use the `op-*` deferred bindings with matching
+`contract-publish-*` records for Q8_0, FP16, and BF16. For pooled choices,
+publication must match the live pool slot and wrapper bindings. Qualify a
+validated concrete kernel with `contract-qualify-kernel` for its family and
+ABI role; publishing a record does not qualify its kernels. Select or clear an
+explicit numerical profile with `contract-profile!` or `contract-profile-clear`.
+
+Use `contract-forwarder:` for structural forwarding. Treat its target as
+immutable and bind a new forwarding word to select a different implementation.
+The state signature also checks the published forwarder's resolved target, but
+arbitrary dictionary edits or changes to hidden state inside an opaque
+implementation are outside the configuration interface.
+
+Finish configuration changes between inference calls while the worker pool is
+idle. Qwen's cached state records the exact operation identities, active
+contract policy and qualifications, profile value, and worker-partition
+compatibility. A change can invalidate the prefix even if both configurations
+remain batch-eligible. Incremental generation replays an invalidated prompt
+under the new configuration. A pending sampled token from invalidated state
+cannot be continued; restart generation from the prompt. An unchanged active
+configuration can keep using its prefix, including after an unrelated kernel
+registration.
+
 ## Rules
 
 - Do not edit the neural execution core for a normal backend contribution.

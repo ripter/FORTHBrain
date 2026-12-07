@@ -81,6 +81,11 @@ class TestGroupBCD(unittest.TestCase):
                 )
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
+    def test_signature_tracks_active_execution_policy(self):
+        out = run_fs(ROOT / "tests/contract-signature-009i5a5.fs",
+                     {"FORTHBRAIN_PORTABLE_CORE": "1"}, timeout=60)
+        self.assertIn("009I5A5_SIGNATURE_OK", out)
+
 
 class TestGroupA34(unittest.TestCase):
     def test_raw_xt_coupling_resolved(self):
@@ -128,6 +133,36 @@ class TestGroupB1(unittest.TestCase):
                     fresh[case] = vectors[1]
         if {"qualified", "rowloop"} <= fresh.keys():
             self.assertNotEqual(fresh["qualified"], fresh["rowloop"])
+
+    def test_execution_policy_changes_replay_like_a_fresh_process(self):
+        scratch = ROOT / "build/tmp/009i5a5"
+        scratch.mkdir(parents=True, exist_ok=True)
+        script = ROOT / "tests/contract-state-009i5a5.fs"
+        fresh = {}
+        cases = ("unchanged", "incompatible", "gap-batchcapable", "gap-qualify",
+                 "gap-forwarder", "forwarded-gemv")
+        with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+            for case in cases:
+                with self.subTest(case=case):
+                    vectors = []
+                    for order in ("incremental", "fresh"):
+                        capture = Path(tmp) / f"{case}-{order}.bin"
+                        out = run_fs(script, {
+                            "REVIEW_MODEL": str(MODEL_08B),
+                            "REVIEW_LARGE": "0",
+                            "TEST_STATE_CASE": case,
+                            "TEST_STATE_ORDER": order,
+                            "TEST_STATE_OBSERVE": "0",
+                            "TEST_LOGITS": str(capture),
+                        }, timeout=120)
+                        self.assertIn("009I5A5_STATE_OK", out)
+                        vectors.append(capture.read_bytes())
+                    self.assertEqual(len(vectors[0]), 248320 * 4)
+                    self.assertTrue(vectors[0] == vectors[1], f"{case}: full logit vectors differ")
+                    fresh[case] = vectors[1]
+        if {"unchanged", "forwarded-gemv"} <= fresh.keys():
+            self.assertTrue(fresh["unchanged"] != fresh["forwarded-gemv"],
+                            "rowloop GEMV must differ from the incumbent")
 
 
 if __name__ == "__main__":

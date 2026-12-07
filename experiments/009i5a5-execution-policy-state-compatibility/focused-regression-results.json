@@ -1,0 +1,113 @@
+{
+  "unittest_acceptance": {
+    "command": "python3 -m unittest -v tests.test_009i5a_acceptance",
+    "executed": 9,
+    "passed": 9,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "elapsed_seconds": 14.793,
+    "exit_code": 0,
+    "log": {
+      "path": "evidence/logs/focused-acceptance.log",
+      "sha256": "0dd0d0a68497431d3a1a45c4e7dbe45d8a4e76b4456663fbe58134ea4048d4d1"
+    }
+  },
+  "independent_probe_a": {
+    "exit_code": 0,
+    "completion_marker": "009I5A4_PROBE_A_OK",
+    "pass_markers": 46,
+    "fail_markers": 0,
+    "log": {
+      "path": "evidence/logs/after-review-a.log",
+      "sha256": "927b6420c540a7385581d3ce87e8d4c95cc0b80ef257a7eb9781b45f46c348d8"
+    }
+  },
+  "independent_probe_b": {
+    "exit_code": 0,
+    "completion_marker": "009I5A4_PROBE_B_OK",
+    "pass_markers": 7,
+    "fail_markers": 0,
+    "log": {
+      "path": "evidence/logs/after-review-b.log",
+      "sha256": "72d02ca92cb494879ecb1546ec90c7756660bea99c0b377522b918aa459519a2"
+    },
+    "vector_comparisons": {
+      "equivalent-decode.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/equivalent-decode.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+      },
+      "equivalent-prefill.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/equivalent-prefill.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+      },
+      "incumbent-decode.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/incumbent-decode.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+      },
+      "incumbent-prefill.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/incumbent-prefill.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+      },
+      "opaque-prefill.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/opaque-prefill.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+      },
+      "rowloop-prefill.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/rowloop-prefill.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "a23818fee1ec433371406143975c17589bc92b9624c3fcdf280726c6305435e6"
+      },
+      "sequential-prefill.f32": {
+        "compared_against": "009i5a4-final-contract-verification/evidence/logits/sequential-prefill.f32.gz",
+        "bytes": 993280,
+        "different_bytes": 0,
+        "sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+      }
+    }
+  },
+  "failed_preflight_attempts": [
+    {
+      "attempt": "009I.5A.4 baseline builder",
+      "exit_code": 1,
+      "outcome": "All eleven libraries built; the manifest-only step expected version on stdout. Warmed the baseline cache separately.",
+      "log": {
+        "path": "evidence/logs/baseline-build.log",
+        "sha256": "0113b5dce8a5b0635ea9e7422ab2a8915f50a898af7d03a28d0c5499e622984d"
+      },
+      "cache_log": {
+        "path": "evidence/logs/baseline-cache.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "attempt": "Isolated signature smoke",
+      "exit_code": 1,
+      "outcome": "The public loader loads Qwen on demand, so there was no q35m-cur-sig in this model-free command. The durable portable test explicitly requires the Qwen module and passes.",
+      "log": {
+        "path": "evidence/logs/failed-signature-smoke-loader.log",
+        "sha256": "6ca8cda2182fc91615554f8a870d575f93b6ffa12748d1c5c5d57263609c2555"
+      }
+    }
+  ],
+  "checked_gforth_portable_signature": {
+    "command": "FORTHBRAIN_PORTABLE_CORE=1 gforth tests/contract-signature-009i5a5.fs",
+    "exit_code": 0,
+    "completion_marker": "009I5A5_SIGNATURE_OK",
+    "log": {
+      "path": "evidence/logs/focused-checked-portable.log",
+      "sha256": "38e274dc4ef0e9352afb8408562a8a50e89958dfd6afe091da56a7c384e96ede"
+    }
+  }
+}

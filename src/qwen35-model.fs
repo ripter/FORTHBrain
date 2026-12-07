@@ -67,119 +67,96 @@ Defer q35m-layer-hook ( addr n layer -- )
 : q35m-noop-layer-hook ( addr n layer -- ) 2drop drop ;
 ' q35m-noop-layer-hook is q35m-layer-hook
 
-Create q35m-sig 50 cells allot
+\ Use one writer for both the saved and live signatures. Keep the published
+\ token (binding checks use exact tokens) and its effective execution target.
+: q35m-sig-cell ( a x -- a' ) over ! cell+ ;
+: q35m-sig-xt ( a xt -- a' )
+  tuck q35m-sig-cell swap contract-forward-target q35m-sig-cell ;
 
-: q35m-snapshot ( -- )
-  brain-map-addr @             q35m-sig  0 cells + !
-  brain-gen-id @               q35m-sig  1 cells + !
-  action-of op-rmsnorm         q35m-sig  2 cells + !
-  action-of op-silu-mul        q35m-sig  3 cells + !
-  action-of op-attn-cached     q35m-sig  4 cells + !
-  action-of op-matvec-q8_0     q35m-sig  5 cells + !
-  action-of op-matvec-f16      q35m-sig  6 cells + !
-  action-of op-matvec-bf16     q35m-sig  7 cells + !
-  action-of op-matvec-f32      q35m-sig  8 cells + !
-  action-of op-quant-q8_0      q35m-sig  9 cells + !
-  action-of q35-attn-gate-hook q35m-sig 10 cells + !
-  action-of q35r-conv-hook     q35m-sig 11 cells + !
-  action-of q35m-layer-hook    q35m-sig 12 cells + !
-  action-of op-f16-row>f32     q35m-sig 13 cells + !
-  action-of op-bf16-row>f32    q35m-sig 14 cells + !
-  action-of op-ssm-delta       q35m-sig 15 cells + !
-  action-of op-ssm-conv        q35m-sig 16 cells + !
-  action-of op-bf16-prepare    q35m-sig 17 cells + !
-  action-of op-ssm-l2          q35m-sig 18 cells + !
-  action-of op-ssm-sigmoid     q35m-sig 19 cells + !
-  action-of op-ssm-gate        q35m-sig 20 cells + !
-  action-of op-sigmoid-mul     q35m-sig 21 cells + !
-  pool-q8-kernel @             q35m-sig 22 cells + !
-  pool-f16-kernel @            q35m-sig 23 cells + !
-  pool-bf16-kernel @           q35m-sig 24 cells + !
-  action-of q35-ffn-act-hook   q35m-sig 25 cells + !
-  action-of op-quant-q8_0-batch   q35m-sig 26 cells + !
-  action-of op-bf16-prepare-batch q35m-sig 27 cells + !
-  action-of op-matmul-q8_0     q35m-sig 28 cells + !
-  action-of op-matmul-f16      q35m-sig 29 cells + !
-  action-of op-matmul-bf16     q35m-sig 30 cells + !
-  action-of op-matmul-f32      q35m-sig 31 cells + !
-  pool-q8-gemm-kernel @        q35m-sig 32 cells + !
-  pool-f16-gemm-kernel @       q35m-sig 33 cells + !
-  pool-bf16-gemm-kernel @      q35m-sig 34 cells + !
-  pool-partition-identity       q35m-sig 35 cells + !
-  pool-partition-compat-nw      q35m-sig 36 cells + !
-  \ 009I.5A / R002.C Step 1 — kernel-contract record address and tier for every
-  \ family slot (D2 state invalidation).
-  kernel-contract-q8              q35m-sig 37 cells + !
-  kernel-contract-q8    contract-tier-field @  q35m-sig 38 cells + !
-  kernel-contract-f16             q35m-sig 39 cells + !
-  kernel-contract-f16   contract-tier-field @  q35m-sig 40 cells + !
-  kernel-contract-bf16            q35m-sig 41 cells + !
-  kernel-contract-bf16  contract-tier-field @  q35m-sig 42 cells + !
-  \ 009I.5A.1 — capture the effective numerical execution policy, not just the
-  \ outer operation identities: the actual raw/single GEMM dispatch tokens from
-  \ the records and the numerical profile VALUE (not its address).
-  kernel-contract-profile @       q35m-sig 43 cells + !
-  kernel-contract-q8   contract-gemm-raw-xt @    q35m-sig 44 cells + !
-  kernel-contract-q8   contract-gemm-single-xt @ q35m-sig 45 cells + !
-  kernel-contract-f16  contract-gemm-raw-xt @    q35m-sig 46 cells + !
-  kernel-contract-f16  contract-gemm-single-xt @ q35m-sig 47 cells + !
-  kernel-contract-bf16 contract-gemm-raw-xt @    q35m-sig 48 cells + !
-  kernel-contract-bf16 contract-gemm-single-xt @ q35m-sig 49 cells + ! ;
+: q35m-sig-kernel ( a rec role xt -- a' )
+  { a rec role xt }
+  xt contract-forward-target { target }
+  a xt q35m-sig-cell target q35m-sig-cell
+  rec role target contract-kernel-tier q35m-sig-cell ;
 
-Create q35m-cur-sig 50 cells allot
+: q35m-sig-family ( a rec -- a' )
+  { a rec }
+  a
+  rec contract-tier-field @                     q35m-sig-cell
+  rec contract-min-align-field @                q35m-sig-cell
+  rec contract-batch-capable @ 0<>               q35m-sig-cell
+  rec contract-worker-invariant @ 0<>           q35m-sig-cell
+  rec contract-m-parity @ 0<>                    q35m-sig-cell
+  rec contract-min-k @                          q35m-sig-cell
+  rec contract-max-b @                          q35m-sig-cell
+  rec contract-pool-safe @ 0<>                  q35m-sig-cell
+  rec contract-layout-extended?                 q35m-sig-cell
+  rec contract-k-blk @                          q35m-sig-cell
+  \ Binding checks compare these identities. Forwarded live operations are
+  \ resolved separately below; these cells themselves are not executed.
+  rec contract-gemv-xt @                         q35m-sig-cell
+  rec contract-op-mm-xt @                        q35m-sig-cell
+  rec contract-pool-gemv-slot @                  q35m-sig-cell
+  rec contract-pool-descriptor @                 q35m-sig-cell
+  rec contract-pool-descriptor cell+ @           q35m-sig-cell
+  rec contract-pool-descriptor 2 cells + @       q35m-sig-cell
+  rec CONTRACT-GEMV rec contract-conc-gemv-xt @   q35m-sig-kernel
+  rec CONTRACT-RAW rec contract-gemm-raw-xt @     q35m-sig-kernel
+  rec CONTRACT-INLINE rec contract-gemm-single-xt @ q35m-sig-kernel ;
+
+\ Four scalar cells, 34 token/target pairs, and three 25-cell family records.
+4 34 2 * + 3 25 * + cells constant /q35m-sig
+Create q35m-sig /q35m-sig allot
+Create q35m-cur-sig /q35m-sig allot
+
+: q35m-write-sig ( a -- a' )
+  brain-map-addr @                q35m-sig-cell
+  brain-gen-id @                  q35m-sig-cell
+  pool-partition-compat-nw        q35m-sig-cell
+  kernel-contract-profile @       q35m-sig-cell
+  action-of op-rmsnorm            q35m-sig-xt
+  action-of op-silu-mul           q35m-sig-xt
+  action-of op-attn-cached        q35m-sig-xt
+  action-of op-matvec-q8_0        q35m-sig-xt
+  action-of op-matvec-f16         q35m-sig-xt
+  action-of op-matvec-bf16        q35m-sig-xt
+  action-of op-matvec-f32         q35m-sig-xt
+  action-of op-quant-q8_0         q35m-sig-xt
+  action-of q35-attn-gate-hook    q35m-sig-xt
+  action-of q35r-conv-hook        q35m-sig-xt
+  action-of q35m-layer-hook       q35m-sig-xt
+  action-of op-f16-row>f32        q35m-sig-xt
+  action-of op-bf16-row>f32       q35m-sig-xt
+  action-of op-ssm-delta          q35m-sig-xt
+  action-of op-ssm-conv           q35m-sig-xt
+  action-of op-bf16-prepare       q35m-sig-xt
+  action-of op-ssm-l2             q35m-sig-xt
+  action-of op-ssm-sigmoid        q35m-sig-xt
+  action-of op-ssm-gate           q35m-sig-xt
+  action-of op-sigmoid-mul        q35m-sig-xt
+  pool-q8-kernel @                q35m-sig-xt
+  pool-f16-kernel @               q35m-sig-xt
+  pool-bf16-kernel @              q35m-sig-xt
+  action-of q35-ffn-act-hook      q35m-sig-xt
+  action-of op-quant-q8_0-batch   q35m-sig-xt
+  action-of op-bf16-prepare-batch q35m-sig-xt
+  action-of op-matmul-q8_0        q35m-sig-xt
+  action-of op-matmul-f16         q35m-sig-xt
+  action-of op-matmul-bf16        q35m-sig-xt
+  action-of op-matmul-f32         q35m-sig-xt
+  pool-q8-gemm-kernel @           q35m-sig-xt
+  pool-f16-gemm-kernel @          q35m-sig-xt
+  pool-bf16-gemm-kernel @         q35m-sig-xt
+  pool-partition-identity         q35m-sig-xt
+  kernel-contract-q8              q35m-sig-family
+  kernel-contract-f16             q35m-sig-family
+  kernel-contract-bf16            q35m-sig-family ;
+
+: q35m-snapshot ( -- ) q35m-sig q35m-write-sig drop ;
 
 : q35m-sig-matches? ( -- flag )
-  brain-map-addr @             q35m-sig  0 cells + @ <> if false exit then
-  brain-gen-id @               q35m-sig  1 cells + @ <> if false exit then
-  action-of op-rmsnorm         q35m-sig  2 cells + @ <> if false exit then
-  action-of op-silu-mul        q35m-sig  3 cells + @ <> if false exit then
-  action-of op-attn-cached     q35m-sig  4 cells + @ <> if false exit then
-  action-of op-matvec-q8_0     q35m-sig  5 cells + @ <> if false exit then
-  action-of op-matvec-f16      q35m-sig  6 cells + @ <> if false exit then
-  action-of op-matvec-bf16     q35m-sig  7 cells + @ <> if false exit then
-  action-of op-matvec-f32      q35m-sig  8 cells + @ <> if false exit then
-  action-of op-quant-q8_0      q35m-sig  9 cells + @ <> if false exit then
-  action-of q35-attn-gate-hook q35m-sig 10 cells + @ <> if false exit then
-  action-of q35r-conv-hook     q35m-sig 11 cells + @ <> if false exit then
-  action-of q35m-layer-hook    q35m-sig 12 cells + @ <> if false exit then
-  action-of op-f16-row>f32     q35m-sig 13 cells + @ <> if false exit then
-  action-of op-bf16-row>f32    q35m-sig 14 cells + @ <> if false exit then
-  action-of op-ssm-delta       q35m-sig 15 cells + @ <> if false exit then
-  action-of op-ssm-conv        q35m-sig 16 cells + @ <> if false exit then
-  action-of op-bf16-prepare    q35m-sig 17 cells + @ <> if false exit then
-  action-of op-ssm-l2          q35m-sig 18 cells + @ <> if false exit then
-  action-of op-ssm-sigmoid     q35m-sig 19 cells + @ <> if false exit then
-  action-of op-ssm-gate        q35m-sig 20 cells + @ <> if false exit then
-  action-of op-sigmoid-mul     q35m-sig 21 cells + @ <> if false exit then
-  pool-q8-kernel @             q35m-sig 22 cells + @ <> if false exit then
-  pool-f16-kernel @            q35m-sig 23 cells + @ <> if false exit then
-  pool-bf16-kernel @           q35m-sig 24 cells + @ <> if false exit then
-  action-of q35-ffn-act-hook   q35m-sig 25 cells + @ <> if false exit then
-  action-of op-quant-q8_0-batch   q35m-sig 26 cells + @ <> if false exit then
-  action-of op-bf16-prepare-batch q35m-sig 27 cells + @ <> if false exit then
-  action-of op-matmul-q8_0     q35m-sig 28 cells + @ <> if false exit then
-  action-of op-matmul-f16      q35m-sig 29 cells + @ <> if false exit then
-  action-of op-matmul-bf16     q35m-sig 30 cells + @ <> if false exit then
-  action-of op-matmul-f32      q35m-sig 31 cells + @ <> if false exit then
-  pool-q8-gemm-kernel @        q35m-sig 32 cells + @ <> if false exit then
-  pool-f16-gemm-kernel @       q35m-sig 33 cells + @ <> if false exit then
-  pool-bf16-gemm-kernel @      q35m-sig 34 cells + @ <> if false exit then
-  pool-partition-identity       q35m-sig 35 cells + @ <> if false exit then
-  pool-partition-compat-nw      q35m-sig 36 cells + @ <> if false exit then
-  kernel-contract-q8               q35m-sig 37 cells + @ <> if false exit then
-  kernel-contract-q8    contract-tier-field @  q35m-sig 38 cells + @ <> if false exit then
-  kernel-contract-f16              q35m-sig 39 cells + @ <> if false exit then
-  kernel-contract-f16   contract-tier-field @  q35m-sig 40 cells + @ <> if false exit then
-  kernel-contract-bf16             q35m-sig 41 cells + @ <> if false exit then
-  kernel-contract-bf16  contract-tier-field @  q35m-sig 42 cells + @ <> if false exit then
-  kernel-contract-profile @        q35m-sig 43 cells + @ <> if false exit then
-  kernel-contract-q8   contract-gemm-raw-xt @    q35m-sig 44 cells + @ <> if false exit then
-  kernel-contract-q8   contract-gemm-single-xt @ q35m-sig 45 cells + @ <> if false exit then
-  kernel-contract-f16  contract-gemm-raw-xt @    q35m-sig 46 cells + @ <> if false exit then
-  kernel-contract-f16  contract-gemm-single-xt @ q35m-sig 47 cells + @ <> if false exit then
-  kernel-contract-bf16 contract-gemm-raw-xt @    q35m-sig 48 cells + @ <> if false exit then
-  kernel-contract-bf16 contract-gemm-single-xt @ q35m-sig 49 cells + @ <> if false exit then
-  true ;
+  q35m-cur-sig q35m-write-sig drop
+  q35m-sig /q35m-sig q35m-cur-sig /q35m-sig compare 0= ;
 
 : q35m-bind-data ( -- )
   q35m-tok-tid @ 0< if s" q35m: token embedding is not initialized" exception throw then
