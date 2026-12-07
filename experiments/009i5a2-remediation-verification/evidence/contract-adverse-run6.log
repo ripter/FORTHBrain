@@ -1,0 +1,18 @@
+incumbent batch=8  fallback=none compatible=1  diagnostic=<none>
+B2 q8 raw absent batch=1  fallback=custom-op compatible=0  diagnostic=<none>
+B2 f16 gemv absent batch=1  fallback=custom-op compatible=0  diagnostic=<none>
+B2 bf16 single absent batch=1  fallback=custom-op compatible=0  diagnostic=bf16: gemm-single token unset
+B5 rowloop without profile batch=1  fallback=custom-op compatible=0  diagnostic=<none>
+B5 rowloop with profile batch=8  fallback=none compatible=1  diagnostic=<none>
+C5 fused2 gemv with published rowloop raw and inline batch=8  fallback=none compatible=1  diagnostic=<none>
+  rowloop_entries=186  inline_entries=0  incumbent_logits_equal=0 
+C5 raw-only substitution batch=8  fallback=none compatible=1  diagnostic=<none>
+  rowloop_entries=186  inline_entries=0  incumbent_logits_equal=0 
+C5 inline-only substitution batch=8  fallback=none compatible=1  diagnostic=<none>
+  rowloop_entries=0  inline_entries=0  incumbent_logits_equal=1 
+C5 hidden GEMV substitution without republication batch=1  fallback=custom-op compatible=0  diagnostic=<none>
+C5 rowloop GEMV republished as fused2 batch=8  fallback=none compatible=1  diagnostic=<none>
+C5 replacing outer pooled GEMM with direct GEMM batch=1  fallback=custom-op compatible=0  diagnostic=<none>
+equivalent registered forwarder batch=8  fallback=none compatible=1  diagnostic=<none>
+replacement_calls=93  logits_equal=1 
+FINAL_DEPTH=0 

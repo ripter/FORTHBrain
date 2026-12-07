@@ -1,0 +1,16 @@
+CASE incumbent q8_mv=pool-gemv-q8_0  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=8  fallback=none compatible=1  diag=<none> alt_matmul_calls=0 
+CASE unregistered_hidden_q8_gemv q8_mv=pool-gemv-q8_0  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-rowloop  q8_tier=3  eff=1  fallback=custom-op compatible=0  diag=<none> alt_matmul_calls=0 
+CASE unregistered_hidden_gemv q8_mv=pool-gemv-q8_0  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=1  fallback=custom-op compatible=0  diag=bf16: live pooled GEMV does not match the record alt_matmul_calls=0 
+CASE mixed_pair_claimed_fused2 q8_mv=gemv-q8_0-q8_0-forth-rowloop  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=1  fallback=custom-op compatible=0  diag=<none> alt_matmul_calls=0 
+CASE concrete_single_bypasses_pooled_record q8_mv=pool-gemv-q8_0  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=1  fallback=custom-op compatible=0  diag=bf16: op GEMM does not match the record alt_matmul_calls=0 
+CASE changed_tier_inplace q8_mv=pool-gemv-q8_0  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=8  fallback=none compatible=1  diag=<none> alt_matmul_calls=0 
+CASE incomplete_record q8_mv=pool-gemv-q8_0  q8_mm=pool-gemm-q8_0  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=1  fallback=custom-op compatible=0  diag=bf16: gemm-raw token unset alt_matmul_calls=0 
+CASE equivalent_q8_alternative q8_mv=review-q8-mv  q8_mm=review-q8-mm  q8_pool_mv=gemv-q8_0-q8_0-forth-fused2  q8_tier=3  eff=8  fallback=none compatible=1  diag=<none> alt_matmul_calls=93 
+STATE changed_raw_only valid=0  sig=0  used=8  pending=198  boundary=8 
+PENDING changed_raw_only rejected=1 
+REUSE changed_raw_only reused=0  replay=1  reason=state-invalidated
+CHANGED_RAW calls_during_suffix=1488 
+COMPARE raw_reuse_vs_fresh_bytes_differ=0 
+REUSE restored_incumbent reused=16  replay=0  reason=none
+STATE changed_profile valid=0  sig=0  used=8  pending=198  boundary=8 
+AFTER_VERIFY_COMPLETE

@@ -150,7 +150,7 @@ Variable contract-gate-fail-code GATE-FAIL-NONE contract-gate-fail-code !
   dup kernel-contract-bf16 = if drop s" bf16" exit then
   drop s" rec" ;
 \ Human-readable diagnostic: "<family>: <reason>".  Pure stack — no locals.
-Create contract-diagnostic-buf 64 chars
+Create contract-diagnostic-buf 64 chars allot
 Variable contract-diag-len 0 contract-diag-len !
 : contract-diag-append ( a u -- )
   >r

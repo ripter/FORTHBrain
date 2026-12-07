@@ -1,0 +1,122 @@
+{
+  "archived_passing": {
+    "implementation": "79f5347",
+    "evidence_commit": "cb98303283b3ebd68d2effd89e035be385acdd53",
+    "command": "TERM=xterm-256color python3 -m unittest discover -s tests",
+    "reported_gforth": "1.0.2 arm64",
+    "xdg_cache_home": "Not captured by the terse passing log. Several fixtures force build/gforth-cache-009.",
+    "forthbrain_libdir": "Not captured globally. Several native fixtures set it to the local build; others remove it.",
+    "reference_provenance": "Archived reports describe pinned CPU llama.cpp/GGML; exact passing-run executable and linker hashes were not retained.",
+    "log": {
+      "path": "experiments/009i5a/evidence/logs/broad-regression-post2.log",
+      "sha256": "a718a58cd8d2a0c075981cd2dd0de5d5a125d16ad7d234a2d3b52a0d85ce0dce"
+    }
+  },
+  "archived_remediation_failures": {
+    "source": "009I.5A.1 working tree; exact per-run Git identity was not independently captured.",
+    "terminal": "TERM=xterm-256color per the recorded command; 009I.5A acceptance subprocesses explicitly use TERM=dumb.",
+    "run1": {
+      "xdg_cache_home": "build/tmp/009i5a1/cache",
+      "log": {
+        "path": "experiments/009i5a1-contract-safety-remediation/evidence/broad-regression-run1.log",
+        "sha256": "b43dbf7df4909549bb1bcc4e9cda2cdc07b51d586433c3576ef43ab93f25aa39"
+      }
+    },
+    "run2": {
+      "xdg_cache_home": "build/gforth-cache-009 per the remediation archive; path also forced by several fixtures.",
+      "log": {
+        "path": "experiments/009i5a1-contract-safety-remediation/evidence/broad-regression-run2.log",
+        "sha256": "9732685328a12a51b5e2c4cf589f0e528b18c1c49066e2fad27b3ea9c6d0f761"
+      }
+    },
+    "native_library_observation": "Canonical Q8_0/Q4_1/quantizer artifacts were rebuilt by a regression fixture after the prior review. Their bytes and the other eight native dylibs still match both the review manifest and independent fresh builds."
+  },
+  "controlled_comparison": {
+    "historical_worktree": "/Users/<user>/dev/.worktrees/FORTHBrain/009i5a2-baseline",
+    "historical_head": "af1c6c70165a80312356f5cbc7fa217f1ee10c10",
+    "starting_head": "5649f7424eb9e31dcf14cf6427969964968159b4",
+    "corrected_snapshot": "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current",
+    "runtime": {
+      "host": "Apple M3 Max, 12P + 4E, 128 GiB, macOS 27.2.1 (26B131), Darwin 27.2.0",
+      "gforth_version": "gforth 1.0.2 arm64",
+      "gforth": {
+        "path": "/Users/<user>/local/gforth-1.0.2/bin/gforth-1.0.2-arm64",
+        "sha256": "aa0b764ed61f41dd79960ebab93feb6e6f9b07947272f743bad95dad4a869da5"
+      },
+      "gforth_fast": {
+        "path": "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast-1.0.2-arm64",
+        "sha256": "d7858a5748eece5668a8c6351a4b2cc31408b535a36d97c5d6bfed7bd9b25d63"
+      },
+      "image_sha256": "a0e92e17b09819d227f20d7fe4dc3d333ddefb651d1cce6d1e9813cd4fd01f97",
+      "libcc_fs_sha256": "d915e895a2a25d5606381df8e2772bdba590937ffe566f417cd8428c72de3404",
+      "libcc": {
+        "libtool": "GNU glibtool 2.6.2",
+        "cc": "/opt/homebrew/bin/gcc-16",
+        "flags_log": "evidence/runtime-provenance.log",
+        "installed_base_wrapper_sha256": {
+          "libgflibc.so": "8a1f2774efba3e257b92dfa03d3af61c8521dd321674f8021bfdb3415f3008d1",
+          "libgfpthread.so": "3c9b9f73ab807d8da85bc6c238db435927fb21779d9d9e398b9b835998b1e0e9",
+          "libgfmmap.so": "7d8cec5806063a2ac7700c5f386aca8efc272609631befa60c8a4c75877a07a0"
+        }
+      },
+      "build": "Apple Clang 21.0.0, arm64, -mcpu=native+dotprod for the Forth-generated assembly",
+      "python": "3.14.8",
+      "numpy": "2.5.3"
+    },
+    "native_and_reference_manifest": "evidence/native-and-reference-build.json",
+    "model_inputs": {
+      "Qwen3.5-0.8B-UD-Q8_K_XL.gguf": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "Qwen3.8-27B-UD-Q8_K_XL.gguf": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "SmolLM2-135M-Instruct-Q4_0.gguf": "build/models symlink to the pre-existing local model",
+      "Qwen3.5-0.8B-BF16.gguf": "build/models symlink to the pre-existing local model"
+    },
+    "reference_controls": {
+      "declared_upstream_commit": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+      "source_provenance": "Existing pinned source export and CMake configuration, without independent upstream Git metadata.",
+      "runner_linkage": "Copied reference runners and C/GGML comparator dylibs; canonical absolute rpaths on applicable copies replaced with checkout-relative @loader_path rpaths and ad hoc re-signed. DYLD_PRINT_LIBRARIES confirms the copied qwen35 runner resolves all four local llama/GGML dylibs.",
+      "historical_targeted_first_run": "Reference runner copies initially retained their original absolute rpath. The targeted run was repeated after relocation; production native builds and runtime caches were always independently prepared.",
+      "fixed_path_existing_fixture_read_only": "/Users/<user>/dev/FORTHBrain/build/scratch-009h/discrepancy/llama_cap19",
+      "fixed_path_fixture_sha256": {
+        "linear_attn_out-0.bin": "2e9cd1627235c7a4ff9b4dca051673ad83a821d805002114b70c5b6cc02246ff",
+        "final_output-0.bin": "e18e9517be25424d04d5936e422dae8a82bac00ed475d0ed4647edfbc4ba4b18"
+      }
+    },
+    "cache_and_load": {
+      "native_ffi_linkage": "Relative Mach-O install names build/libforth_*.dylib. FORTHBRAIN_LIBDIR supplies the linker search path to libcc on cache misses.",
+      "warm_existing_cache_control": "/Users/<user>/dev/FORTHBrain/build/gforth-cache-009",
+      "cold_cache_controls": "Initial current cold cache, and independently cold private trace caches for baseline, uncorrected and corrected sources; same cache then reused for warm probes.",
+      "link_preflight": "tools/cli/ensure-gforth-libcc.sh symlinks installed read-only libc/pthread/mmap wrappers; project native wrappers generated on first include/use.",
+      "module_order_cases": [
+        "model-native first",
+        "model-portable and interactive-parallel first",
+        "kernel-contract first",
+        "repeated model-native include"
+      ],
+      "historical_command_environment": {
+        "TERM": "xterm-256color",
+        "FORTHBRAIN_LIBDIR": "/Users/<user>/dev/.worktrees/FORTHBrain/009i5a2-baseline/build",
+        "XDG_CACHE_HOME": "/Users/<user>/dev/.worktrees/FORTHBrain/009i5a2-baseline/build/tmp/009i5a2/regression-cache"
+      },
+      "broad_environment": {
+        "COLORTERM": "truecolor",
+        "FORTHBRAIN_LIBDIR": "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/build",
+        "GIT_DIR": "/Users/<user>/dev/FORTHBrain/.git",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_WORK_TREE": "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current",
+        "LANG": "en_US.UTF-8",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PATH": "/Users/<user>/local/gforth-1.0.2/bin:/Users/<user>/.luarocks/bin:/Users/<user>/.nimble/bin:/opt/homebrew/sbin:/Users/<user>/.local/bin:/opt/homebrew/bin:/usr/local/bin:[redacted-terminal-bin]:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:/Users/<user>/.orbstack/bin:/opt/homebrew/bin",
+        "TERM_PROGRAM": "[redacted-terminal]",
+        "TERM": "xterm-256color",
+        "TERMINFO": "[redacted unrelated desktop process]",
+        "TMPDIR": "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/system-tmp",
+        "XDG_CACHE_HOME": "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/build/tmp/009i5a2/regression-cache"
+      },
+      "fixture_overrides": [
+        "Per-test build/gforth-cache-009 and build/gforth-cache-r001 are private links into snapshot-local scratch.",
+        "Some tests force portable core, select native library paths, use independent reference subprocesses, or replace TERM.",
+        "PTY harnesses use declared geometry and local history files; xterm-256color resolves via macOS system terminfo."
+      ]
+    }
+  }
+}

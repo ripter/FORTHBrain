@@ -1,0 +1,117 @@
+{
+  "entry_point": "fb-generate-tokens through the existing independent review probe",
+  "byte_identities": {
+    "08b-native-prefill": {
+      "bytes": 993280,
+      "sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+      "different_bytes": 0,
+      "reference_archive": "experiments/009i5a/evidence/pre-change/08b-w2-prefill.bin"
+    },
+    "08b-serial-prefill": {
+      "bytes": 993280,
+      "sha256": "31e7ae235254ef298a5e03d218c7097dc3ecc453dc619d8ae4a61fff6f30022f",
+      "matches_previous_independent_serial_producer": true
+    },
+    "27b-native-forced-prefill": {
+      "bytes": 993280,
+      "sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+      "matches_previous_independent_forced_producer": true
+    },
+    "08b-native-decode": {
+      "bytes": 993280,
+      "sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+      "different_bytes": 0,
+      "reference_archive": "experiments/009i5a/evidence/pre-change/08b-w2-decode.bin"
+    },
+    "08b-serial-decode": {
+      "bytes": 993280,
+      "sha256": "d603744f78be693a8b8f264cdf475799d389689629ff085030a6a8116f6bf7c4",
+      "matches_previous_independent_serial_producer": true
+    },
+    "27b-native-forced-decode": {
+      "bytes": 993280,
+      "sha256": "c37fc55d0a458ef6f0bf3287a52a9af4bed3266123f5997986017d0033adc58f",
+      "matches_previous_independent_forced_producer": true
+    },
+    "08b-long32-native-prefill": {
+      "bytes": 993280,
+      "sha256": "c16c1df5a9c0f06b6892965360c5a33ba504cd40fa60712a1f825feb2b51a2db",
+      "different_bytes": 0,
+      "reference_archive": "experiments/009i5a/evidence/pre-change/08b-long32-prefill.bin"
+    },
+    "08b-long32-native-decode": {
+      "bytes": 993280,
+      "sha256": "58e87cd55c6c3bf62118831c9ba668b7ace417baeb6b0f8aabc534ccd02e001d",
+      "different_bytes": 0,
+      "reference_archive": "experiments/009i5a/evidence/pre-change/08b-long32-decode.bin"
+    },
+    "27b-w2-native-prefill": {
+      "bytes": 993280,
+      "sha256": "863a1a72e7dd8f656cab1b9174bfda4d4a4eea663de4287e42d4b1e6235f62f8",
+      "different_bytes": 0,
+      "reference_archive": "experiments/009i5a/evidence/pre-change/27b-w2-prefill.bin"
+    },
+    "27b-w2-native-decode": {
+      "bytes": 993280,
+      "sha256": "696f00b722245fcf36462517f275787d5e405ea1172cca466fff6d335fa44f67",
+      "different_bytes": 0,
+      "reference_archive": "experiments/009i5a/evidence/pre-change/27b-w2-decode.bin"
+    }
+  },
+  "serial_portable_descriptive_comparisons": {
+    "prefill": {
+      "different_bytes": 732349,
+      "max_abs": 0.30622267723083496,
+      "rmse": 0.05671012772307855,
+      "cosine": 0.9998005348648151,
+      "argmax_native": 9419,
+      "argmax_serial": 9419
+    },
+    "decode": {
+      "different_bytes": 711152,
+      "max_abs": 0.3043644428253174,
+      "rmse": 0.05381965779095238,
+      "cosine": 0.9999284692389007,
+      "argmax_native": 3242,
+      "argmax_serial": 3242
+    }
+  },
+  "27b_serial_aborted": {
+    "elapsed_seconds_approx": 548,
+    "exit_code": 143,
+    "completed_vectors": 0,
+    "reason": "The portable 32-token prefill exceeded the bounded sanity-check budget; the native forced-decode and 0.8B independent serial controls completed."
+  },
+  "production_batches": {
+    "08b_native": {
+      "workers": 8,
+      "effective_batch": 8,
+      "fallback": "none",
+      "committed_decode_steps": 7
+    },
+    "08b_serial_portable": {
+      "workers": 1,
+      "effective_batch": 1,
+      "fallback": "batch-size-1",
+      "committed_decode_steps": 7
+    },
+    "27b_native": {
+      "workers": 10,
+      "effective_batch": 8,
+      "fallback": "none",
+      "committed_decode_steps": 1
+    },
+    "08b_long32_native": {
+      "workers": 8,
+      "effective_batch": 8,
+      "fallback": "none",
+      "committed_decode_steps": 7
+    },
+    "27b_w2_native": {
+      "workers": 10,
+      "effective_batch": 8,
+      "fallback": "none",
+      "committed_decode_steps": 7
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "probe": "probes/stale-state.fs",
+  "entry_points": [
+    "fb-generate-tokens",
+    "fb-generate-tokens-incremental",
+    "fb-continue"
+  ],
+  "input": [248045, 846, 198, 12675, 248046, 198, 248045, 74455, 198, 846, 271, 12675, 198, 846, 271, 12675],
+  "seed_prefix_tokens": 8,
+  "batch": 8,
+  "workers": 8,
+  "mutation": "Replace the pooled Q8_0 raw GEMM token only with the previous independent perturbation: call incumbent raw and add 0.025 to each output. Keep the outer operation and inline token fixed.",
+  "logit_bytes": 993280,
+  "historical": {
+    "commit": "af1c6c70165a80312356f5cbc7fa217f1ee10c10",
+    "valid_after_raw_change": true,
+    "signature_matches": true,
+    "pending_token": 198,
+    "pending_boundary": 8,
+    "continue_throw": 0,
+    "reused": 8,
+    "new_tokens": 8,
+    "full_replay": false,
+    "replay_reason": "none",
+    "changed_kernel_calls": 744,
+    "incremental_sha256": "e44e98d2d29ca4ba1b2f4beee6a349fac7201c3cf7577909818628d25a8836db",
+    "fresh_sha256": "24a1e03a249230ed91bfb3fe19305f98cffe273eb0bdc72fa46b8d4945ecc851",
+    "different_bytes": 888804
+  },
+  "remediated_with_load_fix": {
+    "starting_commit": "5649f7424eb9e31dcf14cf6427969964968159b4",
+    "valid_after_raw_change": false,
+    "signature_matches": false,
+    "pending_token": 198,
+    "pending_boundary": 8,
+    "continue_throw": -2081,
+    "reused": 0,
+    "new_tokens": 16,
+    "full_replay": true,
+    "replay_reason": "state-invalidated",
+    "changed_kernel_calls": 1488,
+    "incremental_sha256": "24a1e03a249230ed91bfb3fe19305f98cffe273eb0bdc72fa46b8d4945ecc851",
+    "fresh_sha256": "24a1e03a249230ed91bfb3fe19305f98cffe273eb0bdc72fa46b8d4945ecc851",
+    "different_bytes": 0,
+    "controls": {
+      "unchanged_pending_continue_throw": 0,
+      "unchanged_extension_reused_tokens": 8,
+      "unchanged_extension_new_tokens": 8,
+      "unchanged_extension_batch": 8,
+      "restored_incumbent_reused_tokens": 16,
+      "restored_incumbent_new_tokens": 0,
+      "inline_change_invalidated": true,
+      "inline_change_continue_throw": -2082,
+      "tier_change_invalidated": true,
+      "tier_change_continue_throw": -2083,
+      "profile_value_change_invalidated": true,
+      "profile_value_change_continue_throw": -2084
+    }
+  },
+  "comparison": "Separate fresh processes used identical token IDs, model, worker count, batch, and the same changed binding. The changed raw binding being executable at B=8 also demonstrates that state invalidation and binding qualification are distinct."
+}

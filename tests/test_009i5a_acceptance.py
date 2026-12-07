@@ -59,6 +59,19 @@ class TestGroupBCD(unittest.TestCase):
         out = run_fs(TOOLS / "009i5a-acceptance-bcd.fs")
         self.assertIn("009I5A_BCD_OK", out)
 
+    def test_contract_module_preserves_load_stack(self):
+        script = (
+            '123 456 include src/kernel-contract.fs '
+            'depth 2 <> throw 456 <> throw 123 <> throw bye'
+        )
+        for executable in (GFORTH, shutil.which("gforth") or "gforth"):
+            with self.subTest(executable=executable):
+                proc = subprocess.run(
+                    [executable, "-e", script], cwd=ROOT, env=base_env(),
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
 
 class TestGroupA34(unittest.TestCase):
     def test_raw_xt_coupling_resolved(self):

@@ -1,0 +1,32 @@
+
+
+Terminated: 15.
+  op-quant-q8_0    -> quantize-f32>q8_0-scalar
+  op-matvec-q8_0   -> gemv-q8_0-q8_0-scalar
+  op-matmul-q8_0   -> matmul-q8_0-q8_0-scalar
+  op-f16-row>f32   -> f16-row>f32
+  op-matvec-f16    -> gemv-f16-f32
+  op-matmul-f16    -> matmul-f16-f32
+  op-bf16-row>f32  -> bf16-row>f32
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> gemv-bf16-f32
+  op-matmul-bf16   -> matmul-bf16-f32
+  op-matvec-f32    -> gemv-f32-f32
+  op-matmul-f32    -> matmul-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-f32
+  op-ssm-delta     -> ssm-delta-f32
+  op-ssm-conv      -> ssm-conv-f32
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+NATIVE_WORD=0 
+POOL_STATE=1 1 
+GEMV_SLOTS   
+GEMM_RECORD q8 matmul-q8_0-q8_0-scalar matmul-q8_0-q8_0-scalar
+GEMM_RECORD f16 matmul-f16-f32 matmul-f16-f32
+GEMM_RECORD bf16 matmul-bf16-f32 matmul-bf16-f32
+PROMPT_TOKENS=32  VOCAB=248320 

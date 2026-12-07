@@ -1,0 +1,59 @@
+test_contract_module_preserves_load_stack (tests.test_009i5a_acceptance.TestGroupBCD.test_contract_module_preserves_load_stack) ... 
+  test_contract_module_preserves_load_stack (tests.test_009i5a_acceptance.TestGroupBCD.test_contract_module_preserves_load_stack) (executable='/Users/<user>/local/gforth-1.0.2/bin/gforth-fast') ... FAIL
+  test_contract_module_preserves_load_stack (tests.test_009i5a_acceptance.TestGroupBCD.test_contract_module_preserves_load_stack) (executable='/Users/<user>/local/gforth-1.0.2/bin/gforth') ... FAIL
+test_02_exception_identity_and_stack_hygiene (tests.test_009hr1_remediation.Test009HR1Forth.test_02_exception_identity_and_stack_hygiene) ... FAIL
+test_01_synthetic_delta_and_backend (tests.test_qwen_ssm_009h1.TestQwenSSM009H1.test_01_synthetic_delta_and_backend) ... FAIL
+test_10_architecture_boundary (tests.test_qwen_model_009g2.TestQwenModel009G2.test_10_architecture_boundary) ... FAIL
+
+======================================================================
+FAIL: test_contract_module_preserves_load_stack (tests.test_009i5a_acceptance.TestGroupBCD.test_contract_module_preserves_load_stack) (executable='/Users/<user>/local/gforth-1.0.2/bin/gforth-fast')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/tests/test_009i5a_acceptance.py", line 73, in test_contract_module_preserves_load_stack
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_contract_module_preserves_load_stack (tests.test_009i5a_acceptance.TestGroupBCD.test_contract_module_preserves_load_stack) (executable='/Users/<user>/local/gforth-1.0.2/bin/gforth')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/tests/test_009i5a_acceptance.py", line 73, in test_contract_module_preserves_load_stack
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+
+======================================================================
+FAIL: test_02_exception_identity_and_stack_hygiene (tests.test_009hr1_remediation.Test009HR1Forth.test_02_exception_identity_and_stack_hygiene)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/tests/test_009hr1_remediation.py", line 285, in test_02_exception_identity_and_stack_hygiene
+    self.assertEqual(d["RECURRENT_DEPTH"], "0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '0'
+- 1
++ 0
+
+
+======================================================================
+FAIL: test_01_synthetic_delta_and_backend (tests.test_qwen_ssm_009h1.TestQwenSSM009H1.test_01_synthetic_delta_and_backend)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/tests/test_qwen_ssm_009h1.py", line 260, in test_01_synthetic_delta_and_backend
+    self.assertEqual(d.get("FINAL_DEPTH"), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_10_architecture_boundary (tests.test_qwen_model_009g2.TestQwenModel009G2.test_10_architecture_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/build/tmp/009i5a2/current/tests/test_qwen_model_009g2.py", line 544, in test_10_architecture_boundary
+    self.assertEqual(f.get("DEPTH_ZERO"), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 4 tests in 126.240s
+
+FAILED (failures=5)
