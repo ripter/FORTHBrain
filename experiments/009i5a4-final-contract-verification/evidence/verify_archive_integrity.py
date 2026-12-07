@@ -15,7 +15,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+def _find_root(start):
+    for candidate in [start, *start.parents]:
+        if (candidate / "AGENTS.md").is_file() and (candidate / "forthbrain.fs").is_file():
+            return candidate
+    raise SystemExit("cannot locate the FORTHBrain repository root")
+
+
+ROOT = _find_root(Path(__file__).resolve().parent)
 START = "935991d14fec85c8b77e1c5b832792aeedf224b2"
 R002 = Path("/Users/<user>/dev/.worktrees/FORTHBrain/r002")
 R002_HEAD = "0fc033800f7dcf74cbbf6a8e943dd3211779e384"
