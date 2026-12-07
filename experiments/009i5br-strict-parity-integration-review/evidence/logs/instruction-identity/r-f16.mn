@@ -1,0 +1,250 @@
+cbz	x3, 
+cbz	x4, 
+lsl	x5, x4, #1
+sub	sp, sp, #
+stp	x19, x20, [sp]
+stp	x21, x22, [sp, #0x10]
+stp	d8, d9, [sp, #0x20]
+stp	d10, d11, [sp, #0x30]
+stp	d12, d13, [sp, #0x40]
+stp	d14, d15, [sp, #0x50]
+cmp	x4, #0x2, lsl #12       ; =
+b.hi	
+mov	x20, sp
+sub	sp, sp, #0x4, lsl #12   ; =
+str	xzr, [sp]
+sub	sp, sp, #0x4, lsl #12   ; =
+str	xzr, [sp]
+sub	sp, sp, #0x4, lsl #12   ; =
+str	xzr, [sp]
+sub	sp, sp, #0x4, lsl #12   ; =
+str	xzr, [sp]
+mov	x19, sp
+mov	x10, x1
+mov	x12, x19
+mov	x11, x4
+cmp	x11, #
+b.lo	
+ldp	q16, q17, [x10], #
+fcvtl	v18.2d, v16.2s
+fcvtl2	v19.2d, v16.4s
+fcvtl	v20.2d, v17.2s
+fcvtl2	v21.2d, v17.4s
+stp	q18, q19, [x12], #
+stp	q20, q21, [x12], #
+sub	x11, x11, #
+cmp	x11, #
+b.hs	
+cbz	x11, 
+ldr	s16, [x10], #
+fcvt	d16, s16
+str	d16, [x12], #
+subs	x11, x11, #
+b.ne	
+cmp	x3, #
+b.lo	
+mov	x6, x0
+add	x7, x6, x5
+add	x0, x7, x5
+mov	x10, x19
+mov	x11, x4
+movi.2d	v0, #0000000000000000
+movi.2d	v1, #0000000000000000
+movi.2d	v2, #0000000000000000
+movi.2d	v3, #0000000000000000
+movi.2d	v4, #0000000000000000
+movi.2d	v5, #0000000000000000
+movi.2d	v6, #0000000000000000
+movi.2d	v7, #0000000000000000
+cmp	x11, #
+b.lo	
+ldp	q16, q17, [x10]
+ldp	q18, q19, [x10, #0x20]
+ldnp	q20, q21, [x6]
+ldnp	q22, q23, [x7]
+fcvtl	v24.4s, v20.4h
+fcvtl2	v25.4s, v20.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v0, v26, v16
+fmla.2d	v1, v27, v17
+fmla.2d	v2, v28, v18
+fmla.2d	v3, v29, v19
+fcvtl	v24.4s, v22.4h
+fcvtl2	v25.4s, v22.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v4, v26, v16
+fmla.2d	v5, v27, v17
+fmla.2d	v6, v28, v18
+fmla.2d	v7, v29, v19
+ldp	q16, q17, [x10, #0x40]
+ldp	q18, q19, [x10, #0x60]
+fcvtl	v24.4s, v21.4h
+fcvtl2	v25.4s, v21.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v0, v26, v16
+fmla.2d	v1, v27, v17
+fmla.2d	v2, v28, v18
+fmla.2d	v3, v29, v19
+fcvtl	v24.4s, v23.4h
+fcvtl2	v25.4s, v23.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v4, v26, v16
+fmla.2d	v5, v27, v17
+fmla.2d	v6, v28, v18
+fmla.2d	v7, v29, v19
+add	x6, x6, #
+add	x7, x7, #
+add	x10, x10, #
+sub	x11, x11, #
+cmp	x11, #
+b.hs	
+cmp	x11, #
+b.lo	
+ldp	q16, q17, [x10]
+ldp	q18, q19, [x10, #0x20]
+ldur	q20, [x6]
+ldur	q22, [x7]
+fcvtl	v24.4s, v20.4h
+fcvtl2	v25.4s, v20.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v0, v26, v16
+fmla.2d	v1, v27, v17
+fmla.2d	v2, v28, v18
+fmla.2d	v3, v29, v19
+fcvtl	v24.4s, v22.4h
+fcvtl2	v25.4s, v22.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v4, v26, v16
+fmla.2d	v5, v27, v17
+fmla.2d	v6, v28, v18
+fmla.2d	v7, v29, v19
+add	x6, x6, #
+add	x7, x7, #
+add	x10, x10, #
+sub	x11, x11, #
+fadd.2d	v0, v0, v1
+fadd.2d	v2, v2, v3
+fadd.2d	v0, v0, v2
+fadd.2d	v4, v4, v5
+fadd.2d	v6, v6, v7
+fadd.2d	v4, v4, v6
+faddp.2d	v0, v0, v4
+cbz	x11, 
+ldr	d16, [x10], #
+ldr	h20, [x6], #
+ldr	h22, [x7], #
+fcvt	s20, h20
+fcvt	s22, h22
+mov.s	v20[1], v22[0]
+fcvtl	v20.2d, v20.2s
+fmla.2d	v0, v20, v16[0]
+subs	x11, x11, #
+b.ne	
+fcvtn	v0.2s, v0.2d
+str	d0, [x2], #
+sub	x3, x3, #
+cmp	x3, #
+b.hs	
+cbz	x3, 
+mov	x6, x0
+add	x0, x0, x5
+mov	x10, x19
+mov	x11, x4
+movi.2d	v0, #0000000000000000
+cmp	x11, #
+b.lo	
+movi.2d	v1, #0000000000000000
+movi.2d	v2, #0000000000000000
+movi.2d	v3, #0000000000000000
+ldp	q16, q17, [x10]
+ldp	q18, q19, [x10, #0x20]
+ldur	q20, [x6]
+fcvtl	v24.4s, v20.4h
+fcvtl2	v25.4s, v20.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v0, v26, v16
+fmla.2d	v1, v27, v17
+fmla.2d	v2, v28, v18
+fmla.2d	v3, v29, v19
+ldp	q16, q17, [x10, #0x40]
+ldp	q18, q19, [x10, #0x60]
+ldur	q20, [x6, #0x10]
+fcvtl	v24.4s, v20.4h
+fcvtl2	v25.4s, v20.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v0, v26, v16
+fmla.2d	v1, v27, v17
+fmla.2d	v2, v28, v18
+fmla.2d	v3, v29, v19
+add	x6, x6, #
+add	x10, x10, #
+sub	x11, x11, #
+cmp	x11, #
+b.hs	
+fadd.2d	v0, v0, v1
+fadd.2d	v2, v2, v3
+fadd.2d	v0, v0, v2
+cmp	x11, #
+b.lo	
+ldp	q16, q17, [x10]
+ldp	q18, q19, [x10, #0x20]
+ldur	q20, [x6]
+fcvtl	v24.4s, v20.4h
+fcvtl2	v25.4s, v20.8h
+fcvtl	v26.2d, v24.2s
+fcvtl2	v27.2d, v24.4s
+fcvtl	v28.2d, v25.2s
+fcvtl2	v29.2d, v25.4s
+fmla.2d	v0, v26, v16
+fmla.2d	v0, v27, v17
+fmla.2d	v0, v28, v18
+fmla.2d	v0, v29, v19
+add	x6, x6, #
+add	x10, x10, #
+sub	x11, x11, #
+faddp.2d	d0, v0
+cbz	x11, 
+ldr	h4, [x6], #
+fcvt	s4, h4
+fcvt	d4, s4
+ldr	d5, [x10], #
+fmadd	d0, d4, d5, d0
+subs	x11, x11, #
+b.ne	
+fcvt	s0, d0
+str	s0, [x2], #
+subs	x3, x3, #
+b.ne	
+mov	sp, x20
+ldp	x19, x20, [sp]
+ldp	x21, x22, [sp, #0x10]
+ldp	d8, d9, [sp, #0x20]
+ldp	d10, d11, [sp, #0x30]
+ldp	d12, d13, [sp, #0x40]
+ldp	d14, d15, [sp, #0x50]
+add	sp, sp, #
+ret

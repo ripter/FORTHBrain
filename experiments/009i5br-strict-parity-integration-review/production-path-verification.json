@@ -1,0 +1,279 @@
+{
+ "review": "009I.5B.R",
+ "purpose": "Independent verification of production selection, batching, invocation and complete-model logit parity for the strict-parity BF16/FP16 candidates (R002.C Step 2).",
+ "repository": {
+  "path": "/Users/<user>/dev/FORTHBrain",
+  "head_at_review": "aedcb65a1c5d04a4d8d44ab649b9078ab12357fe",
+  "integration_start_commit": "a3a8820fad8ce7040a4cf3f3efc64515b399b4d7",
+  "expected_head_matched": true,
+  "r002_worktree": {"path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002", "head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384", "clean": true, "expected_head_matched": true}
+ },
+ "environment": {
+  "gforth": "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast (ARM64 Gforth 1.0.2)",
+  "FORTHBRAIN_LIBDIR": "/Users/<user>/dev/FORTHBrain/build",
+  "XDG_CACHE_HOME": "/Users/<user>/dev/FORTHBrain/build/gforth-cache-009",
+  "TERM": "dumb",
+  "invocation_convention": "all archived tools and this review's probes are invoked from the repository root with a repository-root-relative or absolute script path"
+ },
+
+ "selection_words": {
+  "single": "forthbrain-use-r002-strict",
+  "pooled": "forthbrain-parallel-r002-strict ( nw -- )",
+  "defined_in": "backends/apple-arm64/backend.fs",
+  "documented_in": "docs/backends.md",
+  "module": "src/r002-strict-native.fs (qualified independently of selection; loading it changes no active binding)",
+  "incumbent_words_untouched": ["forthbrain-use-native", "forthbrain-parallel-on"]
+ },
+
+ "binding_resolution": {
+  "method": "probes/009i5br-binding-report.fs prints resolved execution-token names in every state (evidence/logs/binding-report.out)",
+  "pooled_strict_nw8": {
+   "op-matvec-bf16": "pool-gemv-bf16",
+   "op-matvec-f16": "pool-gemv-f16",
+   "op-matmul-bf16": "pool-gemm-bf16",
+   "op-matmul-f16": "pool-gemm-f16",
+   "pool-bf16-kernel": "r002-bf16-f2-pw-ldnp",
+   "pool-f16-kernel": "r002-f16-f2-pw-ldnp",
+   "pool-bf16-gemm-kernel": "gemm-bf16-f32-forth-neon",
+   "pool-f16-gemm-kernel": "gemm-f16-f32-forth-neon",
+   "record_tier": 3,
+   "record_tier_name": "TIER-FUSED2",
+   "record_concrete_gemv": {"bf16": "r002-bf16-f2-pw-ldnp", "f16": "r002-f16-f2-pw-ldnp"},
+   "record_gemm_raw": {"bf16": "gemm-bf16-f32-raw", "f16": "gemm-f16-f32-raw"},
+   "record_gemm_single": {"bf16": "gemm-bf16-f32-forth-neon", "f16": "gemm-f16-f32-forth-neon"},
+   "pair_eligible": {"bf16": true, "f16": true, "q8": true},
+   "kernel_contract_profile": 0
+  },
+  "single_strict": {
+   "op-matvec-bf16": "r002-bf16-f2-pw-ldnp",
+   "op-matvec-f16": "r002-f16-f2-pw-ldnp",
+   "op-matmul-bf16": "gemm-bf16-f32-forth-neon",
+   "op-matmul-f16": "gemm-f16-f32-forth-neon",
+   "record_concrete_gemv": {"bf16": "r002-bf16-f2-pw-ldnp", "f16": "r002-f16-f2-pw-ldnp"},
+   "pair_eligible": {"bf16": true, "f16": true, "q8": true}
+  },
+  "incumbent_restored_single": {
+   "op-matvec-bf16": "gemv-bf16-f32-forth-fused2",
+   "op-matvec-f16": "gemv-f16-f32-forth-fused2",
+   "record_concrete_gemv": {"bf16": "gemv-bf16-f32-forth-fused2", "f16": "gemv-f16-f32-forth-fused2"}
+  },
+  "incumbent_restored_pooled_nw8": {
+   "pool-bf16-kernel": "gemv-bf16-f32-forth-fused2",
+   "pool-f16-kernel": "gemv-f16-f32-forth-fused2",
+   "record_concrete_gemv": {"bf16": "gemv-bf16-f32-forth-fused2", "f16": "gemv-f16-f32-forth-fused2"}
+  },
+  "verdicts": {
+   "production_defaults_unchanged": true,
+   "forthbrain_use_r002_strict_selects_intended_candidates": true,
+   "forthbrain_parallel_r002_strict_selects_intended_pooled_candidates": true,
+   "gemm_implementations_remain_correctly_paired": true,
+   "selection_is_reversible": true,
+   "note": "after forthbrain-use-native the pool slots still hold the candidates, but the pool is inactive in single mode; forthbrain-parallel-on 8 restores both slots and both records to the fused2 incumbents (verified)"
+  }
+ },
+
+ "contract_record_fields": {
+  "source": "evidence/logs/binding-report.out",
+  "all_states": {"tier": 3, "max-b": 0, "pool-safe": 1, "worker-invariant": 1, "m-parity": 0, "min-k": 0, "k-blk": 0, "min-align": 0, "batch-capable": 1},
+  "max_b_interpretation": {
+   "enforcement_site": "src/kernel-contract.fs:446  ( mx 0<> B mx > and if throw )",
+   "meaning_of_zero": "no B restriction",
+   "meaning_of_one": "would refuse every batched GEMM (B > 1) and break effective batching",
+   "r002c_sketch_value": 1,
+   "published_value": 0,
+   "verdict": "the documented deviation is correct and necessary; the candidates are GEMVs that only execute at B=1, while max-b governs the unchanged batched GEMM path. The final records accurately describe the supported operation domain."
+  }
+ },
+
+ "actual_candidate_invocation": {
+  "model_free_archived_probe": {
+   "probe": "experiments/009i5b-strict-parity-kernel-integration/probes/invocation.fs",
+   "purpose": "proves the production pool wrapper dispatches the token installed in the pool GEMV slot",
+   "archived_clean_run": "evidence/logs/invocation-1.out -> bf16_calls=8 f16_calls=8, one invocation per worker slice at nw=8",
+   "archived_intermittent_failure": "evidence/logs/invocation-2.out -> bf16_calls_after_gemv=7, f16_calls_after_gemv=4 (fewer slice invocations than workers)",
+   "classification": "historical intermittent worker-slice mismatch, preserved exactly as received; NOT introduced by this integration"
+  },
+  "independent_model_level_probe": {
+   "probe": "probes/009i5br-model-invocation.fs",
+   "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+   "method": "select forthbrain-parallel-r002-strict 8; assert the pool slots hold the candidates; install a counting/delegating proxy into the pool slots; republish the pooled records; fb-reset (clean run, sig=match); run production prefill",
+   "slot_identity_before_proxy": {"bf16": "r002-bf16-f2-pw-ldnp", "f16": "r002-f16-f2-pw-ldnp"},
+   "gate_with_unqualified_proxy": {"bf16_pair_eligible": 0, "f16_pair_eligible": 0, "effect": "production prefill falls back with fb=custom-op, eff_batch=1"},
+   "gate_with_proxy_qualified_at_record_tier": {"bf16_pair_eligible": true, "f16_pair_eligible": true},
+   "run_gate": {"eff_batch": 8, "fallback": "none", "sig": "match"},
+   "invocation_observed": {"bf16_seen": 0, "bf16_calls_lower_bound": 0, "f16_seen": 1, "f16_calls_lower_bound": 8},
+   "logit_identity": {
+    "proxy_prefill_vs_plain_candidate_b8_prefill": "0 differing bytes (993,280-byte vector)",
+    "interpretation": "the proxy delegated to the candidate and the production path was otherwise unchanged"
+   },
+   "conclusion": "the candidate FP16 GEMV kernel is actually invoked during real production batched prefill. The BF16 GEMV path is not exercised by Qwen3.5-0.8B-UD-Q8_K_XL (no BF16 tensors in this quantization), so BF16 candidate invocation on this model is not observable here; it is covered by the model-free canary/adversarial/A-B evidence and by the archived 27B evidence."
+  }
+ },
+
+ "production_path_batching": {
+  "tool": "experiments/009i5b-strict-parity-kernel-integration/tools/009i5b-capture.fs (production entry points only: fb-generate-tokens -> arch-prefill -> q35m-prefill-exec)",
+  "batch_eligibility_mechanism_bypassed": false,
+  "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "workers": 8,
+  "runs": [
+   {"cfg": "incumbent", "req_batch": 8, "eff_batch": 8, "fallback": "none", "sig": "match"},
+   {"cfg": "incumbent", "req_batch": 1, "eff_batch": 1, "fallback": "batch-size-1", "sig": "match"},
+   {"cfg": "candidate", "req_batch": 8, "eff_batch": 8, "fallback": "none", "sig": "match"},
+   {"cfg": "candidate", "req_batch": 1, "eff_batch": 1, "fallback": "batch-size-1", "sig": "match"}
+  ],
+  "verdict": "actual production prefill retains effective batching with the candidates selected; requested b1 records the designed sequential fallback"
+ },
+
+ "custom_operation_fallback": {
+  "probe": "experiments/009i5b-strict-parity-kernel-integration/probes/custom-fallback.fs",
+  "configuration": "candidate selected (forthbrain-parallel-r002-strict 8)",
+  "result": "009I5B_CUSTOM_FALLBACK_OK calls=1209",
+  "observed": {"gate_refuses_undeclared_custom_op": true, "fallback_reason": "custom-op", "eff_batch": 1, "actual_sequential_calls": 1209},
+  "archived_result": "009I5B_CUSTOM_FALLBACK_OK calls=1209",
+  "verdict": "custom-operation fallback remains functional and identical to the archived result; the candidates do not widen batch eligibility"
+ },
+
+ "complete_logit_parity": {
+  "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "vector_bytes": 993280,
+  "independent_captures": {
+   "count": 8,
+   "distinct_sha256": 2,
+   "prefill_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+   "decode_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+   "comparisons": {
+    "cand_b8_prefill_vs_inc_b8_prefill": "0 differing bytes",
+    "cand_b8_decode_vs_inc_b8_decode": "0 differing bytes",
+    "cand_b1_prefill_vs_inc_b1_prefill": "0 differing bytes",
+    "cand_b1_decode_vs_inc_b1_decode": "0 differing bytes",
+    "cand_b8_prefill_vs_cand_b1_prefill": "0 differing bytes (batched == sequential)",
+    "cand_b8_decode_vs_cand_b1_decode": "0 differing bytes",
+    "inc_b8_prefill_vs_inc_b1_prefill": "0 differing bytes"
+   },
+   "independent_vs_archived": "all 8 independent captures are byte-identical to the corresponding archived captures"
+  },
+  "greedy_token_agreement_used": false,
+  "method": "complete byte-for-byte logit vector comparison"
+ },
+
+ "persistent_state_and_batch_matrix": {
+  "driver": "tests/r002-strict-state-009i5b.fs",
+  "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "workers": 8,
+  "requested_batch": 8,
+  "cases": [
+   {"case": "unchanged", "order": "incremental", "signature": "match", "cache": "valid", "pending_throw": 0, "reused": 9, "new": 7, "full_replay": false, "reason": "none", "eff_batch": 7, "fallback": "none"},
+   {"case": "unchanged", "order": "fresh", "reused": 0, "new": 16, "full_replay": true, "reason": "forced", "eff_batch": 8, "fallback": "none"},
+   {"case": "cand", "order": "incremental", "signature": "mismatch", "cache": "invalid", "pending_throw": -2081, "reused": 0, "new": 16, "full_replay": true, "reason": "state-invalidated", "eff_batch": 8, "fallback": "none"},
+   {"case": "cand", "order": "fresh", "reused": 0, "new": 16, "full_replay": true, "reason": "forced", "eff_batch": 8, "fallback": "none"},
+   {"case": "cand-fresh", "order": "incremental", "signature": "match", "cache": "valid", "pending_throw": 0, "reused": 9, "new": 7, "full_replay": false, "reason": "none", "eff_batch": 7, "fallback": "none"},
+   {"case": "cand-fresh", "order": "fresh", "reused": 0, "new": 16, "full_replay": true, "reason": "forced", "eff_batch": 8, "fallback": "none"}
+  ],
+  "independent_captures": {
+   "count": 6,
+   "distinct_sha256": 1,
+   "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+   "all_pairwise_byte_identical": true,
+   "independent_vs_archived": "all 6 independent state captures are byte-identical to the corresponding archived captures (unchanged-incremental-b8, unchanged-fresh-b8, cand-incremental-b8, cand-fresh-b8, cand-fresh-incremental-b8, cand-fresh-fresh-b8)"
+  },
+  "representative_reproductions": {
+   "selection_change_replay": {
+    "case": "cand / incremental",
+    "observed": "signature mismatch, cache invalidated, pending continuation refused (throw -2081), full replay with reason state-invalidated, 0 reused / 16 new tokens, eff_batch=8, fallback=none",
+    "logits": "byte-identical to a fresh candidate run and to every other state capture",
+    "reproduced": true
+   },
+   "unchanged_policy_incremental_reuse": {
+    "case": "unchanged / incremental",
+    "observed": "signature match, cache valid, no pending throw, 9 tokens reused / 7 new, no full replay, eff_batch=7 (partial final batch), fallback=none",
+    "logits": "byte-identical to the fresh incumbent run",
+    "reproduced": true
+   }
+  },
+  "requested_prefill_chunk_size_in_cached_state_signature": false,
+  "chunk_size_boundary_note": "the requested prefill chunk size remains outside the cached-state compatibility signature; strict numerical equivalence across supported batch configurations is therefore required and was independently confirmed (b1 == b2 == b4 == b8 == b16 in the archived 22-capture matrix, and b1 == b8 independently here)"
+ },
+
+ "f1_closure": {
+  "status": "preserved",
+  "note": "the previously verified F-1 closure was not reopened; the focused 009I.5A acceptance suite result (9/9) is recorded in the archived regression-results.json and no signature, gate, hook or interface change was made by the integration"
+ },
+
+ "regression": {
+  "archived_broad_result": {"discovered": 286, "ran": 286, "failures": 0, "errors": 0, "skipped": 0, "passed": 286, "duration_s": 1739.232, "exit_status": 0},
+  "archived_log": "experiments/009i5b-strict-parity-kernel-integration/evidence/logs/broad-regression-final.out",
+  "log_content": "286 dots; 'Ran 286 tests in 1739.232s'; 'OK'; 'BROAD_RC=0'",
+  "discovery_delta": "+4 over the 282 baseline, all from tests/test_009i5b_acceptance.py",
+  "rerun_by_this_review": false,
+  "rerun_reason": "not required; no discrepancy in the broad suite was found, and the assignment directs against rerunning it"
+ },
+
+ "known_limitations_reviewed": {
+  "intermittent_invocation_probe_failure": "preserved; classified as the historical worker-slice mismatch, not a new integration defect (see actual_candidate_invocation.archived_intermittent_failure)",
+  "wider_module_native_sigill": "unresolved and not reopened, per the assignment",
+  "ab_binding_echo_cosmetic_artifact": "independently reproduced: the 009I5B_BINDING line in the A/B tool renders A_xt/B_xt as <unnamed-libcc-word> and corrupts the label strings (a 13-local Gforth artifact, as the archive notes). Authoritative binding identity is asserted by probes/smoke.fs and, independently, by this review's probes/009i5br-binding-report.fs."
+ },
+
+ "material_findings": [
+  {
+   "id": "N-1",
+   "severity": "material documentation/evidence defect (not a numerical or production integration defect)",
+   "summary": "The archived 27B long32 'decode' evidence does not exercise the decode path. All six archived 27b-long32-* captures (candidate b8/b16 prefill and decode, incumbent b8 prefill and decode) share a single SHA-256 (b7611136...), i.e. the decode captures are byte-identical duplicates of the prefill captures.",
+   "mechanism": "src/generate-cached.fs (cgen-decode-loop): cgen-from-tokens calls (cgen-run-decode) with have-logits? = true, so iteration 0 samples from the prefill logits WITHOUT running arch-step. The first greedy token for the 27B long32 fixture is 248046, which satisfies tok-eog?, so the loop leaves before any arch-step and cgen-logits-buf still holds the prefill logits.",
+   "independent_confirmation": "probes/009i5br-27b-decode-audit.fs on Qwen3.8-27B-UD-Q8_K_XL, nw=10, candidate selected: long32 -> generated_tokens=1, stop_reason=EOG, generated_ids=248046, prefill_vs_post_decode_bytes_differ=0, decode_forward_steps=0. w2 -> generated_tokens=8, stop_reason=MAX, generated_ids=9419 0 2500 628 353 1438 488 3242, prefill_vs_post_decode_bytes_differ=918256, decode_forward_steps>=1.",
+   "independent_dumps_match_archive": "i5br-27b-w2-prefill == archive 27b-w2-cand-b8-prefill (863a1a72...); i5br-27b-w2-postdecode == archive 27b-w2-cand-b8-decode (696f00b7...); i5br-27b-long32-prefill and -postdecode == archive 27b-long32-cand-b8-prefill and -decode (b7611136...)",
+   "affected_claims": [
+    "complete-model-numerical-parity.json: \"decode_long32_8_committed_tokens\" and the note \"production prefill plus eight actual committed decode steps per capture (the decode path is exercised on real layers)\" are inaccurate for 27B long32 (0 forward steps, 1 committed token).",
+    "REPORT.md: \"prefill and decode (8 committed decode tokens on 27B)\" overstates the long32 case.",
+    "tools/run_27b_bounded.py docstring: \"at least one actual committed decode step (8 generated tokens)\" is inaccurate for the long32 fixture."
+   ],
+   "impact_on_conclusions": "The 27B decode-path numerical parity conclusion is still supported, but only by the 27B w2 fixture (918,256 differing logit bytes, 8 committed tokens, >=7 decode forward steps) and by the 0.8B fixtures (w2 and long32 decode captures both differ from their prefill captures). The 27B long32 decode comparison is vacuous evidence. The 27B complete-model timing used w2 and is therefore unaffected.",
+   "recommended_correction": "Correct the three affected statements to record that the 27B long32 fixture terminates at the first sampled token with stop reason EOG (generated token 248046) and therefore performs zero decode forward steps, and that 27B decode-path parity is evidenced by the w2 fixture. No re-measurement is required."
+  },
+  {
+   "id": "P-1",
+   "severity": "non-blocking methodological finding",
+   "summary": "The archived support rule (minimum paired speedup > 1.0) is noise-dominated for the ~50 microsecond 08b_attn_q shape at low round counts on a busy host.",
+   "evidence": "This review's independent 7-round sample of c10 (FP16 08b_attn_q nw=8) yields paired_speedup_min=0.992 (below the rule) with median 1.191 against the archived 1.212; one round shows a 3-4x outlier (A_max 161 us vs A_med 57 us). The archive already preserves the same phenomenon for c01 (ab-1.out, 11 rounds, min 0.986).",
+   "recommended_correction": "For the two 08b_attn_q comparisons, report the median paired speedup and round count alongside the minimum and state the host-quiescence precondition, rather than treating min > 1.0 as a scale-free criterion."
+  },
+  {
+   "id": "D-1",
+   "severity": "documentation/verification-coverage gap (non-blocking)",
+   "summary": "The archived archive-integrity.json understates the production surface change: it lists 3 modified production files but omits the 7 newly ADDED production/test files.",
+   "mechanism": "experiments/009i5b-strict-parity-kernel-integration/probes/verify_integrity.py iterates only files that already existed at the starting commit, and its production prefix list does not include tests/ at all. Newly added files are therefore outside its scope.",
+   "actual_surface": {
+    "modified": ["backends/apple-arm64/backend.fs", "backends/apple-arm64/build.sh", "docs/backends.md"],
+    "added": ["src/arm64/bind-r002-strict.fs", "src/arm64/emit-r002-strict-bf16.fs", "src/arm64/emit-r002-strict-f16.fs", "src/arm64/generate-r002-strict.fs", "src/r002-strict-native.fs", "tests/r002-strict-state-009i5b.fs", "tests/test_009i5b_acceptance.py"],
+    "removed": []
+   },
+   "impact": "No integrity violation: all 7 added files are legitimate deliverables of the integration and none is a stray or unrelated change. The gap is that the archived record does not prove their provenance.",
+   "recommended_correction": "Extend the integrity verifier to cover added non-experiment files and the tests/ prefix. This review's probes/009i5br-verify-integrity.py does so and reports the full surface (see archive-integrity.json)."
+  },
+  {
+   "id": "D-2",
+   "severity": "documentation nuance (non-blocking)",
+   "summary": "The whole-file SHA-256 of the two new strict dylibs is not a stable reproducibility handle.",
+   "evidence": "Re-emitting and re-linking produces an identical .s and a byte-identical __TEXT,__text section and identical instruction encodings, but a different whole-file SHA-256 because the linker stamps a fresh LC_UUID per link (evidence/logs/dylib-pre.txt, dylib-post.txt, instruction-identity/).",
+   "recommended_correction": "State the NO-DRIFT claim in terms of the emitted assembly, the code section and the instruction encodings rather than the whole-file hash."
+  },
+  {
+   "id": "D-3",
+   "severity": "documentation/reproduction nuance (non-blocking)",
+   "summary": "probes/README.md does not state the working directory the probes require. Its explicit commands are repository-root-relative and correct, but the model-free probes are listed by filename only, and the tool sources use relative require paths that invite a from-tools/ invocation, which fails.",
+   "evidence": "With cwd = tools/, 'gforth 009i5b-adversarial.fs' aborts at src/arm64/bind-q4_0-q8_0.fs with 'Invalid memory address' inside libcc's compile-wrapper-function1. The identical require sequence succeeds when the entry script is given as a repository-root-relative or absolute path and reproduces the archived result exactly. The archived adversarial.out warning paths are repository-root-relative, confirming that was the original convention. The working directory is the only variable between the failing and succeeding invocations; the wider module chain loads correctly from the repository root with the strict module active.",
+   "not_diagnosed": "the precise libcc failure mode (presumably a duplicate c-library load from require path resolution) was not further diagnosed, as it is unrelated to this integration",
+   "impact": "Not an integration defect.",
+   "recommended_correction": "State the working-directory requirement explicitly in probes/README.md."
+  }
+ ],
+
+ "verdict": {
+  "numerical_contract": "verified",
+  "production_selection_and_batching": "verified",
+  "numerical_consistency_and_persistent_state": "verified, with one material evidence defect (N-1) in the archived 27B long32 decode claim",
+  "performance_evidence": "verified, with one non-blocking methodological finding (P-1)",
+  "regression_and_known_limitations": "verified",
+  "no_numerical_or_production_integration_defect_found": true
+ }
+}

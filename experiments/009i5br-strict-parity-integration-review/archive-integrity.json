@@ -1,0 +1,128 @@
+{
+ "review": "009I.5B.R",
+ "purpose": "Archive, production-surface and workspace integrity verification for the R002.C Step 2 integration review.",
+ "verifier": "probes/009i5br-verify-integrity.py",
+ "raw_run": "evidence/logs/verify-integrity-run.json",
+ "repository": "/Users/<user>/dev/FORTHBrain",
+ "start": "a3a8820fad8ce7040a4cf3f3efc64515b399b4d7",
+ "head": "aedcb65a1c5d04a4d8d44ab649b9078ab12357fe",
+
+ "historical_experiment_files": {
+  "at_start": 1861,
+  "at_head": 2009,
+  "byte_identical": 1861,
+  "mismatches": 0,
+  "verdict": "every historical tracked experiment file is byte-for-byte preserved"
+ },
+
+ "non_experiment_surface": {
+  "tracked_at_start": 334,
+  "tracked_at_head": 341,
+  "modified": [
+   "backends/apple-arm64/backend.fs",
+   "backends/apple-arm64/build.sh",
+   "docs/backends.md"
+  ],
+  "added": [
+   "src/arm64/bind-r002-strict.fs",
+   "src/arm64/emit-r002-strict-bf16.fs",
+   "src/arm64/emit-r002-strict-f16.fs",
+   "src/arm64/generate-r002-strict.fs",
+   "src/r002-strict-native.fs",
+   "tests/r002-strict-state-009i5b.fs",
+   "tests/test_009i5b_acceptance.py"
+  ],
+  "removed": [],
+  "verdict": "the complete production/test surface change is 3 modified + 7 added files; nothing removed. The archived archive-integrity.json documents only the 3 modified files (finding D-1)."
+ },
+
+ "r002_worktree": {
+  "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+  "head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+  "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+  "clean": true,
+  "read_only_during_review": true,
+  "verdict": "unchanged"
+ },
+
+ "recovery_drafts": {
+  "tracked": [],
+  "files": {
+   "tests/qwen27b-exec-009i2b.fs": {
+    "sha256": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+    "matches_recorded": true,
+    "untracked": true
+   },
+   "tests/qwen27b-generate-009i2b.fs": {
+    "sha256": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",
+    "matches_recorded": true,
+    "untracked": true
+   }
+  },
+  "verdict": "both drafts byte-identical and still untracked; not committed and not modified by this review"
+ },
+
+ "archived_captures": {
+  "source": "experiments/009i5b-strict-parity-kernel-integration/evidence/captures",
+  "checked": 48,
+  "manifest_mismatches": [],
+  "verdict": "every archived .bin.gz decompresses to the size and SHA-256 recorded in manifest.json"
+ },
+
+ "generator_provenance": {
+  "production_file": "src/arm64/generate-r002-strict.fs",
+  "research_file": "/Users/<user>/dev/.worktrees/FORTHBrain/r002/experiments/r002-m3-max-hardware-optimization/kernels/generate-r002-u16-gemv.fs",
+  "sha256_both": "99ccb42b0c6a2e0f60c9f0d66c70820bb16bbde03b8ee3dd051c027512789409",
+  "bytes_both": 27063,
+  "verdict": "byte-for-byte identical copy of the qualified research generator"
+ },
+
+ "independent_reproduction_evidence": {
+  "captures_hashed_in": "evidence/logs/indep-capture-hashes.txt",
+  "note": "independent captures were produced under build/tmp/009i5br/captures and are byte-identical to the archived captures; the full vectors are therefore not duplicated into this archive. Their SHA-256 values and all comparison results are recorded.",
+  "independent_08b_captures": {
+   "count": 8,
+   "prefill_sha256": "ffd1384245f4d6ef0e0c6fc29a222285a5c6e66247a13a422b97a0ad4d482c10",
+   "decode_sha256": "34c7fec52250bbc8b73f6000924febf0930f4722bc1ecdf95aa099812ccaac2c",
+   "all_pairwise_identical": true,
+   "identical_to_archived": true
+  },
+  "independent_state_captures": {
+   "count": 6,
+   "sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+   "all_pairwise_identical": true,
+   "identical_to_archived": true
+  },
+  "independent_27b_audit_dumps": {
+   "w2_prefill_sha256": "863a1a72e7dd8f656cab1b9174bfda4d4a4eea663de4287e42d4b1e6235f62f8",
+   "w2_postdecode_sha256": "696f00b722245fcf36462517f275787d5e405ea1172cca466fff6d335fa44f67",
+   "long32_prefill_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+   "long32_postdecode_sha256": "b7611136630bde5b46e549678efbb9113ad613e84bfdeca37b8120f1b69b9a9c",
+   "identical_to_archived": true
+  }
+ },
+
+ "instruction_identity": {
+  "bf16": {"production_instructions": 253, "research_instructions": 253, "encodings_identical": true, "mnemonics_identical": true},
+  "f16": {"production_instructions": 250, "research_instructions": 250, "encodings_identical": true, "mnemonics_identical": true},
+  "artifacts": "evidence/logs/instruction-identity/",
+  "note": "only the printed absolute branch targets differ, by the function base offset (research 0x850, production 0x2a0); the encodings, which carry the relative offsets, are identical"
+ },
+
+ "process_lifecycle": {
+  "stray_gforth_processes_at_review_start": 0,
+  "stray_gforth_processes_at_review_end": 0,
+  "archived_report": "the 009I.5B report records three abandoned gforth-fast processes found during the final broad regression (two leftover A/B benchmark processes from that assignment's early instrumentation and one probe-c-persistent-state.fs runaway that had accumulated 233 CPU-minutes), killed by PID, with the regression restarted once on a clean machine",
+  "host_during_this_review": "not quiet: [redacted desktop monitor] at approximately 19.6% CPU and [redacted unrelated desktop app] at approximately 8.3% CPU (both unrelated user processes, preserved untouched)"
+ },
+
+ "temporary_artifacts": {
+  "location": "build/tmp/009i5br/ (gitignored)",
+  "contents": ["logs/ (raw tool outputs)", "captures/ (independent logit vectors)", "rebuild/ (re-emitted assembly and relinked dylibs)", "scratch/ (throwaway probe tests)", "gforth-cache*/ (libcc caches)"],
+  "disposition": "reproducibility-critical evidence has been promoted into experiments/009i5br-strict-parity-integration-review/; the remaining temporary artifacts are disposable and can be removed",
+  "note": "the raw A/B logs are large (about 7 MB each, dominated by NUL padding from the cosmetic 009I5B_BINDING echo artifact) and were promoted gzip-compressed with their raw SHA-256 recorded in evidence/logs/indep-ab-raw-sha256.txt"
+ },
+
+ "overall_ok": true,
+ "mismatches": []
+}

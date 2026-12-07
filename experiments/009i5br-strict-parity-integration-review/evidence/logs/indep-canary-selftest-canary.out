@@ -1,0 +1,21 @@
+009I5B_CANARY_START
+009I5B_MODE selftest_injection=1 
+009I5B_BINDING sweep=bf16.r002.f2_pw_ldnp candidate_xt=r002-bf16-f2-pw-ldnp reference_xt=gemv-bf16-f32-forth-fused2
+009I5B_FAIL kind=gemv sweep=bf16.r002.f2_pw_ldnp M=0 K=0  canary_bytes_bad=1 bytes_differ_vs_reference=0 
+009I5B_SWEEP kind=gemv sweep=bf16.r002.f2_pw_ldnp cases=96 cumulative_fails=1 
+009I5B_BINDING sweep=f16.r002.f2_pw_ldnp candidate_xt=r002-f16-f2-pw-ldnp reference_xt=gemv-f16-f32-forth-fused2
+009I5B_SWEEP kind=gemv sweep=f16.r002.f2_pw_ldnp cases=96 cumulative_fails=1 
+009I5B_CONFIG sweep=bf16.r002.f2_pw_ldnp effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+009I5B_NW_INVARIANCE sweep=bf16.r002.f2_pw_ldnp M=4096 K=1024 nw=8 bytes_differ=0 
+009I5B_CONFIG sweep=bf16.r002.f2_pw_ldnp effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+009I5B_NW_INVARIANCE sweep=bf16.r002.f2_pw_ldnp M=1025 K=5120 nw=8 bytes_differ=0 
+009I5B_CONFIG sweep=bf16.r002.f2_pw_ldnp effective_workers=10  effective_batch=1  pool_active=1  pool_nw=10 
+009I5B_NW_INVARIANCE sweep=bf16.r002.f2_pw_ldnp M=1025 K=5120 nw=10 bytes_differ=0 
+009I5B_CONFIG sweep=f16.r002.f2_pw_ldnp effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+009I5B_NW_INVARIANCE sweep=f16.r002.f2_pw_ldnp M=4096 K=1024 nw=8 bytes_differ=0 
+009I5B_CONFIG sweep=f16.r002.f2_pw_ldnp effective_workers=8  effective_batch=1  pool_active=1  pool_nw=8 
+009I5B_NW_INVARIANCE sweep=f16.r002.f2_pw_ldnp M=1025 K=5120 nw=8 bytes_differ=0 
+009I5B_CONFIG sweep=f16.r002.f2_pw_ldnp effective_workers=10  effective_batch=1  pool_active=1  pool_nw=10 
+009I5B_NW_INVARIANCE sweep=f16.r002.f2_pw_ldnp M=1025 K=5120 nw=10 bytes_differ=0 
+009I5B_CANARY_DONE
+009I5B_SUMMARY cases=198 fails=1  canary_bytes_bad_total=1 bytes_differ_total=0  status=FAIL
