@@ -1,0 +1,54 @@
+=== 009I.5A.4 independent probe A ===
+--- family: Q8_0 (rb=34 at K=32) ---
+ PASS  C1.1 odd whole M refused on GEMM and B=1 GEMV
+ PASS  C1.2 even whole M with odd worker slices refused (GEMM and GEMV)
+ PASS  C1.3 even slices execute with exact coverage
+ PASS  C1.4 worker-count sweep nw=1..4 all even-slice shapes admitted
+ PASS  C1.5 inline execution path gated on parity
+ PASS  C2.1 misaligned worker start refused although base W is aligned
+ PASS  C2.2 aligned worker starts (0,32)/(32,34) admitted
+ PASS  C2.4 Y alignment is independent of the W contract
+ PASS  C2.5 contract-check-gemv receives the real W, K and M
+ PASS  F1 validated plan is the plan the workers consumed
+ PASS  F2 no stale partition plan inherited by a later dispatch
+ PASS  F3 worker exception releases the pool and clears the plan
+ PASS  F4 preparation refusal leaves no stale state
+ PASS  F5 partitioner cannot change during parallel execution
+ PASS  F6 empty slices admitted without a shape violation
+ PASS  C3 min-k and block-count granularity enforced
+ PASS  C4 batch cap enforced
+ PASS  D3 pool-safety enforced at the dispatch boundary
+ PASS  D4 worker-count invariance enforced at the dispatch boundary
+--- family: FP16 (rb=2 at K=1) ---
+ PASS  C1.1 odd whole M refused on GEMM and B=1 GEMV
+ PASS  C1.2 even whole M with odd worker slices refused (GEMM and GEMV)
+ PASS  C1.3 even slices execute with exact coverage
+ PASS  C2.1 misaligned worker start refused although base W is aligned
+ PASS  C2.2 aligned worker starts (0,32)/(32,34) admitted
+ PASS  C2.5 contract-check-gemv receives the real W, K and M
+ PASS  F1 validated plan is the plan the workers consumed
+ PASS  F3 worker exception releases the pool and clears the plan
+--- family: BF16 (rb=2 at K=1) ---
+ PASS  C1.1 odd whole M refused on GEMM and B=1 GEMV
+ PASS  C1.2 even whole M with odd worker slices refused (GEMM and GEMV)
+ PASS  C1.3 even slices execute with exact coverage
+ PASS  C2.1 misaligned worker start refused although base W is aligned
+ PASS  C2.2 aligned worker starts (0,32)/(32,34) admitted
+ PASS  C2.5 contract-check-gemv receives the real W, K and M
+ PASS  F1 validated plan is the plan the workers consumed
+ PASS  F3 worker exception releases the pool and clears the plan
+--- C5 qualification boundaries ---
+ PASS  C5.1 consistent concrete qualification passes
+ PASS  C5.2 conflicting qualification rejected, original tier preserved
+ PASS  C5.3 known incompatible implementation cannot be converted
+ PASS  C5.11 qualification registration guards hold
+ PASS  C5.4 unqualified concrete token refused
+ PASS  C5.5 mixed numerical tiers refused
+ PASS  C5.6 structural forwarder preserves the execution relationship
+ PASS  C5.7 opaque wrapper cannot acquire compatibility by declaration
+ PASS  C5.8 forwarder body mutation cannot launder a tier
+ PASS  C5.9 alternative tier requires its own explicit profile
+ INFO  qualification_count=35  capacity=48 
+ PASS  C5.10 qualification table capacity recorded
+ INFO  qualification_count=35 
+009I5A4_PROBE_A_OK

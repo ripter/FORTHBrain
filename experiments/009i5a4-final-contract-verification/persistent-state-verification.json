@@ -1,0 +1,138 @@
+{
+  "assignment": "009I.5A.4 final targeted contract-safety verification",
+  "probe": "probes/probe-c-persistent-state.fs",
+  "log": "evidence/logs/probe-c.log",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "design": "One gforth-fast process per (case, order). TEST_STATE_CASE selects the mutation, TEST_STATE_ORDER selects incremental or forced fresh replay, TEST_LOGITS names the 993,280-byte output vector.",
+  "vector_bytes": 993280,
+  "prompt_tokens": 16,
+  "seed_prefix_tokens": 8,
+
+  "required_cases": {
+    "unchanged_compatible_configuration": {
+      "incremental": {
+        "reused_tokens": 8,
+        "new_prompt_tokens": 8,
+        "full_replay": false,
+        "replay_reason": "none",
+        "effective_batch": 8,
+        "fallback": "none",
+        "pending_continuation_accepted": true,
+        "prefix_reuse_retained": true
+      },
+      "fresh": {
+        "reused_tokens": 0,
+        "new_prompt_tokens": 16,
+        "full_replay": true,
+        "replay_reason": "forced",
+        "effective_batch": 8,
+        "fallback": "none"
+      },
+      "incremental_equals_fresh": true,
+      "bytes_differing": 0
+    },
+
+    "incompatible_binding_change": {
+      "mutation": "kernel-contract-q8 contract-gemm-raw-xt rebound to an unqualified raw kernel",
+      "incremental": {
+        "pending_continuation_refused": true,
+        "pending_throw_code": -2081,
+        "cache_valid": false,
+        "signature_matches": false,
+        "reused_tokens": 0,
+        "new_prompt_tokens": 16,
+        "full_replay": true,
+        "replay_reason": "state-invalidated",
+        "effective_batch": 1,
+        "fallback": "custom-op",
+        "incompatible_kernel_invocations": 0
+      },
+      "fresh": {
+        "reused_tokens": 0,
+        "new_prompt_tokens": 16,
+        "full_replay": true,
+        "replay_reason": "forced",
+        "effective_batch": 1,
+        "fallback": "custom-op",
+        "incompatible_kernel_invocations": 0
+      },
+      "incremental_equals_fresh": true,
+      "bytes_differing": 0,
+      "checks": {
+        "incompatible_pending_continuation_rejected": true,
+        "incompatible_cached_state_invalidated": true,
+        "incompatible_prefix_reuse_does_not_occur": true,
+        "fresh_replay_under_changed_configuration_matches": true,
+        "unchanged_compatible_configuration_retains_incremental_reuse": true
+      }
+    }
+  },
+
+  "review_cases": {
+    "purpose": "Section 5 review: does the new qualification and forwarding mechanism introduce a previously uncovered execution-policy mutation that can evade state compatibility checks?",
+    "answer": "Yes. Three mutations flip batch eligibility while leaving q35m-sig-matches? true.",
+    "cases": [
+      {
+        "case": "gap-batchcapable",
+        "mutation": "kernel-contract-q8 contract-batch-capable 1 -> 0",
+        "reachable_via": "contract-publish-props (documented API)",
+        "attributable_to_009i5a3": false,
+        "signature_matches_after_mutation": true,
+        "pending_continuation_accepted": true,
+        "prefix_reused_tokens": 9,
+        "new_prompt_tokens": 7,
+        "full_replay": false,
+        "new_token_execution": "sequential, effective batch 1, fallback custom-op",
+        "incompatible_kernel_invocations": 0
+      },
+      {
+        "case": "gap-qualify",
+        "mutation": "contract-qualify-kernel on an already-published unqualified raw token",
+        "reachable_via": "contract-qualify-kernel (public API, new in 009I.5A.3)",
+        "attributable_to_009i5a3": true,
+        "signature_matches_after_mutation": true,
+        "pending_continuation_accepted": true,
+        "prefix_reused_tokens": 9,
+        "new_prompt_tokens": 7,
+        "full_replay": false,
+        "new_token_execution": "batched, effective batch 7, fallback none",
+        "incompatible_kernel_invocations": 0
+      },
+      {
+        "case": "gap-forwarder",
+        "mutation": "registered structural forwarder body retargeted to an unqualified kernel",
+        "reachable_via": "raw >body ! (Forth-level; the forwarder mechanism is new in 009I.5A.3)",
+        "attributable_to_009i5a3": true,
+        "signature_matches_after_mutation": true,
+        "pending_continuation_accepted": true,
+        "prefix_reused_tokens": 9,
+        "new_prompt_tokens": 7,
+        "full_replay": false,
+        "new_token_execution": "sequential, effective batch 1, fallback custom-op",
+        "incompatible_kernel_invocations": 0
+      }
+    ],
+    "gate_behaviour": "Correct in all three cases. The incompatible kernel never executes and the fallback reason is custom-op. The defect is confined to state reuse across an eligibility flip.",
+    "impact_on_incumbent": "Numerically benign for the incumbent 0.8B configuration: batched and sequential prefill are byte-identical (0 of 993,280 bytes differ) and all ten state vectors in this assignment are byte-identical.",
+    "impact_in_general": "Not benign. D2 exists so that a cached prefix is never reused under different execution semantics, and the entire Step 2 risk model is that a candidate's batched path may differ from its sequential path. Under this gap a candidate could silently mix the two within one sequence.",
+    "pinned_d2_criterion": "The pinned D2 requirement is written about a tier change (TIER-FUSED2 to TIER-ALT-BINARY64) and that case passes. The finding is against D2's stated intent and against the explicit section 5 review question, not against any pinned pass criterion.",
+    "disposition": "defect - bounded correction required, not implemented during this independent review",
+    "recommended_correction": "See integration-readiness.md"
+  },
+
+  "state_vector_comparison": {
+    "source": "evidence/state-comparison.json",
+    "all_ten_vectors_identical": true,
+    "common_sha256": "f219bfb42caee427aa6725c25e57f108928c65201ff4fc3d12aff0f148d397f5",
+    "representative_vector": "evidence/logits/state-representative.bin.gz"
+  },
+
+  "preserved_corrections": {
+    "d2": "The incompatible-binding-change case still invalidates state, refuses the pending continuation, reuses zero prefix tokens and matches a fresh process. D2 is preserved.",
+    "d4": "Worker-count invariance is still enforced at the dispatch boundary; probe A reproduces the refusal on both the pooled GEMM and the B=1 GEMV with zero kernel invocations. D4 is preserved."
+  },
+
+  "runs": 10,
+  "all_runs_ok": true,
+  "result": "009I5A4_PROBE_C_OK"
+}

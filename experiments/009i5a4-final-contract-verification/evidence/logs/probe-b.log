@@ -1,0 +1,51 @@
+
+experiments/009i5a4-final-contract-verification/probes/probe-b-production-path.fs:273:53: warning: redefined dump
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/stuff.fs:668:3: warning: original location=== 009I.5A.4 independent probe B (Qwen3.5-0.8B) ===
+--- incumbent and forced-sequential reference ---
+incumbent batch=8  workers=8  fallback=none compatible=1  diagnostic=<none> gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+forced-sequential batch=1  workers=8  fallback=batch-size-1 compatible=1  diagnostic=<none> gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+--- B2 binding diagnostics ---
+ family=q8
+B2 q8: gemv token unset
+B2 q8: gemm-raw token unset
+B2 q8: gemm-single token unset
+ family=f16
+B2 f16: gemv token unset
+B2 f16: gemm-raw token unset
+B2 f16: gemm-single token unset
+ family=bf16
+B2 bf16: gemv token unset
+B2 bf16: gemm-raw token unset
+B2 bf16: gemm-single token unset
+ PASS  B2 all nine family x missing-token cases identify family and field
+B2.2 q8: gemm-raw token unset
+ PASS  B2.2/B2.3 first relevant failure is not overwritten
+B2.4 q8: op-quant-q8_0-batch is not the portable default
+B2.5 rec: op-matvec-f32 is not the portable default
+ PASS  B2.4/B2.5 pre-gate failures identify their own reason
+--- B1 ---
+B1 custom_GEMV_calls=744 
+ PASS  B1 unknown custom operation still falls back
+--- C5 ---
+C5.1 mixed publication batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: raw GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=rowloop-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+C5.2 raw-only mixed batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: raw GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=rowloop-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+C5.3 inline-only mixed batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: inline GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+C5.4 opaque wrapper declared as the pool wrapper batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: live bindings do not match the record gemv=pool-gemv-q8_0 gemm=opaque-gemm concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+C5.5 hidden GEMV substitution batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: live bindings do not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=gemm-q8_0-q8_0-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+C5.6 rowloop republished as FUSED2 batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: actual GEMV tier does not match the declared tier gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=rowloop-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+C5.7 no rowloop profile batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: tier is not batch-eligible gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=rowloop-raw inline=rowloop-inline raw_calls=0  inline_calls=0 
+ PASS  C5.1-C5.7 mixed numerical tiers fall back before execution
+C5.8 profiled rowloop (own contract) batch=8  workers=8  fallback=none compatible=1  diagnostic=<none> gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-rowloop raw=rowloop-raw inline=rowloop-inline raw_calls=744  inline_calls=0 
+C5.9 registered equivalent replacement batch=8  workers=8  fallback=none compatible=1  diagnostic=<none> gemv=equivalent-gemv gemm=equivalent-gemm concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=measured-fused2-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=744  inline_calls=0 
+C5.11 opaque wrapper cannot acquire pooled compatibility batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: live bindings do not match the record gemv=pool-gemv-q8_0 gemm=opaque-gemm concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=measured-fused2-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+ PASS  C5.11 opaque wrapper cannot acquire pooled compatibility
+C5.12 unqualified raw token refused batch=1  workers=8  fallback=custom-op compatible=0  diagnostic=q8: raw GEMM tier does not match the record gemv=pool-gemv-q8_0 gemm=pool-gemm-q8_0 concrete_gemv=gemv-q8_0-q8_0-forth-fused2 raw=unqualified-raw inline=gemm-q8_0-q8_0-forth-neon raw_calls=0  inline_calls=0 
+ PASS  C5.12 an unqualified concrete token cannot batch
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/incumbent-prefill.f32
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/sequential-prefill.f32
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/equivalent-prefill.f32
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/rowloop-prefill.f32
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/opaque-prefill.f32
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/incumbent-decode.f32
+ wrote /Users/<user>/dev/FORTHBrain/build/tmp/009i5a4/captures/equivalent-decode.f32
+009I5A4_PROBE_B_OK

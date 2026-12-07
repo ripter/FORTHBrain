@@ -1,0 +1,180 @@
+{
+  "assignment": "009I.5A.4 final targeted contract-safety verification",
+  "probe": "probes/probe-b-production-path.fs",
+  "log": "evidence/logs/probe-b.log",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "entry_point": "fb-generate-tokens",
+  "engine_configuration": {
+    "backend": "native",
+    "configured_workers": 8,
+    "effective_workers": 8,
+    "configured_batch": 8,
+    "sampler": "greedy",
+    "state_reuse": true
+  },
+  "prompt_ids": [248045, 846, 198, 12675, 248046, 198, 248045, 74455],
+  "vector_bytes": 993280,
+  "vector_floats": 248320,
+  "note": "Every comparison below is a complete logit vector comparison. No greedy token agreement was used as numerical evidence.",
+
+  "incumbent": {
+    "effective_batch": 8,
+    "fallback": "none",
+    "batch_compatible": true,
+    "diagnostic": "<none>",
+    "selected_bindings": {
+      "op-matvec-q8_0": "pool-gemv-q8_0",
+      "op-matmul-q8_0": "pool-gemm-q8_0",
+      "concrete_gemv": "gemv-q8_0-q8_0-forth-fused2",
+      "raw_gemm": "gemm-q8_0-q8_0-raw",
+      "inline_gemm": "gemm-q8_0-q8_0-forth-neon"
+    },
+    "prefill_sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c",
+    "decode_sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c"
+  },
+
+  "forced_sequential_reference": {
+    "configured_batch": 1,
+    "effective_batch": 1,
+    "fallback": "batch-size-1",
+    "prefill_sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c",
+    "equals_incumbent_prefill": true,
+    "bytes_differing": 0,
+    "significance": "Batched B=8 and sequential B=1 prefill are byte-identical on this model and configuration."
+  },
+
+  "b2_binding_diagnostics": {
+    "cases": [
+      {"family": "q8",   "field": "gemv-xt",        "diagnostic": "q8: gemv token unset",        "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "q8",   "field": "gemm-raw-xt",    "diagnostic": "q8: gemm-raw token unset",    "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "q8",   "field": "gemm-single-xt", "diagnostic": "q8: gemm-single token unset", "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "f16",  "field": "gemv-xt",        "diagnostic": "f16: gemv token unset",       "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "f16",  "field": "gemm-raw-xt",    "diagnostic": "f16: gemm-raw token unset",   "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "f16",  "field": "gemm-single-xt", "diagnostic": "f16: gemm-single token unset","effective_batch": 1, "fallback": "custom-op"},
+      {"family": "bf16", "field": "gemv-xt",        "diagnostic": "bf16: gemv token unset",      "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "bf16", "field": "gemm-raw-xt",    "diagnostic": "bf16: gemm-raw token unset",  "effective_batch": 1, "fallback": "custom-op"},
+      {"family": "bf16", "field": "gemm-single-xt", "diagnostic": "bf16: gemm-single token unset","effective_batch": 1, "fallback": "custom-op"}
+    ],
+    "all_identify_family_and_field": true,
+    "restores_eligibility_and_clears_diagnostic": true,
+    "boundary_two_simultaneous_defects": {
+      "mutation": "q8 gemm-raw-xt unset AND f16 gemv-xt unset",
+      "reported_diagnostic": "q8: gemm-raw token unset",
+      "first_relevant_failure_preserved": true
+    },
+    "boundary_restore_only_later_family": {
+      "mutation": "f16 gemv-xt restored, q8 gemm-raw-xt still unset",
+      "reported_diagnostic": "q8: gemm-raw token unset",
+      "later_successful_family_cannot_overwrite": true
+    },
+    "boundary_pregate": [
+      {"mutation": "op-quant-q8_0-batch rebound", "diagnostic": "q8: op-quant-q8_0-batch is not the portable default"},
+      {"mutation": "op-matvec-f32 rebound",        "diagnostic": "rec: op-matvec-f32 is not the portable default"}
+    ]
+  },
+
+  "b1_custom_operation": {
+    "mutation": "custom op-matvec-q8_0 with no published record",
+    "effective_batch": 1,
+    "fallback": "custom-op",
+    "actual_custom_gemv_calls": 744,
+    "output_equals_forced_sequential": true
+  },
+
+  "c5_cases": [
+    {
+      "case": "mixed publication (rowloop raw+inline, FUSED2 GEMV)",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: raw GEMM tier does not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "raw-only mixed",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: raw GEMM tier does not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "inline-only mixed",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: inline GEMM tier does not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "opaque wrapper declared as the pool wrapper",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: live bindings do not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "hidden GEMV substitution",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: live bindings do not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "rowloop republished as FUSED2",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: actual GEMV tier does not match the declared tier",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "rowloop tier without an explicit profile",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: tier is not batch-eligible",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "opaque pooled wrapper with the live op-matmul bound to it",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: live bindings do not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "unqualified concrete raw token",
+      "effective_batch": 1, "fallback": "custom-op", "batch_compatible": false,
+      "diagnostic": "q8: raw GEMM tier does not match the record",
+      "incompatible_kernel_invocations": 0
+    },
+    {
+      "case": "registered equivalent replacement (contract-forwarder pair)",
+      "effective_batch": 8, "fallback": "none", "batch_compatible": true,
+      "diagnostic": "<none>",
+      "replacement_raw_kernel_invocations": 744,
+      "prefill_sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c",
+      "prefill_bytes_differing_from_incumbent": 0,
+      "decode_sha256": "9e7125f03535d4a376b5a3c8732980de6d14f83bde013f16b7c617d25381e51c",
+      "decode_bytes_differing_from_incumbent": 0
+    },
+    {
+      "case": "consistently qualified rowloop tier with its explicit profile",
+      "effective_batch": 8, "fallback": "none", "batch_compatible": true,
+      "diagnostic": "<none>",
+      "rowloop_raw_kernel_invocations": 744,
+      "prefill_sha256": "a23818fee1ec433371406143975c17589bc92b9624c3fcdf280726c6305435e6",
+      "prefill_bytes_differing_from_incumbent": 731384,
+      "prefill_float_lanes_differing_from_incumbent": 248319,
+      "matches_its_own_sequential_replay": true,
+      "significance": "A legitimately different numerical tier executes according to its own contract and is not a transparent FUSED2 replacement."
+    }
+  ],
+
+  "logit_comparisons": {
+    "source": "evidence/logit-comparison.json",
+    "pairs": {
+      "incumbent_prefill__vs__equivalent_prefill": {"byte_positions_differing": 0, "identical": true},
+      "incumbent_prefill__vs__sequential_prefill": {"byte_positions_differing": 0, "identical": true},
+      "incumbent_prefill__vs__opaque_prefill":     {"byte_positions_differing": 0, "identical": true},
+      "incumbent_decode__vs__equivalent_decode":   {"byte_positions_differing": 0, "identical": true},
+      "incumbent_prefill__vs__rowloop_prefill":    {"byte_positions_differing": 731384, "float_lanes_differing": 248319, "identical": false}
+    }
+  },
+
+  "archived_vectors": "evidence/logits/",
+  "native_build_provenance": "evidence/native-build/native-build-manifest.json",
+  "native_build_matches_archived_009i5a3": true,
+  "batch_eligibility_bypassed": false,
+  "serial_portable_reference_used": false,
+  "serial_portable_reference_note": "The 0.8B serial portable reference is archived evidence (portable batch 8 and serial batch 1 byte-identical across prefill and decode). This assignment used the forced-sequential native B=1 path as its own reference, which is byte-identical to the incumbent batched prefill.",
+  "result": "009I5A4_PROBE_B_OK"
+}
