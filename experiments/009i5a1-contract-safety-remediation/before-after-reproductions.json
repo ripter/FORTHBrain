@@ -1,11 +1,10 @@
 {
   "assignment": "009I.5A.1 contract-safety remediation",
   "before_commit": "af1c6c70165a80312356f5cbc7fa217f1ee10c10",
-  "after_commit": "<final commit hash>",
+  "after_commit": "f308b809b50b2e6ef52be3af3b0d7b0a70f091a5",
   "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
   "entry_point": "fb-generate-tokens / fb-generate-tokens-incremental / fb-continue",
   "notes": "Before column from the review probe reproduced on the reviewed implementation (evidence/before/repro-before.log). After column from the corrected probe on this implementation (evidence/after/repro-after.log and 009i5a1-verify-after.fs).",
-
   "critical_d2_raw_gemm_change": {
     "original_requirement": "changing only the pooled Q8_0 raw GEMM implementation must invalidate persistent state; no incompatible prefix reuse; replay executes under the new binding; recovered logits match an independent fresh replay; restoring the previous configuration resumes incremental reuse.",
     "observation": {
@@ -36,26 +35,145 @@
     },
     "disposition": "fixed"
   },
-
   "profile_value_change": {
-    "before": { "state_valid": 1, "sig_matches": 1, "pending_rejected": 0, "eligible_after_clear": 0 },
-    "after":  { "state_valid": 0, "sig_matches": 0, "pending_rejected": 1 },
+    "before": {
+      "state_valid": 1,
+      "sig_matches": 1,
+      "pending_rejected": 0,
+      "eligible_after_clear": 0
+    },
+    "after": {
+      "state_valid": 0,
+      "sig_matches": 0,
+      "pending_rejected": 1
+    },
     "disposition": "fixed"
   },
-
   "gate_fail_open_cases": {
     "case_rows": [
-      { "case": "incumbent", "before": { "eff": 8, "fallback": "none", "compatible": 1 }, "after": { "eff": 8, "fallback": "none", "compatible": 1 } },
-      { "case": "equivalent_q8_alternative", "before": { "eff": 8, "compatible": 1, "alt_matmul_calls": 93 }, "after": { "eff": 8, "compatible": 1, "alt_matmul_calls": 93 } },
-      { "case": "unregistered_hidden_q8_gemv", "before": { "eff": 8, "compatible": 1 }, "after": { "eff": 1, "fallback": "custom-op", "compatible": 0 } },
-      { "case": "unregistered_hidden_gemv", "before": { "eff": 8, "compatible": 1 }, "after": { "eff": 1, "fallback": "custom-op", "compatible": 0, "diag": "bf16: live pooled GEMV does not match the record" } },
-      { "case": "mixed_pair_claimed_fused2", "before": { "eff": 8, "compatible": 1 }, "after": { "eff": 1, "fallback": "custom-op", "compatible": 0 } },
-      { "case": "concrete_single_bypasses_pooled_record", "before": { "eff": 8, "compatible": 1 }, "after": { "eff": 1, "fallback": "custom-op", "compatible": 0, "diag": "bf16: op GEMM does not match the record" } },
-      { "case": "operations_from_different_pairs", "before": { "eff": 1, "compatible": 0 }, "after": { "eff": 1, "compatible": 0 } },
-      { "case": "unknown_op", "before": { "eff": 1, "compatible": 0 }, "after": { "eff": 1, "compatible": 0 } },
-      { "case": "incomplete_record", "before": { "eff": 1, "compatible": 0 }, "after": { "eff": 1, "compatible": 0, "diag": "bf16: gemm-raw token unset" } },
-      { "case": "changed_tier_inplace", "before": { "eff": 8, "compatible": 1 }, "after": { "eff": 8, "compatible": 1 } }
+      {
+        "case": "incumbent",
+        "before": {
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1
+        },
+        "after": {
+          "eff": 8,
+          "fallback": "none",
+          "compatible": 1
+        }
+      },
+      {
+        "case": "equivalent_q8_alternative",
+        "before": {
+          "eff": 8,
+          "compatible": 1,
+          "alt_matmul_calls": 93
+        },
+        "after": {
+          "eff": 8,
+          "compatible": 1,
+          "alt_matmul_calls": 93
+        }
+      },
+      {
+        "case": "unregistered_hidden_q8_gemv",
+        "before": {
+          "eff": 8,
+          "compatible": 1
+        },
+        "after": {
+          "eff": 1,
+          "fallback": "custom-op",
+          "compatible": 0
+        }
+      },
+      {
+        "case": "unregistered_hidden_gemv",
+        "before": {
+          "eff": 8,
+          "compatible": 1
+        },
+        "after": {
+          "eff": 1,
+          "fallback": "custom-op",
+          "compatible": 0,
+          "diag": "bf16: live pooled GEMV does not match the record"
+        }
+      },
+      {
+        "case": "mixed_pair_claimed_fused2",
+        "before": {
+          "eff": 8,
+          "compatible": 1
+        },
+        "after": {
+          "eff": 1,
+          "fallback": "custom-op",
+          "compatible": 0
+        }
+      },
+      {
+        "case": "concrete_single_bypasses_pooled_record",
+        "before": {
+          "eff": 8,
+          "compatible": 1
+        },
+        "after": {
+          "eff": 1,
+          "fallback": "custom-op",
+          "compatible": 0,
+          "diag": "bf16: op GEMM does not match the record"
+        }
+      },
+      {
+        "case": "operations_from_different_pairs",
+        "before": {
+          "eff": 1,
+          "compatible": 0
+        },
+        "after": {
+          "eff": 1,
+          "compatible": 0
+        }
+      },
+      {
+        "case": "unknown_op",
+        "before": {
+          "eff": 1,
+          "compatible": 0
+        },
+        "after": {
+          "eff": 1,
+          "compatible": 0
+        }
+      },
+      {
+        "case": "incomplete_record",
+        "before": {
+          "eff": 1,
+          "compatible": 0
+        },
+        "after": {
+          "eff": 1,
+          "compatible": 0,
+          "diag": "bf16: gemm-raw token unset"
+        }
+      },
+      {
+        "case": "changed_tier_inplace",
+        "before": {
+          "eff": 8,
+          "compatible": 1
+        },
+        "after": {
+          "eff": 8,
+          "compatible": 1
+        }
+      }
     ],
     "disposition": "unregistered/incompatible bindings fail closed; valid registered replacement preserved"
-  }
+  },
+  "after_commit_label": "f308b80 (009I.5A.1 archive commit; full remediation at 5322df0 + f308b80)"
 }
