@@ -76,13 +76,15 @@ def main() -> int:
     result["historical_archives_byte_for_byte_preserved"] = len(changed) == 0
     result["added_files_under_experiments"] = added
 
-    # production file diff vs START
+    # production file diff vs START (exclude the new experiment archive, which is
+    # this assignment's deliverable, not a production change)
     diff = subprocess.run(
         ["git", "diff", "--name-only", START, "HEAD"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout.splitlines()
-    result["production_diff_vs_start"] = diff
-    result["production_changes_allowed"] = set(diff) <= ALLOWED_PRODUCTION_CHANGES
+    production_diff = [rel for rel in diff if not rel.startswith("experiments/")]
+    result["production_diff_vs_start"] = production_diff
+    result["production_changes_allowed"] = set(production_diff) <= ALLOWED_PRODUCTION_CHANGES
 
     # recovery drafts byte-identical (untracked, not in git)
     drafts = {rel: sha(ROOT / rel) for rel in DRAFTS}
