@@ -1,0 +1,67 @@
+{
+  "assignment": "010A.1",
+  "purpose": "Failed-replacement behavior before and after correction (F1), and the recovery guarantees of the loading lifecycle.",
+  "finding": "F1",
+  "method": "The same engine-level probe (load SmolLM2, then fb-load with max-seq 5000 so the swap fails during initialization) on the pristine 010a baseline (git archive HEAD, isolated checkout) and on the corrected engine; plus the durable suite tests/model-lifecycle-010a1.fs (MODEL_LIFECYCLE_010A1_OK).",
+  "before_correction": {
+    "probe": "build/tmp/010a1/logs/f1-before-fix.out (archived)",
+    "exit_code": 139,
+    "thrown_code": -2081,
+    "fb_loaded": 0,
+    "brain_open": 0,
+    "fb_support_class": 0,
+    "fb_support_class$": "process aborts (SIGSEGV / 'Invalid memory address') while class=0",
+    "fb_model_config$": "stale 'smollm2-135m'",
+    "fb_model_architecture$": "stale 'llama'",
+    "fb_model_name$": "stale previous model name",
+    "fb_model_quant$": "stale previous tensor histogram",
+    "fb_model_limitations$": "stale previous limitations",
+    "root_causes_identified": [
+      "Gforth 1.0.2 aborts ('Invalid memory address') when a case/of/endof default branch contains a compiled string and no of matches: fb-support-class$ crashed for class 0 even in a fresh process (reproduced separately with a minimal case snippet).",
+      "The (fb-open) failure clauses used `brain-close nip throw` on a stack shaped by catch's argument restoration, re-throwing a displaced value and leaving the interpreter error state compromised.",
+      "fb-close cleared only ml-class-v and ml-bytes-v, so identity strings survived the close."
+    ]
+  },
+  "after_correction": {
+    "probe": "build/tmp/010a1/logs/f1-after-fix.out (archived)",
+    "exit_code": 0,
+    "thrown_code": -2081,
+    "diagnostic": "cgen: max-seq must be in [1, 4096]",
+    "fb_loaded": 0,
+    "brain_open": 0,
+    "fb_support_class": 0,
+    "fb_support_class$": "none",
+    "fb_model_config$": "",
+    "fb_model_architecture$": "",
+    "fb_model_name$": "",
+    "fb_model_quant$": "",
+    "fb_model_limitations$": "",
+    "fb_model_params": 0,
+    "fb_model_bytes": 0,
+    "recovery_load": "succeeds; class=supported restored",
+    "faq": "numeric throw codes still shift across repeated caught failures in one process (-2081/-2082/-2083 observed); error$ diagnostics are identical. Documented as the stable contract (see model-lifecycle-contract.md section 4)."
+  },
+  "durable_suite": {
+    "script": "tests/model-lifecycle-010a1.fs",
+    "driver": "tests/test_model_lifecycle_010a1.py",
+    "result": "MODEL_LIFECYCLE_010A1_OK, exit 0, 2/2 tests pass",
+    "phases": {
+      "U0_fresh_unloaded_surface": "all information words safe with class=0 before any load",
+      "U1_load_generate": "load, info, generation, one inspection per unified load (fb-load-check-count=1)",
+      "U2_failed_replacement": "failed replacement while loaded: unloaded surface consistent; diagnostic from fb-load and fb-open identical ('cgen: max-seq must be in [1, 4096]', assertion both paths)",
+      "U3_repeated_failure_recovery": "3 x (failed replacement + recovery load); recovery generation byte-identical to the pre-failure baseline capture",
+      "U4_unload_replace": "normal fb-close -> unloaded surface; same-package replacement -> loaded surface restored",
+      "U5_swap_contract": "fb-load-check + fb-load-swap performs exactly one inspection and loads; fb-load-swap without a passing check fails closed; swap performs no inspection",
+      "U6_preflight_preservation": "repeated pre-flight failures preserve the loaded model, its configuration and its info surface"
+    },
+    "no_abort_assertion": "transcript contains no 'Invalid memory address'"
+  },
+  "generation_stability": {
+    "captures": "evidence/baseline-logits.bin vs evidence/recovered-logits.bin (196,608 bytes each)",
+    "byte_identical": true
+  },
+  "engine_usable_after_failure": true,
+  "normal_unloading": "fb-close -> documented unloaded surface (verified U4)",
+  "replacement": "same-package replacement verified; 27B -> 0.8B replacement verified by the qwen27b suite (QWEN27B_LOAD_010A_OK)",
+  "process_lifecycle": "no assignment-owned processes left running (build/tmp/010a1/pids empty at completion)"
+}

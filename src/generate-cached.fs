@@ -69,19 +69,19 @@ Variable cgen-logits-gen        0 cgen-logits-gen !
 Variable cgen-saved-lm-head     0 cgen-saved-lm-head !
 Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
 
+\ 010A.1: rewritten without case/of/endof (Gforth 1.0.2 aborts on a compiled
+\ string in a case default branch with no matching of).
 : cgen-replay-reason$ ( code -- a u )
-  case
-    CGEN-REPLAY-NONE            of s" none"               endof
-    CGEN-REPLAY-FORCED          of s" forced"             endof
-    CGEN-REPLAY-DISABLED        of s" reuse-disabled"     endof
-    CGEN-REPLAY-EMPTY           of s" empty-state"        endof
-    CGEN-REPLAY-INVALID         of s" state-invalidated"  endof
-    CGEN-REPLAY-POS0            of s" nonzero-pos0"       endof
-    CGEN-REPLAY-PREFIX-MISMATCH of s" prefix-mismatch"    endof
-    CGEN-REPLAY-LOGITS-STALE    of s" logits-unavailable" endof
-    CGEN-REPLAY-HOOK-CHANGED    of s" hook-changed"       endof
-    s" unknown"
-  endcase ;
+  dup CGEN-REPLAY-NONE            = if drop s" none"               exit then
+  dup CGEN-REPLAY-FORCED          = if drop s" forced"             exit then
+  dup CGEN-REPLAY-DISABLED        = if drop s" reuse-disabled"     exit then
+  dup CGEN-REPLAY-EMPTY           = if drop s" empty-state"        exit then
+  dup CGEN-REPLAY-INVALID         = if drop s" state-invalidated"  exit then
+  dup CGEN-REPLAY-POS0            = if drop s" nonzero-pos0"       exit then
+  dup CGEN-REPLAY-PREFIX-MISMATCH = if drop s" prefix-mismatch"    exit then
+  dup CGEN-REPLAY-LOGITS-STALE    = if drop s" logits-unavailable" exit then
+  dup CGEN-REPLAY-HOOK-CHANGED    = if drop s" hook-changed"       exit then
+  drop s" unknown" ;
 
 : cgen-cur-lm-head ( -- xt|0 )
   s" op-lm-head" find-name ?dup if name>interpret defer@ else 0 then ;

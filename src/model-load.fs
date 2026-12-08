@@ -35,6 +35,15 @@ require architectures.fs
 2 constant ML-CLASS-EXPERIMENTAL
 3 constant ML-CLASS-UNSUPPORTED
 
+\ 010A.1 — complete structural admission. After the configuration probe
+\ identifies a validated configuration, the package's arch-tensors-ok
+\ predicate (overridden in src/architectures.fs, implemented by the packages
+\ from the same shape/type expectations their initialization validation uses)
+\ checks the required tensor presence, dimensions and supported formats on
+\ the scratch tables. Default: no additional tensor requirements (registered
+\ architectures whose configuration probe itself fully validates tensors,
+\ e.g. the 27B profile, delegate to it).
+
 8 constant ML-MAX-ENTRIES
 Create ml-pkg-a ML-MAX-ENTRIES cells allot
 Create ml-pkg-n ML-MAX-ENTRIES cells allot
@@ -62,7 +71,7 @@ s" qwen35-0.8b" s" qwen35-0.8b" ML-CLASS-SUPPORTED
 s" validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers"
 ml-register
 s" qwen35-0.8b" s" qwen35-27b" ML-CLASS-SUPPORTED
-s" text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); native decode about 1 token/s on the tested M3 Max; validated at 10 workers; keep workloads bounded"
+s" text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded"
 ml-register
 
 Variable ml-match -1 ml-match !      \ table entry used by the last classification
@@ -96,15 +105,36 @@ Defer ml-27b-flag! ( flag -- )
 \ These describe the loaded model (class is published by ml-record-loaded after
 \ a successful load and cleared by fb-close); during a pre-flight inspection
 \ they keep describing the still-loaded model.
+\
+\ 010A.1 — documented unloaded-state semantics. fb-close (and therefore every
+\ failed-swap path, which runs through (fb-open)'s `fb-loaded? if fb-close
+\ then`) publishes a consistent, safe unloaded state:
+\
+\   fb-loaded?          0
+\   brain-open?         0
+\   fb-support-class    0
+\   fb-support-class$   "none"
+\   fb-model-config$    ""     (empty string)
+\   fb-model-architecture$ ""  (empty string)
+\   fb-model-name$      ""     (empty string)
+\   fb-model-quant$     ""     (empty string)
+\   fb-model-limitations$ ""   (empty string)
+\   fb-model-params     0
+\   fb-model-bytes      0
+\
+\ The identity strings never describe a previously loaded model once the
+\ engine is unloaded, and every information word is safe to call in the
+\ unloaded state (none terminate the application).
 
 : fb-support-class ( -- n ) ml-class-v @ ;
+\ 010A.1: rewritten without case/of/endof: Gforth 1.0.2 aborts ("Invalid
+\ memory address") when a case default branch contains a compiled string and
+\ no of matches — the unloaded-state path (class 0) hit exactly that.
 : fb-support-class$ ( -- c-addr u )
-  fb-support-class case
-    ML-CLASS-SUPPORTED    of s" supported"    endof
-    ML-CLASS-EXPERIMENTAL of s" experimental" endof
-    ML-CLASS-UNSUPPORTED  of s" unsupported"  endof
-    s" none"
-  endcase ;
+  fb-support-class ML-CLASS-SUPPORTED = if s" supported" exit then
+  fb-support-class ML-CLASS-EXPERIMENTAL = if s" experimental" exit then
+  fb-support-class ML-CLASS-UNSUPPORTED = if s" unsupported" exit then
+  s" none" ;
 : fb-model-config$ ( -- c-addr u )
   ml-cfg-buf ml-cfg-len @ ;
 : fb-model-name$ ( -- c-addr u )
@@ -117,6 +147,16 @@ Defer ml-27b-flag! ( flag -- )
 : fb-model-bytes ( -- n ) ml-bytes-v @ ;
 : fb-model-limitations$ ( -- c-addr u )
   ml-lim-buf ml-lim-len @ ;
+
+\ 010A.1 — clear the complete model-information state (everything the
+\ information words above publish, plus the support-table match index).
+\ Engine-level and application independent: fb-close calls this, and a
+\ future API server can call it directly when retiring a model.
+: fb-model-info-reset ( -- )
+  0 ml-class-v !  0 ml-params-v !  0 ml-bytes-v !
+  -1 ml-match !
+  0 ml-name-len !  0 ml-arch-len !  0 ml-cfg-len !
+  0 ml-quant-len !  0 ml-lim-len ! ;
 
 \ --- path handling ----------------------------------------------------------
 
@@ -344,10 +384,19 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   pu arch-sel-len !
   1 arch-sel-set ! ;
 
+\ 010A.1 — instrumentation: number of complete scratch inspections performed
+\ since process start. Each fb-load-check performs exactly one; fb-load calls
+\ fb-load-check once; the CLI's /load path calls fb-load-check once and then
+\ fb-load-swap, so ordinary /load performs the requested validation exactly
+\ once per request.
+Variable ml-inspection-count 0 ml-inspection-count !
+: fb-load-check-count ( -- n ) ml-inspection-count @ ;
+
 : (fb-load-check) ( a u -- )
   { a u | maddr fsize fd }
   a u ml-inspect-map
   to fd to fsize to maddr
+  1 ml-inspection-count +!
   ml-save-live
   1 brain-is-open !
   \ The scratch parse allocates only the tables the file needs: a file with
@@ -361,6 +410,17 @@ Variable ml-sv-gsize  0 ml-sv-gsize !
   then
   ['] ml-classify catch ?dup if
     >r maddr fsize fd ml-inspect-done ml-restore-live r> throw
+  then
+  \ 010A.1 — complete structural tensor admission (presence, dimensions,
+  \ supported formats) for the validated configuration, evaluated on the
+  \ scratch tables while the live Brain stays untouched. Runtime failures
+  \ that cannot be predicted from structure (e.g. resource allocation) are
+  \ still reported by the swap phase of fb-load / fb-load-swap.
+  arch-tensors-ok 0= if
+    maddr fsize fd ml-inspect-done
+    ml-restore-live
+    s" model loading: the candidate does not satisfy the required tensor layout of its validated configuration"
+    exception throw
   then
   maddr fsize fd ml-inspect-done
   ml-restore-live ;

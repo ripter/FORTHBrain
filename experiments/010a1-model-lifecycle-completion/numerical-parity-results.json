@@ -1,0 +1,28 @@
+{
+  "assignment": "010A.1",
+  "purpose": "Confirm the lifecycle/admission corrections introduced no numerical change: loading, generation, batched prefill and decode logits are byte-identical to the archived 010a evidence, and the unified vs legacy loading paths remain byte-identical.",
+  "no_kernel_changes": "no numerical kernel, contract binding, profile or default execution path was modified",
+  "evidence_27b_reproduction": {
+    "suite": "tests/qwen27b-load-010a.fs (10 workers, batch 8, bounded 8+8 token workload; F6 print placement changed only)",
+    "captures": {
+      "27-unified-prefill.bin": { "independently_measured_sha256_prefix": "80a3801a57e9c795", "archive_010a": "80a3801a57e9c795", "byte_identical": true },
+      "27-unified-post.bin": { "independently_measured_sha256_prefix": "4b7ab782c2b0decb", "archive_010a": "4b7ab782c2b0decb", "byte_identical": true },
+      "27-legacy-post.bin": { "independently_measured_sha256_prefix": "4b7ab782c2b0decb", "archive_010a": "4b7ab782c2b0decb", "byte_identical": true }
+    },
+    "prefill_vs_decode_difference": "unified-prefill vs unified-post differ (763,515 of 993,280 bytes in the archived evidence; this run's captures re-verified by the driver test-difference assertion)",
+    "unified_vs_legacy_post": "byte-identical (test_unified_vs_legacy_parity pass)",
+    "batch": "effective batch 8, fallback none (transcript: eff=8 fb=none printed at the prefill boundary)"
+  },
+  "evidence_08b_reproduction": {
+    "suite": "tests/qwen35-load-010a.fs (8 workers, batch 8)",
+    "result": "QWEN35_LOAD_010A_OK, 5/5 driver tests pass",
+    "assertions": "batch-eff=8 fb=none; prefill-vs-post captures differ (decode proof); unified vs legacy post captures byte-identical; incremental reuse works",
+    "replacement_state_compatibility": "27B -> 0.8B in-process replacement passes"
+  },
+  "recovery_parity": {
+    "captures": "evidence/baseline-logits.bin vs evidence/recovered-logits.bin (SmolLM2, same prompt/sampler before failure and after recovery)",
+    "byte_identical": true
+  },
+  "strict_selection": "unchanged selection mechanism; /ops now additionally reports the live pool kernels (see execution-diagnostics.md); the strict-vs-incumbent byte parity evidence remains that of 010I.5B/010A (no kernel change in this assignment)",
+  "conclusion": "no numerical parity regression; archived 27B evidence reproduced byte-for-byte with the corrected suites"
+}

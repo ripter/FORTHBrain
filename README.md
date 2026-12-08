@@ -245,10 +245,16 @@ The exact target is `Qwen3.8-27B-UD-Q8_K_XL.gguf` (31,457,991,680 bytes,
 SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`).
 Documented limitations: the engine executes the 64-layer **text trunk only**
 (the trailing MTP block and vision tensors are not executed); the process is
-large (about 28 GiB RSS on the tested host, mostly mmap); native decode is
-about one token per second on the tested M3 Max; validation is at 10 workers;
-keep workloads bounded. `/load-experimental-27b` still exists as a deprecated
-alias, with the same loading mechanism.
+large (about 28 GiB RSS on the tested host, mostly mmap); native decode was
+measured at about 2.6 tokens/s on the tested M3 Max at 10 workers / batch 8
+short-prompt runs with prefill about 0.87 tokens/s (the earlier "about
+1 token/s" guidance was conservative; neither figure is a universal
+throughput claim — see `experiments/010a1-model-lifecycle-completion/`
+`execution-diagnostics.md`); validation is at 10 workers; keep workloads
+bounded (the engine working set at the default context capacity 2048 is
+425,410,560 B: state+scratch+batch, separate from the 31.5 GB mmap'd weight
+file; 165,324,032 B at capacity 64). `/load-experimental-27b` still exists as
+a deprecated alias, with the same loading mechanism.
 
 One architecture package can be active per process: switching between the
 SmolLM2 and Qwen families requires a restart (loading another Qwen
@@ -263,7 +269,7 @@ configuration, or unloading and reloading, works in-process).
 | `/strict [N]` | Use the **qualified strict-parity BF16/FP16 kernels** (009I.5B) at N workers (1 = single). An explicit, reversible execution choice; the stock defaults remain unchanged otherwise. `/workers N` while strict is active re-applies it at the new count. |
 | `/profile precision` | Ordinary Qwen numerical defaults; can use native or portable. |
 | `/profile reference` | R001 reference-compatible operation bindings; requires portable execution and is much slower. |
-| `/ops` | Show the active numerical bindings. |
+| `/ops` | Show the active numerical bindings — including the live pool kernels (`pool-f16-kernel` etc.) so the qualified strict-parity selection is distinguishable from the incumbent pool in the pooled form. |
 | `/info` | Show the loaded Brain, profile, backend, workers, state, support class, configuration, quantization summary and working set. |
 
 `/profile` is Qwen-specific. Applying a profile resets numerical state; chat

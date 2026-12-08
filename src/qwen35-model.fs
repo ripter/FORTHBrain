@@ -982,7 +982,15 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   ."   op-rmsnorm       -> " action-of op-rmsnorm       .xt-name cr
   ."   op-rope          -> " action-of op-rope          .xt-name cr
   ."   op-sigmoid-mul   -> " action-of op-sigmoid-mul   .xt-name cr
-  ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr ;
+  ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr
+  \ 010A.1 (F4): report the live pool kernels so /ops distinguishes the
+  \ selected implementations even when the pooled bindings publish the
+  \ shared contract tokens: the incumbent pool and the qualified
+  \ strict-parity pool differ in the kernel xts shown below
+  \ (r002-f16-f2-pw-ldnp / r002-bf16-f2-pw-ldnp versus the stock kernels).
+  ."   pool-q8-kernel   -> " pool-q8-kernel   @ ?dup if .xt-name else ." <unbound>" then cr
+  ."   pool-f16-kernel  -> " pool-f16-kernel  @ ?dup if .xt-name else ." <unbound>" then cr
+  ."   pool-bf16-kernel -> " pool-bf16-kernel @ ?dup if .xt-name else ." <unbound>" then cr ;
 
 s" forthbrain-use-portable" find-name 0= [IF]
 : forthbrain-use-portable ( -- ) q35m-use-portable ;

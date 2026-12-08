@@ -161,8 +161,10 @@ Variable cli-prog-total 0 cli-prog-total !
     then
   else
     fb-experimental-27b? if
-      cli-style-warn ." experimental: " cli-style-reset
-      cli-style-muted ." Qwen3.8-27B active; use /thinking off and small /max-tokens for faster turns." cli-style-reset cr
+      \ 010A.1 (F5): the 27B graduated in 010A; keep the hint, drop the
+      \ obsolete "experimental" label.
+      cli-style-warn ." note: " cli-style-reset
+      cli-style-muted ." Qwen3.8-27B active; large model — use /thinking off and small /max-tokens for faster turns." cli-style-reset cr
     then
   then ;
 : cli-env-off? ( a u -- flag )
@@ -269,15 +271,13 @@ Variable cli-prog-total 0 cli-prog-total !
   cli-prog-drawn @ if cr then
   0 cli-prog-drawn ! ;
 : cli-prog-label ( phase -- a u )
-  case
-    PROGRESS-LOAD          of s" load"     endof
-    PROGRESS-LOAD-METADATA of s" metadata" endof
-    PROGRESS-LOAD-TENSORS  of s" tensors"  endof
-    PROGRESS-TOKENIZE      of s" tokenize" endof
-    PROGRESS-PREFILL       of s" prefill"  endof
-    PROGRESS-DECODE        of s" generate" endof
-    s" progress"
-  endcase ;
+  dup PROGRESS-LOAD          = if drop s" load"     exit then
+  dup PROGRESS-LOAD-METADATA = if drop s" metadata" exit then
+  dup PROGRESS-LOAD-TENSORS  = if drop s" tensors"  exit then
+  dup PROGRESS-TOKENIZE      = if drop s" tokenize" exit then
+  dup PROGRESS-PREFILL       = if drop s" prefill"  exit then
+  dup PROGRESS-DECODE        = if drop s" generate" exit then
+  drop s" progress" ;
 : cli-prog-bar-cells { done total width -- }
   total 0<= width 0<= or if exit then
   done 0 max total min { d }
@@ -373,18 +373,18 @@ Variable cli-prog-total 0 cli-prog-total !
     drop ." n/a"
   then ;
 : cli-stop-kind$ ( -- a n )
-  fb-stop-reason case
-    GEN-STOP-EOG  of s" eog"              endof
-    GEN-STOP-USER of s" user"             endof
-    GEN-STOP-MAX  of
-      cli-turn-max @ cli-max-tokens @ < if
-        s" context_capacity"
-      else
-        s" max_tokens"
-      then
-    endof
-    s" unknown"
-  endcase ;
+  fb-stop-reason dup GEN-STOP-EOG = if drop s" eog" exit then
+  dup GEN-STOP-USER = if drop s" user" exit then
+  dup GEN-STOP-MAX = if
+    drop
+    cli-turn-max @ cli-max-tokens @ < if
+      s" context_capacity"
+    else
+      s" max_tokens"
+    then
+    exit
+  then
+  drop s" unknown" ;
 : cli-print-stats ( -- )
   cli-stats @ 0= if exit then
   cli-style-muted
@@ -447,7 +447,11 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-load ( a n -- )
   { a n }
   a n cli-resolve-path
-  ['] fb-load cli-load-with ;
+  \ 010A.1 (F10): the pre-flight has already run inside (cli-load-with); the
+  \ swap half must not re-run it, so /load performs the full validation
+  \ exactly once per request while keeping every admission guarantee (the
+  \ engine-level fb-load word still validates fully for direct callers).
+  ['] fb-load-swap cli-load-with ;
 \ 010A legacy alias: same underlying mechanism as /load (fb-load); the ordinary
 \ command now handles the Qwen3.8-27B as a supported configuration.
 : cli-load-experimental-27b ( a n -- )

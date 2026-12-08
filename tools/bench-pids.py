@@ -160,14 +160,6 @@ class OwnedProcessTracker:
                 except (ValueError, OSError):
                     pass
             self._installed = True
-        self.active_children[pid] = _record_path(self.dir, pid)
-        if not self._installed:
-            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-                try:
-                    signal.signal(sig, self._on_signal)
-                except (ValueError, OSError):
-                    pass
-            self._installed = True
 
     def _on_signal(self, _sig, _frame) -> None:  # pragma: no cover
         self.cleanup_owned()

@@ -28,6 +28,70 @@ require ../../src/act-probe.fs
   s" llama.vocab_size" 49152 smollm2-meta-u32-is? 0= if 0 0 exit then
   s" smollm2-135m" ;
 
+\ --- 010A.1: complete structural tensor admission --------------------------
+\ Pure predicate (no allocation, no state writes; safe against the scratch
+\ inspection tables during a pre-flight that must not disturb a loaded
+\ model). Mirrors the tensor expectations of model-alloc / tb-bind-block /
+\ transformer-block-forward: the validated SmolLM2-135M layout is
+\
+\   token_embd.weight  Q8_0 (576, 49152)
+\   output_norm.weight F32  (576)
+\   output.weight      Q8_0 (576, 49152) when present (tied otherwise)
+\   per block (30):
+\     attn_norm / ffn_norm            F32 (576)
+\     attn_q (576,576) attn_k (576,192) attn_v (576,192)
+\     attn_output (576,576) ffn_gate (576,1536) ffn_up (576,1536)
+\     ffn_down (1536,576)             Q4_0 or Q4_1
+
+Create sm2-name-buf 64 allot
+Variable sm2-name-len 0 sm2-name-len !
+
+: sm2-blk-name ( i a u -- c-addr u )
+  { i na nu | da dn }
+  s" blk." sm2-name-buf swap move
+  4 sm2-name-len !
+  i s>d <# #s #> to dn to da
+  da sm2-name-buf sm2-name-len @ + dn move
+  dn sm2-name-len +!
+  [char] . sm2-name-buf sm2-name-len @ + c!
+  1 sm2-name-len +!
+  na sm2-name-buf sm2-name-len @ + nu move
+  nu sm2-name-len +!
+  sm2-name-buf sm2-name-len @ ;
+
+1 constant SM2-TY-F32       \ bit 0
+12 constant SM2-TY-Q4       \ bits 2|3 (Q4_0 | Q4_1)
+256 constant SM2-TY-Q8_0    \ bit 8
+
+: smollm2-block-tensors-ok? ( i -- flag )
+  { i }
+  i s" attn_norm.weight" sm2-blk-name SM2-TY-F32 1 576 0 fb-tensor-req 0= if false exit then
+  i s" ffn_norm.weight" sm2-blk-name SM2-TY-F32 1 576 0 fb-tensor-req 0= if false exit then
+  i s" attn_q.weight" sm2-blk-name SM2-TY-Q4 2 576 576 fb-tensor-req 0= if false exit then
+  i s" attn_k.weight" sm2-blk-name SM2-TY-Q4 2 576 192 fb-tensor-req 0= if false exit then
+  i s" attn_v.weight" sm2-blk-name SM2-TY-Q4 2 576 192 fb-tensor-req 0= if false exit then
+  i s" attn_output.weight" sm2-blk-name SM2-TY-Q4 2 576 576 fb-tensor-req 0= if false exit then
+  i s" ffn_gate.weight" sm2-blk-name SM2-TY-Q4 2 576 1536 fb-tensor-req 0= if false exit then
+  i s" ffn_up.weight" sm2-blk-name SM2-TY-Q4 2 576 1536 fb-tensor-req 0= if false exit then
+  i s" ffn_down.weight" sm2-blk-name SM2-TY-Q4 2 1536 576 fb-tensor-req ;
+
+: smollm2-arch-tensors-ok ( -- flag )
+  brain-open? 0= if true exit then
+  s" token_embd.weight" SM2-TY-Q8_0 2 576 49152 fb-tensor-req 0= if false exit then
+  s" output_norm.weight" SM2-TY-F32 1 576 0 fb-tensor-req 0= if false exit then
+  \ output.weight is optional (tied to the embedding when absent); when it is
+  \ present model-alloc demands the same Q8_0 (576, 49152) contract.
+  s" output.weight" brain-tensor-find dup 0>= if
+    drop
+    s" output.weight" SM2-TY-Q8_0 2 576 49152 fb-tensor-req 0= if false exit then
+  else
+    drop
+  then
+  30 0 ?do
+    i smollm2-block-tensors-ok? 0= if false unloop exit then
+  loop
+  true ;
+
 : smollm2-arch-validate ( -- )
   ?brain-open
   s" general.architecture" brain-kv-find dup 0< if
@@ -109,3 +173,4 @@ require ../../src/act-probe.fs
 ' smollm2-arch-ops-summary   is arch-ops-summary
 ' smollm2-arch-execution-kind is arch-execution-kind
 ' smollm2-arch-config-id     is arch-config-id
+' smollm2-arch-tensors-ok    is arch-tensors-ok

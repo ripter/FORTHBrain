@@ -1,0 +1,26 @@
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /context 128 no Brain loaded
+next_load_capacity=128 
+fb> /load qwen35-27b model loaded: /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.8-27B arch=qwen35 config=qwen35-27b class=supported layers=64  width=5120  vocab=248320  context=262144  cache=0 /128  exec=0  params=unknown quant=f32=360 q8_0=453 bf16=53  work=173713920 B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded
+profile: precision  backend: NATIVE / NEON  workers: 1   batch: 1 
+note: Qwen3.8-27B active; large model — use /thinking off and small /max-tokens for faster turns.
+ready. type a message, or /help for commands
+fb> /workers 10 workers: 10
+fb> /batch 8 batch_size: 8 (mode: batched)
+fb> /max-tokens 8 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /stats on stats: on
+fb> Hi prompt: 53 tokens
+
+The user said "Hi" - a
+stats: prompt_tokens=53 reused=0 new_prompt=53 replay=full(empty-state) batch=8/8
+  tokenize=0.0001s prefill=4.33s prefill_rate=12.24/s ttft=4.33s
+  generated=8 decode=1.95s decode_rate=3.59/s engine_total=6.28s stop=max_tokens
+fb> /quit unloaded

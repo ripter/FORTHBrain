@@ -46,11 +46,19 @@ flowchart TD
 contains no terminal, keyboard, HTTP, chat-template formatting, or CLI state. It
 provides:
 
-- Brain lifecycle: `fb-load` / `fb-load-check` (010A unified loading:
-  metadata-driven architecture selection, per-configuration support
-  classification `fb-support-class$`, failed-load recovery with the previous
-  model preserved), `fb-open`, `fb-open-experimental-27b` (deprecated alias),
+- Brain lifecycle: `fb-load` / `fb-load-check` / `fb-load-swap` (010A unified
+  loading: metadata-driven architecture selection, per-configuration support
+  classification `fb-support-class$`, complete tensor-layout admission at
+  pre-flight (010A.1), failed-load recovery with the previous model
+  preserved at pre-flight and a consistent unloaded state after a failed
+  swap), `fb-open`, `fb-open-experimental-27b` (deprecated alias),
   `fb-close`, `fb-reset`, `fb-loaded?`.
+- Model information (engine-level, CLI-independent; safe and consistent in
+  the loaded, unloaded and failed-loading states): `fb-support-class`,
+  `fb-support-class$`, `fb-model-config$`, `fb-model-name$`,
+  `fb-model-architecture$`, `fb-model-params`, `fb-model-quant$`,
+  `fb-model-bytes`, `fb-model-limitations$`, `fb-model-info-reset`,
+  `fb-load-check-count`.
 - Execution configuration: `fb-use-portable`, `fb-use-native`, `fb-use-auto`,
   `fb-use-precision`, `fb-use-reference`, `fb-profile$`, `fb-worker-count`.
 - Tokenization and decoding: `fb-tokenize`, `fb-decode`, `fb-token-piece`.

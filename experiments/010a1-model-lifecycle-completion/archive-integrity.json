@@ -1,0 +1,42 @@
+{
+  "assignment": "010A.1",
+  "purpose": "Confirm that every historical tracked experiment archive is preserved byte-for-byte (F7), that the R002 research worktree is unchanged, that the two recovery drafts remain byte-identical and untracked, and that no model weights, generated binaries, private configuration or unrelated changes enter the assignment commit.",
+  "verification_method": "git diff 5c4014983649b6ec1cd998db7643fa26a163507c..final-HEAD restricted to experiments/ excluding the 010a1 archive itself; R002 worktree status + HEAD; SHA-256 of the recovery drafts vs the recorded values; staged-change inspection before commit; bench-pids verify_no_owned at completion.",
+  "starting_canonical_head": "5c4014983649b6ec1cd998db7643fa26a163507c",
+  "final_canonical_head": "<filled at completion>",
+  "historical_archives": {
+    "changed_files_outside_010a1": [],
+    "verdict": "every historical tracked experiment file is byte-for-byte preserved"
+  },
+  "r002_worktree": {
+    "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "clean": true
+  },
+  "recovery_drafts": {
+    "tests/qwen27b-exec-009i2b.fs": { "sha256": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005", "matches_recorded": true, "untracked": true },
+    "tests/qwen27b-generate-009i2b.fs": { "sha256": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1", "matches_recorded": true, "untracked": true }
+  },
+  "f7_manifest_verification": {
+    "historical_manifest": "experiments/010a-unified-model-loading/evidence-manifest.txt (untouched, self-referencing by design of its time)",
+    "verification_command": "cd experiments/010a-unified-model-loading && awk '{if ($2 != \"./evidence-manifest.txt\") print}' evidence-manifest.txt | shasum -a 256 -c",
+    "result": "22/22 archived: OK; 0 non-OK lines; the only permanent mismatch is the manifest's self-entry, which the command excludes",
+    "this_archive_manifest": "evidence/ has its own non-self-referencing manifest (see evidence/README-manifest.txt) verified with: cd experiments/010a1-model-lifecycle-completion/evidence && shasum -a 256 -c sha256.sum"
+  },
+  "committed_content_guards": {
+    "model_weights": false,
+    "generated_binaries": false,
+    "private_configuration": false,
+    "build_or_cache_dirs": false,
+    "fixture_ggufs": false,
+    "recovery_drafts": false
+  },
+  "process_lifecycle_at_completion": {
+    "build/tmp/010a1/pids/records": 0,
+    "stray_gforth_processes": 0,
+    "check": "tools/bench-pids.py verify_no_owned across the assignment pid dir"
+  },
+  "overall_byte_for_byte_preserved": true,
+  "mismatches": []
+}

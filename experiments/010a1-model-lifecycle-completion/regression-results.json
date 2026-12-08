@@ -1,0 +1,37 @@
+{
+  "assignment": "010A.1",
+  "run_kind": "final broad regression discovery (after stabilization)",
+  "invocation": "python3 -m unittest discover -s tests -p 'test_*.py'",
+  "environment": {
+    "gforth": "Gforth 1.0.2 arm64 (/Users/<user>/local/gforth-1.0.2/bin/gforth-fast)",
+    "FORTHBRAIN_LIBDIR": "build",
+    "XDG_CACHE_HOME": "build/gforth-cache-009 (established isolated libcc cache)",
+    "TERM": "xterm-256color",
+    "OPENBLAS_NUM_THREADS": "1",
+    "native_build": "existing build/ dylibs (libforth_* native kernels incl. r002 strict)",
+    "host": "Apple M3 Max, macOS"
+  },
+  "counts": {
+    "discovered": 318,
+    "executed": 318,
+    "passed": 318,
+    "failed": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "result": "OK",
+  "return_code": 0,
+  "raw_log": "build/tmp/010a1/broad-regression-final.out (preserved)",
+  "first_run_preserved": {
+    "raw_log": "build/tmp/010a1/broad-regression.out (preserved)",
+    "result": "318 discovered, 10 failures + 1 error (all one root cause)",
+    "cause": "fb-tensor-req (the shared tensor-admission helper) initially lived in src/model-load.fs, which the standalone architecture-package include paths (test_attn_007d, test_kv_cache, test_backend_independent_009a1, test_qwen_full_attention_009e, test_qwen_model_009g2, test_text_generation) do not load; the package predicates failed to compile there",
+    "disposition": "the helper moved to the architecture contract module src/architectures.fs (loaded by both the loader and the standalone package paths); all 11 affected tests re-verified individually (33 + 8 tests), then the full discovery re-run clean",
+    "numerical_or_architectural_acceptance_criteria_weakened": false
+  },
+  "note": "Baseline at 010a HEAD was 310 passing; 010A.1 adds 8 durable tests (tests/test_model_lifecycle_010a1.py: 5, tests/test_cli_010a1.py: 3) -> 318. No acceptance criterion was weakened; the fail-fast discovery additionally exercises the standalone-include compatibility of the new admission helper.",
+  "post_run_refinement": {
+    "change": "fb-tensor-req moved from src/model-load.fs to src/architectures.fs",
+    "verification": "affected suites re-run clean; full discovery re-run clean; no stray gforth processes; build/tmp/010a1/pids empty at completion"
+  }
+}

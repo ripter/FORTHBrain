@@ -44,6 +44,117 @@ require ../../src/qwen35-model.fs
   q35m-target-27b-profile? if s" qwen35-27b" exit then
   0 0 ;
 
+\ --- 010A.1: complete structural tensor admission for the 0.8B -------------
+\ Pure predicate (no allocation, no state writes; safe against the scratch
+\ inspection tables during a pre-flight that must not disturb a loaded
+\ model). Mirrors the tensor expectations of q35m-init / q35-check-full-block
+\ / q35r-check-block for the validated Qwen3.5-0.8B layout (24 blocks,
+\ full attention every 4th, head_dim = qwen35.attention.key_length):
+\
+\   token_embd.weight  F32/F16/Q8_0/BF16 (1024, vocab)
+\   output_norm.weight F32 (1024)
+\   output.weight      F32/F16/Q8_0/BF16 (1024, vocab) when present (tied)
+\   full-attention block: attn_norm.post_attention_norm F32 (1024),
+\     attn_q (1024, 2*nh*hd) attn_k/v (1024, nkv*hd)
+\     attn_output (nh*hd, 1024) attn_q_norm / attn_k_norm F32 (hd)
+\     ffn_gate/up (1024, 3584) ffn_down (3584, 1024)  {F32,F16,Q8_0,BF16}
+\   recurrent block: attn_norm / post_attention_norm F32 (1024)
+\     attn_qkv (1024, conv-dim) attn_gate (1024, value-dim)
+\     ssm_beta/ssm_alpha (1024, dt_rank) ssm_out (value-dim, 1024)
+\     ffn_gate/up (1024, 3584) ffn_down (3584, 1024)
+\     ssm_conv1d F32 (kernel, conv-dim) ssm_dt.bias / ssm_a F32 (dt_rank)
+\     ssm_norm.weight F32 (state_size)
+\
+\ The 27B configuration needs nothing here: its configuration probe
+\ (q35m-target-27b-profile?) already validates the complete 27B tensor
+\ layout, so pre-flight admission for the 27B is unchanged.
+
+1073742083 constant Q35-TY-OK   \ bits {F32=0, F16=1, Q8_0=8, BF16=30}
+
+: qwen35-full-block-ok? ( i hd -- flag )
+  { i hd }
+  i s" attn_norm.weight" q35-name 1 1 1024 0 fb-tensor-req 0= if false exit then
+  i s" post_attention_norm.weight" q35-name 1 1 1024 0 fb-tensor-req 0= if false exit then
+  i s" attn_q.weight" q35-name Q35-TY-OK 2 1024 hd 16 * fb-tensor-req 0= if false exit then
+  i s" attn_k.weight" q35-name Q35-TY-OK 2 1024 hd 2 * fb-tensor-req 0= if false exit then
+  i s" attn_v.weight" q35-name Q35-TY-OK 2 1024 hd 2 * fb-tensor-req 0= if false exit then
+  i s" attn_output.weight" q35-name Q35-TY-OK 2 hd 8 * 1024 fb-tensor-req 0= if false exit then
+  i s" attn_q_norm.weight" q35-name 1 1 hd 0 fb-tensor-req 0= if false exit then
+  i s" attn_k_norm.weight" q35-name 1 1 hd 0 fb-tensor-req 0= if false exit then
+  i s" ffn_gate.weight" q35-name Q35-TY-OK 2 1024 3584 fb-tensor-req 0= if false exit then
+  i s" ffn_up.weight" q35-name Q35-TY-OK 2 1024 3584 fb-tensor-req 0= if false exit then
+  i s" ffn_down.weight" q35-name Q35-TY-OK 2 3584 1024 fb-tensor-req ;
+
+: qwen35-rec-block-ok? ( i sk nv nk kwn -- flag )
+  { i sk nv nk kwn | vd kd cd }
+  sk nv * to vd
+  sk nk * to kd
+  kd 2 * vd + to cd
+  i s" attn_norm.weight" q35-name 1 1 1024 0 fb-tensor-req 0= if false exit then
+  i s" post_attention_norm.weight" q35-name 1 1 1024 0 fb-tensor-req 0= if false exit then
+  i s" attn_qkv.weight" q35-name Q35-TY-OK 2 1024 cd fb-tensor-req 0= if false exit then
+  i s" attn_gate.weight" q35-name Q35-TY-OK 2 1024 vd fb-tensor-req 0= if false exit then
+  i s" ssm_beta.weight" q35-name Q35-TY-OK 2 1024 nv fb-tensor-req 0= if false exit then
+  i s" ssm_alpha.weight" q35-name Q35-TY-OK 2 1024 nv fb-tensor-req 0= if false exit then
+  i s" ssm_out.weight" q35-name Q35-TY-OK 2 vd 1024 fb-tensor-req 0= if false exit then
+  i s" ffn_gate.weight" q35-name Q35-TY-OK 2 1024 3584 fb-tensor-req 0= if false exit then
+  i s" ffn_up.weight" q35-name Q35-TY-OK 2 1024 3584 fb-tensor-req 0= if false exit then
+  i s" ffn_down.weight" q35-name Q35-TY-OK 2 3584 1024 fb-tensor-req 0= if false exit then
+  i s" ssm_conv1d.weight" q35-name 1 2 kwn cd fb-tensor-req 0= if false exit then
+  i s" ssm_dt.bias" q35-name 1 1 nv 0 fb-tensor-req 0= if false exit then
+  i s" ssm_a" q35-name 1 1 nv 0 fb-tensor-req 0= if false exit then
+  i s" ssm_norm.weight" q35-name 1 1 sk 0 fb-tensor-req ;
+
+: qwen35-arch-tensors-ok ( -- flag )
+  brain-open? 0= if true exit then
+  \ Only the 0.8B needs structural tensor requirements here (see above).
+  qwen35-arch-supported? 0= if true exit then
+  s" qwen35.attention.key_length" q35-meta-u32-safe { hd }
+  s" qwen35.ssm.state_size" q35-meta-u32-safe { sk }
+  s" qwen35.ssm.group_count" q35-meta-u32-safe { nk }
+  s" qwen35.ssm.time_step_rank" q35-meta-u32-safe { nv }
+  s" qwen35.ssm.conv_kernel" q35-meta-u32-safe { kwn }
+  hd 0<= sk 0<= nk 0<= nv 0<= kwn 0<= or or or or if
+    s" qwen35: missing ssm/head metadata for tensor admission (Qwen3.5-0.8B)" exception throw
+  then
+  s" token_embd.weight" brain-tensor-find { etid }
+  etid 0< if
+    ." model loading: required tensor token_embd.weight is missing" cr
+    false exit
+  then
+  etid brain-tensor-ndims 2 <> if
+    ." model loading: required tensor token_embd.weight has rank " etid brain-tensor-ndims . ."  (expected 2)" cr
+    false exit
+  then
+  etid brain-tensor-type 1 swap lshift Q35-TY-OK and 0= if
+    ." model loading: required tensor token_embd.weight has unsupported format " etid brain-tensor-type . cr
+    false exit
+  then
+  etid 0 brain-tensor-ne 1024 <> if
+    ." model loading: required tensor token_embd.weight has dimension " etid 0 brain-tensor-ne . ."  (expected 1024)" cr
+    false exit
+  then
+  etid 1 brain-tensor-ne 0<= if
+    ." model loading: required tensor token_embd.weight has no rows" cr
+    false exit
+  then
+  etid 1 brain-tensor-ne { vocab }
+  s" output_norm.weight" 1 1 1024 0 fb-tensor-req 0= if false exit then
+  s" output.weight" brain-tensor-find dup 0>= if
+    drop
+    s" output.weight" Q35-TY-OK 2 1024 vocab fb-tensor-req 0= if false exit then
+  else
+    drop
+  then
+  24 0 ?do
+    i 1+ 4 mod 0= if
+      i hd qwen35-full-block-ok? 0= if false unloop exit then
+    else
+      i sk nv nk kwn qwen35-rec-block-ok? 0= if false unloop exit then
+    then
+  loop
+  true ;
+
 : qwen35-arch-validate ( -- )
   ?brain-open
   qwen35-arch-config-id dup 0= if
@@ -128,3 +239,4 @@ require ../../src/qwen35-model.fs
 ' qwen35-arch-use-precision   is arch-use-precision
 ' q35m-use-reference-compatible is arch-use-reference
 ' qwen35-arch-config-id       is arch-config-id
+' qwen35-arch-tensors-ok      is arch-tensors-ok

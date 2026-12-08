@@ -8,6 +8,7 @@
 \   fb-open-experimental-27b ( path-a path-u max-seq -- ) deprecated legacy alias
 \   fb-load-check ( path-a path-u -- )     010A pre-flight; preserves loaded model
 \   fb-load ( path-a path-u max-seq -- )   010A unified load (check + swap)
+\   fb-load-swap ( path-a path-u max-seq -- ) swap half; requires a passed check
 \   fb-experimental-27b? ( -- flag )       true when the loaded config is qwen35-27b
 \   fb-close ( -- )                        releases generation state and Brain
 \   fb-loaded? ( -- flag )
@@ -23,6 +24,15 @@
 \   fb-model-quant$ ( -- a u )       tensor-type histogram (name=count ...)
 \   fb-model-bytes ( -- n )          engine working-set estimate (state+scratch+batch)
 \   fb-model-limitations$ ( -- a u ) documented limitations of the configuration
+\   fb-model-info-reset ( -- )       publish the documented unloaded state
+\   fb-load-check-count ( -- n )     completed scratch inspections this process
+\
+\ Unloaded-state semantics (010A.1): after fb-close or a failed swap the
+\ information words above report: fb-loaded? 0, brain-open? 0, class 0 /
+\ "none", every $-word an empty string, params 0, bytes 0. They never
+\ describe a previously unloaded model and none of them terminates the
+\ application. Queries are consistent across loaded, unloaded and
+\ failed-loading states.
 \
 \ Execution configuration:
 \   fb-use-portable ( -- )
@@ -301,8 +311,11 @@ fb-init-batch-env
   brain-open? if brain-close then
   false fb-experimental-27b !
   0 fb-ready !
-  \ 010A: classification and working-set state refers to the closed Brain.
-  0 ml-class-v !  0 ml-bytes-v ! ;
+  \ 010A.1: the whole model-information surface returns to its documented
+  \ unloaded state (class none, empty identity strings, zero counters);
+  \ the identity strings must never describe a Brain that is no longer
+  \ loaded. See src/model-load.fs for the unloaded-state semantics.
+  fb-model-info-reset ;
 
 : (fb-open) ( path-a path-u max-seq experimental-27b? -- )
   { pa pu maxseq experimental }
@@ -317,11 +330,10 @@ fb-init-batch-env
   then
   PROGRESS-LOAD 2 4 progress
   fb-config @ ['] fb-apply-backend catch ?dup if
-    brain-close nip throw
+    >r brain-close r> throw
   then
   maxseq ['] cgen-alloc catch ?dup if
-    cgen-free
-    brain-close nip throw
+    >r cgen-free brain-close r> throw
   then
   PROGRESS-LOAD 3 4 progress
   1 fb-ready !
@@ -330,17 +342,30 @@ fb-init-batch-env
 : fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ml-record-loaded ;
 
 \ 010A — unified model loading. fb-load-check validates the candidate file
-\ (path, GGUF structure, architecture package, tokenizer and configuration,
-\ classification) with an already-loaded model fully preserved; only after it
-\ passes is the previous Brain released and the new model opened, validated,
-\ configured and initialized. Any failure after the pre-flight leaves the
-\ engine cleanly unloaded with a diagnostic. The CLI and the future API server
-\ both call this interface; architecture selection logic is engine-level only.
+\ (path, GGUF structure, architecture package, tokenizer, configuration,
+\ classification and — 010A.1 — the complete required tensor layout) with an
+\ already-loaded model fully preserved; only after it passes is the previous
+\ Brain released and the new model opened, validated, configured and
+\ initialized. Any failure after the pre-flight leaves the engine cleanly
+\ unloaded with a diagnostic. The CLI and the future API server both call
+\ this interface; architecture selection logic is engine-level only.
+\
+\ 010A.1 — fb-load-swap is the second half: it performs the load/swap against
+\ a candidate that has already passed fb-load-check, without re-running the
+\ pre-flight (the CLI uses fb-load-check + fb-load-swap so ordinary /load
+\ performs the requested validation exactly once; a server that calls
+\ fb-load directly gets the same guarantees through fb-load's own check).
+\ fb-load-swap retains every validation guarantee: callers must pass a
+\ candidate that passed fb-load-check (fb-load itself never skips the
+\ check), and failures during the swap leave the clean unloaded state.
+: fb-load-swap ( path-a path-u max-seq -- )
+  { pa pu maxseq }
+  pa pu maxseq false (fb-open)
+  ml-record-loaded ;
 : fb-load ( path-a path-u max-seq -- )
   { pa pu maxseq }
   pa pu fb-load-check
-  pa pu maxseq false (fb-open)
-  ml-record-loaded ;
+  pa pu maxseq fb-load-swap ;
 
 : fb-chat-template ( -- a u )
   fb-loaded? 0= if 0 0 exit then

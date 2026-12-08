@@ -1,0 +1,45 @@
+{
+  "assignment": "010A.1",
+  "purpose": "Complete structural tensor admission for all three supported configurations (F2): required tensor presence, dimensions and supported formats are validated at pre-flight; a loaded model is never disturbed; runtime-only failures remain swap-phase.",
+  "finding": "F2",
+  "mechanism": "new contract defer arch-tensors-ok (src/architectures.fs, default: no requirements), implemented by the packages as pure allocation-free predicates (smollm2-arch-tensors-ok in architectures/smollm2/arch.fs; qwen35-arch-tensors-ok in architectures/qwen35/arch.fs), sharing helper fb-tensor-req (src/model-load.fs). The 27B configuration keeps its existing complete predicate: q35m-target-27b-profile? is its configuration probe and validates the full tensor layout (preserved unchanged). (fb-load-check) evaluates the predicate on scratch tables.",
+  "configuration_smollm2_135m": {
+    "fixtures": "tests/model-admission-010a1.fs + synthetic GGUFs (tests/gguf_synth.py tensor writer)",
+    "cases": {
+      "zero_tensor_valid_metadata": { "fixture": "sm2-zero.gguf", "preflight": "rejected", "detail": "required tensor token_embd.weight is missing" },
+      "missing_block_tensor": { "fixture": "sm2-missing.gguf", "preflight": "rejected", "detail": "required tensor blk.29.ffn_down.weight is missing" },
+      "wrong_dimension": { "fixture": "sm2-wrongdim.gguf", "preflight": "rejected", "detail": "required tensor blk.0.attn_q.weight has second dimension 12345 (expected 576)" },
+      "wrong_format": { "fixture": "sm2-wrongfmt.gguf", "preflight": "rejected", "detail": "required tensor blk.3.attn_q.weight has unsupported format 0" },
+      "complete_valid_layout": { "fixture": "sm2-invalid.gguf (273 tensors, correct shapes/types)", "preflight": "accepted" },
+      "real_model_positive_control": { "fixture": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf", "preflight": "accepted", "load": "succeeds", "class": "supported" },
+      "preservation": "all four rejected fixtures repeated while the real model is loaded: model, classification, name and working set preserved"
+    }
+  },
+  "configuration_qwen35_08b": {
+    "fixtures": "tests/model-admission-qwen35-010a1.fs (own process, per the package include rule)",
+    "cases": {
+      "zero_tensor_valid_metadata": { "fixture": "q08-zero.gguf", "preflight": "rejected", "detail": "required tensor token_embd.weight is missing" },
+      "missing_block_tensor": { "fixture": "q08-missing.gguf", "preflight": "rejected", "detail": "required tensor blk.3.attn_q.weight is missing" },
+      "wrong_dimension": { "fixture": "q08-wrongdim.gguf", "preflight": "rejected", "detail": "required tensor token_embd.weight has dimension 768 (expected 1024)" },
+      "wrong_format": { "fixture": "q08-wrongfmt.gguf (Q4_1 token_embd)", "preflight": "rejected", "detail": "required tensor token_embd.weight has unsupported format 3" },
+      "real_model_positive_control": { "fixture": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf", "preflight": "accepted", "load": "succeeds", "class": "supported config=qwen35-0.8b" },
+      "preservation": "rejected replacements preserve the loaded 0.8B"
+    },
+    "per_block_checks": "full-attention blocks (every 4th of 24): 11 tensors each; recurrent blocks: 14 tensors each; dims derived from metadata exactly as q35-init/q35r-init (head_dim = key_length, conv-dim = 2*state_size*group_count + state_size*dt_rank)"
+  },
+  "configuration_qwen35_27b": {
+    "cases": {
+      "profile_metadata_zero_tensors": { "fixture": "q27-profile-zerotensors.gguf (complete 27B profile metadata incl. 248320-string tokenizer arrays, zero tensors)", "preflight": "rejected", "diagnostic": "model loading: no validated configuration (the profile predicate validates the full tensor layout)" },
+      "real_model_positive_control": { "fixture": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf", "preflight": "accepted", "load": "succeeds", "class": "supported config=qwen35-27b", "note": "tensor validation for the 27B is the preserved q35m-target-27b-profile? (unchanged)" }
+    }
+  },
+  "preflight_does_not_disturb_loaded_model": true,
+  "no_full_replacement_load_for_validation": "admission runs on the scratch mapping only; a rejected candidate never allocates a replacement Brain",
+  "structural_vs_runtime": "structural admission (metadata + tensor presence/shape/format) is pre-flight; runtime initialization failures that cannot be predicted (allocation, backend, max-seq bounds) remain swap-phase with the clean-unloaded rule",
+  "fixture_writer": "tests/gguf_synth.py: synth_gguf_tensors() (GGUF v3 tensor directory + payload layout matching the engine parser), kv_str_array/kv_i32_array/kv_f32 with the engine's value-type codes (ARRAY=9, INT32=5, FLOAT32=6)",
+  "durable_drivers": [
+    "tests/test_model_admission_010a1.py::TestModelAdmission010A1::test_smollm2_complete_admission (pass)",
+    "tests/test_model_admission_010a1.py::TestModelAdmission010A1::test_qwen35_complete_admission (pass)"
+  ],
+  "cli_surface": "/load on a degenerate file now reports 'load failed: model loading: the candidate does not satisfy the required tensor layout...' with the printed detail (previously 'brain: metadata index out of range'); verified in tests/test_cli_010a1.py"
+}

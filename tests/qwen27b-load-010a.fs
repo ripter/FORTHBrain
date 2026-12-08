@@ -76,6 +76,11 @@ Variable ml-o-len 0 ml-o-len !
   ids p-np 1 fb-generate-tokens drop
   fb-last-effective-batch 1 > s" 27B batched prefill active" check
   fb-last-batch-fallback ARCH-BATCH-FB-NONE = s" 27B no batch fallback" check
+  \ batch evidence is recorded at the prefill boundary (010A.1, F6): printing
+  \ after the decode continuation below would report the continuation's
+  \ post-commit state instead of the prefill's effective batch.
+  ."  eff=" fb-last-effective-batch .
+  ."  fb=" fb-last-batch-fallback$ type cr
   s" 27-unified-prefill.bin" dump-logits
   7 fb-continue drop
   \ decode-proof: at least one committed decode step (2+ tokens imply >=1
@@ -83,8 +88,7 @@ Variable ml-o-len 0 ml-o-len !
   \ byte difference is asserted driver-side.
   fb-last-token-count 2 >= s" 27B committed decode tokens" check
   s" 27-unified-post.bin" dump-logits
-  ."  tokens=" fb-last-token-count . ."  eff=" fb-last-effective-batch .
-  ."  fb=" fb-last-batch-fallback$ type cr
+  ."  tokens=" fb-last-token-count . cr
   fb-close ;
 
 : run-legacy-exp ( -- )

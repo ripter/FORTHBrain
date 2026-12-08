@@ -172,6 +172,63 @@ Defer arch-use-reference
 \ selection logic.
 Defer arch-config-id ( -- c-addr u )
 
+\ 010A.1: pure, allocation-free tensor-admission predicate for the currently
+\ visible Brain (live or inspection tables): whether the validated
+\ configuration's required tensor presence, dimensions and supported formats
+\ are satisfied. Runs during fb-load-check pre-flight (complete structural
+\ admission); packages implement it from the same shape/type expectations
+\ their initialization validation uses. Default: no additional tensor
+\ requirements (configurations whose probe already validates tensors
+\ completely, e.g. the 27B profile, delegate to it).
+Defer arch-tensors-ok ( -- flag )
+: arch-tensors-ok-default ( -- flag ) true ;
+' arch-tensors-ok-default is arch-tensors-ok
+
+\ 010A.1 — shared pure tensor-admission helper used by the packages'
+\ arch-tensors-ok predicates. Read-only against the currently visible GGUF
+\ tables (live Brain or scratch inspection), no allocation, no state writes
+\ — safe during a pre-flight that must not disturb a loaded model. On
+\ failure a concrete detail line is printed and false is returned; the
+\ loader throws the summary diagnostic.
+\
+\ fb-tensor-req ( na nu type-mask nd ne0 ne1 -- flag )
+\   The named tensor must be present, with rank nd, a type bit in
+\   type-mask (bit (type) set), ne0 == ne0, and (when nd = 2) ne1 == ne1.
+\   nd = 1 ignores ne1.
+\ This lives in the contract module (not in model-load.fs) because the
+\ architecture packages are also required standalone (without the loader).
+
+: fb-tensor-req ( na nu type-mask nd ne0 ne1 -- flag )
+  { na nu mask nd n0 n1 | tid }
+  na nu brain-tensor-find to tid
+  tid 0< if
+    ." model loading: required tensor " na nu type ."  is missing" cr
+    false exit
+  then
+  tid brain-tensor-ndims nd <> if
+    ." model loading: required tensor " na nu type
+    ."  has rank " tid brain-tensor-ndims . ."  (expected " nd . ." )" cr
+    false exit
+  then
+  tid brain-tensor-type 1 swap lshift mask and 0= if
+    ." model loading: required tensor " na nu type
+    ."  has unsupported format " tid brain-tensor-type . cr
+    false exit
+  then
+  tid 0 brain-tensor-ne n0 <> if
+    ." model loading: required tensor " na nu type
+    ."  has dimension " tid 0 brain-tensor-ne . ."  (expected " n0 . ." )" cr
+    false exit
+  then
+  nd 2 = if
+    tid 1 brain-tensor-ne n1 <> if
+      ." model loading: required tensor " na nu type
+      ."  has second dimension " tid 1 brain-tensor-ne . ."  (expected " n1 . ." )" cr
+      false exit
+    then
+  then
+  true ;
+
 : arch-none ( -- ) s" arch: no architecture implementation selected" exception throw ;
 : arch-none-config ( -- c-addr u ) 0 0 ;
 : arch-no-profiles ( -- ) s" numerical profiles are available for Qwen Brains" exception throw ;
@@ -249,6 +306,7 @@ Defer arch-config-id ( -- c-addr u )
   ['] arch-no-profiles is arch-use-precision
   ['] arch-no-profiles is arch-use-reference
   ['] arch-none-config is arch-config-id
+  ['] arch-tensors-ok-default is arch-tensors-ok
   idx arch-package-source arch-source-abs included
   begin depth arch-base-depth @ > while drop repeat
   idx arch-package-id arch-sel-buf swap move
