@@ -341,12 +341,16 @@ class Test009HR1Forth(unittest.TestCase):
         synthetic = max(1024, 2048, 4096, 2048)
         self.assertEqual(int(d[f"SCRATCH_{synthetic}"]), 4352)
 
-    def test_04_27b_guard_remains_enabled(self):
+    def test_04_27b_selection_metadata_only_after_graduation(self):
+        """010A graduation: the Qwen3.8-27B is a supported configuration, so
+        ordinary arch-select now succeeds; the selection stays metadata-only
+        (no model-state allocation happens at selection time)."""
         if not TARGET.exists():
             self.skipTest("27B inspection model not present")
         d = parse_lines(run_forth_text("tests/qwen-guard-009hr1.fs", timeout=300))
-        self.assertNotEqual(d["GUARD_EXC"], "0")
-        self.assertEqual(d["SELECTED"], "none")
+        self.assertEqual(d["GUARD_EXC"], "0")
+        self.assertEqual(d["SELECTED"], "qwen35-0.8b")
+        self.assertEqual(d["MODEL_ALLOC_ABSENT"], "-1")  # Forth true
         self.assertEqual(d["GUARD_DONE"], "1")
 
     def test_05_tokenizer_extent_helpers(self):
