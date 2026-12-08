@@ -26,6 +26,7 @@ one-architecture-package-per-process restriction are untouched.
 | Item | Expected | Actual |
 |---|---|---|
 | Canonical HEAD at start | `5c4014983649b6ec1cd998db7643fa26a163507c` | `5c4014983649b6ec1cd998db7643fa26a163507c` |
+| Canonical HEAD at completion | — | `7174912116ec56881b394caf158b6151cf38cdbf` (completion commit; closed by a one-line integrity-record commit) |
 | Working tree at start | two untracked recovery drafts only | `tests/qwen27b-exec-009i2b.fs`, `tests/qwen27b-generate-009i2b.fs` (byte-identical to the recorded SHA-256s, untracked, never staged) |
 | R002 research worktree | read-only at `0fc033800f7dcf74cbbf6a8e943dd3211779e384` | unchanged, clean (start and completion) |
 
