@@ -199,6 +199,10 @@ Variable cfg-start-us           \ utime at startup (uptime base)
     fb-use-precision
   then ;
 
+\ Apply qualified strict-parity native bindings when `--strict` is active.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+\   Exceptions:  Throws `"server: ..."` if portable or strict words missing.
 : api-apply-strict ( -- )
   cfg-strict @ 0= if exit then
   fb-loaded? 0= if exit then
@@ -206,12 +210,14 @@ Variable cfg-start-us           \ utime at startup (uptime base)
     s" server: strict kernels require native execution" exception throw
   then
   cfg-strict @ 1 <= if
-    s" forthbrain-use-r002-strict" find-name 0= if
+    s" forthbrain-use-r002-strict" find-name dup 0= if
+      drop
       s" server: strict-parity kernels unavailable (native backend not built?)" exception throw
     then
     name>interpret execute
   else
-    s" forthbrain-parallel-r002-strict" find-name 0= if
+    s" forthbrain-parallel-r002-strict" find-name dup 0= if
+      drop
       s" server: strict-parity kernels unavailable (native backend not built?)" exception throw
     then
     name>interpret cfg-strict @ swap execute
@@ -245,12 +251,22 @@ Variable cfg-start-us           \ utime at startup (uptime base)
     then
   then ;
 
+\ Select and initialize chat serializer: optional explicit id from
+\ `FORTHBRAIN_CHAT_SERIALIZER` for controlled diagnostics/benchmarks, or
+\ default exact GGUF chat-template matching.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
 : api-apply-chat-template ( -- )
-  fb-chat-template dup 0= if
+  s" FORTHBRAIN_CHAT_SERIALIZER" getenv dup 0> if
+    chat-select-id drop
+  else
     2drop
-    s" server: model has no chat template" exception throw
+    fb-chat-template dup 0= if
+      2drop
+      s" server: model has no chat template" exception throw
+    then
+    chat-select-template drop
   then
-  chat-select-template drop
   chat-init
   \ configured serializer settings (capability-gated)
   cfg-thinking @ 1 = CHAT-CAP-THINKING chat-capability? 0= and if
@@ -827,6 +843,7 @@ Variable cp-seed
   s" backend" json-key fb-profile$ json-put-str
   s" execution" json-key api-backend-name$ json-put-str
   s" strict" json-key cfg-strict @ s>d json-put-int
+  s" chat_serializer" json-key chat-active-id json-put-str
   s" engine_bytes" json-key fb-model-bytes s>d json-put-int
   json-end
   s" server" json-key
@@ -1051,8 +1068,12 @@ Variable cfg-arg-pushed?
     s" server: invalid profile (precision|reference)" exception throw
   then
   a u s" --strict" str= if
-    \ optional numeric value; a non-numeric next argument is pushed back
-    cfg-arg-value to vn to v
+    \ optional numeric value; trailing bare --strict defaults to 1, and a
+    \ non-numeric next argument is pushed back
+    next-arg dup 0= if
+      2drop 1 cfg-strict ! exit
+    then
+    to vn to v
     0 0 v vn >number to rem-n to rem-a
     rem-n 0<> if
       2drop
@@ -1212,6 +1233,28 @@ Variable cfg-arg-pushed?
   json-end
   json-end ;
 
+\ Emit optional FORTHBrain reuse & timing diagnostics (`"x_fb": {...}`).
+\ Ignored by ordinary OpenAI-compatible clients; emitted on non-streaming JSON
+\ responses and on streaming usage chunks (`stream_options.include_usage`).
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+: gq-put-xfb-obj ( -- )
+  s" x_fb" json-key
+  json-begin-obj
+  s" replayed" json-key fb-last-full-replay? json-put-bool
+  s" replay_reason" json-key fb-last-replay-reason$ json-put-str
+  s" reused_tokens" json-key fb-last-reused-tokens s>d json-put-int
+  s" new_prompt_tokens" json-key fb-last-new-prompt-tokens s>d json-put-int
+  s" context_used" json-key fb-context-used s>d json-put-int
+  s" prefill_us" json-key fb-last-prefill-us s>d json-put-int
+  s" decode_us" json-key fb-last-decode-us s>d json-put-int
+  s" ttft_us" json-key fb-last-ttft-us s>d json-put-int
+  s" total_us" json-key fb-last-total-us s>d json-put-int
+  s" exec" json-key api-backend-name$ json-put-str
+  s" workers" json-key fb-worker-count s>d json-put-int
+  s" batch_effective" json-key fb-last-effective-batch s>d json-put-int
+  json-end ;
+
 : gq-sse-usage-chunk ( fd -- ok? )
   { fd | ba bu }
   json-begin
@@ -1222,6 +1265,7 @@ Variable cfg-arg-pushed?
   s" model" json-key cfg-alias cfg-alias-len @ json-put-str
   s" choices" json-key json-begin-arr json-end
   gq-put-usage-obj
+  gq-put-xfb-obj
   json-end
   json-finish to bu to ba
   fd ba bu sse-data ;
@@ -1273,16 +1317,7 @@ Variable cfg-arg-pushed?
   json-end
   gq-put-usage-obj
   \ FORTHBrain extension info (documented; ignored by ordinary clients)
-  s" x_fb" json-key
-  json-begin-obj
-  s" replayed" json-key fb-last-full-replay? json-put-bool
-  s" replay_reason" json-key fb-last-replay-reason$ json-put-str
-  s" reused_tokens" json-key fb-last-reused-tokens s>d json-put-int
-  s" new_prompt_tokens" json-key fb-last-new-prompt-tokens s>d json-put-int
-  s" exec" json-key api-backend-name$ json-put-str
-  s" workers" json-key fb-worker-count s>d json-put-int
-  s" batch_effective" json-key fb-last-effective-batch s>d json-put-int
-  json-end
+  gq-put-xfb-obj
   json-end
   json-finish to bu to ba
   fd 200 s" OK" s" application/json" ba bu http-respond ;

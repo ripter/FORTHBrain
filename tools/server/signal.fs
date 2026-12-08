@@ -14,8 +14,10 @@
 \     no Forth VM state, heap allocation, or I/O runs inside signal context.
 \   - Stack effects: `fb-install-signals ( -- )`, `fb-term-requested? ( -- flag )`
 \     (FP stack untouched; return stack untouched).
-\   - Requires an absolute `XDG_CACHE_HOME` on first libcc compilation; once
-\     cached in `build/gforth-cache-010b`, subsequent runs load cleanly.
+\   - Before compiling `fb-server-sig`, `(fb-ensure-abs-libcc-dir)` normalizes a
+\     relative (or `~/...`) `c-lib libcc-named-dir` to an absolute path so
+\     `libtool --mode=link -rpath` succeeds on both cold and warm relative
+\     `XDG_CACHE_HOME` runs.
 
 : (fb-noop) ( -- ) ;
 : (fb-false) ( -- flag ) false ;
@@ -25,6 +27,58 @@ Defer fb-install-signals ( -- )
 
 Defer fb-term-requested? ( -- flag )
 ' (fb-false) is fb-term-requested?
+
+Create fb-sig-raw-buf  1024 allot
+Create fb-sig-dir-buf  1024 allot
+Create fb-sig-libs-buf 1024 allot
+
+\ Normalize a relative or ~/ libcc-named-dir to an absolute trailing-slash
+\ directory and register its .libs/ path with libcc-path. Static buffers only;
+\ no dynamic heap allocations or exceptions on normal paths.
+\   Data stack:   ( -- )
+\   FP stack:     ( -- )
+\   Return stack: ( -- )
+also c-lib
+: (fb-ensure-abs-libcc-dir) ( -- )
+  libcc-named-dir { da du | rn ln }
+  du 0= if exit then
+  du 1020 > if exit then
+  da fb-sig-raw-buf du move
+  fb-sig-raw-buf c@ [char] / = if exit then
+  fb-sig-raw-buf c@ [char] ~ = du 1 > and if
+    fb-sig-raw-buf 1+ c@ [char] / = if
+      s" HOME" getenv { ha hn }
+      hn 0= if exit then
+      hn du 1- + 1016 > if exit then
+      ha fb-sig-dir-buf hn move
+      fb-sig-raw-buf 1+ fb-sig-dir-buf hn + du 1- move
+      hn du 1- + to rn
+    else
+      exit
+    then
+  else
+    fb-sig-dir-buf 1024 get-dir nip to rn
+    rn 0= if exit then
+    fb-sig-dir-buf rn + 1- c@ [char] / <> if
+      rn 1016 >= if exit then
+      [char] / fb-sig-dir-buf rn + c!
+      rn 1+ to rn
+    then
+    rn du + 1016 > if exit then
+    fb-sig-raw-buf fb-sig-dir-buf rn + du move
+    rn du + to rn
+  then
+  fb-sig-dir-buf rn + 1- c@ [char] / <> if
+    rn 1016 >= if exit then
+    [char] / fb-sig-dir-buf rn + c!
+    rn 1+ to rn
+  then
+  fb-sig-dir-buf fb-sig-libs-buf rn move
+  s" .libs/" dup to ln  fb-sig-libs-buf rn + swap move
+  fb-sig-dir-buf rn >libcc-named-dir
+  fb-sig-dir-buf rn $1ff mkdir-parents drop
+  fb-sig-libs-buf rn ln + libcc-path also-path ;
+previous
 
 : (fb-load-sig-lib) ( -- )
   s" c-library fb-server-sig" evaluate
@@ -43,9 +97,13 @@ Defer fb-term-requested? ( -- flag )
   s" c-function fb-c-term-req      fb_term_req      -- n" evaluate
   s" end-c-library" evaluate ;
 
-\ Compile/load the C library cleanly if XDG_CACHE_HOME permits; otherwise keep
-\ the safe no-op/false defaults (OS default SIGTERM behavior).
+\ Compile/load the C library after ensuring an absolute libcc directory; keep
+\ the safe no-op/false defaults if libcc compilation is still unavailable.
+\   Data stack:   ( -- )
+\   FP stack:     ( -- )
+\   Return stack: ( -- )
 : (fb-sig-init) ( -- )
+  ['] (fb-ensure-abs-libcc-dir) catch if exit then
   ['] (fb-load-sig-lib) catch if exit then
   s" fb-c-install-sigterm" find-name ?dup if
     drop
