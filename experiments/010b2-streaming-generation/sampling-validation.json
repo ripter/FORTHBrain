@@ -1,0 +1,55 @@
+{
+  "assignment": "010B.2",
+  "model": "qwen35-0.8b",
+  "seeded_probabilistic_parity": {
+    "params": {
+      "temperature": 0.8,
+      "top_p": 0.9,
+      "top_k": 40,
+      "seed": 12345,
+      "max_tokens": 12
+    },
+    "text": "Greetings!",
+    "usage": {
+      "prompt_tokens": 18,
+      "completion_tokens": 3,
+      "total_tokens": 21,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "stream_vs_nonstream_exact": true
+  },
+  "post_override_default_restored": {
+    "prompt": "What is 6 multiplied by 7? Answer concisely.",
+    "content": "42",
+    "restored_greedy_exact": true
+  },
+  "unsupported_rejections": [
+    {
+      "case": "repeat_penalty_1.2",
+      "status": 400,
+      "code": "feature_not_supported"
+    },
+    {
+      "case": "logit_bias",
+      "status": 400,
+      "code": "feature_not_supported"
+    },
+    {
+      "case": "presence_penalty_0.5",
+      "status": 400,
+      "code": "feature_not_supported"
+    },
+    {
+      "case": "stream_options_bad_type",
+      "status": 400,
+      "code": "bad_request"
+    },
+    {
+      "case": "stream_unknown_model_pre_header",
+      "status": 404,
+      "code": "model_not_found"
+    }
+  ]
+}
