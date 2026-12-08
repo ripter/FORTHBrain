@@ -16,10 +16,12 @@ compatibility.
 
 FORTHBrain is in active research and pre-public development. It is not
 production-ready, has not had a security or hostile-input audit, and does not
-yet provide an API server, GPU acceleration, training, vision, MTP, speculative
-decoding, Brainware, or multi-Brain execution. This README distinguishes what is
-implemented, what is experimentally validated, what is planned, and what remains
-an open research question.
+yet provide GPU acceleration, training, vision, tool calling, MTP execution,
+speculative decoding, Brainware, or concurrent multi-Brain execution. It now
+includes an experimental standalone OpenAI-compatible HTTP inference server
+(`server.fs`) alongside the interactive CLI (`cli.fs`). This README distinguishes
+what is implemented, what is experimentally validated, what is planned, and what
+remains an open research question.
 
 ## Why FORTHBrain?
 
@@ -90,6 +92,8 @@ The currently tested platform is Apple Silicon macOS with:
 The portable Forth core has been exercised without native libraries on the
 tested host. Other operating systems, CPU architectures, and Forth runtimes have
 not been validated. Model weights are not committed to Git; `build/` is ignored.
+
+The CLI is documented below and remains independently usable; for OpenAI-compatible HTTP/SSE serving (including SillyTavern), see [API server quick start](#api-server-quick-start) and [`docs/sillytavern.md`](docs/sillytavern.md).
 
 ### Launch the CLI
 
@@ -318,8 +322,181 @@ On an ANSI terminal the CLI provides a colored, in-place interface:
 - `/stats` reports prompt tokens, tokenization, prefill, time to first token,
   decode throughput, and total engine time.
 
-Piped or redirected input and `TERM=dumb` stay plain text. `NO_COLOR=1`
+piped or redirected input and `TERM=dumb` stay plain text. `NO_COLOR=1`
 suppresses color while preserving the in-place menu on a real terminal.
+
+## API server quick start
+
+FORTHBrain includes a standalone OpenAI-compatible HTTP/1.1 + SSE inference
+server ([`server.fs`](server.fs), launcher [`tools/server/run-server.sh`](tools/server/run-server.sh),
+implementation under `tools/server/`). It embeds the unmodified engine
+(`forthbrain.fs` + `src/chat-session.fs`) without launching the interactive CLI.
+
+- **Default listen address:** `127.0.0.1:18632` (loopback only; port `18632`
+  avoids `8080` for `llama.cpp`, `5000`/`8081` for `luaLLM`, and `11434` for
+  `Ollama`; configurable with `--host` / `--port`).
+- **Requirements:** Gforth 1.0.2 (`gforth-fast` or `gforth`), compiled native
+  libraries in `build/` via `sh bench/build-all.sh` (optional for `smollm2`
+  portable execution; required for native `Qwen`), and a writable `libcc` cache
+  (`XDG_CACHE_HOME`, defaulted to `build/gforth-cache-010b` by `run-server.sh`;
+  relative `XDG_CACHE_HOME` paths are also normalized automatically by
+  `tools/server/signal.fs`).
+
+### Start and stop the server
+
+**A. Primary large-model server (`Qwen3.8-27B`, M3 Max M-series representative config):**
+
+```sh
+./tools/server/run-server.sh \
+  --model qwen38-27b \
+  --workers 10 \
+  --batch 8 \
+  --context 2048 \
+  --thinking off \
+  --preserve on \
+  --max-tokens 256
+```
+
+**B. Lightweight real-model server (`Qwen3.5-0.8B`):**
+
+```sh
+# Uses native qwen35-0.8b GGUF template by default (replays on historical <think> strip);
+# pass --chat-serializer qwen38-27b --thinking off --preserve on for prefix-stable multi-turn KV/SSM reuse.
+./tools/server/run-server.sh \
+  --model qwen35-0.8b \
+  --workers 8 \
+  --batch 8 \
+  --context 2048 \
+  --thinking off \
+  --preserve on \
+  --chat-serializer qwen38-27b \
+  --max-tokens 256
+```
+
+**C. Qualified strict-parity native execution (R002 BF16/FP16 kernels, explicit opt-in):**
+
+```sh
+./tools/server/run-server.sh \
+  --model qwen38-27b \
+  --backend native \
+  --strict 10 \
+  --batch 8 \
+  --context 512 \
+  --thinking off \
+  --preserve on \
+  --max-tokens 64
+```
+
+**D. Portable execution (SmolLM2-135M, no native backend required):**
+
+```sh
+./tools/server/run-server.sh \
+  --model smollm2 \
+  --backend portable \
+  --context 512 \
+  --max-tokens 64
+```
+
+Override defaults with `--host`, `--port`, `--alias`, `--model`, `--context`
+(`1`–`4096`), `--workers`, `--batch`, `--temperature`, `--top-k`, `--top-p`,
+`--seed`, `--max-tokens`, `--stop`, `--thinking on|off`, `--effort
+xhigh|medium|low`, `--preserve on|off`, `--chat-serializer <id>`, `--reuse
+on|off`, or the corresponding `FORTHBRAIN_*` environment variables. Press `Ctrl-C`
+(`SIGINT`) or send `SIGTERM` for graceful shutdown (`server shutdown complete`).
+
+### Endpoints and curl examples
+
+Implemented endpoints:
+- `GET /health` — server readiness, model identity/limitations/metadata context
+  vs. `allocated_capacity`, active `chat_serializer`, execution backend, and strict flag.
+- `GET /v1/models` — OpenAI model discovery object (`"id"` matches `--alias` / model shortcut).
+- `POST /v1/chat/completions` — text-only `system`/`developer`/`user`/`assistant`
+  messages, `stream: false|true`, `stream_options: {"include_usage": true}`,
+  `temperature`, `top_k`, `top_p`, `seed`, `max_tokens`/`max_completion_tokens`,
+  and `stop` (string or array up to 8 strings of `1`–`64` bytes).
+
+```sh
+# 1. Health check & active serializer
+curl -s http://127.0.0.1:18632/health
+
+# 2. Model discovery
+curl -s http://127.0.0.1:18632/v1/models
+
+# 3. Non-streaming chat completion
+curl -sS -X POST http://127.0.0.1:18632/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen38-27b",
+    "messages": [
+      {"role": "system", "content": "Answer concisely."},
+      {"role": "user", "content": "What is 6 multiplied by 7?"}
+    ],
+    "temperature": 0,
+    "max_tokens": 16
+  }'
+
+# 4. Streaming chat completion (SSE with usage)
+curl -sS -N -X POST http://127.0.0.1:18632/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen38-27b",
+    "messages": [{"role": "user", "content": "Say hello in five words."}],
+    "temperature": 0,
+    "max_tokens": 16,
+    "stream": true,
+    "stream_options": {"include_usage": true}
+  }'
+
+# 5. Multi-turn stateless continuation (send full history each turn)
+curl -sS -X POST http://127.0.0.1:18632/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen38-27b",
+    "messages": [
+      {"role": "system", "content": "Brief."},
+      {"role": "user", "content": "Remember the codeword COBALT. Reply only OK."},
+      {"role": "assistant", "content": "OK"},
+      {"role": "user", "content": "What was the codeword?"}
+    ],
+    "temperature": 0,
+    "max_tokens": 12
+  }'
+```
+
+### Semantics, reuse, and compatibility boundaries
+
+- **Logically stateless requests:** Clients always send the full intended
+  `messages` array (no session IDs). Internally, the engine reuses committed
+  KV/SSM state (`x_fb.replayed = false`, `usage.prompt_tokens_details.cached_tokens > 0`)
+  when the serialized prompt starts with all committed cached tokens and falls
+  back cleanly to full replay on edited, shortened, regenerated, or unrelated
+  conversations. `usage.prompt_tokens` always reports the full logical prompt length.
+- **Serializer behavior:** Under `qwen35-0.8b`'s native GGUF template, historical
+  `<think>\n\n</think>\n\n` markers are stripped once a later user turn arrives,
+  triggering safe `prefix-mismatch` full replay on Turn 2+; `qwen38-27b` (with
+  `--preserve on`) and `smollm2` keep historical prefixes identical across turns.
+  Users can inspect `model.chat_serializer` on `GET /health` and override it
+  explicitly with `--chat-serializer <id>` (`--thinking off --preserve on`).
+- **Single-flight execution & cancellation:** One generation executes at a time;
+  concurrent connections wait serially in the kernel listen backlog (up to
+  `--backlog`). Disconnecting mid-stream halts decode on the next token and
+  invalidates incomplete neural state (`fb-invalidate`).
+- **Context capacity vs. model metadata:** `--context` (1–4096) caps engine KV/SSM
+  allocation (`allocated_capacity`), independent of GGUF `model_metadata` (`262144`).
+  Prompts exceeding `allocated_capacity` are rejected pre-generation with HTTP
+  `400 context_length_exceeded` (both `stream: false` and `stream: true`), while
+  remaining generation tokens are clamped to `allocated_capacity - np + 1`.
+- **Unsupported parameters & features:** Non-neutral penalties
+  (`presence_penalty != 0`, `frequency_penalty != 0`, `min_p != 0`,
+  `repeat_penalty != 1.0`, `repetition_penalty != 1.0`), `logit_bias`, `logprobs: true`,
+  `n != 1`, `response_format != {"type": "text"}`, `tools`/`tool_choice`,
+  multimodal `content`, and assistant reasoning-content history return HTTP `400`
+  with JSON errors instead of silently ignoring them. `/v1/completions` and
+  `/v1/embeddings` are deferred/unsupported.
+- **SillyTavern:** See [`docs/sillytavern.md`](docs/sillytavern.md) for exact UI
+  and sampler configuration.
+- **Native stability caveats:** The historical intermittent worker-slice mismatch
+  and wider-module SIGILL caveats remain documented in the research archives.
 
 ## Current capabilities
 
@@ -346,6 +523,9 @@ suppresses color while preserving the in-place menu on a real terminal.
   selection and explicit context/token-limit feedback.
 - Live terminal progress, command discovery, argument completion, path
   completion, history, and performance statistics.
+- Standalone OpenAI-compatible HTTP/1.1 + SSE inference server (`server.fs`)
+  with exact-prefix neural-state reuse, request-local sampling, disconnect
+  cancellation, and isolated SillyTavern compatibility (`010B.1`–`010B.4`).
 - Reproducible numerical research archives with independent oracles and
   negative results.
 
@@ -361,9 +541,9 @@ suppresses color while preserving the in-place menu on a real terminal.
 - MTP or speculative decoding.
 - GPU acceleration.
 - Training or fine-tuning.
-- OpenAI-compatible API server.
+- Tool calling, `logit_bias`, `logprobs`, or `/v1/completions` (explicitly deferred/rejected by the HTTP server).
 - Brainware persistence or sharing.
-- Multiple concurrent Brains.
+- Multiple concurrent Brains or concurrent multi-stream HTTP inference.
 - Core Brain orchestration.
 - Validated support for Raspberry Pi, other Forth runtimes, or non-Apple
   hardware.
@@ -509,7 +689,7 @@ Engineering milestones and longer-term research projects are distinct.
 | ---: | --- | --- | --- |
 | 1 | Complete-model performance engineering | Engineering | Completed (009I.4 series through 009I.4R.3; R002 hardware optimization next) |
 | 2 | Incremental conversation state reuse | Engineering | Completed (009I.4C, 009I.4D.1) |
-| 3 | OpenAI-compatible API server | Engineering | Planned |
+| 3 | OpenAI-compatible API server | Engineering | Completed (010B.1–010B.4) |
 | 4 | Brainware persistence and sharing | Research/engineering | Exploratory |
 | 5 | Advanced self-optimization | Research | Exploratory |
 | 6 | Additional hardware and runtime targets | Engineering/research | Exploratory |
@@ -602,6 +782,7 @@ a guided reading list.
 - [`docs/development-workspace.md`](docs/development-workspace.md) — development
   workspace layout: canonical repository, worktrees, temporary-artifact
   conventions, and cleanup procedures.
+- [`docs/sillytavern.md`](docs/sillytavern.md) — SillyTavern `Custom (OpenAI-compatible)` connection and sampler guide.
 - [`experiments/`](experiments/) — immutable experiment archives and
   reproduction material.
 - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — licensing and provenance.
