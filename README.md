@@ -138,7 +138,44 @@ LLAMA_SOURCE=/path/to/llama.cpp sh bench/build-all.sh
 libraries; it does not build the full quantized and cached-attention native set.
 The full native operation set is produced by `bench/build-all.sh`.
 
-### Small model: SmolLM2-135M
+### Supported models and /load
+
+Every supported model is loaded with the same command — no parameter counts,
+architecture implementation details or experiment identifiers needed:
+
+```text
+fb> /load <name-or-path>
+```
+
+| Name | Resolves to | Configuration |
+|---|---|---|
+| `smollm2` | `build/models/SmolLM2-135M-Instruct-Q4_0.gguf` | SmolLM2-135M (llama, 30 layers), Q4_0 reference Brain |
+| `qwen35-0.8b` | `FORTHBRAIN_QWEN35_08B` or the recorded path | Qwen3.5-0.8B (qwen35, 24 layers) |
+| `qwen35-27b` | `FORTHBRAIN_QWEN38_27B` or the recorded path | Qwen3.8-27B text trunk (qwen35, 64 trunk layers) |
+
+A complete session:
+
+```text
+fb> /load qwen35-27b
+fb> /workers 10
+fb> /max-tokens 16
+fb> /thinking off
+fb> Hi
+
+fb> /info
+fb> /unload
+fb> /quit
+```
+
+Support classification is per configuration: the three configurations above
+are **supported** (each with documented limitations); other `qwen35` or
+`llama` GGUFs and unknown architectures are refused during loading with an
+understandable diagnostic. Architecture and support status are separate
+concepts — `qwen35` identifies the implementation package, not a blanket
+support claim. See
+[`experiments/010a-unified-model-loading/supported-model-matrix.md`](experiments/010a-unified-model-loading/supported-model-matrix.md).
+
+### SmolLM2-135M (small, for quick experiments)
 
 Download the pinned Q4_0 reference Brain and verify its digest:
 
@@ -150,8 +187,6 @@ shasum -a 256 build/models/SmolLM2-135M-Instruct-Q4_0.gguf
 # Expected: bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03
 ```
 
-Then:
-
 ```text
 fb> /load smollm2
 fb> /temperature 0
@@ -159,9 +194,9 @@ fb> /max-tokens 24
 fb> Hello
 ```
 
-`/load smollm2` resolves to
-`build/models/SmolLM2-135M-Instruct-Q4_0.gguf`. The model is a dense 30-layer
-Llama-style transformer used as the primary reference Brain.
+The model is a dense 30-layer Llama-style transformer used as the primary
+reference Brain. Batched prefill is not supported for this configuration;
+requesting `/batch N` falls back to sequential per-token prefill.
 
 ### Qwen3.5-0.8B
 
@@ -176,28 +211,31 @@ gforth-fast cli.fs
 
 ```text
 fb> /load qwen35-0.8b
+fb> /workers 8
+fb> /batch 8
 fb> /max-tokens 8
 fb> /temperature 0
 fb> Hi
 ```
 
-You can also pass the path directly: `/load /path/to/model.gguf`. The registered
-0.8B package validates the exact 24-layer, width-1024, FFN-3584, 8/2-head,
-full-attention-interval-4 hybrid configuration before allocation.
+The registered configuration validates the exact 24-layer, width-1024,
+FFN-3584, 8/2-head, full-attention-interval-4 hybrid configuration before
+allocation; batched prefill is validated to an effective batch of 8 at 8
+workers.
 
 The recorded reference file is `1,186,443,520` bytes with SHA-256
 `167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`. Verify the
 digest when reproducing archived numerical results.
 
-### Experimental Qwen3.8-27B
+### Qwen3.8-27B (supported; previously experimental-only)
 
-The 27B Brain is an experimental text-only configuration. It is much larger and
-slower, and it requires an explicit opt-in command:
+The 27B text trunk graduated to a supported configuration in 010A — the
+ordinary `/load` works without any opt-in:
 
 ```text
+fb> /load /path/to/Qwen3.8-27B-UD-Q8_K_XL.gguf
 fb> /context 128
-fb> /native
-fb> /load-experimental-27b /path/to/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb> /workers 10
 fb> /thinking off
 fb> /max-tokens 16
 fb> Hi
@@ -205,14 +243,16 @@ fb> Hi
 
 The exact target is `Qwen3.8-27B-UD-Q8_K_XL.gguf` (31,457,991,680 bytes,
 SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`).
-The execution configuration covers the 64-layer text trunk; the trailing MTP
-block and vision are not executed. Ordinary `/load` rejects this model. The
-opt-in applies to one load; one architecture package can be active per process.
+Documented limitations: the engine executes the 64-layer **text trunk only**
+(the trailing MTP block and vision tensors are not executed); the process is
+large (about 28 GiB RSS on the tested host, mostly mmap); native decode is
+about one token per second on the tested M3 Max; validation is at 10 workers;
+keep workloads bounded. `/load-experimental-27b` still exists as a deprecated
+alias, with the same loading mechanism.
 
-On the tested Apple M3 Max, 27B chat used roughly 28 GiB of process RSS, tens of
-seconds of prefill for short conversations, and about one generated token per
-second in the recorded native short-response run. This is usability evidence,
-not a performance or numerical-equivalence claim.
+One architecture package can be active per process: switching between the
+SmolLM2 and Qwen families requires a restart (loading another Qwen
+configuration, or unloading and reloading, works in-process).
 
 ### Native versus portable execution
 
@@ -220,10 +260,11 @@ not a performance or numerical-equivalence claim.
 | --- | --- |
 | `/native` | Select the compatible native backend when available. |
 | `/portable` | Select portable Forth numerical operations. |
+| `/strict [N]` | Use the **qualified strict-parity BF16/FP16 kernels** (009I.5B) at N workers (1 = single). An explicit, reversible execution choice; the stock defaults remain unchanged otherwise. `/workers N` while strict is active re-applies it at the new count. |
 | `/profile precision` | Ordinary Qwen numerical defaults; can use native or portable. |
 | `/profile reference` | R001 reference-compatible operation bindings; requires portable execution and is much slower. |
 | `/ops` | Show the active numerical bindings. |
-| `/info` | Show the loaded Brain, profile, backend, workers, and state. |
+| `/info` | Show the loaded Brain, profile, backend, workers, state, support class, configuration, quantization summary and working set. |
 
 `/profile` is Qwen-specific. Applying a profile resets numerical state; chat
 history remains and is replayed on the next turn.
@@ -282,6 +323,10 @@ suppresses color while preserving the in-place menu on a real terminal.
   weights.
 - Conventional dense transformer execution for SmolLM2-135M.
 - Hybrid recurrent Gated DeltaNet execution for Qwen3.5-0.8B.
+- Unified model loading through `/load` (`fb-load`): metadata-driven
+  architecture selection, per-configuration support classification,
+  understandable failure diagnostics, and failed-load recovery with the
+  previous model preserved (010A).
 - Portable Forth numerical execution without Apple numerical libraries.
 - Forth-authored ARM64 NEON/SDOT native kernels for tested operations.
 - Independently loadable numerical backends and model architecture packages.
@@ -300,8 +345,6 @@ suppresses color while preserving the in-place menu on a real terminal.
 
 ### Experimental
 
-- Qwen3.8-27B text inference and interactive chat. Experimental, text-only,
-  explicit opt-in, one process per Brain, and slow on CPU.
 - Multi-token 27B numerical agreement beyond position zero. The reference-
   compatible profile establishes position-zero byte identity for the recorded
   configuration; multi-token behavior remains under investigation.
@@ -517,7 +560,13 @@ a guided reading list.
 - Portable execution is slower than the native backend on the tested host.
 - One Brain and one generation state are active per process; reentrant
   generation is rejected.
-- The experimental 27B path is text-only and excludes MTP and vision.
+- One architecture package can be active per process; switching between the
+  llama and qwen35 families requires a restart.
+- The 27B configuration is text-only and excludes the trailing MTP block and
+  vision; it is supported with those documented limitations.
+- The historical intermittent worker-slice mismatch during pooled invocation
+  and the wider-module native SIGILL limitation remain separately documented
+  and unresolved; they were not reopened in 010A.
 - Historical 27B Stage D and Gate E criteria remain failed under their original
   definitions. The position-zero reference-compatible result does not extend to
   arbitrary multi-token agreement.

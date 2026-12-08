@@ -1,0 +1,60 @@
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /load /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf model loaded: /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  exec=0  params=unknown quant=f32=133 f16=94 q8_0=93  work=70582272 B q8=gemv-q8_0-q8_0-forth-fused2 f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: NATIVE / NEON  workers: 1   batch: 1 
+ready. type a message, or /help for commands
+fb> /context 1024 context_used=0  capacity=2048  turns=0  max_tokens=512  cache_valid=1  state_reuse=1  batch_size=1 
+next_load_capacity=1024 
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=512 
+fb> /max-tokens 8 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /workers 8 workers: 8
+fb> /batch 8 batch_size: 8 (mode: batched)
+fb> /info status: loaded
+model:  /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+profile: precision  backend: NATIVE / NEON  workers: 8   batch: 8 
+support:  supported
+config:   qwen35-0.8b
+arch:     qwen35
+name:     Qwen3.5-0.8B
+quant:    f32=133 f16=94 q8_0=93 
+work:     70582272 B (state+scratch+batch)
+chat:   qwen35-0.8b  thinking=off
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  exec=0  params=unknown quant=f32=133 f16=94 q8_0=93  work=70582272 B q8=pool-gemv-q8_0 f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+system: []
+turns:  0 
+temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /strict 8 strict-parity kernels selected (8workers)
+fb> /ops   op-quant-q8_0    -> quantize-f32>q8_0-forth-neon
+  op-matvec-q8_0   -> pool-gemv-q8_0
+  op-matmul-q8_0   -> pool-gemm-q8_0
+  op-f16-row>f32   -> f16-row>f32-forth-neon
+  op-matvec-f16    -> pool-gemv-f16
+  op-matmul-f16    -> pool-gemm-f16
+  op-bf16-row>f32  -> bf16-row>f32-forth-neon
+  op-bf16-prepare  -> bf16-prepare-f32
+  op-matvec-bf16   -> pool-gemv-bf16
+  op-matmul-bf16   -> pool-gemm-bf16
+  op-matvec-f32    -> gemv-f32-f32
+  op-matmul-f32    -> matmul-f32-f32
+  op-attn-cached   -> causal-gqa-attn-cached-neon-stages
+  op-ssm-delta     -> pool-ssm-delta
+  op-ssm-conv      -> pool-ssm-conv
+  op-ssm-l2        -> ssm-l2-f32
+  op-ssm-sigmoid   -> ssm-sigmoid-f32
+  op-ssm-gate      -> ssm-gate-f32
+  op-rmsnorm       -> rms-norm-f32
+  op-rope          -> rope-norm-f32
+  op-sigmoid-mul   -> sigmoid-mul-f32
+  op-silu-mul      -> silu-mul-f32
+fb> Hi 
+Hello! How can I help you today
+fb> /stats stats: off
+fb> /new new conversation
+fb> /unload unloaded
+fb> /quit unloaded

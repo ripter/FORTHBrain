@@ -1,0 +1,40 @@
+{
+  "assignment": "010A",
+  "purpose": "Numerical parity of the unified loading path (fb-load / /load) with the existing validated loading paths, and committed-decode-step proof for the graduated 27B (N-1-sensitive: a zero-byte prefill-vs-decode difference would indicate no decode step ran).",
+  "method": "Complete logit vectors (vocab * 4 bytes = 993,280 B for both Qwen models) captured after identical bounded greedy workloads (same prompt, same sampler, same worker/batch configuration) through each load path; compared byte-for-byte.",
+  "captures": "evidence/*.bin (SHA-256 below); transcripts in build/tmp/010a/ and the assignment archive logs",
+  "qwen35_08b_durable_suite": {
+    "prompt": "'Hello Hello Hello Hello Hello Hello Hello Hello Hello Hello' (tokenized by the engine)",
+    "configuration": "FORTHBRAIN_WORKERS=8, FORTHBRAIN_BATCH_SIZE=8 (env-applied at load), greedy",
+    "generated": "7 committed tokens (>=1 decode step)",
+    "vectors": {
+      "08-unified-prefill.bin": "f3d665e717eff44bfe7cb6ef217fac53a8a3370eae2f852131e9afad45c8ce86",
+      "08-unified-post.bin": "e2a8b954f81d54bfa5d325e4fcc980f40a0d806ddd8cb6073dc8450649c1db2a",
+      "08-legacy-post.bin": "e2a8b954f81d54bfa5d325e4fcc980f40a0d806ddd8cb6073dc8450649c1db2a"
+    },
+    "unified_vs_legacy_parity": "byte-identical (e2a8b954...)",
+    "prefill_vs_decode_differing_bytes": "> 0 (asserted by tests/test_qwen_loading_010a.py)",
+    "batched_prefill": "eff>1, fallback=none (asserted in-script check-batch)"
+  },
+  "qwen38_27b": {
+    "prompt": "'Hello Hello Hello Hello Hello Hello Hello Hello' (tokenized by the engine)",
+    "configuration": "FORTHBRAIN_WORKERS=10, FORTHBRAIN_BATCH_SIZE=8, greedy, max-seq 64 (bounded workload)",
+    "generated": "7 committed tokens (>=1 decode step, iteration 0 samples prefill logits)",
+    "vectors": {
+      "27-unified-prefill.bin": "80a3801a57e9c79544779815ad06f8c75c48d427496d84be7a8b49994fea667a",
+      "27-unified-post.bin": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+      "27-legacy-post.bin": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d"
+    },
+    "unified_vs_legacy_experimental_parity": "byte-identical (4b7ab782...); the legacy experimental path (fb-open-experimental-27b) and the ordinary fb-open were additionally compared in the early bounded probe (probe-parity.fs, evidence/parity3.out): all three paths identical",
+    "prefill_vs_decode_differing_bytes": 763515,
+    "decode_proof": "763,515 of 993,280 logit bytes differ between the prefill vector and the post-decode vector of the same unified run; zero decode steps would yield zero differing bytes (the 009I.5B long32 evidence defect would have been caught by this check)",
+    "batched_prefill": "eff>1, no fallback (asserted in-script)",
+    "ordinary_load_without_experimental_alias": true
+  },
+  "early_probe_hashes": {
+    "note": "first bounded 27B probe (identical conditions, 'Hello' -> 8 tokens greedy) across unified fb-load, legacy fb-open and legacy fb-open-experimental-27b",
+    "all_three_paths_sha256": "c63cca94931ada3c0bd710c5288e3f2c276ed0441c45747731fa0e3b94255d60",
+    "verdict": "unified == fb-open == fb-open-experimental-27b"
+  },
+  "conclusion": "The unified loading path is numerically identical to the previously validated loading paths on both Qwen models, and at least one actual committed decode step runs on the graduated 27B."
+}

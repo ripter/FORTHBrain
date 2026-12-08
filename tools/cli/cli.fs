@@ -784,7 +784,7 @@ Variable cli-prog-total 0 cli-prog-total !
     cli-style-ok ." strict-parity kernels selected (single worker)" cli-style-reset cr
   else
     cli-style-ok ." strict-parity kernels selected (" cli-style-reset
-    cli-strict @ cli-dec. cli-style-ok ." workers)" cli-style-reset cr
+    cli-strict @ cli-dec. cli-style-ok ."  workers)" cli-style-reset cr
   then ;
 : cli-portable-command ( -- )
   0 cli-strict !

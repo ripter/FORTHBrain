@@ -1,0 +1,37 @@
+{
+  "assignment": "010A",
+  "purpose": "User-facing CLI validation of the unified /load workflow, information surface, legacy alias deprecation and execution configuration.",
+  "test_suites": [
+    "tests/test_cli_loading_010a.py (7 tests, all pass)",
+    "tests/test_qwen27b_interactive_009i3.py::test_cli_loads_27b_ordinarily_and_via_deprecated_alias (pass)",
+    "tests/test_qwen_generation_009g3.py::test_07_cli_without_generation and test_08_graduated_27b_loads_through_ordinary_load (pass)",
+    "tests/test_terminal_rendering_009i3a1.py and tests/test_interactive_ux_009i3a.py unchanged registry expectations (pass)"
+  ],
+  "commands_verified": {
+    "/load NAME": "named shortcuts smollm2 / qwen35-0.8b / qwen35-27b resolve to local paths; architecture still identified from metadata",
+    "/load PATH": "relative and absolute paths; paths containing spaces (symlinked 'my brain model.gguf' verified); load progress and ready banner",
+    "/load (no argument)": "reloads the last successful path",
+    "/load-experimental-27b PATH": "deprecated alias: prints 'note: /load-experimental-27b is deprecated; /load loads Qwen3.8-27B directly', then loads through fb-load; the 27B loads fine (no opt-in needed) and the 0.8B also loads through it",
+    "/info": "status/model/profile + support/config/arch/name/quant/work block, from the engine information words",
+    "/strict [N]": "selects the qualified strict-parity kernels ('strict-parity kernels selected (single worker)' or '(N  workers)'); /ops shows the resulting bindings; after /load the selection is re-applied when native execution is requested",
+    "/portable /native": "return to the stock binding families (clears the strict selection)",
+    "/workers N": "sets the worker count; re-applies a strict selection at the new count when active",
+    "/context N /batch N /max-tokens N /temperature N /stats on|off /reuse on|off": "unchanged behavior verified in the interactive suites",
+    "/unload": "releases the Brain; /load after /unload reloads",
+    "/quit": "clean shutdown (unloads; CLI exits 0 in all transcript runs)"
+  },
+  "verified_transcript": "evidence/cli-08b-transcript.txt (Qwen3.5-0.8B: /load PATH, /context 1024, /temperature 0, /max-tokens 8, /workers 8, /batch 8, /info, /strict 8, /ops, Hi, /stats, /new, /unload, /quit; exit 0)",
+  "key_outputs": [
+    "model loaded: <path>",
+    "fb_loaded=1 model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24 width=1024 vocab=248320 ... quant=f32=133 f16=94 q8_0=93 work=70582272 B",
+    "support: supported  limitations: <documented limitations per configuration>",
+    "strict-parity kernels selected (8  workers)",
+    "fb> Hi -> generated response; /stats reports prompt/prefill/decode metrics"
+  ],
+  "failing_paths_verified": {
+    "/load /definitely/not/a/model.gguf": "prints 'load failed: model loading: file not found or unreadable: ...'; no model loaded line",
+    "27B (former) failure mode": "gone: /load <27B path> now succeeds (graduation)"
+  },
+  "help_surface": "/help lists /load, /strict, /load-experimental-27b '(deprecated alias; /load handles Qwen3.8-27B)' and the full Brain group",
+  "conclusion": "The CLI presents one coherent loading command (/load), exposes the qualified configuration (/strict), reports model information through the engine words, and hides experiment identifiers from ordinary use."
+}

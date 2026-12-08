@@ -1,0 +1,54 @@
+{
+  "assignment": "010A",
+  "purpose": "Model replacement, unloading and failed-load recovery through the public loading interface.",
+  "results": [
+    {
+      "scenario": "SmolLM2 -> SmolLM2 (same package, in-process)",
+      "outcome": "replacement succeeds; classification/config re-reported",
+      "evidence": "tests/model-load-010a.fs run-replacement",
+      "start_state": "loaded smollm2-135m",
+      "end_state": "loaded smollm2-135m, supported"
+    },
+    {
+      "scenario": "Qwen3.5-0.8B -> Qwen3.5-0.8B (same package, in-process)",
+      "outcome": "replacement succeeds",
+      "evidence": "tests/qwen35-load-010a.fs run-reload (unified path)",
+      "end_state": "config=qwen35-0.8b, class=supported"
+    },
+    {
+      "scenario": "Qwen3.8-27B -> Qwen3.5-0.8B (same package, in-process; state compatibility)",
+      "outcome": "replacement succeeds; the 27B identity flag clears; the 0.8B reports its own config/class",
+      "evidence": "tests/qwen27b-load-010a.fs run-replace-08 (QWEN27B_LOAD_010A_OK)",
+      "end_state": "config=qwen35-0.8b, class=supported, legacy 27B flag=0"
+    },
+    {
+      "scenario": "unload then reload the same model",
+      "outcome": "fb-close leaves fb-loaded?=0 and class=none; /load (no argument) reloads the last successful path",
+      "evidence": "tests/test_cli_loading_010a.py (model loaded: x2 in the load/info/generate/unload/reload session); tests/model-load-010a.fs run-path-forms"
+    },
+    {
+      "scenario": "failed pre-flight while a model is loaded (missing file, invalid GGUF, unsupported architecture, unsupported configuration, tokenizer mismatch)",
+      "outcome": "loaded model and its classification fully preserved",
+      "evidence": "tests/model-load-010a.fs run-preservation",
+      "detail": "fb-loaded? remains true and fb-model-config$ still reports the previous model after every refused pre-flight"
+    },
+    {
+      "scenario": "failed pre-flight with nothing loaded",
+      "outcome": "clean unloaded state (fb-loaded?=0, brain-open?=0) after every diagnostic class, twice in a row (stability)",
+      "evidence": "tests/model-load-010a.fs run-failure-diagnostics (2 iterations); tests/model-load-qwen35-diag-010a.fs"
+    },
+    {
+      "scenario": "failed swap (check passes, allocation refused: max-seq > 4096)",
+      "outcome": "clean unloaded state and an understandable diagnostic; a subsequent valid load succeeds",
+      "evidence": "tests/model-load-010a.fs run-recovery",
+      "detail": "fb-loaded?=0, brain-open?=0 after the failure; recovery load generates normally"
+    },
+    {
+      "scenario": "cross-package replacement request (SmolLM2 loaded, Qwen file requested)",
+      "outcome": "refused with 'arch: one architecture per process; restart to load a different Brain'; model preserved; switching package families requires a process restart (unchanged behavior)",
+      "evidence": "tests/model-load-010a.fs run-preservation"
+    }
+  ],
+  "recovery_contract": "A failed model-loading request leaves the engine in a documented recoverable state: either the previously loaded model is untouched (pre-flight failures) or the engine is cleanly unloaded with a diagnostic (swap failures). /load of a valid model always restores serviceability.",
+  "conclusion": "Replacement, unload/reload and failure recovery behave as designed on all three recorded models through fb-load and the CLI."
+}

@@ -46,8 +46,11 @@ flowchart TD
 contains no terminal, keyboard, HTTP, chat-template formatting, or CLI state. It
 provides:
 
-- Brain lifecycle: `fb-open`, `fb-open-experimental-27b`, `fb-close`, `fb-reset`,
-  `fb-loaded?`.
+- Brain lifecycle: `fb-load` / `fb-load-check` (010A unified loading:
+  metadata-driven architecture selection, per-configuration support
+  classification `fb-support-class$`, failed-load recovery with the previous
+  model preserved), `fb-open`, `fb-open-experimental-27b` (deprecated alias),
+  `fb-close`, `fb-reset`, `fb-loaded?`.
 - Execution configuration: `fb-use-portable`, `fb-use-native`, `fb-use-auto`,
   `fb-use-precision`, `fb-use-reference`, `fb-profile$`, `fb-worker-count`.
 - Tokenization and decoding: `fb-tokenize`, `fb-decode`, `fb-token-piece`.

@@ -1,0 +1,67 @@
+{
+  "assignment": "010A",
+  "purpose": "Architecture selection and support classification through the unified loading interface (fb-load / the /load command). Architecture is identified from GGUF metadata (general.architecture) through the declarative catalog, never from the file name or parameter count.",
+  "selection_rule": "fb-load-check -> ml-classify: general.architecture -> catalog package -> tokenizer compatibility (tokenizer.ggml.pre vs package field) -> package configuration probe (arch-config-id) -> supported-configuration table lookup -> class. Unsupported inputs are refused with a diagnostic before any replacement.",
+  "results": [
+    {
+      "model": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+      "general.architecture": "llama",
+      "selected_package": "smollm2",
+      "config_probe": "smollm2-135m",
+      "class": "supported",
+      "evidence": "tests/model-load-010a.fs (MODEL_LOAD_010A_OK); fb-info: config=smollm2-135m class=supported; quant f32=61 q4_0=207 q4_1=3 q8_0=1"
+    },
+    {
+      "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "general.architecture": "qwen35",
+      "selected_package": "qwen35-0.8b",
+      "config_probe": "qwen35-0.8b",
+      "class": "supported",
+      "evidence": "tests/qwen35-load-010a.fs (QWEN35_LOAD_010A_OK); config=qwen35-0.8b class=supported; quant f32=133 f16=94 q8_0=93"
+    },
+    {
+      "model": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "general.architecture": "qwen35",
+      "selected_package": "qwen35-0.8b",
+      "config_probe": "qwen35-27b",
+      "class": "supported",
+      "graduated": true,
+      "experimental_selector_required": false,
+      "evidence": "tests/qwen27b-load-010a.fs (QWEN27B_LOAD_010A_OK) through fb-load only; config=qwen35-27b class=supported; quant f32=360 q8_0=453 bf16=53; CLI transcript (test_qwen27b_interactive_009i3) shows /load succeeding and /load-experimental-27b printing its deprecation notice"
+    },
+    {
+      "fixture": "synthetic GGUF, general.architecture=futurearch",
+      "outcome": "refused",
+      "diagnostic": "model loading: unsupported model architecture",
+      "evidence": "tests/model-load-010a.fs failure-diagnostics (twice, stable)"
+    },
+    {
+      "fixture": "synthetic GGUF, general.architecture=qwen35 without validated dims",
+      "outcome": "refused",
+      "diagnostic": "model loading: unsupported configuration (supported configurations listed)",
+      "evidence": "tests/model-load-qwen35-diag-010a.fs (own process)"
+    },
+    {
+      "fixture": "synthetic GGUF, llama dims (135M) with tokenizer.ggml.pre=qwen35",
+      "outcome": "refused",
+      "diagnostic": "model loading: tokenizer metadata does not match package smollm2",
+      "evidence": "tests/model-load-010a.fs failure-diagnostics (twice, stable)"
+    },
+    {
+      "scenario": "cross-package request while SmolLM2 is loaded (real Qwen3.5-0.8B file)",
+      "outcome": "refused before replacement; loaded model preserved",
+      "diagnostic": "arch: one architecture per process; restart to load a different Brain",
+      "evidence": "tests/model-load-010a.fs run-preservation (fb-loaded? still true)"
+    },
+    {
+      "scenario": "every model pre-flight refuses a replacement while its own architecture is selected in-process (same package id short-circuits)",
+      "note": "one architecture package per process is unchanged; SmolLM2 <-> Qwen switching requires a restart"
+    }
+  ],
+  "legacy_paths": {
+    "fb-open": "unchanged engine-level open; now loads the graduated 27B through ordinary validation",
+    "fb-open-experimental-27b": "retained as a deprecated alias; validates the exact 27B profile; logits byte-identical to the ordinary path (see numerical-parity-results.json)",
+    "arch-select-experimental-27b": "retained for backward compatibility"
+  },
+  "conclusion": "Architecture selection is metadata-driven; support classification is configuration-scoped; both were validated on all three recorded models and on synthetic negative fixtures."
+}
