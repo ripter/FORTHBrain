@@ -69,11 +69,14 @@ Variable cfg-backlog
 Variable cfg-thinking           \ -1 unset 0 off 1 on
 Variable cfg-effort             \ -1 unset 0 xhigh 1 medium 2 low
 Variable cfg-preserve           \ -1 unset 0 off 1 on
+Create cfg-serializer 64 allot
+Variable cfg-serializer-len
 Variable cfg-loaded             \ 1 after a successful load
 Variable cfg-start-us           \ utime at startup (uptime base)
 
 : cfg-init ( -- )
   0 cfg-model-len !  0 cfg-alias-len !  0 cfg-host-len !
+  0 cfg-serializer-len !
   s" 127.0.0.1" dup cfg-host-len ! cfg-host swap cmove
   FB-DEFAULT-PORT cfg-port !
   FB-DEFAULT-CONTEXT cfg-context !
@@ -120,7 +123,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
     then
     exit
   then
-  ma mu s" qwen38-27b" str= if
+  ma mu s" qwen38-27b" str= ma mu s" qwen35-27b" str= or if
     s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
       2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
     then
@@ -136,6 +139,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   ma mu s" smollm2" str= if s" smollm2" exit then
   ma mu s" qwen35-0.8b" str= if s" qwen35-0.8b" exit then
   ma mu s" qwen38-27b" str= if s" qwen38-27b" exit then
+  ma mu s" qwen35-27b" str= if s" qwen38-27b" exit then
   ma mu ;
 
 : api-verify-config ( -- )
@@ -252,20 +256,24 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   then ;
 
 \ Select and initialize chat serializer: optional explicit id from
-\ `FORTHBRAIN_CHAT_SERIALIZER` for controlled diagnostics/benchmarks, or
-\ default exact GGUF chat-template matching.
+\ `--chat-serializer` / `FORTHBRAIN_CHAT_SERIALIZER`, or default exact
+\ GGUF chat-template matching.
 \   Data stack:  ( -- )
 \   FP stack:    ( -- )
 : api-apply-chat-template ( -- )
-  s" FORTHBRAIN_CHAT_SERIALIZER" getenv dup 0> if
-    chat-select-id drop
+  cfg-serializer-len @ 0> if
+    cfg-serializer cfg-serializer-len @ chat-select-id drop
   else
-    2drop
-    fb-chat-template dup 0= if
+    s" FORTHBRAIN_CHAT_SERIALIZER" getenv dup 0> if
+      chat-select-id drop
+    else
       2drop
-      s" server: model has no chat template" exception throw
+      fb-chat-template dup 0= if
+        2drop
+        s" server: model has no chat template" exception throw
+      then
+      chat-select-template drop
     then
-    chat-select-template drop
   then
   chat-init
   \ configured serializer settings (capability-gated)
@@ -984,7 +992,8 @@ Variable cp-seed
   s" FORTHBRAIN_EFFORT" s" medium" cfg-env-str-eq if 1 cfg-effort ! then
   s" FORTHBRAIN_EFFORT" s" low" cfg-env-str-eq if 2 cfg-effort ! then
   s" FORTHBRAIN_PRESERVE" cfg-env-on? if 1 cfg-preserve ! then
-  s" FORTHBRAIN_PRESERVE" cfg-env-off? if 0 cfg-preserve ! then ;
+  s" FORTHBRAIN_PRESERVE" cfg-env-off? if 0 cfg-preserve ! then
+  s" FORTHBRAIN_CHAT_SERIALIZER" cfg-serializer 64 cfg-serializer-len cfg-env-str ;
 
 \ -- arguments ---------------------------------------------------------------
 
@@ -1134,6 +1143,11 @@ Variable cfg-arg-pushed?
     pa pu s" on" str= if 1 cfg-preserve ! exit then
     pa pu s" off" str= if 0 cfg-preserve ! exit then
     s" server: invalid preserve value (on|off)" exception throw
+  then
+  a u s" --chat-serializer" str= if
+    cfg-arg-value { sa su }
+    su 64 > if s" server: serializer id too long" exception throw then
+    sa cfg-serializer su move su cfg-serializer-len ! exit
   then
   a u s" --body-limit" str= if cfg-body-limit cfg-arg-int exit then
   a u s" --request-timeout" str= if cfg-timeout-ms cfg-arg-int exit then
@@ -1345,6 +1359,19 @@ Variable cfg-arg-pushed?
     loop
   then ;
 
+\ Reject a unit-neutral penalty field if present with a value != 1.0.
+\   Data stack:  ( root key-a key-u msg-a msg-u -- )
+\   FP stack:    ( -- )
+\   Exceptions:  Throws 400 feature_not_supported via api-throw-err.
+: api-require-unit ( root key-a key-u msg-a msg-u -- )
+  { rnode ka ku ma mu | fnode }
+  rnode ka ku jn-find to fnode
+  fnode jn-absent? 0= if
+    fnode jn-double 1e f- fabs 1e-9 f> if
+      400 s" feature_not_supported" ma mu api-throw-err
+    then
+  then ;
+
 : api-chat-impl ( fd root -- )
   { fd root | msgs }
   \ -- model identity
@@ -1414,12 +1441,8 @@ Variable cfg-arg-pushed?
       400 s" feature_not_supported" s" min_p is not supported (0 only)" api-throw-err
     then
   then
-  root s" repeat_penalty" jn-find { rp }
-  rp jn-absent? 0= if
-    rp jn-double 1e f- fabs 1e-9 f> if
-      400 s" feature_not_supported" s" repeat_penalty is not supported (1.0 only)" api-throw-err
-    then
-  then
+  root s" repeat_penalty" s" repeat_penalty is not supported (1.0 only)" api-require-unit
+  root s" repetition_penalty" s" repetition_penalty is not supported (1.0 only)" api-require-unit
   root s" logit_bias" jn-find jn-absent? 0= if
     400 s" feature_not_supported" s" logit_bias is not supported" api-throw-err
   then
