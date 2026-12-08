@@ -41,9 +41,43 @@ ASSIGN = "010a"
 PID_DIR = ROOT / "build/tmp" / ASSIGN / "pids"
 
 
+_spawned: list[subprocess.Popen] = []
+
+
 def spawn_sleep(seconds: float) -> int:
     proc = subprocess.Popen(["sh", "-c", f"sleep {seconds}"])
+    _spawned.append(proc)
     return proc.pid
+
+
+def reap(pid: int) -> None:
+    """Wait on the Popen for `pid`, reaping the process (killing and
+    waiting if needed) so it cannot linger as a zombie."""
+    for proc in list(_spawned):
+        if proc.pid != pid:
+            continue
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+        _spawned.remove(proc)
+        return
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return
+    subprocess.run(["kill", str(pid)], capture_output=True, timeout=5)
+
+
+def _reap_spawned() -> None:
+    for proc in _spawned:
+        try:
+            proc.wait(timeout=1)
+        except subprocess.TimeoutExpired:  # pragma: no cover
+            proc.kill()
+            proc.wait()
+    _spawned.clear()
 
 
 def alive(pid: int) -> bool:
@@ -88,9 +122,8 @@ class TestOwnedProcessTracker010A(unittest.TestCase):
         self.assertTrue(rec.exists(),
                         "living child record must be retained")
         # after normal completion the cleanup removes the completed record
-        deadline = time.time() + 5
-        while alive(child) and time.time() < deadline:
-            time.sleep(0.1)
+        time.sleep(1.0)          # let the 0.4 s child finish
+        reap(child)              # reap the zombie so it counts as completed
         tracker.cleanup_owned(kill=False)
         self.assertFalse(rec.exists(), "completed record not removed")
         self.assertFalse(alive(child), "completed child still running")
@@ -104,6 +137,7 @@ class TestOwnedProcessTracker010A(unittest.TestCase):
         tracker.record_child(child, task="sim-runaway")
         stats = tracker.cleanup_owned(kill=True)
         self.assertEqual(stats["killed"], 1, stats)
+        reap(child)
         self.assertFalse(alive(child), "runaway child survived cleanup")
         self.assertFalse((self.dir / f"{child}.json").exists(),
                          "record not removed after kill")
@@ -135,7 +169,7 @@ class TestOwnedProcessTracker010A(unittest.TestCase):
         self.assertTrue(rec.exists(), "unverified record was removed")
         # end of test: clean up the victim ourselves
         os.kill(victim, signal.SIGKILL)
-        time.sleep(0.1)
+        reap(victim)
         tracker.remove_own()
 
     def test_assignment_completion_check(self):
@@ -152,11 +186,15 @@ class TestOwnedProcessTracker010A(unittest.TestCase):
         tracker.record_child(child2, task="sim-leak")
         self.assertFalse(verify_no_owned(self.dir))
         tracker.cleanup_owned(kill=True)
-        try:
-            os.kill(child2, signal.SIGKILL)  # already reaped; ignore
-        except ProcessLookupError:
-            pass
+        reap(child2)
 
+
+def _teardown() -> None:
+    _reap_spawned()
+
+
+import atexit  # noqa: E402
+atexit.register(_teardown)
 
 if __name__ == "__main__":
     unittest.main()

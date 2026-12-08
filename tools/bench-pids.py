@@ -177,9 +177,11 @@ class OwnedProcessTracker:
     def verify_identity(record: dict) -> tuple[bool, bool]:
         """Return (alive, matches_identity). A live pid whose command line
         or start time no longer matches the record is treated as NOT owned
-        (possible PID reuse) and must not be terminated."""
+        (possible PID reuse) and must not be terminated. A pid that ps shows
+        as <defunct> (zombie, only awaits its parent's wait) is treated as
+        not alive so its completed record is removed rather than stuck."""
         facts = _fingerprint(record.get("pid", -1))
-        if not facts:
+        if not facts or facts.get("cmd") in ("<defunct>", "<defunct> "):
             return False, False
         ident = record.get("identity") or {}
         same_cmd = ident.get("cmd") and facts["cmd"] == ident["cmd"]

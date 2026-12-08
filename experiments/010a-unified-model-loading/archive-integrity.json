@@ -1,0 +1,47 @@
+{
+  "assignment": "010A",
+  "purpose": "Confirm that every historical tracked experiment archive is preserved byte-for-byte (the Step-2 archives 009i5b and 009i5br in particular), that the R002 research worktree is unchanged, that the two recovery drafts remain byte-identical and untracked, and that no generated binaries/model weights/private configuration were committed.",
+  "verification_method": "git diff between the starting commit 5b1fc8960752167880c86c37d23ccff15cc4a590 and the final HEAD restricted to experiments/ (excluding the 010a archive itself); R002 worktree git status + HEAD; SHA-256 of the recovery drafts vs the recorded values; git status review of the final working tree.",
+  "historical_experiment_files": {
+    "at_start": "all tracked experiment files at 5b1fc89",
+    "diff_range": "5b1fc89..HEAD limited to experiments/ (excluding 010a)",
+    "changed_files": [],
+    "verdict": "every historical tracked experiment file is byte-for-byte preserved"
+  },
+  "step2_archives": {
+    "009i5b-strict-parity-kernel-integration": "untouched; byte-for-byte preserved (see covered by the diff verdict)",
+    "009i5br-strict-parity-integration-review": "untouched; byte-for-byte preserved",
+    "note": "the Step-2 findings are corrected only by the additive erratum step2-documentation-errata.md in this archive"
+  },
+  "r002_worktree": {
+    "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "clean": true
+  },
+  "recovery_drafts": {
+    "tests/qwen27b-exec-009i2b.fs": {
+      "sha256": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+      "matches_recorded": true,
+      "untracked": true
+    },
+    "tests/qwen27b-generate-009i2b.fs": {
+      "sha256": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",
+      "matches_recorded": true,
+      "untracked": true
+    },
+    "verdict": "both drafts byte-identical and still untracked"
+  },
+  "committed_content_guards": {
+    "model_weights": false,
+    "generated_binaries": false,
+    "private_configuration": false,
+    "libcc_caches_or_build_dirs": false
+  },
+  "process_lifecycle_at_completion": {
+    "build/tmp/010a/pids/records": 0,
+    "stray_gforth_processes": 0
+  },
+  "overall_byte_for_byte_preserved": true,
+  "mismatches": []
+}

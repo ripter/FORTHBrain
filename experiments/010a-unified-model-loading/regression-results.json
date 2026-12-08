@@ -1,0 +1,54 @@
+{
+  "assignment": "010A",
+  "run_kind": "final broad regression discovery (after stabilization)",
+  "invocation": "python3 -m unittest discover -s tests -p 'test_*.py'",
+  "environment": {
+    "gforth": "Gforth 1.0.2 arm64 (/Users/<user>/local/gforth-1.0.2/bin/gforth-fast)",
+    "FORTHBRAIN_LIBDIR": "build",
+    "XDG_CACHE_HOME": "build/gforth-cache-009 (established isolated libcc cache)",
+    "TERM": "xterm-256color",
+    "OPENBLAS_NUM_THREADS": "1",
+    "native_build": "existing build/ dylibs (libforth_* native kernels incl. r002 strict)",
+    "reference_bins": "existing pinned reference build per repository conventions",
+    "host": "Apple M3 Max, macOS"
+  },
+  "counts": {
+    "discovered": 310,
+    "executed": 310,
+    "passed": 310,
+    "failed": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "result": "OK",
+  "return_code": 0,
+  "duration_s": 1739.08,
+  "raw_log": "build/tmp/010a/broad-regression-final.out (preserved)",
+  "first_run_preserved": {
+    "raw_log": "build/tmp/010a/broad-regression.out",
+    "result": "310 discovered, 3 failures (all addressed)",
+    "failures_and_dispositions": [
+      {
+        "test": "test_009hr1_remediation.Test009HR1Forth.test_04_27b_guard_remains_enabled",
+        "cause": "010A graduation: the 27B ordinary-validation guard is intentionally gone",
+        "disposition": "test moved to the graduated semantics (test_04_27b_selection_metadata_only_after_graduation); engine behavior is the intended change, not a defect"
+      },
+      {
+        "test": "test_interactive_ux_009i3a (load-description assertion)",
+        "cause": "stale copy: the regression started before the committed test-expectation update",
+        "disposition": "fixed by the committed update ('load a supported Brain' menu wording)"
+      },
+      {
+        "test": "test_terminal_rendering_009i3a1 ('... 16 more' menu count)",
+        "cause": "stale copy: /strict adds one command row",
+        "disposition": "fixed by the committed update ('... 17 more')"
+      }
+    ],
+    "numerical_or_architectural_acceptance_criteria_weakened": false
+  },
+  "note": "The baseline was 286 passing tests; 010A adds 24 durable tests (unified model loading, qwen35 diagnostics, real-model 0.8B/27B loading, CLI loading, benchmark-pid lifecycle) -> 310. No acceptance criterion was weakened; the three updated legacy tests now assert the graduated, documented behavior.",
+  "post_run_refinement": {
+    "change": "tools/bench-pids.py: treat ps '<defunct>' zombies as completed so completed records are removed deterministically; tests/test_bench_pids_010a.py reaps spawned children explicitly",
+    "verification": "tests/test_bench_pids_010a.py re-run clean under -W error::ResourceWarning (5/5); the full 010a + affected legacy cluster re-run clean (61/61); no stray gforth processes and an empty build/tmp/010a/pids/ afterwards"
+  }
+}
