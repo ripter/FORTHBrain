@@ -1573,7 +1573,7 @@ Variable cfg-arg-pushed?
   gq-samp-snapshot
   fd root ['] api-chat-impl catch to errc
   gq-samp-restore
-  errc ?dup if
+  errc 0<> if
     gq-headers-sent @ if
       fb-invalidate
       gq-transport-dead @ 0= if
@@ -1607,7 +1607,7 @@ Variable cfg-arg-pushed?
   then
   fd root ['] api-chat-guarded catch to errc
   root json-free
-  errc ?dup if
+  errc 0<> if
     \ uncaught (unexpected) failure: report with the normal mapping
     fd errc api-report-error
   then ;
@@ -1666,7 +1666,7 @@ Variable gq-hq
   0 gq-hq !
   cfd gq-fd !
   cfd ['] api-request catch to errc
-  errc ?dup if
+  errc 0<> if
     cfd errc api-report-error
     cfd fd-drain-brief
   then
