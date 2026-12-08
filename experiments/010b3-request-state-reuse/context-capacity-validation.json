@@ -1,0 +1,111 @@
+{
+  "model_metadata_context": 262144,
+  "allocated_capacity": 96,
+  "fits": {
+    "usage": {
+      "prompt_tokens": 72,
+      "completion_tokens": 4,
+      "total_tokens": 76,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "empty-state",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 72,
+      "context_used": 75,
+      "prefill_us": 819092,
+      "decode_us": 73798,
+      "ttft_us": 822958,
+      "total_us": 892890,
+      "exec": "native",
+      "workers": 8,
+      "batch_effective": 8
+    }
+  },
+  "near_capacity_clamped": {
+    "usage": {
+      "prompt_tokens": 92,
+      "completion_tokens": 5,
+      "total_tokens": 97,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 92,
+      "context_used": 96,
+      "prefill_us": 1026687,
+      "decode_us": 98082,
+      "ttft_us": 1031175,
+      "total_us": 1124769,
+      "exec": "native",
+      "workers": 8,
+      "batch_effective": 8
+    },
+    "finish_reason": "length"
+  },
+  "exact_capacity_96": {
+    "usage": {
+      "prompt_tokens": 96,
+      "completion_tokens": 1,
+      "total_tokens": 97,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 96,
+      "context_used": 96,
+      "prefill_us": 1074606,
+      "decode_us": 3882,
+      "ttft_us": 1078444,
+      "total_us": 1078488,
+      "exec": "native",
+      "workers": 8,
+      "batch_effective": 8
+    },
+    "finish_reason": "length"
+  },
+  "over_capacity_non_stream": {
+    "status": 400,
+    "error": {
+      "message": "prompt longer than the engine context capacity",
+      "type": "invalid_request_error",
+      "param": null,
+      "code": "context_length_exceeded"
+    }
+  },
+  "over_capacity_stream": {
+    "status": 400,
+    "content_type": "application/json",
+    "error": {
+      "message": "prompt longer than the engine context capacity",
+      "type": "invalid_request_error",
+      "param": null,
+      "code": "context_length_exceeded"
+    }
+  },
+  "recovery_preserves_96_cache": {
+    "replayed": false,
+    "replay_reason": "none",
+    "reused_tokens": 96,
+    "new_prompt_tokens": 0,
+    "context_used": 96,
+    "prefill_us": 0,
+    "decode_us": 4160,
+    "ttft_us": 4138,
+    "total_us": 4160,
+    "exec": "native",
+    "workers": 8,
+    "batch_effective": 0
+  }
+}
