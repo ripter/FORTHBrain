@@ -101,7 +101,7 @@ class TestInteractiveUx009I3a(unittest.TestCase):
             menu = cli.read_for(0.5)
             self.assertIn("/load", menu)
             self.assertIn("/help", menu)
-            self.assertIn("load a Brain", menu)
+            self.assertIn("load a supported Brain", menu)
 
             cli.send("lo")
             filtered = cli.read_for(0.4)
