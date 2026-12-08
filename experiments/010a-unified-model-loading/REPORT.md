@@ -16,6 +16,13 @@ recovery are validated through the public interface; benchmark subprocess
 lifecycle is deterministic; and the Step-2 documentation findings are
 corrected additively.**
 
+Final canonical HEAD: `b501da3730d981625757b57db41709982a3ad42d`. The
+recovery drafts were accidentally staged by an intermediate `git add -A`;
+the history was rewritten to remove them and the working-tree files were
+restored from the surviving blobs, verified byte-identical to the recorded
+SHA-256 values (`14538532…` / `4f91d6a6…`); no commit in the final history
+contains them (see `archive-integrity.json`).
+
 ## 1. Repository state
 
 | Item | Expected | Actual |
