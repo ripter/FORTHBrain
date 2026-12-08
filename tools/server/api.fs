@@ -1564,6 +1564,7 @@ Variable gq-hq
   cfd ['] api-request catch to errc
   errc ?dup if
     cfd errc api-report-error
+    cfd fd-drain-brief
   then
   gq-hq @ ?dup if http-req-free 0 gq-hq ! then
   0 gq-fd ! ;

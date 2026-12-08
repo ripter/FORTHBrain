@@ -1,0 +1,46 @@
+{
+  "assignment": "010B.1",
+  "command": "python3 -m unittest tests/test_server_json_010b1.py tests/test_server_http_010b1.py tests/test_server_inference_010b1.py -v",
+  "exit_status": 0,
+  "duration_s": 15.713,
+  "total_tests": 7,
+  "passed": 7,
+  "failed": 0,
+  "errors": 0,
+  "suites": [
+    {
+      "file": "tests/test_server_json_010b1.py",
+      "tests": [
+        "test_emit_and_python_json_parity",
+        "test_malformed_inputs_reject_cleanly_without_stack_leak",
+        "test_parse_surrogates_numbers_and_roundtrip"
+      ],
+      "passed": 3,
+      "status": "ok"
+    },
+    {
+      "file": "tests/test_server_http_010b1.py",
+      "tests": [
+        "test_endpoints_validation_transport_and_recovery",
+        "test_oversized_body_limit_413"
+      ],
+      "passed": 2,
+      "endpoint_checks_recorded": 31,
+      "status": "ok"
+    },
+    {
+      "file": "tests/test_server_inference_010b1.py",
+      "tests": [
+        "test_qwen35_08b_repeated_requests_isolation_and_parity",
+        "test_smollm2_smoke_and_parity"
+      ],
+      "passed": 2,
+      "status": "ok"
+    }
+  ],
+  "broad_regression_suite": {
+    "re_run_in_010b1": false,
+    "reason": "no production engine files (src/*, forthbrain.fs) were modified",
+    "last_independently_verified_baseline": "318/318"
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "model": "smollm2",
+  "total_checks": 31,
+  "passed": 31,
+  "checks": [
+    {
+      "case": "get_health_1",
+      "status": 200,
+      "passed": true,
+      "detail": {
+        "model_id": "smollm2"
+      }
+    },
+    {
+      "case": "get_models_1",
+      "status": 200,
+      "passed": true,
+      "detail": {
+        "id": "smollm2"
+      }
+    },
+    {
+      "case": "get_health_2",
+      "status": 200,
+      "passed": true,
+      "detail": {
+        "model_id": "smollm2"
+      }
+    },
+    {
+      "case": "get_models_2",
+      "status": 200,
+      "passed": true,
+      "detail": {
+        "id": "smollm2"
+      }
+    },
+    {
+      "case": "unknown_path_404",
+      "status": 404,
+      "passed": true,
+      "detail": {
+        "message": "endpoint not found",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "not_found"
+      }
+    },
+    {
+      "case": "method_405_POST_/health",
+      "status": 405,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "method_405_POST_/v1/models",
+      "status": 405,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "method_405_GET_/v1/chat/completions",
+      "status": 405,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "unknown_model_404",
+      "status": 404,
+      "passed": true,
+      "detail": {
+        "message": "requested model is not loaded",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "model_not_found"
+      }
+    },
+    {
+      "case": "missing_messages",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "bad_request"
+      }
+    },
+    {
+      "case": "empty_messages",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "bad_request"
+      }
+    },
+    {
+      "case": "invalid_role",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "unsupported_role"
+      }
+    },
+    {
+      "case": "multimodal_content",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "content_type_unsupported"
+      }
+    },
+    {
+      "case": "unsupported_tools",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "feature_not_supported"
+      }
+    },
+    {
+      "case": "unsupported_logprobs",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "feature_not_supported"
+      }
+    },
+    {
+      "case": "unsupported_n_2",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "feature_not_supported"
+      }
+    },
+    {
+      "case": "unsupported_presence_penalty",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "feature_not_supported"
+      }
+    },
+    {
+      "case": "negative_temperature",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "bad_request"
+      }
+    },
+    {
+      "case": "zero_top_p",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "bad_request"
+      }
+    },
+    {
+      "case": "negative_max_tokens",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "code": "bad_request"
+      }
+    },
+    {
+      "case": "malformed_json_400",
+      "status": 400,
+      "passed": true,
+      "detail": {
+        "message": "json: expected object key",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "engine_error"
+      }
+    },
+    {
+      "case": "malformed_http_line_400",
+      "status": 400,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "invalid_content_length_400",
+      "status": 400,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "chunked_transfer_encoding_501",
+      "status": 501,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "abrupt_disconnect_mid_body",
+      "status": 0,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "split_packet_post_recovery_200",
+      "status": 200,
+      "passed": true,
+      "detail": {
+        "prompt_tokens": 33,
+        "completion_tokens": 6,
+        "total_tokens": 39,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "clean_sigint_shutdown",
+      "status": 0,
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "case": "oversized_body_limit_413_1",
+      "status": 413,
+      "passed": true,
+      "detail": {
+        "message": "http: request body too large",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "engine_error"
+      }
+    },
+    {
+      "case": "oversized_body_limit_413_2",
+      "status": 413,
+      "passed": true,
+      "detail": {
+        "message": "http: request body too large",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "engine_error"
+      }
+    },
+    {
+      "case": "oversized_body_limit_413_3",
+      "status": 413,
+      "passed": true,
+      "detail": {
+        "message": "http: request body too large",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "engine_error"
+      }
+    },
+    {
+      "case": "post_413_health_200",
+      "status": 200,
+      "passed": true,
+      "detail": {}
+    }
+  ]
+}

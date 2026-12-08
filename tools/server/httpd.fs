@@ -139,6 +139,17 @@ Create http-chunk-buf HTTP-READ-CHUNK allot
   then
   false ;
 
+\ Briefly drain any unread client bytes after an early error response (e.g.
+\ 413/400/501) so closing the socket emits a clean TCP FIN rather than RST
+\ on macOS while the client is still transmitting its request body.
+: fd-drain-brief ( sockfd -- )
+  { sfd | n }
+  16 0 ?do
+    sfd 20 fd-poll-in? 0= if leave then
+    sfd http-chunk-buf HTTP-READ-CHUNK MSG_DONTWAIT recv to n
+    n 0<= if leave then
+  loop ;
+
 \ ---------------------------------------------------------------------------
 \ Server socket setup and accept
 \ ---------------------------------------------------------------------------

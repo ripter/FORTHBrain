@@ -1,0 +1,248 @@
+{
+  "model": "qwen35-0.8b",
+  "model_path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "banner": "FORTHBrain OpenAI-compatible inference server\n  model: Qwen3.5-0.8B (qwen35-0.8b)\n  support: supported\n  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:64913 \n  backend: native  profile: precision  workers: 1   batch: 1 \n  context capacity: 512  (model metadata: 262144 )\n  engine working set: 32802816 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM\n",
+  "requests": [
+    {
+      "step": "health_1",
+      "status": 200,
+      "model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 1,
+        "batch_size": 1,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 512,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "engine_bytes": 32802816
+      }
+    },
+    {
+      "step": "models_1",
+      "status": 200,
+      "id": "qwen35-0.8b"
+    },
+    {
+      "step": "health_2",
+      "status": 200,
+      "model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 1,
+        "batch_size": 1,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 512,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "engine_bytes": 32802816
+      }
+    },
+    {
+      "step": "models_2",
+      "status": 200,
+      "id": "qwen35-0.8b"
+    },
+    {
+      "step": "single_turn_1",
+      "status": 200,
+      "content": "42",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 26,
+        "completion_tokens": 3,
+        "total_tokens": 29,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "empty-state",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 26,
+        "exec": "native",
+        "workers": 1,
+        "batch_effective": 1
+      }
+    },
+    {
+      "step": "single_turn_2",
+      "status": 200,
+      "content": "The planet closest to the Sun is Mercury.",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 23,
+        "completion_tokens": 10,
+        "total_tokens": 33,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 23,
+        "exec": "native",
+        "workers": 1,
+        "batch_effective": 1
+      }
+    },
+    {
+      "step": "multi_turn",
+      "status": 200,
+      "content": "The codeword you provided is **COBALT**.\n\nIt is a",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 53,
+        "completion_tokens": 16,
+        "total_tokens": 69,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 53,
+        "exec": "native",
+        "workers": 1,
+        "batch_effective": 1
+      }
+    },
+    {
+      "step": "unrelated_after_multiturn",
+      "status": 200,
+      "content": "The capital of France is **Paris**.\n\nLocated in the heart of the country",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 16,
+        "total_tokens": 35,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "exec": "native",
+        "workers": 1,
+        "batch_effective": 1
+      }
+    },
+    {
+      "step": "malformed_then_valid",
+      "bad_json_status": 400,
+      "unknown_model_status": 404,
+      "recovery_status": 200,
+      "recovery_content": "Got it! What would you like to",
+      "recovery_usage": {
+        "prompt_tokens": 15,
+        "completion_tokens": 8,
+        "total_tokens": 23,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  ],
+  "clean_shutdown": {
+    "returncode": 0,
+    "marker_present": true
+  },
+  "numerical_parity": [
+    {
+      "case": "single_turn_1",
+      "server_content": "42",
+      "direct_content": "42",
+      "content_byte_identical": true,
+      "prompt_tokens": 26,
+      "completion_tokens": 3,
+      "direct_token_ids": [
+        19,
+        17,
+        248046
+      ],
+      "token_counts_exact_match": true
+    },
+    {
+      "case": "multi_turn",
+      "server_content": "The codeword you provided is **COBALT**.\n\nIt is a",
+      "direct_content": "The codeword you provided is **COBALT**.\n\nIt is a",
+      "content_byte_identical": true,
+      "prompt_tokens": 53,
+      "completion_tokens": 16,
+      "direct_token_ids": [
+        760,
+        19712,
+        360,
+        526,
+        488,
+        3766,
+        369,
+        2972,
+        8023,
+        33,
+        34643,
+        159034,
+        271,
+        2064,
+        369,
+        264
+      ],
+      "token_counts_exact_match": true
+    },
+    {
+      "case": "unrelated_after_multiturn",
+      "server_content": "The capital of France is **Paris**.\n\nLocated in the heart of the country",
+      "direct_content": "The capital of France is **Paris**.\n\nLocated in the heart of the country",
+      "content_byte_identical": true,
+      "prompt_tokens": 19,
+      "completion_tokens": 16,
+      "direct_token_ids": [
+        760,
+        6511,
+        314,
+        9338,
+        369,
+        2972,
+        57590,
+        159034,
+        271,
+        46162,
+        303,
+        279,
+        4593,
+        314,
+        279,
+        3046
+      ],
+      "token_counts_exact_match": true
+    }
+  ]
+}
