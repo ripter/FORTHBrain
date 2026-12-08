@@ -38,6 +38,7 @@
 
 require unix/libc.fs
 require unix/socket.fs
+require signal.fs
 
 \ ---------------------------------------------------------------------------
 \ Configuration
@@ -203,13 +204,20 @@ Create http-chunk-buf HTTP-READ-CHUNK allot
 : fb-server-listen ( listen-fd backlog -- | throws )
   listen() ?ior ;
 
-\ Poll listen-fd in bounded slices so SIGINT (-28) can unwind cleanly at the
-\ Forth boundary, then accept() a raw client socket descriptor.
+\ Poll listen-fd in bounded 250ms slices so SIGINT (-28) and SIGTERM
+\ (fb-term-requested?) unwind cleanly at the Forth boundary, then accept() a
+\ raw client POSIX socket descriptor.
+\   Data stack:  ( listen-fd -- client-fd )
+\   FP stack:    ( -- )
+\   Ownership:   Caller owns the returned client-fd and must close it via fd-close.
+\   Exceptions:  Throws -28 on SIGINT/SIGTERM/EINTR; throws "http: ..." on error.
 : fb-accept ( listen-fd -- client-fd | throws )
   { lfd | pr cfd }
   begin
+    fb-term-requested? if -28 throw then
     lfd POLLIN pfd-buf fds!+ drop
     pfd-buf 1 250 poll to pr
+    fb-term-requested? if -28 throw then
     pr 0< if
       errno HTTP-EINTR = if -28 throw then
       s" http: accept poll failed" exception throw

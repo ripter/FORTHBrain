@@ -279,6 +279,7 @@ Variable gq-stream             \ 1 = SSE
 Variable gq-stop-requested
 Variable gq-stop-at            \ truncate emitted content at this byte count
 Variable gq-transport-dead
+Variable gq-headers-sent
 Variable gq-nstops
 Create gq-stop-a FB-MAX-STOPS cells allot
 Create gq-stop-n FB-MAX-STOPS cells allot
@@ -334,10 +335,34 @@ Variable gq-id-counter
 Variable gq-best-pos
 Variable gq-best-len
 
+\ Clamp byte offset pos downward to a UTF-8 codepoint boundary (>= gq-flushed @).
+\   Data stack:  ( pos -- pos' )
+\   FP stack:    ( -- )
+: gq-utf8-floor ( pos -- pos' )
+  { pos | floor base olen }
+  gq-flushed @ to floor
+  gq-out sbuf-len@ to olen
+  pos olen >= if olen exit then
+  pos floor <= if floor exit then
+  gq-out sbuf-a@ to base
+  begin
+    pos floor > if
+      base pos + c@ $c0 and $80 =
+    else false then
+  while
+    pos 1- to pos
+  repeat
+  pos ;
+
+\ Scan gq-out[gq-flushed .. olen) for any configured stop string.
+\ Sets gq-stop-at to the earliest match byte offset (longest match on tie)
+\ and gq-stop-requested to 1 when found.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
 : gq-scan-stops ( -- )
+  gq-nstops @ 0= if exit then
   gq-out sbuf-len@ { olen | sa su from ma mu res }
-  gq-max-stop-len @ { msl }
-  olen msl 1+ - 0 max to from
+  gq-flushed @ 0 max olen min to from
   olen gq-best-pos !
   0 gq-best-len !
   gq-nstops @ 0 ?do
@@ -407,19 +432,32 @@ Variable gq-best-len
   json-finish to bu to ba
   gq-fd @ ba bu sse-data ;
 
-\ emitted byte callback (complete UTF-8 sequences only): accumulate, check
-\ stop strings, and in streaming mode send content deltas as they appear
+\ Emitted byte callback (complete UTF-8 sequences from tok-stream-push):
+\ accumulates into gq-out, checks stop strings, and in streaming mode emits
+\ UTF-8-aligned content deltas while holding back max_stop_len - 1 bytes.
+\   Data stack:  ( a u -- )
+\   FP stack:    ( -- )
 : gq-emit ( a u -- )
-  { a u | olen flush msl fa fn stream-ok }
-  gq-transport-dead @ if exit then
+  { a u | olen hold flush fa fn stream-ok }
+  gq-transport-dead @ gq-stop-requested @ or if exit then
+  u 0<= if exit then
   a u gq-out sbuf-append
-  gq-stop-requested @ 0= if gq-scan-stops then
+  gq-scan-stops
   gq-stream @ if
     gq-out sbuf-len@ to olen
-    gq-max-stop-len @ to msl
-    olen msl u> if olen msl - to flush else 0 to flush then
+    gq-stop-requested @ if
+      gq-stop-at @ gq-utf8-floor to flush
+    else
+      gq-max-stop-len @ 1- 0 max to hold
+      olen hold > if
+        olen hold - gq-utf8-floor to flush
+      else
+        0 to flush
+      then
+    then
     flush gq-flushed @ > if
-      gq-out sbuf-a@ gq-flushed @ + flush gq-flushed @ - to fn to fa
+      gq-out sbuf-a@ gq-flushed @ + to fa
+      flush gq-flushed @ - to fn
       fa fn gq-sse-delta to stream-ok
       stream-ok 0= if
         1 gq-transport-dead !
@@ -429,11 +467,18 @@ Variable gq-best-len
     then
   then ;
 
-\ per-token hook: cancellation sources (client disconnect, stop strings)
+\ Per-token hook: stops decode on dead transport, stop string, SIGTERM
+\ request, or client socket disconnect.
+\   Data stack:  ( tok step -- stop? )
+\   FP stack:    ( -- )
 : gq-token-hook ( tok step -- stop? )
   2drop
   gq-transport-dead @ if true exit then
   gq-stop-requested @ if true exit then
+  fb-term-requested? if
+    1 gq-transport-dead !
+    true exit
+  then
   gq-fd @ fd-disconnected? if
     1 gq-transport-dead !
     true
@@ -1181,6 +1226,26 @@ Variable cfg-arg-pushed?
   json-finish to bu to ba
   fd ba bu sse-data ;
 
+\ Emit a terminal SSE error event + [DONE] when a failure occurs after SSE
+\ headers have already been written to the client socket.
+\   Data stack:  ( fd msg-a msg-u code-a code-u -- ok? )
+\   FP stack:    ( -- )
+: gq-sse-error ( fd msg-a msg-u code-a code-u -- ok? )
+  { fd ma mu ca cu | ba bu ok1 }
+  json-begin
+  json-begin-obj
+  s" error" json-key
+  json-begin-obj
+  s" message" json-key ma mu json-put-str
+  s" type" json-key s" server_error" json-put-str
+  s" param" json-key json-put-null
+  s" code" json-key ca cu json-put-str
+  json-end
+  json-end
+  json-finish to bu to ba
+  fd ba bu sse-data to ok1
+  ok1 if fd sse-done else false then ;
+
 : gq-respond-json ( fd -- ok? )
   { fd | ba bu olen }
   json-begin
@@ -1314,6 +1379,15 @@ Variable cfg-arg-pushed?
       400 s" feature_not_supported" s" min_p is not supported (0 only)" api-throw-err
     then
   then
+  root s" repeat_penalty" jn-find { rp }
+  rp jn-absent? 0= if
+    rp jn-double 1e f- fabs 1e-9 f> if
+      400 s" feature_not_supported" s" repeat_penalty is not supported (1.0 only)" api-throw-err
+    then
+  then
+  root s" logit_bias" jn-find jn-absent? 0= if
+    400 s" feature_not_supported" s" logit_bias is not supported" api-throw-err
+  then
   \ -- stream / usage reporting
   0 cp-stream !
   root s" stream" api-opt-bool { sb sf }
@@ -1321,10 +1395,11 @@ Variable cfg-arg-pushed?
   0 cp-usage-flag !
   root s" stream_options" jn-find { so }
   so jn-absent? 0= if
-    so jn-type@ JN-T-OBJ = if
-      so s" include_usage" api-opt-bool { ib ibf }
-      ibf if ib cp-usage-flag ! then
+    so jn-type@ JN-T-OBJ <> if
+      400 s" bad_request" s" stream_options must be an object" api-throw-err
     then
+    so s" include_usage" api-opt-bool { ib ibf }
+    ibf if ib cp-usage-flag ! then
   then
   \ -- generation limits (request-local; never mutate cfg-max-tokens)
   cfg-max-tokens @ cp-max-tokens !
@@ -1443,12 +1518,22 @@ Variable cfg-arg-pushed?
   cp-stream @ gq-stream !
   \ -- stream? -> SSE head + role introduction
   cp-stream @ if
+    1 gq-headers-sent !
     fd sse-head { stream-ok }
     stream-ok 0= if 1 gq-transport-dead ! then
     gq-transport-dead @ 0= if
       fd gq-sse-role to stream-ok
       stream-ok 0= if 1 gq-transport-dead ! then
     then
+  then
+  \ -- disconnect check before generation (avoid wasted prefill/decode)
+  gq-transport-dead @ 0= if
+    fd fd-disconnected? if 1 gq-transport-dead ! then
+  then
+  gq-transport-dead @ if
+    ids free drop
+    pbuf free drop
+    exit
   then
   \ -- generation (exact-prefix reuse; hooks stream content)
   ids np cp-max-tokens @ ['] fb-generate-tokens-incremental catch ?dup if
@@ -1475,21 +1560,40 @@ Variable cfg-arg-pushed?
   then ;
 
 
-\ one chat request under a guard that always restores the sampler
+\ One chat request under a guard that always restores the sampler and never
+\ replaces an already-started SSE stream with a second HTTP status line.
+\   Data stack:  ( fd root -- )
+\   FP stack:    ( -- )
+\   Cleanup:     Always restores sampler snapshot; invalidates cache if a
+\                post-header streaming error leaves partial neural state.
 : api-chat-guarded ( fd root -- )
   { fd root | errc ea eu st }
   0 gq-transport-dead !
+  0 gq-headers-sent !
   gq-samp-snapshot
   fd root ['] api-chat-impl catch to errc
   gq-samp-restore
   errc ?dup if
-    errc -4000 = if
-      fd api-err-status @ api-err-msg api-err-len @
-      api-err-code-buf api-err-code-len @ api-respond-error drop
+    gq-headers-sent @ if
+      fb-invalidate
+      gq-transport-dead @ 0= if
+        errc -4000 = if
+          fd api-err-msg api-err-len @
+          api-err-code-buf api-err-code-len @ gq-sse-error drop
+        else
+          errc error$ to eu to ea
+          fd ea eu s" engine_error" gq-sse-error drop
+        then
+      then
     else
-      errc error$ to eu to ea
-      ea eu api-map-diag to st
-      fd st ea eu s" engine_error" api-respond-error drop
+      errc -4000 = if
+        fd api-err-status @ api-err-msg api-err-len @
+        api-err-code-buf api-err-code-len @ api-respond-error drop
+      else
+        errc error$ to eu to ea
+        ea eu api-map-diag to st
+        fd st ea eu s" engine_error" api-respond-error drop
+      then
     then
   then ;
 
@@ -1612,6 +1716,7 @@ Variable api-lfd
     s" server: model did not load" exception throw
   then
   gq-install-hooks
+  fb-install-signals
   api-bind ;
 
 : api-banner ( -- )

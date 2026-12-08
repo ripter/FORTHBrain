@@ -22,6 +22,20 @@ must not alter correctness criteria or other users' services.
   investigations.
 - Report unresolved blockers rather than entering repetitive tool-use loops.
 
+## Forth engineering discipline
+
+- For new or modified nontrivial Forth words, document data-stack effects,
+  floating-point stack effects, return-stack usage where non-obvious, resource
+  ownership, `fd` versus `FILE*` expectations, and exception/cleanup behavior.
+- Verify Forth and runtime assumptions with minimal executable probes rather than
+  speculation; never infer a runtime defect from an application failure without
+  a controlled reproduction.
+- Include executable stack-balance (`depth` / `fdepth`) checks for new
+  nontrivial words where appropriate.
+- Avoid shadowing struct field names or `?do`/`loop` indices (`i`, `j`) with
+  local variable names, and avoid `case`/`endcase` default branches containing
+  compiled strings on Gforth 1.0.2.
+
 ## Policy-safeguard files
 
 `CLAUDE.md` and `.claude/settings.json` are project policy safeguards. They are
