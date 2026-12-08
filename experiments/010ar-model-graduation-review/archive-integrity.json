@@ -1,0 +1,65 @@
+{
+  "assignment": "010A.R",
+  "purpose": "Confirm that every historical tracked experiment archive is preserved byte-for-byte across the 010A assignment range and this review, that the R002 research worktree is unchanged, that the two recovery drafts remain byte-identical and untracked, and that no generated binaries, model weights or private configuration were committed.",
+  "verification_method": "git diff 5b1fc89..HEAD restricted to experiments/ (excluding the 010a and 010ar archives); per-file SHA-256 aggregation over every historical tracked experiment file at HEAD; R002 worktree HEAD + status; SHA-256 of the recovery drafts; git status review of the working tree.",
+  "range": {
+    "start": "5b1fc8960752167880c86c37d23ccff15cc4a590",
+    "head_at_review_start": "d18870e448de67879a94d2535e2516769c0dae1d"
+  },
+  "historical_experiment_files": {
+    "diff_range": "5b1fc89..d18870e limited to experiments/ (excluding 010a-unified-model-loading)",
+    "changed_files": [],
+    "files_hashed_at_head": 2061,
+    "total_bytes_hashed": 120641001,
+    "aggregate_sha256": "f93ac5d13d06d9ccf9bb03091cf4a336ba4c4d266c425cf9533cb8123e079bcf",
+    "verdict": "every historical tracked experiment file is byte-for-byte preserved"
+  },
+  "step2_archives": {
+    "experiments/009i5b-strict-parity-kernel-integration": {
+      "files": 148,
+      "aggregate_sha256": "95e675961c0fb8973efee3a82a0ad9726e5d448380057a1c1960f80b51480079"
+    },
+    "experiments/009i5br-strict-parity-integration-review": {
+      "files": 52,
+      "aggregate_sha256": "738de3cd8704e43cecaa5445b009232e0cf951a2588396d68e20f48901e7cc6c"
+    }
+  },
+  "step2_note": "the Step-2 findings are corrected only by the additive erratum inside the 010A archive; both Step-2 archives are untouched",
+  "r002_worktree": {
+    "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "clean": true
+  },
+  "recovery_drafts": {
+    "tests/qwen27b-exec-009i2b.fs": {
+      "sha256": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+      "untracked": true
+    },
+    "tests/qwen27b-generate-009i2b.fs": {
+      "sha256": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",
+      "untracked": true
+    }
+  },
+  "recovery_drafts_verdict": "both drafts byte-identical to the values recorded in experiments/010a-unified-model-loading/archive-integrity.json (14538532... / 4f91d6a6...) and still untracked; absent from every commit on every ref and from the tree of every assignment commit",
+  "committed_content_guards": {
+    "model_weights": false,
+    "generated_binaries": false,
+    "private_configuration": false,
+    "libcc_caches_or_build_dirs": false
+  },
+  "process_lifecycle_at_completion": {
+    "build_tmp_010ar_pids_records": 0,
+    "build_tmp_010a_pids_records": 0,
+    "stray_gforth_processes": 0
+  },
+  "history_operations_by_this_review": {
+    "history_rewritten": false,
+    "references_deleted": false,
+    "reflogs_expired": false,
+    "objects_removed": false,
+    "pushed": false
+  },
+  "overall_byte_for_byte_preserved": true,
+  "mismatches": []
+}

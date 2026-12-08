@@ -42,6 +42,21 @@ At the completion of an assignment:
 - Do not leave a completed experiment uncommitted.
 - Do not publish or push to a remote repository without explicit user authorization.
 
+## Staging and history discipline
+
+These rules exist because a blanket staging command once committed files that
+the assignment had explicitly declared off-limits, and the recovery required a
+history rewrite that destroyed the audit trail.
+
+- Stage only explicitly intended files and directories.
+- Do not use blanket staging commands such as `git add -A` or `git add .` for
+  assignment commits.
+- Inspect the complete staged change set before committing.
+- Verify protected untracked files are absent from the staged change set.
+- Never rewrite Git history without explicit project-owner authorization.
+- If an accidental commit occurs, stop and report the incident before choosing
+  a recovery strategy.
+
 ## Canonical repository
 
 `~/dev/FORTHBrain/` is the authoritative development repository (`main`).

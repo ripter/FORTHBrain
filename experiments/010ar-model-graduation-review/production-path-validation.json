@@ -1,0 +1,211 @@
+{
+  "assignment": "010A.R",
+  "purpose": "Independently verified results of the ordinary public /load path for the three supported models, plus the execution-configuration and replacement checks.",
+  "reviewer_model": "minimax/minimax-m4 (MiniMax-M4 via OpenRouter); not a Claude or Anthropic model; no delegated subagent; no local model advisor",
+  "host": "Apple M3 Max, macOS",
+  "environment": {
+    "gforth": "Gforth 1.0.2 arm64 (/Users/<user>/local/gforth-1.0.2/bin/gforth-fast)",
+    "FORTHBRAIN_LIBDIR": "build",
+    "XDG_CACHE_HOME": "build/gforth-cache-010",
+    "TERM": "xterm-256color (CLI sessions) / dumb (engine scripts)",
+    "OPENBLAS_NUM_THREADS": "1",
+    "native_build": "existing build/ dylibs (30 present, incl. libforth_r002_strict_bf16/f16)"
+  },
+  "models": {
+    "smollm2-135m": {
+      "path": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+      "loaded_via": "CLI /load smollm2",
+      "class": "supported",
+      "config": "smollm2-135m",
+      "architecture": "llama",
+      "layers": 30, "width": 576, "vocab": 49152,
+      "quant": "f32=61 q4_0=207 q4_1=3 q8_0=1",
+      "working_set_bytes": 188802084,
+      "params": "unknown (general.parameter_count absent)",
+      "generation": "verified (engine suite gen-smoke and CLI failure-path session)",
+      "unload": "verified",
+      "failure_recovery": "verified: /load of a degenerate file fails, engine unloaded, /info and subsequent commands correct, CLI exits 0"
+    },
+    "qwen35-0.8b": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "loaded_via": "CLI /load <path> (ordinary public path)",
+      "class": "supported",
+      "config": "qwen35-0.8b",
+      "architecture": "qwen35",
+      "layers": 24, "width": 1024, "vocab": 248320,
+      "quant": "f32=133 f16=94 q8_0=93",
+      "working_set_bytes": 70582272,
+      "params": "unknown (general.parameter_count absent)",
+      "generation": {
+        "prompt": "Hi",
+        "prompt_tokens": 13,
+        "output": "Hello! How can I help you today",
+        "max_tokens": 8,
+        "generated": 8,
+        "batch": "8/8",
+        "fallback": "none",
+        "prefill_s": 0.11,
+        "decode_s": 0.14,
+        "decode_rate_tok_s": 50.87
+      },
+      "workers": 8,
+      "batch_size": 8,
+      "unload": "verified",
+      "replacement": "verified (0.8B -> 0.8B with active generation state: context 18 -> 0, logits byte-identical to a fresh baseline)"
+    },
+    "qwen35-27b": {
+      "path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "loaded_via": "CLI /load <path> and engine fb-load (NO experimental command)",
+      "class": "supported",
+      "config": "qwen35-27b",
+      "architecture": "qwen35",
+      "layers": 64, "width": 5120, "vocab": 248320,
+      "quant": "f32=360 q8_0=453 bf16=53",
+      "working_set_bytes": 425410560,
+      "working_set_bytes_at_capacity_64": 165324032,
+      "params": "unknown (general.parameter_count absent)",
+      "generation": {
+        "prompt": "Hi",
+        "prompt_tokens": 13,
+        "output": "Hello! How can I help you today",
+        "max_tokens": 8,
+        "generated": 8,
+        "batch": "8/8",
+        "fallback": "none",
+        "prefill_s": 15.02,
+        "prefill_rate_tok_s": 0.87,
+        "decode_s": 2.69,
+        "decode_rate_tok_s": 2.60,
+        "thinking": "off"
+      },
+      "workers": 10,
+      "batch_size": 8,
+      "bounded": true
+    }
+  },
+  "reproducibility_of_archived_27b_evidence": {
+    "method": "independent execution of tests/qwen27b-load-010a.fs (10 workers, batch 8), captured to build/tmp/010ar/data/ev27/",
+    "captures": {
+      "27-unified-prefill.bin": {
+        "independent_sha256": "80a3801a57e9c79544779815ad06f8c75c48d427496d84be7a8b49994fea667a",
+        "archive_sha256": "80a3801a57e9c79544779815ad06f8c75c48d427496d84be7a8b49994fea667a",
+        "match": true
+      },
+      "27-unified-post.bin": {
+        "independent_sha256": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+        "archive_sha256": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+        "match": true
+      },
+      "27-legacy-post.bin": {
+        "independent_sha256": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+        "archive_sha256": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+        "match": true
+      }
+    },
+    "vector_length_bytes": 993280,
+    "prefill_vs_post_decode_differing_bytes": 763515,
+    "unified_vs_legacy_post_identical": true,
+    "conclusion": "The archived 27B evidence is independently reproducible byte-for-byte; real committed decode steps occurred (N-1 correction confirmed)."
+  },
+  "execution_configuration": {
+    "command": "/strict [N]",
+    "mechanism": "existing contract mechanism (forthbrain-use-r002-strict / forthbrain-parallel-r002-strict), runtime find-name resolution",
+    "bindings_incumbent_single": "f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2",
+    "bindings_strict_single": "f16=r002-f16-f2-pw-ldnp bf16=r002-bf16-f2-pw-ldnp",
+    "pool_kernel_incumbent": "f16=gemv-f16-f32-forth-fused2 bf16=gemv-bf16-f32-forth-fused2",
+    "pool_kernel_strict": "f16=r002-f16-f2-pw-ldnp bf16=r002-bf16-f2-pw-ldnp",
+    "ops_summary_strict_pooled": "f16=pool-gemv-f16 bf16=pool-gemv-bf16 (identical to the incumbent pool - /ops cannot distinguish; see finding F4)",
+    "numerical_parity": {
+      "model": "Qwen3.5-0.8B",
+      "vector_length_bytes": 993280,
+      "workers": 4,
+      "batch_size": 8,
+      "results": {
+        "S1-incumbent": "b7dba6347b8d39c6423e35b7644a35ffaeadcca1b56d20bce2189fa76f7b6f6a",
+        "S2-strict-single": "b7dba6347b8d39c6423e35b7644a35ffaeadcca1b56d20bce2189fa76f7b6f6a",
+        "S3-strict-pool4": "b7dba6347b8d39c6423e35b7644a35ffaeadcca1b56d20bce2189fa76f7b6f6a",
+        "S4-incumbent-pool4": "b7dba6347b8d39c6423e35b7644a35ffaeadcca1b56d20bce2189fa76f7b6f6a",
+        "S5-portable": "661c2aa90d550c7f2a6e30077306b025b4ccb0637fdf115a7f3494c42735dc66",
+        "S6-native": "b7dba6347b8d39c6423e35b7644a35ffaeadcca1b56d20bce2189fa76f7b6f6a"
+      },
+      "strict_single_vs_incumbent_differing_bytes": 0,
+      "strict_pool4_vs_incumbent_differing_bytes": 0,
+      "incumbent_pool4_vs_incumbent_differing_bytes": 0,
+      "native_again_vs_incumbent_differing_bytes": 0,
+      "portable_vs_incumbent_differing_bytes": 674640,
+      "portable_note": "portable is a genuinely distinct numerical path; the strict selection does not leak into portable"
+    },
+    "production_batch_eligibility": "preserved: eff=8 fb=none in incumbent, strict single and strict pool",
+    "incumbent_defaults": "preserved: a fresh /load binds the incumbent family; /strict is opt-in only",
+    "reversibility": "verified: forthbrain-parallel-on after strict restores the incumbent pool with byte-identical logits",
+    "reference_profile": "/strict refuses while the reference profile is active (documented and implemented)",
+    "advanced_forth_replacement": "available; defer boundaries and src/r002-strict-native.fs unchanged"
+  },
+  "loading_contract_checks": {
+    "metadata_driven_selection": "verified: SmolLM2-135M presented as Qwen3.8-27B-UD-Q8_K_XL.gguf resolves to config=smollm2-135m arch=llama class=supported",
+    "parameter_count_independence": "verified: general.parameter_count is absent from all three models yet classification is correct",
+    "tokenizer_check": "verified: tokenizer.ggml.pre mismatch refused before the configuration probe",
+    "supported_classification": "verified for all three configurations",
+    "unsupported_diagnostics": "verified for 7 failure classes with distinct messages",
+    "preflight_preserves_loaded_model": {
+      "verified": true,
+      "method": "live GGUF state snapshot (brain-map-addr, brain-map-size, brain-fd, g-kv-tab, g-t-tab, g-nkv, g-ntensors, g-base, g-size) compared after each stage",
+      "same_package_preflight_cycles": 40,
+      "cross_package_preflight_cycles": 40,
+      "failure_classes": 7,
+      "state_bit_identical": true,
+      "post_failure_logits_identical": true
+    },
+    "zero_tensor_double_free": {
+      "verified": true,
+      "cycles": 60,
+      "file_class": "GGUF with zero tensors (the reported stale g-t-tab class)",
+      "state_bit_identical": true,
+      "post_stress_generation_logits_identical": true,
+      "fix_present": "0 g-kv-tab !  0 g-t-tab !  before the scratch parse in src/model-load.fs"
+    },
+    "resource_release": "verified: 140 inspection cycles in one process with a live model, no state drift, no heap corruption, scratch tables freed and mapping unmapped on every exit path",
+    "failed_init_recoverable": {
+      "load_failure_case": "verified: max-seq 5000 -> fb-loaded?=0, brain-open?=0, a valid fb-load recovers and generates",
+      "replacement_failure_case": "loading state clean and recoverable, but the engine information words are stale and fb-support-class$ aborts (finding F1)"
+    },
+    "replacement_state_invalidation": {
+      "verified": true,
+      "same_package": "context-used 18 -> 0, cache valid, post-replacement logits byte-identical to a fresh baseline",
+      "cross_configuration": "27B -> 0.8B in one process: config=qwen35-0.8b, class=supported, 27B identity flag cleared"
+    },
+    "deprecated_alias_delegates": "verified: /load-experimental-27b prints the deprecation notice and loads through the same mechanism",
+    "cross_package_limitation": "verified and NOT removed: 40/40 refusals with the one-architecture-per-process diagnostic, loaded model preserved"
+  },
+  "findings": {
+    "F1": "engine information surface inconsistent and partly unsafe after a failed in-process replacement (stale identity strings; fb-support-class$ aborts); root cause is the pre-existing brain-close nip throw in (fb-open) plus fb-close clearing only ml-class-v and ml-bytes-v; CLI unaffected",
+    "F2": "fb-load-check does not validate tensor requirements for SmolLM2-135M or Qwen3.5-0.8B; a zero-tensor file with valid metadata passes the pre-flight and fails during the swap with a low-level engine message",
+    "F3": "supported-model-matrix.md mislabels the 27B working set as 165,324,032 B at cap 2048; that value is capacity 64, capacity 2048 is 425,410,560 B",
+    "F4": "/ops cannot verify the pooled /strict N selection (identical contract token names for strict and incumbent pools)",
+    "F5": "the CLI still prints an 'experimental: Qwen3.8-27B active' notice for the graduated, supported 27B",
+    "F6": "the durable 27B suite prints its batch evidence after fb-continue, so the transcript shows eff=0 fb=zero-new-tokens; the in-script assertion does hold",
+    "F7": "evidence-manifest.txt includes itself, so shasum -c can never verify clean (22/23 entries verify)",
+    "F8": "tools/bench-pids.py record_child contains a duplicated, unreachable signal-installation block",
+    "F9": "the documented 27B decode rate (~1 tok/s) is conservative; measured 2.60 tok/s decode, 0.87 tok/s prefill at 10 workers / batch 8",
+    "F10": "cli-load-with runs the pre-flight twice per /load (explicit fb-load-check plus the one inside fb-load)"
+  },
+  "overall_assessment": "B - specific correction or additional validation required",
+  "assessment_rationale": "No material model-loading, resource-management or numerical-correctness defect. All testable 010A claims held, including byte-exact reproduction of the archived 27B evidence. F1 and F2 are engine-interface contract gaps that must be closed before a standalone server uses these words as an admission gate and error-reporting surface; F3-F6 are documentation and evidence-precision corrections.",
+  "focused_tests_run": {
+    "tests.test_bench_pids_010a": "5/5 pass",
+    "tests.test_model_load_010a": "2/2 pass",
+    "tests.test_cli_loading_010a": "7/7 pass",
+    "tests.test_qwen_loading_010a.TestQwen08BLoading010A": "5/5 pass",
+    "tests.test_qwen_loading_010a.TestQwen27BLoading010A": "5/5 pass",
+    "010ar_indep_engine_suite": "T1-T6 pass; T7 aborts on F1",
+    "010ar_indep_lifecycle": "12/12 pass",
+    "010ar_indep_strict_suite": "pass (parity verified)",
+    "010ar_cli_sessions": "3/3 exit 0 (SmolLM2 failure path, 0.8B quick start, 27B quick start)"
+  },
+  "broad_regression": "not rerun (per scope); the archived 310/310 result and the three updated graduation expectations were reviewed in source; no acceptance criterion was weakened",
+  "process_lifecycle_at_completion": {
+    "build_tmp_010ar_pids_records": 0,
+    "build_tmp_010a_pids_records": 0,
+    "stray_gforth_processes": 0
+  }
+}
