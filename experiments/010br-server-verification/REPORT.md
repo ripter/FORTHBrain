@@ -6,7 +6,9 @@ models or subagents were used
 **Target:** Targeted implementation-closure review, not a comprehensive engine
 audit or new development
 **Starting commit:** `107dc4f04a004895eea495b340d9292dc37548d5`
-**Final commit:** recorded in §8 after commit
+**Final commit:** `3162206f48ca2069102281f1ebccb71a9497a89a`
+(the verification-evidence commit; a small follow-up commit records this
+field, so the repository tip is one commit later)
 **Active review duration:** ~40 minutes of independent review and reproduction
 
 ---
