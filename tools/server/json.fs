@@ -60,6 +60,8 @@ end-structure
 
 : sbuf-init ( sbuf -- )
   0 over sbuf-a !  0 over sbuf-cap !  0 swap sbuf-len ! ;
+: sbuf-reset ( sbuf -- )
+  0 swap sbuf-len ! ;
 : sbuf-free ( sbuf -- )
   dup sbuf-a @ ?dup if free throw then  sbuf-init ;
 : sbuf-ensure ( n sbuf -- )
@@ -69,7 +71,10 @@ end-structure
   s sbuf-cap @ 0= if 256 else s sbuf-cap @ 2 * then { newcap }
   newcap n < if n to newcap then
   newcap allocate throw s sbuf-a !
-  old 0<> if old s sbuf-a @ s sbuf-cap @ move then
+  old 0<> if
+    old s sbuf-a @ s sbuf-len @ move
+    old free drop
+  then
   newcap s sbuf-cap ! ;
 : sbuf-append ( a u sbuf -- )
   { a u s }
@@ -117,12 +122,13 @@ end-structure
 : jn-str-node ( a u -- node )
   { a u | n buf }
   4 jn-new to n
-  u allocate throw to buf
+  u 1 max allocate throw to buf
   buf n jn-a !
-  a buf u move
+  u 0> if a buf u move then
   u n jn-n !
   n ;
 : json-free ( node -- )
+  dup 0= if drop exit then
   { n }
   n jn-first @ ?dup if recurse then
   n jn-sib   @ ?dup if recurse then
@@ -134,6 +140,7 @@ end-structure
 
 : jn-type@ ( node -- c ) jn-type @ ;
 : jn-null? ( node -- flag ) jn-type @ JN-T-NULL = ;
+: jn-absent? ( node -- flag ) dup 0= if drop true exit then jn-null? ;
 : jn-bool ( node -- flag )
   { n }
   n jn-type @ JN-T-BOOL <> if s" json: expected a boolean" exception throw then
@@ -264,11 +271,12 @@ Create jp-float-buf 64 allot
 : jp-parse-string ( -- node )
   { | e }
   json-pos @ 1+ json-pos !            \ consume opening quote
-  jstr-sbuf sbuf-init
+  jstr-sbuf sbuf-reset
   begin
     jp-take { c }
     c [char] " <>
   while
+    c $20 < if s" json: unescaped control character" exception throw then
     c [char] \ = if
       jp-take to e
       e [char] " = if jstr-sbuf [char] " swap sbuf-c then
@@ -308,9 +316,9 @@ Create jp-float-buf 64 allot
   tu 64 >= if false exit then
   ta jp-float-buf tu move
   tu 0 ?do
-    jp-float-buf i + c@ dup [char] E = if
-      [char] e swap c!
-    else drop then
+    jp-float-buf i + c@ [char] E = if
+      [char] e jp-float-buf i + c!
+    then
   loop
   jp-float-buf tu >float ;
 
@@ -396,25 +404,28 @@ Create jp-float-buf 64 allot
 
 Defer (jp-value) ( depth -- node )
 
-: json-parse-obj ( depth -- node )
-  { depth | node key val sep done }
-  6 jn-new to node
-  node json-last-root !
-  jp-take drop                        \ consume '{'
+: (json-parse-obj-body) ( depth node -- )
+  { depth node | key val sep done }
   jp-skip-ws
-  jp-peek [char] } = if jp-take drop node exit then
+  jp-peek [char] } = if jp-take drop exit then
   false to done
   begin done 0= while
     jp-skip-ws
     jp-peek [char] " <> if s" json: expected object key" exception throw then
     jp-parse-string to key
     jp-skip-ws
-    jp-take to sep
+    ['] jp-take catch ?dup if
+      >r key json-free r> throw
+    then
+    to sep
     sep [char] : <> if
       key json-free
       s" json: expected ':' after object key" exception throw
     then
-    depth (jp-value) to val
+    depth ['] (jp-value) catch ?dup if
+      >r key json-free r> throw
+    then
+    to val
     key jn-a @ val jn-keya !
     key jn-n @ val jn-keyn !
     0 key jn-a !  key json-free
@@ -431,16 +442,21 @@ Defer (jp-value) ( depth -- node )
         s" json: expected ',' or '}' in object" exception throw
       then
     then
-  repeat
+  repeat ;
+
+: json-parse-obj ( depth -- node )
+  { depth | node }
+  6 jn-new to node
+  jp-take drop                        \ consume '{'
+  depth node ['] (json-parse-obj-body) catch ?dup if
+    >r node json-free r> throw
+  then
   node ;
 
-: json-parse-arr ( depth -- node )
-  { depth | node done ch }
-  5 jn-new to node
-  node json-last-root !
-  jp-take drop                        \ consume '['
+: (json-parse-arr-body) ( depth node -- )
+  { depth node | done ch }
   jp-skip-ws
-  jp-peek [char] ] = if jp-take drop node exit then
+  jp-peek [char] ] = if jp-take drop exit then
   false to done
   begin done 0= while
     jp-skip-ws
@@ -458,7 +474,15 @@ Defer (jp-value) ( depth -- node )
         s" json: expected ',' or ']' in array" exception throw
       then
     then
-  repeat
+  repeat ;
+
+: json-parse-arr ( depth -- node )
+  { depth | node }
+  5 jn-new to node
+  jp-take drop                        \ consume '['
+  depth node ['] (json-parse-arr-body) catch ?dup if
+    >r node json-free r> throw
+  then
   node ;
 
 : (jp-value-body) ( depth -- node )
@@ -492,9 +516,7 @@ Defer (jp-value) ( depth -- node )
 : json-parse ( body-a body-u -- root )
   { b u }
   0 json-last-root !
-  b u ['] (json-parse) catch ?dup if
-    >r json-last-root @ ?dup if json-free then r> throw
-  then ;
+  b u (json-parse) ;
 
 \ ---------------------------------------------------------------------------
 \ Emitter
@@ -507,7 +529,7 @@ Create json-frame-count 64 cells allot
 FVariable json-tmp-f
 
 : json-begin ( -- )
-  json-out-sbuf sbuf-init
+  json-out-sbuf sbuf-reset
   0 json-frame-depth ! ;
 : json-finish ( -- a u )
   json-frame-depth @ 0<> if s" json: unbalanced document" exception throw then
@@ -540,6 +562,8 @@ FVariable json-tmp-f
     c $20 < if
       [char] \ json-wc
       [char] u json-wc
+      [char] 0 json-wc
+      [char] 0 json-wc
       c 4 rshift json-hex-d json-wc
       c $f and json-hex-d json-wc
     else
@@ -601,7 +625,7 @@ Variable jpi-q
   drop jpi-q !                   \ drop hi (0 for every emitted value <= 2^63-1)
   0 jpi-nd !
   begin
-    jpi-q @ s>d 10 um/mod jpi-q ! jpi-r !
+    jpi-q @ 0 10 um/mod jpi-q ! jpi-r !
     jpi-r @ [char] 0 + jint-buf jpi-nd @ + c!
     jpi-nd @ 1+ jpi-nd !
     jpi-q @ 0=
@@ -610,12 +634,14 @@ Variable jpi-q
     jpi-nd @ 1- jpi-nd !
     jint-buf jpi-nd @ + c@ json-wc
   repeat ;
+[undefined] f-finite? [IF]
 : f-finite? ( F: r -- ) ( -- flag )
   fdup fdup f= if
     fabs 1e300 f<
   else
     fdrop false
   then ;
+[THEN]
 \ Float-stack discipline (Gforth 1.0.2): every comparison word (f=, f<)
 \ consumes its float operands, and data-locals words must not run while a
 \ float is live, so the binary64 is captured into a global FVariable before

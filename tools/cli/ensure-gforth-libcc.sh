@@ -22,7 +22,7 @@ fi
 cache_root="$cache_home/gforth/$arch/libcc-tmp/.libs"
 mkdir -p "$cache_root" 2>/dev/null || exit 0
 
-for name in libgflibc libgfpthread libgfmmap; do
+for name in libgflibc libgfpthread libgfmmap libgfsocket; do
   for so in "$libcc/$name"*.so; do
     [ -e "$so" ] || continue
     ln -sfn "$so" "$cache_root/$(basename "$so")" 2>/dev/null || true

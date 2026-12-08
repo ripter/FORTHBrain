@@ -58,11 +58,11 @@ FVariable cfg-temp
 Variable cfg-topk
 FVariable cfg-topp
 Variable cfg-seed-set
-Variable cfg-seed-hi
-Variable cfg-seed-lo
+Variable cfg-seed
 Variable cfg-max-tokens
 Variable cfg-stop-count
-Create cfg-stop-buf 4096 allot  \ packed (a u) pairs, max FB-MAX-STOPS
+Create cfg-stop-buf FB-MAX-STOPS FB-MAX-STOP-LEN * allot
+Create cfg-stop-lens FB-MAX-STOPS cells allot
 Variable cfg-body-limit
 Variable cfg-timeout-ms
 Variable cfg-backlog
@@ -74,8 +74,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
 
 : cfg-init ( -- )
   0 cfg-model-len !  0 cfg-alias-len !  0 cfg-host-len !
-  s" 127.0.0.1" cfg-host swap cmove
-  s" 127.0.0.1" cfg-host-len !
+  s" 127.0.0.1" dup cfg-host-len ! cfg-host swap cmove
   FB-DEFAULT-PORT cfg-port !
   FB-DEFAULT-CONTEXT cfg-context !
   1 cfg-workers !
@@ -88,7 +87,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   40 cfg-topk !
   0.95e cfg-topp f!
   0 cfg-seed-set !
-  0 cfg-seed-hi !  0 cfg-seed-lo !
+  0 cfg-seed !
   FB-DEFAULT-MAX-TOKENS cfg-max-tokens !
   0 cfg-stop-count !
   1048576 cfg-body-limit !
@@ -99,6 +98,11 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   -1 cfg-preserve !
   0 cfg-loaded !
   utime drop cfg-start-us ! ;
+
+: api-prefix? ( a u pre-a pre-u -- flag )
+  { a u pa pu }
+  u pu < if false exit then
+  a pu pa pu compare 0= ;
 
 \ ---------------------------------------------------------------------------
 \ Model path resolution and configuration validation
@@ -183,7 +187,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   \ the precision/reference profiles exist for Qwen Brains only
   { | ca cu }
   fb-model-config$ to cu to ca
-  ca cu s" qwen" str= 0= if
+  ca cu s" qwen" api-prefix? 0= if
     exit
   then
   cfg-profile @ 1 = if
@@ -222,23 +226,12 @@ Variable cfg-start-us           \ utime at startup (uptime base)
 
 : api-preset-seed ( -- )
   cfg-seed-set @ 0= if exit then
-  cfg-seed-hi @ cfg-seed-lo @ fb-seed ;
+  cfg-seed @ fb-seed ;
 
-: api-apply-chat-template ( -- )
-  fb-chat-template dup 0= if
-    2drop
-    s" server: model has no chat template" exception throw
-  then
-  chat-select-template drop
-  chat-init
-  \ configured serializer settings (capability-gated)
+: api-apply-serializer-settings ( -- )
   cfg-thinking @ 0>= if
     CHAT-CAP-THINKING chat-capability? if
       cfg-thinking @ CHAT-SET-THINKING chat-setting!
-    else
-      cfg-thinking @ 1 = if
-        ." note: thinking requested but the serializer does not support it" cr
-      then
     then
   then
   cfg-effort @ 0>= if
@@ -251,6 +244,19 @@ Variable cfg-start-us           \ utime at startup (uptime base)
       cfg-preserve @ CHAT-SET-PRESERVE chat-setting!
     then
   then ;
+
+: api-apply-chat-template ( -- )
+  fb-chat-template dup 0= if
+    2drop
+    s" server: model has no chat template" exception throw
+  then
+  chat-select-template drop
+  chat-init
+  \ configured serializer settings (capability-gated)
+  cfg-thinking @ 1 = CHAT-CAP-THINKING chat-capability? 0= and if
+    ." note: thinking requested but the serializer does not support it" cr
+  then
+  api-apply-serializer-settings ;
 
 : api-load-model ( -- )
   0 cfg-loaded !
@@ -310,8 +316,7 @@ Variable gq-id-counter
   utime drop { base }
   gq-id-counter @ base 32 lshift xor to base
   gq-id-counter @ 1+ gq-id-counter !
-  s" chatcmpl-" gq-id swap move
-  s" chatcmpl-" gq-id-len !
+  s" chatcmpl-" dup gq-id-len ! gq-id swap move
   \ append 12 hex digits of base
   base { v }
   12 0 ?do
@@ -330,7 +335,7 @@ Variable gq-best-pos
 Variable gq-best-len
 
 : gq-scan-stops ( -- )
-  gq-out sbuf-len@ { olen | i sa su from ma mu res }
+  gq-out sbuf-len@ { olen | sa su from ma mu res }
   gq-max-stop-len @ { msl }
   olen msl 1+ - 0 max to from
   olen gq-best-pos !
@@ -370,7 +375,7 @@ Variable gq-best-len
   s" choices" json-key
   json-begin-arr
   json-begin-obj
-  s" index" json-key 0. json-put-int
+  s" index" json-key 0 s>d json-put-int
   s" delta" json-key
   json-begin-obj
   s" content" json-key da du json-put-str
@@ -379,7 +384,7 @@ Variable gq-best-len
   json-end
   json-end
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   gq-fd @ ba bu sse-data ;
 
 : gq-sse-final ( finish$ -- ok? )
@@ -393,19 +398,19 @@ Variable gq-best-len
   s" choices" json-key
   json-begin-arr
   json-begin-obj
-  s" index" json-key 0. json-put-int
+  s" index" json-key 0 s>d json-put-int
   s" delta" json-key json-begin-obj json-end
   s" finish_reason" json-key fa fu json-put-str
   json-end
   json-end
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   gq-fd @ ba bu sse-data ;
 
 \ emitted byte callback (complete UTF-8 sequences only): accumulate, check
 \ stop strings, and in streaming mode send content deltas as they appear
 : gq-emit ( a u -- )
-  { a u | olen flush msl fa fn ok }
+  { a u | olen flush msl fa fn stream-ok }
   gq-transport-dead @ if exit then
   a u gq-out sbuf-append
   gq-stop-requested @ 0= if gq-scan-stops then
@@ -415,8 +420,8 @@ Variable gq-best-len
     olen msl u> if olen msl - to flush else 0 to flush then
     flush gq-flushed @ > if
       gq-out sbuf-a@ gq-flushed @ + flush gq-flushed @ - to fn to fa
-      fa fn gq-sse-delta to ok
-      ok 0= if
+      fa fn gq-sse-delta to stream-ok
+      stream-ok 0= if
         1 gq-transport-dead !
       else
         flush gq-flushed !
@@ -429,7 +434,7 @@ Variable gq-best-len
   2drop
   gq-transport-dead @ if true exit then
   gq-stop-requested @ if true exit then
-  gq-fd @ afile-gone? if
+  gq-fd @ fd-disconnected? if
     1 gq-transport-dead !
     true
   else
@@ -465,6 +470,7 @@ Create api-err-code-buf 32 allot Variable api-err-code-len
   dup 400 = if drop s" Bad Request" exit then
   dup 404 = if drop s" Not Found" exit then
   dup 405 = if drop s" Method Not Allowed" exit then
+  dup 408 = if drop s" Request Timeout" exit then
   dup 413 = if drop s" Payload Too Large" exit then
   dup 429 = if drop s" Too Many Requests" exit then
   dup 500 = if drop s" Internal Server Error" exit then
@@ -479,20 +485,16 @@ Create api-err-code-buf 32 allot Variable api-err-code-len
   s" error" json-key
   json-begin-obj
   s" message" json-key ma mu json-put-str
-  s" type" json-key s" invalid_request_error" json-put-str
+  s" type" json-key
+  st 500 < if s" invalid_request_error" else s" server_error" then json-put-str
   s" param" json-key json-put-null
   s" code" json-key ca cu json-put-str
   json-end
   json-end
-  json-finish to ba to bu
-  fd st api-status$ s" application/json" ba bu http-respond ;
+  json-finish to bu to ba
+  fd st dup api-status$ s" application/json" ba bu http-respond ;
 
-: api-prefix? ( a u pre-a pre-u -- flag )
-  { a u pa pu }
-  u pu < if false exit then
-  a pu pa pu compare 0= ;
-
-\ engine diagnostic prefix -> ( status code-ish ); the caller composes the
+\ engine diagnostic prefix -> ( status ); the caller composes the
 \ message from the diagnostic itself. This is the single place the server
 \ couples to engine diagnostic strings (010A.2 readiness contract); the
 \ regression suite pins the prefixes below.
@@ -507,7 +509,12 @@ Create api-err-code-buf 32 allot Variable api-err-code-len
   da du s" brain:" api-prefix? if 500 exit then
   da du s" arch:" api-prefix? if 400 exit then
   da du s" ml:" api-prefix? if 500 exit then
+  da du s" json:" api-prefix? if 400 exit then
   da du s" server:" api-prefix? if 400 exit then
+  da du s" http: request body too large" api-prefix? if 413 exit then
+  da du s" http: request headers too large" api-prefix? if 413 exit then
+  da du s" http: chunked transfer encoding" api-prefix? if 501 exit then
+  da du s" http: client read timeout" api-prefix? if 408 exit then
   da du s" http:" api-prefix? if 400 exit then
   500 ;
 
@@ -541,7 +548,7 @@ Variable qc-content-len
 
 \ content: string | [{"type":"text","text":...}] | null/missing
 : api-check-content ( node -- ok? )
-  { n | i ok t t2 }
+  { n | ok t t2 }
   n 0= if true exit then
   n jn-type@ JN-T-STR = if true exit then
   n jn-type@ JN-T-ARR = if
@@ -554,7 +561,7 @@ Variable qc-content-len
         leave
       then
       item s" type" jn-find { typ }
-      typ jn-null? if
+      typ jn-absent? if
         \ no type -> require "text"
         item s" text" jn-find 0= if
           false to ok
@@ -588,36 +595,32 @@ FVariable cp-temp           \ unset marker = -1
 Variable cp-topk            \ unset marker = -1
 FVariable cp-topp           \ unset marker = -1
 Variable cp-seed-set
-Variable cp-seed-hi
-Variable cp-seed-lo
+Variable cp-seed
 
 \ -- json value accessors ------------------------------------------------
 
-: api-opt-i64 ( node key-a key-u -- d flag )
+: api-opt-i64 ( node key-a key-u -- lo hi flag )
   { n ka ku | c }
   n ka ku jn-find to c
-  c 0= if 0. false exit then
-  c jn-null? if 0. false exit then
+  c jn-absent? if 0 s>d false exit then
   c jn-int64 true ;
 
 : api-opt-f ( node key-a key-u -- ) ( F: -- r flag )
   { n ka ku | c }
   n ka ku jn-find to c
-  c 0= if 0e false exit then
-  c jn-null? if 0e false exit then
+  c jn-absent? if 0e false exit then
   c jn-double true ;
 
 : api-opt-bool ( node key-a key-u -- v flag )
   { n ka ku | c }
   n ka ku jn-find to c
-  c 0= if 0 false exit then
-  c jn-null? if 0 false exit then
+  c jn-absent? if 0 false exit then
   c jn-bool true ;
 
 \ stop parameter: string or array of 1..8 strings of 1..64 bytes; the
 \ strings point into the parsed tree (live for the request duration)
 : api-stop-parse ( stop-node -- )
-  { sn | i cnt sa su c2 }
+  { sn | cnt sa su c2 }
   0 gq-nstops !
   0 gq-max-stop-len !
   sn jn-type@ JN-T-ARR = if
@@ -659,29 +662,32 @@ Variable cp-seed-lo
 
 \ one message: role + content (string, text-only array, null, or missing)
 : api-add-msg ( m -- )
-  { m | rn role cn item txt txa txn cta ctn rz i cnt }
+  { m | ra rn role cn item typ ta tn txt txa txn cta ctn rz cnt }
   m s" role" jn-find { rnode }
+  rnode jn-absent? if
+    400 s" bad_request" s" message role must be a string" api-throw-err
+  then
   rnode jn-type@ JN-T-STR <> if
     400 s" bad_request" s" message role must be a string" api-throw-err
   then
-  rnode jn-str$ to rn
+  rnode jn-str$ to rn to ra
   3 to role                 \ invalid sentinel
-  rn s" system" str= if 2 to role then
-  rn s" developer" str= if 2 to role then
-  rn s" user" str= if 0 to role then
-  rn s" assistant" str= if 1 to role then
+  ra rn s" system" str= if 2 to role then
+  ra rn s" developer" str= if 2 to role then
+  ra rn s" user" str= if 0 to role then
+  ra rn s" assistant" str= if 1 to role then
   role 3 = if
-    400 s" unsupported_role" rn api-throw-err
+    400 s" unsupported_role" s" unsupported message role" api-throw-err
   then
   \ assistant reasoning-content history is not representable
   role 1 = if
     m s" reasoning" jn-find to rz
-    rz 0<> rz jn-null? 0= and if
+    rz jn-absent? 0= if
       400 s" feature_not_supported" s" assistant reasoning contents are not supported" api-throw-err
     then
   then
   m s" content" jn-find to cn
-  cn 0= if
+  cn jn-absent? if
     role s" " chat-add
     exit
   then
@@ -695,9 +701,25 @@ Variable cp-seed-lo
     cn jn-count to cnt
     cnt 0 ?do
       cn i jn-child to item
+      item jn-type@ JN-T-OBJ <> if
+        400 s" bad_request" s" content items must be objects" api-throw-err
+      then
+      item s" type" jn-find to typ
+      typ jn-absent? 0= if
+        typ jn-type@ JN-T-STR <> if
+          400 s" content_type_unsupported" s" multimodal content is not supported (text only)" api-throw-err
+        then
+        typ jn-str$ to tn to ta
+        ta tn s" text" str= 0= if
+          400 s" content_type_unsupported" s" multimodal content is not supported (text only)" api-throw-err
+        then
+      then
       item s" text" jn-find to txt
-      txt 0= if
+      txt jn-absent? if
         400 s" content_type_unsupported" s" multimodal content is not supported (text only)" api-throw-err
+      then
+      txt jn-type@ JN-T-STR <> if
+        400 s" bad_request" s" text content item must be a string" api-throw-err
       then
       txt jn-str$ to txn to txa
       txa txn qc-add-content
@@ -705,19 +727,15 @@ Variable cp-seed-lo
     role qc-content qc-content-len @ chat-add
     exit
   then
-  cn jn-null? if
-    role s" " chat-add
-    exit
-  then
   400 s" bad_request" s" message content must be a string or text items" api-throw-err ;
 
 : api-msgs-chat ( msgs -- )
-  { msgs | i m }
-  msgs jn-count to i
-  i 0= if
+  { msgs | cnt m }
+  msgs jn-count to cnt
+  cnt 0= if
     400 s" bad_request" s" messages must not be empty" api-throw-err
   then
-  i 0 ?do
+  cnt 0 ?do
     msgs i jn-child to m
     m jn-type@ JN-T-OBJ <> if
       400 s" bad_request" s" each message must be an object" api-throw-err
@@ -730,12 +748,11 @@ Variable cp-seed-lo
   utime drop cfg-start-us @ - 1000000 / ;
 
 : api-backend-name$ ( -- a u )
-  fb-execution-kind case
-    2 of s" native" endof
-    1 of s" native" endof
-    0 of s" portable" endof
-    drop s" unknown"
-  endcase ;
+  fb-execution-kind
+  dup 2 = if drop s" native" exit then
+  dup 1 = if drop s" native" exit then
+  0= if s" portable" exit then
+  s" unknown" ;
 
 : api-health ( fd -- ok? )
   { fd | ba bu }
@@ -774,7 +791,7 @@ Variable cp-seed-lo
   s" port" json-key cfg-port @ s>d json-put-int
   json-end
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   fd 200 s" OK" s" application/json" ba bu http-respond ;
 
 : api-models ( fd -- ok? )
@@ -800,7 +817,7 @@ Variable cp-seed-lo
   json-end
   json-end
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   fd 200 s" OK" s" application/json" ba bu http-respond ;
 
 \ ---------------------------------------------------------------------------
@@ -810,7 +827,7 @@ Variable cp-seed-lo
 
 : cfg-env-str ( key-a key-u buf max var-len -- )
   { ka ku buf max vl | v vn }
-  ka ku getenv ?dup 0= if exit then
+  ka ku getenv dup 0= if 2drop exit then
   to vn to v
   vn max > if exit then
   v buf vn move
@@ -818,22 +835,21 @@ Variable cp-seed-lo
 
 : cfg-env-str-eq ( key-a key-u want-a want-u -- flag )
   { ka ku wa wu | v vn }
-  ka ku getenv ?dup 0= if drop false exit then
+  ka ku getenv dup 0= if 2drop false exit then
   to vn to v
   v vn wa wu str= ;
 
 : cfg-env-int ( key-a key-u var -- )
-  { ka ku var | v vn }
-  ka ku getenv ?dup 0= if exit then
+  { ka ku var | v vn rem-a rem-n }
+  ka ku getenv dup 0= if 2drop exit then
   to vn to v
-  0 0 v vn >number { rem remn }
-  remn 0<> if exit then
-  to v
-  v var ! ;
+  0 0 v vn >number to rem-n to rem-a
+  rem-n 0<> if 2drop exit then
+  d>s var ! ;
 
 : cfg-env-fvar ( key-a key-u fvar -- )
   { ka ku fv | v vn }
-  ka ku getenv ?dup 0= if exit then
+  ka ku getenv dup 0= if 2drop exit then
   to vn to v
   v vn >float 0= if exit then
   fv f! ;
@@ -847,31 +863,30 @@ Variable cp-seed-lo
   ka ku s" 0" cfg-env-str-eq ka ku s" off" cfg-env-str-eq or ;
 
 : cfg-env-seed ( key-a key-u -- )
-  { ka ku | v vn lo }
-  ka ku getenv ?dup 0= if exit then
+  { ka ku | v vn rem-a rem-n }
+  ka ku getenv dup 0= if 2drop exit then
   to vn to v
   v c@ [char] - = if
-    0 0 v 1+ vn 1- >number { rem remn }
-    remn 0<> if exit then
+    vn 1 <= if exit then
+    0 0 v 1+ vn 1- >number to rem-n to rem-a
+    rem-n 0<> if 2drop exit then
     dnegate
   else
-    0 0 v vn >number { rem remn }
-    remn 0<> if exit then
+    0 0 v vn >number to rem-n to rem-a
+    rem-n 0<> if 2drop exit then
   then
-  to lo to v
-  1 cfg-seed-set !
-  v cfg-seed-hi !
-  lo cfg-seed-lo ! ;
+  d>s cfg-seed !
+  1 cfg-seed-set ! ;
 
 : cfg-set-stop ( a u -- )
   { a u | n }
-  u 0= u FB-MAX-STOP-LEN > or if 2drop exit then
+  u 0= u FB-MAX-STOP-LEN > or if exit then
   cfg-stop-count @ FB-MAX-STOPS >= if
     s" server: too many stop strings (max 8)" exception throw
   then
   cfg-stop-count @ to n
-  a cfg-stop-buf n 2 * cells + u move
-  u cfg-stop-buf n 2 * cells + cell+ !
+  a cfg-stop-buf n FB-MAX-STOP-LEN * + u move
+  u cfg-stop-lens n cells + !
   cfg-stop-count @ 1+ cfg-stop-count ! ;
 
 : cfg-parse-env ( -- )
@@ -916,26 +931,27 @@ Variable cfg-arg-pushed-n
 Variable cfg-arg-pushed?
 
 : cfg-arg-unget ( a u -- )
-  cfg-arg-pushed-a !  cfg-arg-pushed-n !
+  cfg-arg-pushed-n !  cfg-arg-pushed-a !
   1 cfg-arg-pushed? ! ;
 
 : cfg-arg-value ( -- a u | throws )
   { | v vn }
-  next-arg ?dup 0= if
+  next-arg dup 0= if
+    2drop
     s" server: missing option value" exception throw
   then
   to vn to v
   v vn ;
 
 : cfg-arg-int ( var -- )
-  { var | v vn rem remn }
+  { var | v vn rem-a rem-n }
   cfg-arg-value to vn to v
-  0 0 v vn >number { rem remn }
-  remn 0<> if
+  0 0 v vn >number to rem-n to rem-a
+  rem-n 0<> if
+    2drop
     s" server: expected an integer option value" exception throw
   then
-  d>s to v
-  v var ! ;
+  d>s var ! ;
 
 : cfg-arg-fvar ( fvar -- )
   { fv | v vn }
@@ -946,7 +962,7 @@ Variable cfg-arg-pushed?
   fv f! ;
 
 : cfg-arg-name ( a u -- )
-  { a u | v vn }
+  { a u | v vn rem-a rem-n }
   a u s" --model" str= if
     cfg-arg-value to vn to v
     vn 512 > if s" server: model path too long" exception throw then
@@ -969,9 +985,9 @@ Variable cfg-arg-pushed?
     cfg-arg-value { ba bu }
     ba bu s" seq" str= if 1 cfg-batch ! exit then
     ba bu s" sequential" str= if 1 cfg-batch ! exit then
-    ba bu { bb bu2 }
-    bb bu2 0 0 2swap >number { rem remn }
-    remn 0<> if
+    0 0 ba bu >number to rem-n to rem-a
+    rem-n 0<> if
+      2drop
       s" server: invalid batch size" exception throw
     then
     d>s cfg-batch ! exit
@@ -992,8 +1008,9 @@ Variable cfg-arg-pushed?
   a u s" --strict" str= if
     \ optional numeric value; a non-numeric next argument is pushed back
     cfg-arg-value to vn to v
-    0 0 v vn >number { rem remn }
-    remn 0<> if
+    0 0 v vn >number to rem-n to rem-a
+    rem-n 0<> if
+      2drop
       1 cfg-strict !      \ bare --strict means single-worker strict
       v vn cfg-arg-unget
     else
@@ -1013,21 +1030,22 @@ Variable cfg-arg-pushed?
   a u s" --seed" str= if
     cfg-arg-value to vn to v
     v c@ [char] - = if
-      0 0 v 1+ vn 1- >number { rem remn }
-      remn 0<> if
+      vn 1 <= if s" server: invalid seed" exception throw then
+      0 0 v 1+ vn 1- >number to rem-n to rem-a
+      rem-n 0<> if
+        2drop
         s" server: invalid seed" exception throw
       then
       dnegate
     else
-      0 0 v vn >number { rem remn }
-      remn 0<> if
+      0 0 v vn >number to rem-n to rem-a
+      rem-n 0<> if
+        2drop
         s" server: invalid seed" exception throw
       then
     then
-    { lo hi }
+    d>s cfg-seed !
     1 cfg-seed-set !
-    hi cfg-seed-hi !
-    lo cfg-seed-lo !
     exit
   then
   a u s" --max-tokens" str= if cfg-max-tokens cfg-arg-int exit then
@@ -1072,7 +1090,7 @@ Variable cfg-arg-pushed?
   while
     cfg-arg-name
   repeat
-  drop ;
+  2drop ;
 
 \ ---------------------------------------------------------------------------
 \ Chat completion pipeline
@@ -1081,13 +1099,16 @@ Variable cfg-arg-pushed?
 \ request-local sampling application (validated values guaranteed by the
 \ validation step); the sampler snapshot is restored by the caller
 : api-apply-sampling ( -- )
-  cp-temp f@ f0= if
+  cp-temp f@ f0< if cfg-temp f@ else cp-temp f@ then { F: eff-temp }
+  cp-topk @ 0< if cfg-topk @ else cp-topk @ then { eff-topk }
+  cp-topp f@ f0< if cfg-topp f@ else cp-topp f@ then { F: eff-topp }
+  eff-temp f0= if
     fb-sampler-greedy
   else
-    cp-temp f@ cp-topp f@ cp-topk @ fb-sampler-prob
+    eff-temp eff-topp eff-topk fb-sampler-prob
   then
   cp-seed-set @ if
-    cp-seed-hi @ cp-seed-lo @ fb-seed
+    cp-seed @ fb-seed
   then ;
 
 : api-finish-reason$ ( -- a u )
@@ -1099,14 +1120,14 @@ Variable cfg-arg-pushed?
 \ tail flush for streaming: deliver the unflushed window (stop-trimmed)
 : gq-flush-tail ( -- )
   gq-stream @ gq-transport-dead @ 0= and if
-    gq-out sbuf-len@ { olen | fl fa fn ok }
+    gq-out sbuf-len@ { olen | fl fa fn stream-ok }
     gq-stop-requested @ if
       gq-stop-at @ olen min to olen
     then
     olen gq-flushed @ > if
       gq-out sbuf-a@ gq-flushed @ + olen gq-flushed @ - to fn to fa
-      fa fn gq-sse-delta to ok
-      ok 0= if 1 gq-transport-dead ! else olen gq-flushed ! then
+      fa fn gq-sse-delta to stream-ok
+      stream-ok 0= if 1 gq-transport-dead ! else olen gq-flushed ! then
     then
   then ;
 
@@ -1121,7 +1142,7 @@ Variable cfg-arg-pushed?
   s" choices" json-key
   json-begin-arr
   json-begin-obj
-  s" index" json-key 0. json-put-int
+  s" index" json-key 0 s>d json-put-int
   s" delta" json-key
   json-begin-obj
   s" role" json-key s" assistant" json-put-str
@@ -1130,7 +1151,7 @@ Variable cfg-arg-pushed?
   json-end
   json-end
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   fd ba bu sse-data ;
 
 : gq-put-usage-obj ( -- )
@@ -1157,7 +1178,7 @@ Variable cfg-arg-pushed?
   s" choices" json-key json-begin-arr json-end
   gq-put-usage-obj
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   fd ba bu sse-data ;
 
 : gq-respond-json ( fd -- ok? )
@@ -1171,7 +1192,7 @@ Variable cfg-arg-pushed?
   s" choices" json-key
   json-begin-arr
   json-begin-obj
-  s" index" json-key 0. json-put-int
+  s" index" json-key 0 s>d json-put-int
   s" message" json-key
   json-begin-obj
   s" role" json-key s" assistant" json-put-str
@@ -1198,45 +1219,63 @@ Variable cfg-arg-pushed?
   s" batch_effective" json-key fb-last-effective-batch s>d json-put-int
   json-end
   json-end
-  json-finish to ba to bu
+  json-finish to bu to ba
   fd 200 s" OK" s" application/json" ba bu http-respond ;
 
 
-: sse-head ( afile -- ok? )
-  { af | ok }
-  true to ok
-  ok if af s" HTTP/1.1 200 OK" file-write-all to ok then
-  ok if af s\" \r\nContent-Type: text/event-stream" file-write-all to ok then
-  ok if af s\" \r\nCache-Control: no-cache" file-write-all to ok then
-  ok if af s\" \r\nAccess-Control-Allow-Origin: *" file-write-all to ok then
-  ok if af s\" \r\nConnection: close\r\n\r\n" file-write-all to ok then
-  ok ;
+: sse-head ( sfd -- ok? )
+  { sfd | stream-ok }
+  true to stream-ok
+  stream-ok if sfd s" HTTP/1.1 200 OK" fd-write-all to stream-ok then
+  stream-ok if sfd s\" \r\nContent-Type: text/event-stream" fd-write-all to stream-ok then
+  stream-ok if sfd s\" \r\nCache-Control: no-cache" fd-write-all to stream-ok then
+  stream-ok if sfd s\" \r\nAccess-Control-Allow-Origin: *" fd-write-all to stream-ok then
+  stream-ok if sfd s\" \r\nConnection: close\r\n\r\n" fd-write-all to stream-ok then
+  stream-ok ;
+
+: api-apply-default-stops ( -- )
+  0 gq-nstops !
+  0 gq-max-stop-len !
+  cfg-stop-count @ 0> if
+    cfg-stop-count @ gq-nstops !
+    cfg-stop-count @ 0 ?do
+      cfg-stop-buf i FB-MAX-STOP-LEN * + gq-stop-a i cells + !
+      cfg-stop-lens i cells + @ dup gq-stop-n i cells + !
+      dup gq-max-stop-len @ > if gq-max-stop-len ! else drop then
+    loop
+  then ;
 
 : api-chat-impl ( fd root -- )
   { fd root | msgs }
   \ -- model identity
   root s" model" jn-find { mn }
-  mn jn-type@ JN-T-STR <> if
+  mn jn-absent? if
     400 s" bad_request" s" missing model field" api-throw-err
+  then
+  mn jn-type@ JN-T-STR <> if
+    400 s" bad_request" s" model field must be a string" api-throw-err
   then
   mn jn-str$ { mda mdu }
   mda mdu cfg-alias cfg-alias-len @ str= 0= if
-    400 s" model_not_found" mda mdu api-throw-err
+    404 s" model_not_found" s" requested model is not loaded" api-throw-err
   then
   \ -- explicit feature rejections (no silent reinterpretation)
-  root s" tools" jn-find dup 0<> if
-    drop 400 s" feature_not_supported" s" tool calling is not supported" api-throw-err
+  root s" tools" jn-find jn-absent? 0= if
+    400 s" feature_not_supported" s" tool calling is not supported" api-throw-err
   then
-  root s" tool_choice" jn-find dup 0<> if
-    drop 400 s" feature_not_supported" s" tool calling is not supported" api-throw-err
+  root s" tool_choice" jn-find jn-absent? 0= if
+    400 s" feature_not_supported" s" tool calling is not supported" api-throw-err
   then
   root s" response_format" jn-find { rf }
-  rf 0<> if
+  rf jn-absent? 0= if
     rf jn-type@ JN-T-OBJ <> if
       400 s" feature_not_supported" s" response_format is not supported (text only)" api-throw-err
     then
     rf s" type" jn-find { rt }
-    rt 0= rt jn-null? or if
+    rt jn-absent? if
+      400 s" feature_not_supported" s" response_format is not supported (text only)" api-throw-err
+    then
+    rt jn-type@ JN-T-STR <> if
       400 s" feature_not_supported" s" response_format is not supported (text only)" api-throw-err
     then
     rt jn-str$ { rta rtn }
@@ -1248,29 +1287,29 @@ Variable cfg-arg-pushed?
   lf if lb if
     400 s" feature_not_supported" s" logprobs is not supported" api-throw-err
   then then
-  root s" top_logprobs" jn-find dup 0<> if
-    drop 400 s" feature_not_supported" s" top_logprobs is not supported" api-throw-err
+  root s" top_logprobs" jn-find jn-absent? 0= if
+    400 s" feature_not_supported" s" top_logprobs is not supported" api-throw-err
   then
-  root s" n" api-opt-i64 { nh nl nf }
+  root s" n" api-opt-i64 { nl nh nf }
   nf if
     nh 0<> nl 1 <> or if
       400 s" feature_not_supported" s" n != 1 is not supported" api-throw-err
     then
   then
   root s" presence_penalty" jn-find { pp }
-  pp 0= pp jn-null? or 0= if
+  pp jn-absent? 0= if
     pp jn-double fabs 1e-9 f> if
       400 s" feature_not_supported" s" presence_penalty is not supported (0 only)" api-throw-err
     then
   then
   root s" frequency_penalty" jn-find { fp2 }
-  fp2 0= fp2 jn-null? or 0= if
+  fp2 jn-absent? 0= if
     fp2 jn-double fabs 1e-9 f> if
       400 s" feature_not_supported" s" frequency_penalty is not supported (0 only)" api-throw-err
     then
   then
   root s" min_p" jn-find { mp }
-  mp 0= mp jn-null? or 0= if
+  mp jn-absent? 0= if
     mp jn-double fabs 1e-9 f> if
       400 s" feature_not_supported" s" min_p is not supported (0 only)" api-throw-err
     then
@@ -1281,50 +1320,51 @@ Variable cfg-arg-pushed?
   sf if sb cp-stream ! then
   0 cp-usage-flag !
   root s" stream_options" jn-find { so }
-  so 0<> if
+  so jn-absent? 0= if
     so jn-type@ JN-T-OBJ = if
       so s" include_usage" api-opt-bool { ib ibf }
       ibf if ib cp-usage-flag ! then
     then
   then
-  \ -- generation limits
-  root s" max_tokens" api-opt-i64 { m1h m1l m1f }
-  root s" max_completion_tokens" api-opt-i64 { m2h m2l m2f }
+  \ -- generation limits (request-local; never mutate cfg-max-tokens)
+  cfg-max-tokens @ cp-max-tokens !
+  root s" max_tokens" api-opt-i64 { m1l m1h m1f }
+  root s" max_completion_tokens" api-opt-i64 { m2l m2h m2f }
   m1f m2f and if
     m1h m2h <> m1l m2l <> or if
       400 s" bad_request" s" max_tokens and max_completion_tokens conflict" api-throw-err
     then
   then
   m1f if
-    m1l 0< if
+    m1h 0<> m1l 0< or if
       400 s" bad_request" s" max_tokens must be non-negative" api-throw-err
     then
-    m1l cfg-max-tokens !
+    m1l cp-max-tokens !
   else
     m2f if
-      m2l 0< if
+      m2h 0<> m2l 0< or if
         400 s" bad_request" s" max_completion_tokens must be non-negative" api-throw-err
       then
-      m2l cfg-max-tokens !
+      m2l cp-max-tokens !
     then
   then
   \ -- sampling parameters
   root s" temperature" jn-find { tn2 }
-  tn2 0= tn2 jn-null? or if
+  tn2 jn-absent? if
     -1e cp-temp f!
   else
     tn2 jn-double
     fdup f-finite? 0= if fdrop
       400 s" bad_request" s" temperature must be finite" api-throw-err
     then
-    f0< if
+    fdup f0< if fdrop
       400 s" bad_request" s" temperature must be non-negative" api-throw-err
     then
     cp-temp f!
   then
-  root s" top_k" api-opt-i64 { kh kl kf }
+  root s" top_k" api-opt-i64 { kl kh kf }
   kf if
-    kl 0< if
+    kh 0<> kl 0< or if
       400 s" bad_request" s" top_k must be non-negative" api-throw-err
     then
     kl cp-topk !
@@ -1332,7 +1372,7 @@ Variable cfg-arg-pushed?
     -1 cp-topk !
   then
   root s" top_p" jn-find { pn }
-  pn 0= pn jn-null? or if
+  pn jn-absent? if
     -1e cp-topp f!
   else
     pn jn-double
@@ -1342,37 +1382,42 @@ Variable cfg-arg-pushed?
     fdup f0<= if fdrop
       400 s" bad_request" s" top_p must be in (0, 1]" api-throw-err
     then
-    1e f> if
+    fdup 1e f> if fdrop
       400 s" bad_request" s" top_p must be in (0, 1]" api-throw-err
     then
     cp-topp f!
   then
   0 cp-seed-set !
-  root s" seed" api-opt-i64 { sh sl sf2 }
+  root s" seed" api-opt-i64 { sl sh sf2 }
   sf2 if
     1 cp-seed-set !
-    sh cp-seed-hi !
-    sl cp-seed-lo !
+    sl cp-seed !
   then
   \ -- stops
   root s" stop" jn-find { sn }
-  sn 0= if
-    0 gq-nstops !
-    0 gq-max-stop-len !
+  sn jn-absent? if
+    api-apply-default-stops
   else
     sn api-stop-parse
   then
   \ -- messages
   root s" messages" jn-find to msgs
-  msgs 0= msgs jn-type@ JN-T-ARR <> or if
+  msgs jn-absent? if
+    400 s" bad_request" s" messages must be an array" api-throw-err
+  then
+  msgs jn-type@ JN-T-ARR <> if
     400 s" bad_request" s" messages must be an array" api-throw-err
   then
   chat-init
+  api-apply-serializer-settings
   msgs api-msgs-chat
   \ -- serialize + tokenize + capacity
   chat-build-alloc { pbuf plen | ids np }
-  plen cells allocate throw to ids
-  pbuf plen ids plen fb-tokenize to np
+  plen 16 + cells allocate throw to ids
+  pbuf plen ids plen 16 + ['] fb-tokenize catch ?dup if
+    >r ids free drop pbuf free drop r> throw
+  then
+  to np
   np 0= if
     ids free drop pbuf free drop
     400 s" bad_request" s" the conversation serializes to zero tokens" api-throw-err
@@ -1383,9 +1428,8 @@ Variable cfg-arg-pushed?
     s" prompt longer than the engine context capacity" api-throw-err
   then
   \ effective per-turn limit: request value clamped to remaining capacity
-  fb-context-capacity np - 1+ cfg-max-tokens @ min cfg-max-tokens !
-  \ -- request-local sampling (snapshot is restored by the caller)
-  gq-samp-snapshot
+  fb-context-capacity np - 1+ 0 max cp-max-tokens @ min cp-max-tokens !
+  \ -- request-local sampling (snapshot was taken before catch by caller)
   api-apply-sampling
   \ -- request identity and per-request state
   gq-make-id
@@ -1394,20 +1438,23 @@ Variable cfg-arg-pushed?
   0 gq-stop-at !
   0 gq-transport-dead !
   0 gq-flushed !
-  gq-out sbuf-init
+  gq-out sbuf-reset
   fd gq-fd !
   cp-stream @ gq-stream !
   \ -- stream? -> SSE head + role introduction
   cp-stream @ if
-    fd sse-head { ok }
-    ok 0= if 1 gq-transport-dead ! then
+    fd sse-head { stream-ok }
+    stream-ok 0= if 1 gq-transport-dead ! then
     gq-transport-dead @ 0= if
-      fd gq-sse-role { ok }
-      ok 0= if 1 gq-transport-dead ! then
+      fd gq-sse-role to stream-ok
+      stream-ok 0= if 1 gq-transport-dead ! then
     then
   then
   \ -- generation (exact-prefix reuse; hooks stream content)
-  ids np cfg-max-tokens @ fb-generate-tokens-incremental drop
+  ids np cp-max-tokens @ ['] fb-generate-tokens-incremental catch ?dup if
+    >r ids free drop pbuf free drop r> throw
+  then
+  drop
   gq-flush-tail
   \ -- cleanup
   ids free drop
@@ -1430,34 +1477,35 @@ Variable cfg-arg-pushed?
 
 \ one chat request under a guard that always restores the sampler
 : api-chat-guarded ( fd root -- )
-  { fd root | c2 ea eu st }
+  { fd root | errc ea eu st }
   0 gq-transport-dead !
-  fd root ['] api-chat-impl catch { c2 }
+  gq-samp-snapshot
+  fd root ['] api-chat-impl catch to errc
   gq-samp-restore
-  c2 ?dup if
-    c2 -4000 = if
+  errc ?dup if
+    errc -4000 = if
       fd api-err-status @ api-err-msg api-err-len @
       api-err-code-buf api-err-code-len @ api-respond-error drop
     else
-      c2 error$ to eu to ea
+      errc error$ to eu to ea
       ea eu api-map-diag to st
       fd st ea eu s" engine_error" api-respond-error drop
     then
   then ;
 
 : api-chat-json ( fd body-a body-u -- )
-  { fd ba bu | root c2 }
+  { fd ba bu | root errc }
   ba bu json-parse to root
   root jn-type@ JN-T-OBJ <> if
     root json-free
     fd 400 s" bad_request" s" request body must be a JSON object" api-respond-error drop
     exit
   then
-  fd root ['] api-chat-guarded catch { c2 }
+  fd root ['] api-chat-guarded catch to errc
   root json-free
-  c2 ?dup if
+  errc ?dup if
     \ uncaught (unexpected) failure: report with the normal mapping
-    fd c2 api-report-error drop
+    fd errc api-report-error
   then ;
 
 \ ---------------------------------------------------------------------------
@@ -1467,34 +1515,37 @@ Variable cfg-arg-pushed?
 : api-route ( fd hq -- )
   { fd hq | ta tu m1 m2 }
   hq hq-target$ to tu to ta
+  hq hq-method$ to m2 to m1
   ta tu s" /health" str= if
-    fd api-health drop
+    m1 m2 s" GET" str= if
+      fd api-health drop
+    else
+      fd 405 s" method not allowed" s" method_not_allowed" api-respond-error drop
+    then
     exit
   then
   ta tu s" /v1/models" str= if
-    hq hq-method$ to m2 to m1
     m1 m2 s" GET" str= if
       fd api-models drop
     else
-      fd http-405 drop
+      fd 405 s" method not allowed" s" method_not_allowed" api-respond-error drop
     then
     exit
   then
   ta tu s" /v1/chat/completions" str= if
-    hq hq-method$ to m2 to m1
     m1 m2 s" POST" str= 0= if
-      fd http-405 drop
+      fd 405 s" method not allowed" s" method_not_allowed" api-respond-error drop
       exit
     then
-    hq hq-content-length 0>= if
+    hq hq-content-length 0> if
       hq hq-body$ { b1 b2 }
       fd b1 b2 api-chat-json
       exit
     then
-    fd 400 s" bad_request" s" POST body required" api-respond-error drop
+    fd 400 s" POST body required" s" bad_request" api-respond-error drop
     exit
   then
-  fd http-404 drop ;
+  fd 404 s" endpoint not found" s" not_found" api-respond-error drop ;
 
 Variable gq-hq
 
@@ -1507,14 +1558,15 @@ Variable gq-hq
 \ one connection: read a request, answer, close. Errors during transport
 \ parsing also produce machine-readable bodies where possible.
 : api-serve ( cfd -- )
-  { cfd | c2 }
+  { cfd | errc }
   0 gq-hq !
   cfd gq-fd !
-  cfd ['] api-request catch { c2 }
-  c2 ?dup if
-    cfd c2 api-report-error drop
+  cfd ['] api-request catch to errc
+  errc ?dup if
+    cfd errc api-report-error
   then
-  gq-hq @ ?dup if http-req-free then ;
+  gq-hq @ ?dup if http-req-free 0 gq-hq ! then
+  0 gq-fd ! ;
 
 \ ---------------------------------------------------------------------------
 \ Startup and shutdown
@@ -1533,23 +1585,6 @@ Variable api-lfd
   api-lfd @ ?dup if close drop then
   0 api-lfd ! ;
 
-: api-apply-serializer-settings ( -- )
-  cfg-thinking @ 0>= if
-    CHAT-CAP-THINKING chat-capability? if
-      cfg-thinking @ CHAT-SET-THINKING chat-setting!
-    then
-  then
-  cfg-effort @ 0>= if
-    CHAT-CAP-EFFORT chat-capability? if
-      cfg-effort @ CHAT-SET-EFFORT chat-setting!
-    then
-  then
-  cfg-preserve @ 0>= if
-    CHAT-CAP-PRESERVE chat-capability? if
-      cfg-preserve @ CHAT-SET-PRESERVE chat-setting!
-    then
-  then ;
-
 : api-fill-alias ( -- )
   cfg-alias-len @ 0<> if exit then
   api-default-alias$ { aa an }
@@ -1565,6 +1600,8 @@ Variable api-lfd
   cfg-parse-args
   api-fill-alias
   api-verify-config
+  cfg-body-limit @ http-max-body !
+  cfg-timeout-ms @ http-read-timeout-ms !
   s" chat/catalog.txt" file-status nip 0<> if
     s" server: run from the repository root (chat/catalog.txt required)" exception throw
   then
@@ -1592,21 +1629,27 @@ Variable api-lfd
   ."  (model metadata: " fb-model-context . ." )" cr
   ."   engine working set: " fb-model-bytes . ." bytes" cr
   ."  endpoints: GET /health, GET /v1/models, POST /v1/chat/completions" cr
-  ."  stop with SIGINT or SIGTERM" cr ;
+  ."  stop with SIGINT or SIGTERM" cr
+  stdout flush-file drop ;
 
 : api-shutdown ( -- )
   fb-loaded? if fb-close then
   api-close-listen
-  ." server shutdown complete" cr ;
+  ." server shutdown complete" cr
+  stdout flush-file drop ;
 
 \ the accept loop: serial processing (bounded kernel backlog queues other
 \ connections while one request runs); signals land as throws at these
 \ boundaries and unwind to the caller of api-run
 : api-run ( lfd -- )
-  { lfd | afile cfd }
+  { lfd | cfd errc }
   begin
-    lfd fb-accept-file to afile
-    afile fileno to cfd
-    cfd api-serve
-    afile close-file drop
+    lfd fb-accept to cfd
+    cfd ['] api-serve catch to errc
+    errc ?dup if
+      dup -28 = if drop cfd fd-close -28 throw then
+      ." [server] request error (" dup . ." ): " error$ type cr
+      stdout flush-file drop
+    then
+    cfd fd-close
   again ;

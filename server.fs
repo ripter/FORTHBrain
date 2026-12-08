@@ -30,14 +30,18 @@ Variable server-lfd
   ['] server-start catch { c2 }
   c2 ?dup if
     c2 error$ type cr
-    bye
+    stdout flush-file drop
+    1 (bye)
   then
-  \ SIGINT (-28) and SIGTERM (-9) surface as throws at the accept/poll
-  \ boundaries; unwind with a clean shutdown
+  \ SIGINT (-28, User interrupt) unwinds cleanly from fb-accept; any other
+  \ uncaught throw is a fatal error and must be reported explicitly.
   server-lfd @ ['] api-run catch { c3 }
   c3 ?dup if
-    c3 -28 = c3 -9 = or 0= if
-      c3 error$ type cr
+    c3 -28 <> if
+      ." server fatal error (" c3 . ." ): " c3 error$ type cr
+      stdout flush-file drop
+      api-shutdown
+      1 (bye)
     then
   then
   api-shutdown
