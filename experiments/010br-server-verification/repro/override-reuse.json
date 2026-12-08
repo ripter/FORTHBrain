@@ -1,0 +1,219 @@
+{
+  "serializer": "qwen38-27b",
+  "growing": [
+    {
+      "turn": 1,
+      "status": 200,
+      "reply": "OK",
+      "finish_reason": "stop",
+      "prompt_tokens": 19,
+      "cached_tokens": 0,
+      "completion_tokens": 2,
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "replayed": true,
+      "replay_reason": "empty-state",
+      "context_used": 20,
+      "prefill_us": 617682
+    },
+    {
+      "turn": 2,
+      "status": 200,
+      "reply": "8",
+      "finish_reason": "stop",
+      "prompt_tokens": 47,
+      "cached_tokens": 20,
+      "completion_tokens": 2,
+      "reused_tokens": 20,
+      "new_prompt_tokens": 27,
+      "replayed": false,
+      "replay_reason": "none",
+      "context_used": 48,
+      "prefill_us": 760165
+    },
+    {
+      "turn": 3,
+      "status": 200,
+      "reply": "Au",
+      "finish_reason": "stop",
+      "prompt_tokens": 76,
+      "cached_tokens": 48,
+      "completion_tokens": 2,
+      "reused_tokens": 48,
+      "new_prompt_tokens": 28,
+      "replayed": false,
+      "replay_reason": "none",
+      "context_used": 77,
+      "prefill_us": 797343
+    },
+    {
+      "turn": 4,
+      "status": 200,
+      "reply": "COBALT",
+      "finish_reason": "stop",
+      "prompt_tokens": 100,
+      "cached_tokens": 77,
+      "completion_tokens": 4,
+      "reused_tokens": 77,
+      "new_prompt_tokens": 23,
+      "replayed": false,
+      "replay_reason": "none",
+      "context_used": 103,
+      "prefill_us": 670046
+    },
+    {
+      "turn": 5,
+      "status": 200,
+      "reply": "144",
+      "finish_reason": "stop",
+      "prompt_tokens": 132,
+      "cached_tokens": 103,
+      "completion_tokens": 4,
+      "reused_tokens": 103,
+      "new_prompt_tokens": 29,
+      "replayed": false,
+      "replay_reason": "none",
+      "context_used": 135,
+      "prefill_us": 819008
+    }
+  ],
+  "isolation": {
+    "A2": "MARBLE-771",
+    "B2": "QUARTZ-449",
+    "A2_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 57,
+      "context_used": 63,
+      "prefill_us": 1571965,
+      "decode_us": 332226,
+      "ttft_us": 1572873,
+      "total_us": 1904191,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    },
+    "B2_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 58,
+      "context_used": 65,
+      "prefill_us": 1609748,
+      "decode_us": 386616,
+      "ttft_us": 1610787,
+      "total_us": 1996364,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    }
+  },
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": []
+  },
+  "results": [
+    {
+      "check": "override_serializer_active",
+      "pass": true,
+      "detail": "qwen38-27b"
+    },
+    {
+      "check": "override_all_200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "override_turn1_no_cache",
+      "pass": true,
+      "detail": "{\"turn\": 1, \"status\": 200, \"reply\": \"OK\", \"finish_reason\": \"stop\", \"prompt_tokens\": 19, \"cached_tokens\": 0, \"completion_tokens\": 2, \"reused_tokens\": 0, \"new_prompt_tokens\": 19, \"replayed\": true, \"replay_reason\": \"empty-state\", \"context_used\": 20, \"prefill_us\": 617682}"
+    },
+    {
+      "check": "override_turn2_reuse",
+      "pass": true,
+      "detail": "{\"turn\": 2, \"status\": 200, \"reply\": \"8\", \"finish_reason\": \"stop\", \"prompt_tokens\": 47, \"cached_tokens\": 20, \"completion_tokens\": 2, \"reused_tokens\": 20, \"new_prompt_tokens\": 27, \"replayed\": false, \"replay_reason\": \"none\", \"context_used\": 48, \"prefill_us\": 760165}"
+    },
+    {
+      "check": "override_turn2_accounting",
+      "pass": true,
+      "detail": "20+27 vs 47"
+    },
+    {
+      "check": "override_turn2_reused_eq_prev_used",
+      "pass": true,
+      "detail": "reused=20 prev_used=20"
+    },
+    {
+      "check": "override_turn3_reuse",
+      "pass": true,
+      "detail": "{\"turn\": 3, \"status\": 200, \"reply\": \"Au\", \"finish_reason\": \"stop\", \"prompt_tokens\": 76, \"cached_tokens\": 48, \"completion_tokens\": 2, \"reused_tokens\": 48, \"new_prompt_tokens\": 28, \"replayed\": false, \"replay_reason\": \"none\", \"context_used\": 77, \"prefill_us\": 797343}"
+    },
+    {
+      "check": "override_turn3_accounting",
+      "pass": true,
+      "detail": "48+28 vs 76"
+    },
+    {
+      "check": "override_turn3_reused_eq_prev_used",
+      "pass": true,
+      "detail": "reused=48 prev_used=48"
+    },
+    {
+      "check": "override_turn4_reuse",
+      "pass": true,
+      "detail": "{\"turn\": 4, \"status\": 200, \"reply\": \"COBALT\", \"finish_reason\": \"stop\", \"prompt_tokens\": 100, \"cached_tokens\": 77, \"completion_tokens\": 4, \"reused_tokens\": 77, \"new_prompt_tokens\": 23, \"replayed\": false, \"replay_reason\": \"none\", \"context_used\": 103, \"prefill_us\": 670046}"
+    },
+    {
+      "check": "override_turn4_accounting",
+      "pass": true,
+      "detail": "77+23 vs 100"
+    },
+    {
+      "check": "override_turn4_reused_eq_prev_used",
+      "pass": true,
+      "detail": "reused=77 prev_used=77"
+    },
+    {
+      "check": "override_turn5_reuse",
+      "pass": true,
+      "detail": "{\"turn\": 5, \"status\": 200, \"reply\": \"144\", \"finish_reason\": \"stop\", \"prompt_tokens\": 132, \"cached_tokens\": 103, \"completion_tokens\": 4, \"reused_tokens\": 103, \"new_prompt_tokens\": 29, \"replayed\": false, \"replay_reason\": \"none\", \"context_used\": 135, \"prefill_us\": 819008}"
+    },
+    {
+      "check": "override_turn5_accounting",
+      "pass": true,
+      "detail": "103+29 vs 132"
+    },
+    {
+      "check": "override_turn5_reused_eq_prev_used",
+      "pass": true,
+      "detail": "reused=103 prev_used=103"
+    },
+    {
+      "check": "override_no_replay_turns2plus",
+      "pass": true,
+      "detail": "['empty-state', 'none', 'none', 'none', 'none']"
+    },
+    {
+      "check": "override_isolation_A",
+      "pass": true,
+      "detail": "'MARBLE-771'"
+    },
+    {
+      "check": "override_isolation_B",
+      "pass": true,
+      "detail": "'QUARTZ-449'"
+    },
+    {
+      "check": "override_isolation_no_cross",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "override_isolation_B_replays",
+      "pass": true,
+      "detail": "{\"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"reused_tokens\": 0, \"new_prompt_tokens\": 58, \"context_used\": 65, \"prefill_us\": 1609748, \"decode_us\": 386616, \"ttft_us\": 1610787, \"total_us\": 1996364, \"exec\": \"native\", \"workers\": 1, \"batch_effective\": 1}"
+    }
+  ]
+}

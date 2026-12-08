@@ -1,0 +1,187 @@
+{
+  "capacity": 96,
+  "largest_fitting": {
+    "nwords": 84,
+    "prompt_tokens": 96,
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 96,
+      "context_used": 96,
+      "prefill_us": 2641261,
+      "decode_us": 948,
+      "ttft_us": 2642182,
+      "total_us": 2642209,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    },
+    "finish_reason": "length"
+  },
+  "overflow": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "prompt longer than the engine context capacity",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "context_length_exceeded"
+      }
+    }
+  },
+  "overflow_stream_raw_head": "HTTP/1.1 400 Bad Request\r\nServer: FORTHBrain/0.1\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\nContent-Length: 147\r\nConnection: close",
+  "exact_capacity_search": {
+    "nwords": 84,
+    "usage": {
+      "prompt_tokens": 96,
+      "completion_tokens": 1,
+      "total_tokens": 97,
+      "prompt_tokens_details": {
+        "cached_tokens": 96
+      }
+    },
+    "x_fb": {
+      "replayed": false,
+      "replay_reason": "none",
+      "reused_tokens": 96,
+      "new_prompt_tokens": 0,
+      "context_used": 96,
+      "prefill_us": 0,
+      "decode_us": 949,
+      "ttft_us": 928,
+      "total_us": 949,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 0
+    },
+    "finish_reason": "length",
+    "reply": "This"
+  },
+  "exact_capacity_repeat": {
+    "status": 200,
+    "usage": {
+      "prompt_tokens": 96,
+      "completion_tokens": 1,
+      "total_tokens": 97,
+      "prompt_tokens_details": {
+        "cached_tokens": 96
+      }
+    },
+    "x_fb": {
+      "replayed": false,
+      "replay_reason": "none",
+      "reused_tokens": 96,
+      "new_prompt_tokens": 0,
+      "context_used": 96,
+      "prefill_us": 0,
+      "decode_us": 937,
+      "ttft_us": 923,
+      "total_us": 937,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 0
+    }
+  },
+  "recovery": {
+    "a": "4",
+    "b": "4"
+  },
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": []
+  },
+  "results": [
+    {
+      "check": "capacity_is_96",
+      "pass": true,
+      "detail": "96"
+    },
+    {
+      "check": "capacity_found_fitting_prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "capacity_fitting_within",
+      "pass": true,
+      "detail": "96"
+    },
+    {
+      "check": "capacity_context_used_le_cap",
+      "pass": true,
+      "detail": "96"
+    },
+    {
+      "check": "capacity_overflow_400",
+      "pass": true,
+      "detail": "status=400"
+    },
+    {
+      "check": "capacity_overflow_code",
+      "pass": true,
+      "detail": "{\"message\": \"prompt longer than the engine context capacity\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"context_length_exceeded\"}"
+    },
+    {
+      "check": "capacity_overflow_stream_400_json",
+      "pass": true,
+      "detail": "HTTP/1.1 400 Bad Request"
+    },
+    {
+      "check": "exact_capacity_case_found",
+      "pass": true,
+      "detail": "could not construct a prompt of exactly the capacity"
+    },
+    {
+      "check": "exact_capacity_prompt_equals_cap",
+      "pass": true,
+      "detail": "96"
+    },
+    {
+      "check": "exact_capacity_one_sampled_token",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "check": "exact_capacity_context_used_eq_cap",
+      "pass": true,
+      "detail": "96"
+    },
+    {
+      "check": "exact_capacity_finish_length",
+      "pass": true,
+      "detail": "length"
+    },
+    {
+      "check": "exact_capacity_no_exceed",
+      "pass": true,
+      "detail": "96+1 cap=96"
+    },
+    {
+      "check": "exact_capacity_repeat_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "exact_capacity_repeat_context_le_cap",
+      "pass": true,
+      "detail": "96"
+    },
+    {
+      "check": "capacity_recovery_200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "capacity_recovery_correct",
+      "pass": true,
+      "detail": "'4'"
+    },
+    {
+      "check": "capacity_recovery_deterministic",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

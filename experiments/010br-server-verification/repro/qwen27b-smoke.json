@@ -1,0 +1,339 @@
+{
+  "health": {
+    "status": "ok",
+    "ready": true,
+    "model": {
+      "id": "qwen38-27b",
+      "config": "qwen35-27b",
+      "architecture": "qwen35",
+      "name": "Qwen3.8-27B",
+      "support_class": "supported",
+      "quant": "f32=360 q8_0=453 bf16=53 ",
+      "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+      "params": 0,
+      "workers": 10,
+      "batch_size": 8,
+      "context": {
+        "model_metadata": 262144,
+        "allocated_capacity": 512,
+        "used": 0
+      },
+      "backend": "precision",
+      "execution": "native",
+      "strict": 0,
+      "chat_serializer": "qwen38-27b",
+      "engine_bytes": 224053248
+    },
+    "server": {
+      "uptime_s": 40,
+      "address": "127.0.0.1",
+      "port": 18751
+    }
+  },
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen38-27b",
+        "object": "model",
+        "created": 1796770325,
+        "owned_by": "FORTHBrain",
+        "config": "qwen35-27b",
+        "support_class": "supported",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded"
+      }
+    ]
+  },
+  "turn1_non_stream": {
+    "status": 200,
+    "elapsed_s": 20.15699601173401,
+    "response": {
+      "id": "chatcmpl-5f9800000000",
+      "object": "chat.completion",
+      "created": 1796770325,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "OK"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 2,
+        "total_tokens": 21,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "empty-state",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "context_used": 20,
+        "prefill_us": 19710625,
+        "decode_us": 445617,
+        "ttft_us": 19711740,
+        "total_us": 20156242,
+        "exec": "native",
+        "workers": 10,
+        "batch_effective": 8
+      }
+    }
+  },
+  "turn2_stream": {
+    "text": "42",
+    "usage": {
+      "prompt_tokens": 47,
+      "completion_tokens": 3,
+      "total_tokens": 50,
+      "prompt_tokens_details": {
+        "cached_tokens": 20
+      }
+    },
+    "x_fb": {
+      "replayed": false,
+      "replay_reason": "none",
+      "reused_tokens": 20,
+      "new_prompt_tokens": 27,
+      "context_used": 49,
+      "prefill_us": 3896334,
+      "decode_us": 811046,
+      "ttft_us": 3897332,
+      "total_us": 4707380,
+      "exec": "native",
+      "workers": 10,
+      "batch_effective": 8
+    },
+    "t_first_content_s": 3.904738187789917,
+    "t_done_s": 4.714789152145386,
+    "n_deltas": 2
+  },
+  "incompatible_replay": {
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 48,
+      "context_used": 50,
+      "prefill_us": 6560238,
+      "decode_us": 810219,
+      "ttft_us": 6561299,
+      "total_us": 7370457,
+      "exec": "native",
+      "workers": 10,
+      "batch_effective": 8
+    },
+    "usage": {
+      "prompt_tokens": 48,
+      "completion_tokens": 3,
+      "total_tokens": 51,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "text": "42"
+  },
+  "cancel_recovery": {
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "state-invalidated",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "context_used": 20,
+      "prefill_us": 2880569,
+      "decode_us": 442631,
+      "ttft_us": 2881490,
+      "total_us": 3323200,
+      "exec": "native",
+      "workers": 10,
+      "batch_effective": 8
+    },
+    "text": "OK",
+    "usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 2,
+      "total_tokens": 21,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": []
+  },
+  "results": [
+    {
+      "check": "health_200_ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "support_class_supported",
+      "pass": true,
+      "detail": "supported"
+    },
+    {
+      "check": "exec_config_native_precision",
+      "pass": true,
+      "detail": "native/precision"
+    },
+    {
+      "check": "workers_batch_10_8",
+      "pass": true,
+      "detail": "10/8"
+    },
+    {
+      "check": "context_capacity_512",
+      "pass": true,
+      "detail": "{'model_metadata': 262144, 'allocated_capacity': 512, 'used': 0}"
+    },
+    {
+      "check": "serializer_qwen38_27b",
+      "pass": true,
+      "detail": "qwen38-27b"
+    },
+    {
+      "check": "limitations_nonempty",
+      "pass": true,
+      "detail": "text trunk only (the trailing MTP block and vision tensors are not executed); la"
+    },
+    {
+      "check": "models_200_lists_27b",
+      "pass": true,
+      "detail": "qwen38-27b"
+    },
+    {
+      "check": "turn1_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "turn1_content",
+      "pass": true,
+      "detail": "'OK'"
+    },
+    {
+      "check": "turn1_usage_shape",
+      "pass": true,
+      "detail": "{\"prompt_tokens\": 19, \"completion_tokens\": 2, \"total_tokens\": 21, \"prompt_tokens_details\": {\"cached_tokens\": 0}}"
+    },
+    {
+      "check": "turn1_actual_decode",
+      "pass": true,
+      "detail": "{\"replayed\": true, \"replay_reason\": \"empty-state\", \"reused_tokens\": 0, \"new_prompt_tokens\": 19, \"context_used\": 20, \"prefill_us\": 19710625, \"decode_us\": 445617, \"ttft_us\": 19711740, \"total_us\": 20156242, \"exec\": \"native\", \"workers\": 10, \"batch_effective\": 8}"
+    },
+    {
+      "check": "turn1_committed_consistent",
+      "pass": true,
+      "detail": "used=20 prompt=19 completion=2"
+    },
+    {
+      "check": "turn1_empty_state",
+      "pass": true,
+      "detail": "empty-state"
+    },
+    {
+      "check": "turn2_stream_200",
+      "pass": true,
+      "detail": "HTTP/1.1 200 OK"
+    },
+    {
+      "check": "turn2_stream_done",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "turn2_stream_deltas",
+      "pass": true,
+      "detail": "n=2"
+    },
+    {
+      "check": "turn2_stream_text",
+      "pass": true,
+      "detail": "'42'"
+    },
+    {
+      "check": "turn2_stream_incremental",
+      "pass": true,
+      "detail": "first=3.905s last=4.715s"
+    },
+    {
+      "check": "turn2_usage_chunk_present",
+      "pass": true,
+      "detail": "n=1"
+    },
+    {
+      "check": "turn2_reuse_nonzero",
+      "pass": true,
+      "detail": "{\"prompt_tokens\": 47, \"completion_tokens\": 3, \"total_tokens\": 50, \"prompt_tokens_details\": {\"cached_tokens\": 20}}"
+    },
+    {
+      "check": "turn2_no_replay",
+      "pass": true,
+      "detail": "{\"replayed\": false, \"replay_reason\": \"none\", \"reused_tokens\": 20, \"new_prompt_tokens\": 27, \"context_used\": 49, \"prefill_us\": 3896334, \"decode_us\": 811046, \"ttft_us\": 3897332, \"total_us\": 4707380, \"exec\": \"native\", \"workers\": 10, \"batch_effective\": 8}"
+    },
+    {
+      "check": "turn2_reused_eq_turn1_used",
+      "pass": true,
+      "detail": "reused=20 turn1_used=20"
+    },
+    {
+      "check": "turn2_accounting",
+      "pass": true,
+      "detail": "{\"x\": {\"replayed\": false, \"replay_reason\": \"none\", \"reused_tokens\": 20, \"new_prompt_tokens\": 27, \"context_used\": 49, \"prefill_us\": 3896334, \"decode_us\": 811046, \"ttft_us\": 3897332, \"total_us\": 4707380, \"exec\": \"native\", \"workers\": 10, \"batch_effective\": 8}, \"u\": {\"prompt_tokens\": 47, \"completion_tokens\": 3, \"total_tokens\": 50, \"prompt_tokens_details\": {\"cached_tokens\": 20}}}"
+    },
+    {
+      "check": "incompatible_200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "incompatible_replayed",
+      "pass": true,
+      "detail": "{\"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"reused_tokens\": 0, \"new_prompt_tokens\": 48, \"context_used\": 50, \"prefill_us\": 6560238, \"decode_us\": 810219, \"ttft_us\": 6561299, \"total_us\": 7370457, \"exec\": \"native\", \"workers\": 10, \"batch_effective\": 8}"
+    },
+    {
+      "check": "incompatible_prefix_mismatch",
+      "pass": true,
+      "detail": "prefix-mismatch"
+    },
+    {
+      "check": "incompatible_no_reuse",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "check": "cancel_stream_started",
+      "pass": true,
+      "detail": "bytes=501"
+    },
+    {
+      "check": "cancel_recovery_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "cancel_recovery_state_invalidated",
+      "pass": true,
+      "detail": "{\"replayed\": true, \"replay_reason\": \"state-invalidated\", \"reused_tokens\": 0, \"new_prompt_tokens\": 19, \"context_used\": 20, \"prefill_us\": 2880569, \"decode_us\": 442631, \"ttft_us\": 2881490, \"total_us\": 3323200, \"exec\": \"native\", \"workers\": 10, \"batch_effective\": 8}"
+    },
+    {
+      "check": "cancel_recovery_no_reuse",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "check": "health_after_all",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

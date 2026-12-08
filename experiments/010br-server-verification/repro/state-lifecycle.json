@@ -1,0 +1,406 @@
+{
+  "stop_truncation": {
+    "text": "alpha beta ",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 28,
+      "completion_tokens": 3,
+      "total_tokens": 31,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "stop_stream": {
+    "text": "alpha beta "
+  },
+  "stop_baseline_full": "alpha beta gamma delta epsilon zeta eta theta",
+  "growing_conversation": [
+    {
+      "turn": 1,
+      "prompt_tokens": 19,
+      "cached_tokens": 0,
+      "completion_tokens": 24,
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "context_used": 42
+    },
+    {
+      "turn": 2,
+      "prompt_tokens": 57,
+      "cached_tokens": 0,
+      "completion_tokens": 24,
+      "reused_tokens": 0,
+      "new_prompt_tokens": 57,
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "context_used": 80
+    },
+    {
+      "turn": 3,
+      "prompt_tokens": 95,
+      "cached_tokens": 0,
+      "completion_tokens": 24,
+      "reused_tokens": 0,
+      "new_prompt_tokens": 95,
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "context_used": 118
+    }
+  ],
+  "edited_history": {
+    "usage": {
+      "prompt_tokens": 83,
+      "completion_tokens": 24,
+      "total_tokens": 107,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 83,
+      "context_used": 106,
+      "prefill_us": 2302548,
+      "decode_us": 1263586,
+      "ttft_us": 2303517,
+      "total_us": 3566134,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    }
+  },
+  "alternating": {
+    "A1": "The capital of France is **Paris**.\n\nLocated in the heart of the country, Paris is the largest city in France",
+    "B1": "The largest planet in our solar system is **Jupiter**.\n\nWhile the size of a planet is often measured by its",
+    "A2": "The capital of Japan is **Tokyo**.\n\nLocated in the central part of the country, Tokyo is the largest city",
+    "B2": "The largest planet in our solar system is **Jupiter**.\n\nWhile the size of a planet is often measured by its",
+    "A2_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 57,
+      "context_used": 80,
+      "prefill_us": 1580927,
+      "decode_us": 1262894,
+      "ttft_us": 1581845,
+      "total_us": 2843821,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    },
+    "B2_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 22,
+      "context_used": 45,
+      "prefill_us": 625284,
+      "decode_us": 1271587,
+      "ttft_us": 626255,
+      "total_us": 1896871,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    },
+    "A2_usage": {
+      "prompt_tokens": 57,
+      "completion_tokens": 24,
+      "total_tokens": 81,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "B2_usage": {
+      "prompt_tokens": 22,
+      "completion_tokens": 24,
+      "total_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "sampling_isolation": {
+    "greedy1": "Here are three common colors:\n\n1.  **Red**\n2.  **Blue**\n3. ",
+    "sampled": "Sure! Some color ideas might include:\n\n1. Blue – This is one of the most common colors we encounter daily",
+    "greedy2": "Here are three common colors:\n\n1.  **Red**\n2.  **Blue**\n3. "
+  },
+  "cancellation": {
+    "partial": "# Th",
+    "recovery1": "# The Chronos of Time: A Historical Journey from the Stone to the Digital Age\n\nTime, in its most fundamental",
+    "recovery2": "# The Chronos of Time: A Historical Journey from the Stone to the Digital Age\n\nTime, in its most fundamental",
+    "recovery1_x_fb": {
+      "replayed": true,
+      "replay_reason": "state-invalidated",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 23,
+      "context_used": 46,
+      "prefill_us": 664824,
+      "decode_us": 1250645,
+      "ttft_us": 665728,
+      "total_us": 1915469,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    },
+    "recovery2_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 23,
+      "context_used": 46,
+      "prefill_us": 653348,
+      "decode_us": 1254328,
+      "ttft_us": 654254,
+      "total_us": 1907676,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    }
+  },
+  "capacity_overflow": {
+    "words": 800,
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "prompt longer than the engine context capacity",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "context_length_exceeded"
+      }
+    }
+  },
+  "capacity_recovery": "hello",
+  "summary": {
+    "total": 41,
+    "passed": 38,
+    "failed": [
+      {
+        "check": "reuse_turn2_cache_nonzero",
+        "pass": false,
+        "detail": "{\"turn\": 2, \"prompt_tokens\": 57, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 57, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 80}"
+      },
+      {
+        "check": "reuse_turn3_cache_nonzero",
+        "pass": false,
+        "detail": "{\"turn\": 3, \"prompt_tokens\": 95, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 95, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 118}"
+      },
+      {
+        "check": "capacity_near_200",
+        "pass": false,
+        "detail": "status=400 {\"error\": {\"message\": \"prompt longer than the engine context capacity\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"context_length_exceeded\"}}"
+      }
+    ]
+  },
+  "results": [
+    {
+      "check": "stop_truncation_status",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "stop_truncation_no_marker_in_output",
+      "pass": true,
+      "detail": "'alpha beta '"
+    },
+    {
+      "check": "stop_truncation_prefix_present",
+      "pass": true,
+      "detail": "'alpha beta '"
+    },
+    {
+      "check": "stop_truncation_finish_reason_stop",
+      "pass": true,
+      "detail": "stop"
+    },
+    {
+      "check": "stop_stream_no_marker",
+      "pass": true,
+      "detail": "'alpha beta '"
+    },
+    {
+      "check": "stop_stream_prefix_present",
+      "pass": true,
+      "detail": "'alpha beta '"
+    },
+    {
+      "check": "stop_multi_earliest_wins",
+      "pass": true,
+      "detail": "'alpha '"
+    },
+    {
+      "check": "stop_absent_full_output",
+      "pass": true,
+      "detail": "'alpha beta gamma delta epsilon zeta eta theta'"
+    },
+    {
+      "check": "reuse_turn1_no_cache",
+      "pass": true,
+      "detail": "{\"turn\": 1, \"prompt_tokens\": 19, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 19, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 42}"
+    },
+    {
+      "check": "reuse_turn2_cache_nonzero",
+      "pass": false,
+      "detail": "{\"turn\": 2, \"prompt_tokens\": 57, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 57, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 80}"
+    },
+    {
+      "check": "reuse_turn3_cache_nonzero",
+      "pass": false,
+      "detail": "{\"turn\": 3, \"prompt_tokens\": 95, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 95, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 118}"
+    },
+    {
+      "check": "reuse_turn2_cached_lt_prompt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "reuse_turn3_cached_ge_turn2",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "reuse_turn1_accounting_consistent",
+      "pass": true,
+      "detail": "0+19 vs 19"
+    },
+    {
+      "check": "reuse_turn1_cached_matches_reused",
+      "pass": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "check": "reuse_turn2_accounting_consistent",
+      "pass": true,
+      "detail": "0+57 vs 57"
+    },
+    {
+      "check": "reuse_turn2_cached_matches_reused",
+      "pass": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "check": "reuse_turn3_accounting_consistent",
+      "pass": true,
+      "detail": "0+95 vs 95"
+    },
+    {
+      "check": "reuse_turn3_cached_matches_reused",
+      "pass": true,
+      "detail": "0 vs 0"
+    },
+    {
+      "check": "edited_history_replayed",
+      "pass": true,
+      "detail": "{\"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"reused_tokens\": 0, \"new_prompt_tokens\": 83, \"context_used\": 106, \"prefill_us\": 2302548, \"decode_us\": 1263586, \"ttft_us\": 2303517, \"total_us\": 3566134, \"exec\": \"native\", \"workers\": 1, \"batch_effective\": 1}"
+    },
+    {
+      "check": "edited_history_reason_present",
+      "pass": true,
+      "detail": "prefix-mismatch"
+    },
+    {
+      "check": "isolation_A1_about_france",
+      "pass": true,
+      "detail": "The capital of France is **Paris**.\n\nLocated in the heart of the country, Paris "
+    },
+    {
+      "check": "isolation_B1_about_planet",
+      "pass": true,
+      "detail": "The largest planet in our solar system is **Jupiter**.\n\nWhile the size of a plan"
+    },
+    {
+      "check": "isolation_B2_repeats_B1",
+      "pass": true,
+      "detail": "'The largest planet in our solar system is **Jupiter**.\\n\\nWhil'"
+    },
+    {
+      "check": "isolation_A2_continues_A",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "isolation_B2_no_replay_after_A",
+      "pass": true,
+      "detail": "{\"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"reused_tokens\": 0, \"new_prompt_tokens\": 22, \"context_used\": 45, \"prefill_us\": 625284, \"decode_us\": 1271587, \"ttft_us\": 626255, \"total_us\": 1896871, \"exec\": \"native\", \"workers\": 1, \"batch_effective\": 1}"
+    },
+    {
+      "check": "sampling_no_leak_greedy_restored",
+      "pass": true,
+      "detail": "'Here are three common colors:\\n\\n1.  **Red**\\n2.  **B' vs 'Here are three common colors:\\n\\n1.  **Red**\\n2.  **B'"
+    },
+    {
+      "check": "sampling_sampling_differs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sampling_usage_prompt_identical",
+      "pass": true,
+      "detail": "16/16/16"
+    },
+    {
+      "check": "cancel_stream_produced_partial",
+      "pass": true,
+      "detail": "'# Th'"
+    },
+    {
+      "check": "cancel_server_still_healthy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "cancel_recovery_200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "cancel_recovery_matches_repeat",
+      "pass": true,
+      "detail": "'# The Chronos of Time: A Historical Journey from t' vs '# The Chronos of Time: A Historical Journey from t'"
+    },
+    {
+      "check": "capacity_known",
+      "pass": true,
+      "detail": "512"
+    },
+    {
+      "check": "capacity_overflow_rejected_400",
+      "pass": true,
+      "detail": "[800, 400, {\"error\": {\"message\": \"prompt longer than the engine context capacity\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"context_length_exceeded\"}}]"
+    },
+    {
+      "check": "capacity_overflow_code",
+      "pass": true,
+      "detail": "{\"message\": \"prompt longer than the engine context capacity\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"context_length_exceeded\"}"
+    },
+    {
+      "check": "capacity_near_200",
+      "pass": false,
+      "detail": "status=400 {\"error\": {\"message\": \"prompt longer than the engine context capacity\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"context_length_exceeded\"}}"
+    },
+    {
+      "check": "capacity_recovery_after_overflow_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "capacity_recovery_content_ok",
+      "pass": true,
+      "detail": "'hello'"
+    },
+    {
+      "check": "malformed_json_returns_400",
+      "pass": true,
+      "detail": "HTTP/1.1 400 Bad Request"
+    },
+    {
+      "check": "health_after_malformed_json",
+      "pass": true,
+      "detail": "HTTP/1.1 200 OK"
+    }
+  ]
+}

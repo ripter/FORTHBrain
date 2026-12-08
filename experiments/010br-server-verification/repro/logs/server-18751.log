@@ -1,0 +1,12 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.8-27B (qwen35-27b)
+  support: supported
+  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded
+  model id: qwen38-27b
+  listening: http://127.0.0.1:18751 
+  backend: native  profile: precision  workers: 10   batch: 8 
+  context capacity: 512  (model metadata: 262144 )
+  engine working set: 224053248 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+server shutdown complete

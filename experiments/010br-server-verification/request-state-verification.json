@@ -1,0 +1,192 @@
+{
+  "assignment": "010B.R",
+  "model": "qwen35-0.8b",
+  "native_serializer": "qwen35-0.8b (default, exact GGUF template match)",
+  "override_serializer": "qwen38-27b (--chat-serializer qwen38-27b --thinking off --preserve on)",
+  "archived_matrix_reviewed": {
+    "file": "experiments/010b3-request-state-reuse/reuse-validation-matrix.json",
+    "cases": "12-case validation matrix (A 5-turn growing, B1/B2 identical repeats, C edited history, D/E isolation, F alternating, G shared-prefix branch, H streaming)"
+  },
+  "independent_reproductions": {
+    "native_serializer_growing_conversation": {
+      "script": "repro/reuse_corrected.py",
+      "raw": "repro/reuse-corrected.json",
+      "summary": {
+        "total": 43,
+        "passed": 30,
+        "failed": [
+          {
+            "check": "turn2_reuse_nonzero",
+            "pass": false,
+            "detail": "{\"turn\": 2, \"status\": 200, \"reply\": \"8\", \"finish_reason\": \"stop\", \"prompt_tokens\": 43, \"cached_tokens\": 0, \"completion_tokens\": 2, \"reused_tokens\": 0, \"new_prompt_tokens\": 43, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 44}"
+          },
+          {
+            "check": "turn2_no_replay",
+            "pass": false,
+            "detail": "True/prefix-mismatch"
+          },
+          {
+            "check": "turn3_reuse_nonzero",
+            "pass": false,
+            "detail": "{\"turn\": 3, \"status\": 200, \"reply\": \"Au\", \"finish_reason\": \"stop\", \"prompt_tokens\": 68, \"cached_tokens\": 0, \"completion_tokens\": 2, \"reused_tokens\": 0, \"new_prompt_tokens\": 68, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 69}"
+          },
+          {
+            "check": "turn3_no_replay",
+            "pass": false,
+            "detail": "True/prefix-mismatch"
+          },
+          {
+            "check": "turn4_reuse_nonzero",
+            "pass": false,
+            "detail": "{\"turn\": 4, \"status\": 200, \"reply\": \"COBALT\", \"finish_reason\": \"stop\", \"prompt_tokens\": 88, \"cached_tokens\": 0, \"completion_tokens\": 4, \"reused_tokens\": 0, \"new_prompt_tokens\": 88, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 91}"
+          },
+          {
+            "check": "turn4_no_replay",
+            "pass": false,
+            "detail": "True/prefix-mismatch"
+          },
+          {
+            "check": "turn5_reuse_nonzero",
+            "pass": false,
+            "detail": "{\"turn\": 5, \"status\": 200, \"reply\": \"144\", \"finish_reason\": \"stop\", \"prompt_tokens\": 116, \"cached_tokens\": 0, \"completion_tokens\": 4, \"reused_tokens\": 0, \"new_prompt_tokens\": 116, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 119}"
+          },
+          {
+            "check": "turn5_no_replay",
+            "pass": false,
+            "detail": "True/prefix-mismatch"
+          },
+          {
+            "check": "turn2_reused_equals_prev_context_used",
+            "pass": false,
+            "detail": "reused=0 prev_context_used=20"
+          },
+          {
+            "check": "turn3_reused_equals_prev_context_used",
+            "pass": false,
+            "detail": "reused=0 prev_context_used=44"
+          },
+          {
+            "check": "turn4_reused_equals_prev_context_used",
+            "pass": false,
+            "detail": "reused=0 prev_context_used=69"
+          },
+          {
+            "check": "turn5_reused_equals_prev_context_used",
+            "pass": false,
+            "detail": "reused=0 prev_context_used=91"
+          },
+          {
+            "check": "sampling_only_s1_reuses_prompt",
+            "pass": false,
+            "detail": "{\"prompt_tokens\": 16, \"completion_tokens\": 24, \"total_tokens\": 40, \"prompt_tokens_details\": {\"cached_tokens\": 0}}"
+          }
+        ]
+      },
+      "observed": "Turn 1 empty-state; Turns 2..5 replay with replay_reason=prefix-mismatch and cached_tokens=0. Identical max_tokens=1 repeat reuses 100% (new_prompt_tokens=0). Identical max_tokens=8 repeat replays with identical text.",
+      "interpretation": "Matches the documented native-template limitation for qwen35-0.8b (serializer-behavior.md table row 2; remaining-limitations.md item 4). Intentional behaviour, not a defect.",
+      "non_passing_checks": "43 checks, 30 passed. The 12 non-passing reuse assertions encode the reviewer's incorrect expectation that the NATIVE qwen35-0.8b serializer preserves prefixes across a new user message; it deliberately does not (serializer-behavior.md row 2). The 13th, sampling_only_s1_reuses_prompt, incorrectly expected an identical repeat with max_tokens=24 to reuse, whereas it correctly replays (serializer-behavior.md section 4 item 4). Not re-run after diagnosis; raw result preserved."
+    },
+    "override_serializer_growing_conversation": {
+      "script": "repro/serializer_capacity.py (mode=override)",
+      "raw": "repro/override-reuse.json",
+      "summary": {
+        "total": 20,
+        "passed": 20,
+        "failed": []
+      },
+      "observed": "Turns 2..5 all reuse: reused_tokens equals the previous turn's context_used (20, 48, 77, 103); replayed=false; reused+new == prompt_tokens on every turn; no cross-conversation contamination (MARBLE-771 vs QUARTZ-449).",
+      "interpretation": "The documented prefix-preserving override delivers incremental reuse as claimed."
+    },
+    "state_lifecycle_suite": {
+      "script": "repro/state_lifecycle.py",
+      "raw": "repro/state-lifecycle.json",
+      "summary": {
+        "total": 41,
+        "passed": 38,
+        "failed": [
+          {
+            "check": "reuse_turn2_cache_nonzero",
+            "pass": false,
+            "detail": "{\"turn\": 2, \"prompt_tokens\": 57, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 57, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 80}"
+          },
+          {
+            "check": "reuse_turn3_cache_nonzero",
+            "pass": false,
+            "detail": "{\"turn\": 3, \"prompt_tokens\": 95, \"cached_tokens\": 0, \"completion_tokens\": 24, \"reused_tokens\": 0, \"new_prompt_tokens\": 95, \"replayed\": true, \"replay_reason\": \"prefix-mismatch\", \"context_used\": 118}"
+          },
+          {
+            "check": "capacity_near_200",
+            "pass": false,
+            "detail": "status=400 {\"error\": {\"message\": \"prompt longer than the engine context capacity\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"context_length_exceeded\"}}"
+          }
+        ]
+      },
+      "note": "41 checks, 38 passed. The 3 non-passing checks were diagnosed and are NOT server defects: reuse_turn2_cache_nonzero and reuse_turn3_cache_nonzero used max_tokens=24, which truncated completions (finish_reason=length) and therefore made the assistant turn prefix-incompatible with the engine's committed state; capacity_near_200 used a 700-word padding prompt that simply exceeded the 512-token capacity, so the 400 was correct. This suite was NOT re-run after diagnosis; its raw result is preserved unmodified so the diagnosis is auditable. Corrected constructions were re-tested in override-reuse.json (20/20) and capacity.json (18/18), both passing."
+    },
+    "context_capacity": {
+      "script": "repro/serializer_capacity.py (mode=capacity)",
+      "raw": "repro/capacity.json",
+      "summary": {
+        "total": 18,
+        "passed": 18,
+        "failed": []
+      },
+      "observed": {
+        "allocated_capacity": 96,
+        "exact_prompt_tokens": 96,
+        "completion_tokens": 1,
+        "context_used": 96,
+        "finish_reason": "length",
+        "overflow_status": 400,
+        "overflow_code": "context_length_exceeded",
+        "overflow_streaming_head": "HTTP/1.1 400 Bad Request\r\nServer: FORTHBrain/0.1\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\nContent-Length: 147\r\nConnection: close"
+      },
+      "verdict": "A prompt exactly equal to allocated capacity yields exactly one sampled completion token; context_used stays at capacity, so no engine operation exceeds allocated capacity. The sampled token is not committed. Overflow is a clean 400 context_length_exceeded in both non-streaming and streaming (no SSE headers emitted), and recovery inference is correct and deterministic."
+    },
+    "cancellation_and_recovery": {
+      "raw": [
+        "repro/state-lifecycle.json",
+        "repro/lifecycle.json"
+      ],
+      "observed": {
+        "disconnect_recovery_replay_reason": "state-invalidated",
+        "recovery_text_identical": true,
+        "server_healthy_after": true
+      },
+      "verdict": "A bounded mid-stream disconnect invalidates incomplete incompatible state; the next request reports state-invalidated and matches fresh execution."
+    }
+  },
+  "token_accounting_invariants_verified": [
+    "reused_tokens + new_prompt_tokens == prompt_tokens (every reproduced turn)",
+    "usage.prompt_tokens_details.cached_tokens == x_fb.reused_tokens (every reproduced turn)",
+    "reused_tokens == previous turn context_used (override serializer, turns 2..5)",
+    "context_used == prompt_tokens + committed_decode_steps (all archived logit comparisons)"
+  ],
+  "serializer_relationship": {
+    "native": "qwen35-0.8b preserves the exact GGUF chat template and strips <think> on earlier assistant turns once a new user message arrives, so ordinary Turn 2+ diverges before A1 and triggers intentional prefix-mismatch replay.",
+    "override": "qwen38-27b with --thinking off --preserve on retains historical <think>\\n\\n</think>\\n\\n and is prefix-stable.",
+    "equivalence_scope": "Cached-versus-fresh equivalence is claimed and validated only under the same serializer. Native-versus-override is NOT claimed to be behaviourally identical; the override changes the prompt bytes fed to the model."
+  },
+  "material_findings": [],
+  "suite_totals": {
+    "checks_executed": 294,
+    "passed_outright": 278,
+    "non_passing_attribution": {
+      "documented_native_serializer_limitation": 12,
+      "reviewer_test_construction_errors": 4
+    },
+    "clean_suites": {
+      "protocol_smoke": "70/70",
+      "parameter_matrix": "47/47",
+      "override_reuse": "20/20",
+      "context_capacity": "18/18",
+      "lifecycle": "22/22",
+      "qwen27b_smoke": "33/33",
+      "focused_regression": "27/27"
+    },
+    "diagnosed_suites_not_rerun": {
+      "state_lifecycle": "38/41",
+      "reuse_corrected": "30/43"
+    }
+  }
+}

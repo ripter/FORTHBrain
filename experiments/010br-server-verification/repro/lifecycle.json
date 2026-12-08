@@ -1,0 +1,164 @@
+{
+  "cold_startup_s": 6.090453624725342,
+  "warm_startup_s": 0.3022468090057373,
+  "single_flight": {
+    "a": {
+      "status": 200,
+      "elapsed": 1.715428113937378,
+      "text": "The vast ocean stretches endlessly across the horizon, a silent guardian that defines the rhythm of the world."
+    },
+    "b": {
+      "status": 200,
+      "elapsed": 2.241840124130249,
+      "text": "4"
+    }
+  },
+  "disconnect_partial_bytes": 324,
+  "disconnect_after_x_fb": {
+    "replayed": true,
+    "replay_reason": "state-invalidated",
+    "reused_tokens": 0,
+    "new_prompt_tokens": 24,
+    "context_used": 25,
+    "prefill_us": 675042,
+    "decode_us": 55325,
+    "ttft_us": 676007,
+    "total_us": 730367,
+    "exec": "native",
+    "workers": 1,
+    "batch_effective": 1
+  },
+  "sigterm_during_generation": {
+    "rc": 0,
+    "log_tail": "ns: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:18742 \n  backend: native  profile: precision  workers: 1   batch: 1 \n  context capacity: 256  (model metadata: 262144 )\n  engine working set: 26506240 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM\n[server] request error (-2049 ): Write to broken pipe\n[server] request error (-2049 ): Write to broken pipe\nserver shutdown complete\n"
+  },
+  "sigint": {
+    "rc": 0,
+    "log_tail": "e-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:18743 \n  backend: native  profile: precision  workers: 1   batch: 1 \n  context capacity: 256  (model metadata: 262144 )\n  engine working set: 26506240 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM\nserver shutdown complete\n"
+  },
+  "sigterm_idle": {
+    "rc": 0,
+    "log_tail": "e-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:18744 \n  backend: native  profile: precision  workers: 1   batch: 1 \n  context capacity: 256  (model metadata: 262144 )\n  engine working set: 26506240 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM\nserver shutdown complete\n"
+  },
+  "bad_config": {
+    "rc": 1,
+    "out": "server: context capacity must be in [1, 4096]\n"
+  },
+  "summary": {
+    "total": 22,
+    "passed": 22,
+    "failed": []
+  },
+  "results": [
+    {
+      "check": "cold_cache_startup_ready",
+      "pass": true,
+      "detail": "6.090453624725342"
+    },
+    {
+      "check": "cold_cache_sigterm_rc0",
+      "pass": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "warm_cache_startup_ready",
+      "pass": true,
+      "detail": "0.3022468090057373"
+    },
+    {
+      "check": "startup_warm_not_slower_than_cold",
+      "pass": true,
+      "detail": "cold=6.090453624725342 warm=0.3022468090057373"
+    },
+    {
+      "check": "single_flight_both_succeed",
+      "pass": true,
+      "detail": "{\"a\": {\"status\": 200, \"elapsed\": 1.715428113937378, \"text\": \"The vast ocean stretches endlessly across the horizon, a silent guardian that defines the rhythm of the world.\"}, \"b\": {\"status\": 200, \"elapsed\": 2.241840124130249, \"text\": \"4\"}}"
+    },
+    {
+      "check": "single_flight_serialised",
+      "pass": true,
+      "detail": "a=1.72s b=2.24s"
+    },
+    {
+      "check": "disconnect_stream_started",
+      "pass": true,
+      "detail": "bytes=324"
+    },
+    {
+      "check": "disconnect_subsequent_request_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "disconnect_subsequent_correct",
+      "pass": true,
+      "detail": "'4'"
+    },
+    {
+      "check": "sigterm_during_generation_rc0",
+      "pass": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "sigterm_during_generation_clean_message",
+      "pass": true,
+      "detail": "/v1/models, POST /v1/chat/completions |  stop with SIGINT or SIGTERM | [server] request error (-2049 ): Write to broken pipe | [server] request error (-2049 ): Write to broken pipe | server shutdown complete | "
+    },
+    {
+      "check": "sigterm_no_fatal_error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "sigint_server_ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sigint_rc0",
+      "pass": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "sigint_clean_message",
+      "pass": true,
+      "detail": " capacity: 256  (model metadata: 262144 ) |   engine working set: 26506240 bytes |  endpoints: GET /health, GET /v1/models, POST /v1/chat/completions |  stop with SIGINT or SIGTERM | server shutdown complete | "
+    },
+    {
+      "check": "sigint_no_fatal_error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sigterm_idle_ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "sigterm_idle_rc0",
+      "pass": true,
+      "detail": "rc=0"
+    },
+    {
+      "check": "sigterm_idle_clean_message",
+      "pass": true,
+      "detail": " capacity: 256  (model metadata: 262144 ) |   engine working set: 26506240 bytes |  endpoints: GET /health, GET /v1/models, POST /v1/chat/completions |  stop with SIGINT or SIGTERM | server shutdown complete | "
+    },
+    {
+      "check": "sigterm_idle_no_fatal_error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "bad_config_nonzero_rc",
+      "pass": true,
+      "detail": "rc=1"
+    },
+    {
+      "check": "bad_config_diagnostic",
+      "pass": true,
+      "detail": "server: context capacity must be in [1, 4096] | "
+    }
+  ]
+}

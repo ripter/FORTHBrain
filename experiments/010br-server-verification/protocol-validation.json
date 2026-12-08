@@ -1,0 +1,111 @@
+{
+  "assignment": "010B.R",
+  "reviewer_model": "MiniMax-M4 (minimax/minimax-m4)",
+  "primary_review_model": "qwen35-0.8b (Qwen3.5-0.8B-UD-Q8_K_XL.gguf)",
+  "server_invocation": "tools/server/run-server.sh --model qwen35-0.8b --port 18731 --context 512",
+  "independent_suites": {
+    "protocol_smoke": {
+      "script": "repro/protocol_smoke.py",
+      "raw": "repro/protocol-smoke.json",
+      "summary": {
+        "total": 70,
+        "passed": 70,
+        "failed": []
+      },
+      "coverage": [
+        "launcher startup / readiness banner",
+        "repeated GET /health (x3)",
+        "repeated GET /v1/models (x3)",
+        "non-streaming chat completion",
+        "actual incremental SSE streaming",
+        "valid UTF-8 (non-streaming and streaming)",
+        "stop-sequence termination",
+        "seeded sampling determinism",
+        "token usage reporting",
+        "ordinary request-validation errors",
+        "subsequent successful inference",
+        "malformed JSON / route errors"
+      ]
+    },
+    "parameter_matrix": {
+      "script": "repro/parameter_matrix.py",
+      "raw": "repro/parameter-matrix.json",
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": []
+      },
+      "coverage": [
+        "neutral parameter acceptance including integer JSON encodings",
+        "non-neutral parameter rejection with documented codes",
+        "max_tokens / max_completion_tokens agreement and conflict",
+        "/v1/completions deferred (404)",
+        "assistant reasoning history rejected"
+      ]
+    }
+  },
+  "streaming_incremental_evidence": {
+    "first_content_delta_s": 0.6254019737243652,
+    "terminal_event_s": 3.3555779457092285,
+    "gap_s": 2.7302,
+    "content_delta_count": 50,
+    "verdict": "streamed content arrives before generation completes"
+  },
+  "stop_sequence_evidence": {
+    "targeted_truncation": {
+      "text": "alpha beta ",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 28,
+        "completion_tokens": 3,
+        "total_tokens": 31,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "streaming_truncation": {
+      "text": "alpha beta "
+    },
+    "baseline_without_stop": "alpha beta gamma delta epsilon zeta eta theta",
+    "verdict": "stop string truncates content and is absent from delivered text; multi-stop picks earliest match"
+  },
+  "seeded_sampling_evidence": {
+    "repeat_identical": true,
+    "differs_from_greedy": true,
+    "texts": {
+      "a": "Here are three common colors:\n\n1. **Blue**\n2. **Red**\n3. **Green**",
+      "b": "Here are three common colors:\n\n1. **Blue**\n2. **Red**\n3. **Green**"
+    }
+  },
+  "utf8_evidence": {
+    "non_streaming": "Japanese: 桜 (Sakura)\nFrench: Rose (avec accents : Rose !)"
+  },
+  "token_usage_evidence": {
+    "non_streaming_usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 2,
+      "total_tokens": 21,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "verdict": "prompt_tokens, completion_tokens, total_tokens and prompt_tokens_details.cached_tokens are all present and internally consistent (total == prompt + completion)."
+  },
+  "x_fb_extension": {
+    "present_on_responses": true,
+    "required_by_standard_clients": false,
+    "evidence": "All assertions in both independent suites use only OpenAI-standard fields. The archived SillyTavern v1.19.1 streaming run received null usage and null x_fb, confirming standard clients do not require the extension."
+  },
+  "client_compatibility_note": "No additional client libraries were installed and no owner application was modified. The official openai Python SDK remains absent from the local environment (unchanged from 010B.4).",
+  "material_findings": [],
+  "minor_observations": [
+    {
+      "id": "OBS-1",
+      "severity": "minor",
+      "summary": "Expected client disconnects are logged with the same '[server] request error' prefix used for genuine request failures.",
+      "detail": "A mid-stream client disconnect produced 'request error (-2049): Write to broken pipe' twice on the lifecycle server. -2049 is Gforth's own broken-pipe-error constant (share/gforth/1.0.2/errors.fs:137). libc 'write' is a plain c-function returning -1 (unix/libc.fs:74) and errno-throw yields -512-errno codes, so the exact raising word was not identified within this review's budget.",
+      "impact": "Cosmetic log classification only. State cleanup is correct: the following request reported replay_reason=state-invalidated and returned correct output, and the process shut down with rc=0."
+    }
+  ]
+}

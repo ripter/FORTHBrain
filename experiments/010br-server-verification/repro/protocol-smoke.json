@@ -1,0 +1,648 @@
+{
+  "health": {
+    "status": "ok",
+    "ready": true,
+    "model": {
+      "id": "qwen35-0.8b",
+      "config": "qwen35-0.8b",
+      "architecture": "qwen35",
+      "name": "Qwen3.5-0.8B",
+      "support_class": "supported",
+      "quant": "f32=133 f16=94 q8_0=93 ",
+      "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+      "params": 0,
+      "workers": 1,
+      "batch_size": 1,
+      "context": {
+        "model_metadata": 262144,
+        "allocated_capacity": 512,
+        "used": 0
+      },
+      "backend": "precision",
+      "execution": "native",
+      "strict": 0,
+      "chat_serializer": "qwen35-0.8b",
+      "engine_bytes": 32802816
+    },
+    "server": {
+      "uptime_s": 38,
+      "address": "127.0.0.1",
+      "port": 18731
+    }
+  },
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen35-0.8b",
+        "object": "model",
+        "created": 1796769588,
+        "owned_by": "FORTHBrain",
+        "config": "qwen35-0.8b",
+        "support_class": "supported",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers"
+      }
+    ]
+  },
+  "nonstream": {
+    "response": {
+      "id": "chatcmpl-71bf00000000",
+      "object": "chat.completion",
+      "created": 1796769588,
+      "model": "qwen35-0.8b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "hello"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 2,
+        "total_tokens": 21,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "empty-state",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "context_used": 20,
+        "prefill_us": 1985795,
+        "decode_us": 55409,
+        "ttft_us": 1986752,
+        "total_us": 2041204,
+        "exec": "native",
+        "workers": 1,
+        "batch_effective": 1
+      }
+    },
+    "elapsed_s": 2.0418331623077393
+  },
+  "streaming": {
+    "head": "HTTP/1.1 200 OK",
+    "n_events": 53,
+    "n_content_deltas": 50,
+    "text": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20",
+    "first_delta_s": 0.6254019737243652,
+    "terminal_s": 3.3555779457092285
+  },
+  "utf8": {
+    "text": "Japanese: 桜 (Sakura)\nFrench: Rose (avec accents : Rose !)"
+  },
+  "stop": {
+    "text": "I don't have access to your specific list of numbers or the context you're referring to. Could you please provide the numbers you'd like me to count?",
+    "finish_reason": "stop"
+  },
+  "seeded": {
+    "a": "Here are three common colors:\n\n1. **Blue**\n2. **Red**\n3. **Green**",
+    "b": "Here are three common colors:\n\n1. **Blue**\n2. **Red**\n3. **Green**"
+  },
+  "validation_errors": [
+    {
+      "case": "missing_model",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "missing model field",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "bad_request"
+        }
+      }
+    },
+    {
+      "case": "bad_role",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "unsupported message role",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "unsupported_role"
+        }
+      }
+    },
+    {
+      "case": "empty_messages",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "messages must not be empty",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "bad_request"
+        }
+      }
+    },
+    {
+      "case": "tools_unsupported",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "tool calling is not supported",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "feature_not_supported"
+        }
+      }
+    },
+    {
+      "case": "logprobs_unsupported",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "logprobs is not supported",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "feature_not_supported"
+        }
+      }
+    },
+    {
+      "case": "n_gt_1",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "n != 1 is not supported",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "feature_not_supported"
+        }
+      }
+    },
+    {
+      "case": "wrong_model",
+      "status": 404,
+      "body": {
+        "error": {
+          "message": "requested model is not loaded",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "model_not_found"
+        }
+      }
+    },
+    {
+      "case": "neg_temperature",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "temperature must be non-negative",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "bad_request"
+        }
+      }
+    },
+    {
+      "case": "top_p_zero",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "top_p must be in (0, 1]",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "bad_request"
+        }
+      }
+    },
+    {
+      "case": "presence_penalty_nonzero",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "presence_penalty is not supported (0 only)",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "feature_not_supported"
+        }
+      }
+    },
+    {
+      "case": "empty_stop_array",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "stop must be a non-empty string or array",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "bad_request"
+        }
+      }
+    },
+    {
+      "case": "multimodal_image",
+      "status": 400,
+      "body": {
+        "error": {
+          "message": "multimodal content is not supported (text only)",
+          "type": "invalid_request_error",
+          "param": null,
+          "code": "content_type_unsupported"
+        }
+      }
+    }
+  ],
+  "post_error": {
+    "id": "chatcmpl-906700000007",
+    "object": "chat.completion",
+    "created": 1796769603,
+    "model": "qwen35-0.8b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "hello"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 2,
+      "total_tokens": 21,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "context_used": 20,
+      "prefill_us": 547536,
+      "decode_us": 55241,
+      "ttft_us": 548473,
+      "total_us": 602777,
+      "exec": "native",
+      "workers": 1,
+      "batch_effective": 1
+    }
+  },
+  "summary": {
+    "total": 70,
+    "passed": 70,
+    "failed": []
+  },
+  "results": [
+    {
+      "check": "health_status_200_x3",
+      "pass": true,
+      "detail": "[200, 200, 200]"
+    },
+    {
+      "check": "health_status_ok_ready_true",
+      "pass": true,
+      "detail": "status=ok ready=True"
+    },
+    {
+      "check": "health_model_identity",
+      "pass": true,
+      "detail": "\"qwen35-0.8b\""
+    },
+    {
+      "check": "health_context_capacity",
+      "pass": true,
+      "detail": "{\"model_metadata\": 262144, \"allocated_capacity\": 512, \"used\": 0}"
+    },
+    {
+      "check": "models_status_200_x3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "models_object_list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "models_entry_shape",
+      "pass": true,
+      "detail": "{\"id\": \"qwen35-0.8b\", \"object\": \"model\", \"created\": 1796769588, \"owned_by\": \"FORTHBrain\", \"config\": \"qwen35-0.8b\", \"support_class\": \"supported\", \"limitations\": \"validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers\"}"
+    },
+    {
+      "check": "chat_nonstream_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "chat_nonstream_object",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "chat_nonstream_id_prefix",
+      "pass": true,
+      "detail": "chatcmpl-71bf00000000"
+    },
+    {
+      "check": "chat_nonstream_created_int",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "chat_nonstream_model",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "chat_nonstream_choices_len1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "chat_nonstream_index0",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "chat_nonstream_role_assistant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "chat_nonstream_content_nonempty",
+      "pass": true,
+      "detail": "'hello'"
+    },
+    {
+      "check": "chat_nonstream_finish_reason",
+      "pass": true,
+      "detail": "stop"
+    },
+    {
+      "check": "usage_prompt_tokens_pos",
+      "pass": true,
+      "detail": "{\"prompt_tokens\": 19, \"completion_tokens\": 2, \"total_tokens\": 21, \"prompt_tokens_details\": {\"cached_tokens\": 0}}"
+    },
+    {
+      "check": "usage_completion_tokens_pos",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "usage_total_equals_sum",
+      "pass": true,
+      "detail": "{\"prompt_tokens\": 19, \"completion_tokens\": 2, \"total_tokens\": 21, \"prompt_tokens_details\": {\"cached_tokens\": 0}}"
+    },
+    {
+      "check": "usage_cached_tokens_present",
+      "pass": true,
+      "detail": "{\"cached_tokens\": 0}"
+    },
+    {
+      "check": "nonstream_no_xfb_required",
+      "pass": true,
+      "detail": "x_fb present=True"
+    },
+    {
+      "check": "stream_status_line_200",
+      "pass": true,
+      "detail": "HTTP/1.1 200 OK"
+    },
+    {
+      "check": "stream_content_type_sse",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "stream_has_done",
+      "pass": true,
+      "detail": "n_events=53"
+    },
+    {
+      "check": "stream_chunk_object",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "stream_role_first",
+      "pass": true,
+      "detail": "role_chunks=1"
+    },
+    {
+      "check": "stream_multiple_content_deltas",
+      "pass": true,
+      "detail": "n=50"
+    },
+    {
+      "check": "stream_exactly_one_finish",
+      "pass": true,
+      "detail": "n=1"
+    },
+    {
+      "check": "stream_finish_reason_valid",
+      "pass": true,
+      "detail": "stop"
+    },
+    {
+      "check": "stream_text_nonempty",
+      "pass": true,
+      "detail": "'1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20'"
+    },
+    {
+      "check": "stream_incremental_before_completion",
+      "pass": true,
+      "detail": "first_delta=0.6254s terminal=3.3556s gap=2.7302s"
+    },
+    {
+      "check": "utf8_valid_encoding",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "utf8_non_ascii_present",
+      "pass": true,
+      "detail": "'Japanese: 桜 (Sakura)\\nFrench: Rose (avec accents : Rose !)'"
+    },
+    {
+      "check": "utf8_stream_deltas_complete_codepoints",
+      "pass": true,
+      "detail": "bad=[]"
+    },
+    {
+      "check": "utf8_stream_text_nonempty",
+      "pass": true,
+      "detail": "'雨は大地を優しく洗う優しい音です。'"
+    },
+    {
+      "check": "stop_status_200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "stop_finish_reason_stop",
+      "pass": true,
+      "detail": "stop"
+    },
+    {
+      "check": "stop_string_absent_from_content",
+      "pass": true,
+      "detail": "\"I don't have access to your specific list of numbers or the context you're referring to. Could you please provide the numbers you'd like me to count?\""
+    },
+    {
+      "check": "seed_deterministic_repeat",
+      "pass": true,
+      "detail": "'Here are three common colors:\\n\\n1. **Blue**\\n2. **Red**\\n3. **G' vs 'Here are three common colors:\\n\\n1. **Blue**\\n2. **Red**\\n3. **G'"
+    },
+    {
+      "check": "seed_different_from_greedy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "validation_missing_model_4xx",
+      "pass": true,
+      "detail": "status=400 code=bad_request"
+    },
+    {
+      "check": "validation_missing_model_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"missing model field\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"bad_request\"}"
+    },
+    {
+      "check": "validation_bad_role_4xx",
+      "pass": true,
+      "detail": "status=400 code=unsupported_role"
+    },
+    {
+      "check": "validation_bad_role_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"unsupported message role\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"unsupported_role\"}"
+    },
+    {
+      "check": "validation_empty_messages_4xx",
+      "pass": true,
+      "detail": "status=400 code=bad_request"
+    },
+    {
+      "check": "validation_empty_messages_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"messages must not be empty\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"bad_request\"}"
+    },
+    {
+      "check": "validation_tools_unsupported_4xx",
+      "pass": true,
+      "detail": "status=400 code=feature_not_supported"
+    },
+    {
+      "check": "validation_tools_unsupported_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"tool calling is not supported\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"feature_not_supported\"}"
+    },
+    {
+      "check": "validation_logprobs_unsupported_4xx",
+      "pass": true,
+      "detail": "status=400 code=feature_not_supported"
+    },
+    {
+      "check": "validation_logprobs_unsupported_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"logprobs is not supported\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"feature_not_supported\"}"
+    },
+    {
+      "check": "validation_n_gt_1_4xx",
+      "pass": true,
+      "detail": "status=400 code=feature_not_supported"
+    },
+    {
+      "check": "validation_n_gt_1_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"n != 1 is not supported\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"feature_not_supported\"}"
+    },
+    {
+      "check": "validation_wrong_model_4xx",
+      "pass": true,
+      "detail": "status=404 code=model_not_found"
+    },
+    {
+      "check": "validation_wrong_model_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"requested model is not loaded\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"model_not_found\"}"
+    },
+    {
+      "check": "validation_neg_temperature_4xx",
+      "pass": true,
+      "detail": "status=400 code=bad_request"
+    },
+    {
+      "check": "validation_neg_temperature_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"temperature must be non-negative\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"bad_request\"}"
+    },
+    {
+      "check": "validation_top_p_zero_4xx",
+      "pass": true,
+      "detail": "status=400 code=bad_request"
+    },
+    {
+      "check": "validation_top_p_zero_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"top_p must be in (0, 1]\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"bad_request\"}"
+    },
+    {
+      "check": "validation_presence_penalty_nonzero_4xx",
+      "pass": true,
+      "detail": "status=400 code=feature_not_supported"
+    },
+    {
+      "check": "validation_presence_penalty_nonzero_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"presence_penalty is not supported (0 only)\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"feature_not_supported\"}"
+    },
+    {
+      "check": "validation_empty_stop_array_4xx",
+      "pass": true,
+      "detail": "status=400 code=bad_request"
+    },
+    {
+      "check": "validation_empty_stop_array_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"stop must be a non-empty string or array\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"bad_request\"}"
+    },
+    {
+      "check": "validation_multimodal_image_4xx",
+      "pass": true,
+      "detail": "status=400 code=content_type_unsupported"
+    },
+    {
+      "check": "validation_multimodal_image_error_shape",
+      "pass": true,
+      "detail": "{\"message\": \"multimodal content is not supported (text only)\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"content_type_unsupported\"}"
+    },
+    {
+      "check": "route_get_on_post_endpoint_405",
+      "pass": true,
+      "detail": "status=405"
+    },
+    {
+      "check": "route_unknown_404",
+      "pass": true,
+      "detail": "status=404"
+    },
+    {
+      "check": "post_error_inference_200",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "check": "post_error_inference_matches_first",
+      "pass": true,
+      "detail": "'hello' vs 'hello'"
+    },
+    {
+      "check": "health_after_all_requests",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

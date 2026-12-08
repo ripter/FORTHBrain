@@ -1,0 +1,97 @@
+{
+  "assignment": "010B.R",
+  "independent_lifecycle_suite": {
+    "script": "repro/lifecycle.py",
+    "raw": "repro/lifecycle.json",
+    "summary": {
+      "total": 22,
+      "passed": 22,
+      "failed": []
+    }
+  },
+  "startup": {
+    "cold_cache_s": 6.090453624725342,
+    "warm_cache_s": 0.3022468090057373,
+    "cold_cache_dir": "build/tmp/010br/scratch/coldcache (fresh)",
+    "warm_cache_dir": "build/gforth-cache-010b",
+    "verdict": "Cold-cache startup completes and serves /health; warm cache is materially faster. Relative XDG_CACHE_HOME normalisation in tools/server/signal.fs works for both."
+  },
+  "shutdown": {
+    "sigint": {
+      "rc": 0,
+      "clean_message": "server shutdown complete"
+    },
+    "sigterm_idle": {
+      "rc": 0,
+      "clean_message": "server shutdown complete"
+    },
+    "sigterm_during_generation": {
+      "rc": 0,
+      "clean_message": "server shutdown complete"
+    },
+    "sigterm_cold_cache": {
+      "rc": 0
+    },
+    "verdict": "SIGINT and SIGTERM both exit rc=0 with 'server shutdown complete' and no fatal error, including SIGTERM delivered mid-generation."
+  },
+  "single_flight": {
+    "observed": {
+      "a": {
+        "status": 200,
+        "elapsed": 1.715428113937378,
+        "text": "The vast ocean stretches endlessly across the horizon, a silent guardian that defines the rhythm of the world."
+      },
+      "b": {
+        "status": 200,
+        "elapsed": 2.241840124130249,
+        "text": "4"
+      }
+    },
+    "verdict": "Two concurrent requests both succeed; the second is serialised behind the first, consistent with the documented single-active-generation model and kernel backlog queueing. A health request during generation is queued, not served concurrently."
+  },
+  "bounded_disconnect": {
+    "partial_bytes": 324,
+    "subsequent_request_ok": true,
+    "verdict": "Bounded streaming disconnect then a valid request: correct cleanup, state-invalidated replay reason, correct subsequent output."
+  },
+  "engine_exception_distinction": {
+    "expected_connection_closure": "Logged as '[server] request error (-2049): Write to broken pipe' on the lifecycle server (two occurrences, both client disconnects).",
+    "actual_engine_exceptions": "None observed. No engine diagnostic prefix (model loading:, chat:, tok:, cgen:, engine:, sampler:, brain:, arch:, ml:) appeared in any server log across all independent suites.",
+    "verdict": "No engine exception was raised by any reproduced scenario, including cancellation, capacity overflow, malformed JSON and signal delivery."
+  },
+  "focused_regression": {
+    "command": "TERM=xterm-256color FORTHBRAIN_LIBDIR=$PWD/build XDG_CACHE_HOME=$PWD/build/gforth-cache-010b OPENBLAS_NUM_THREADS=1 python3 -m unittest -v tests.test_server_json_010b1 tests.test_server_http_010b1 tests.test_server_inference_010b1 tests.test_server_streaming_fixtures_010b2 tests.test_server_streaming_010b2 tests.test_server_reuse_010b3 tests.test_server_client_010b4",
+    "log": "repro/focused-regression.log",
+    "tests_run": 27,
+    "passed": 27,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exit_status": 0,
+    "wall_duration_s": 124.563,
+    "matches_archived_010b4": true,
+    "note": "Independently re-executed; includes live complete-logit numerical equivalence (test_qwen08b_complete_logit_numerical_equivalence) and the native-template reuse/mismatch semantics test."
+  },
+  "qwen38_27b_smoke": {
+    "script": "repro/qwen27b_smoke.py",
+    "raw": "repro/qwen27b-smoke.json",
+    "summary": {
+      "total": 33,
+      "passed": 33,
+      "failed": []
+    },
+    "invocation": "tools/server/run-server.sh --model qwen38-27b --context 512 --workers 10 --batch 8 --thinking off --preserve on --temperature 0 --max-tokens 8 --port 18751",
+    "scope": "Small smoke test only; the full large-model validation campaign was not repeated.",
+    "material_claims_confirmed": [
+      "supported-model loading (support_class=supported) with a banner matching the archive",
+      "correct execution configuration (native / precision / 10 workers / batch 8)",
+      "actual committed decode steps (decode_us > 0; context_used == prompt + committed)",
+      "streaming and non-streaming inference",
+      "compatible incremental reuse (turn2 reused_tokens 20 == turn1 context_used 20)",
+      "incompatible-history replay (prefix-mismatch, reused_tokens 0)",
+      "cancellation recovery (state-invalidated, reused_tokens 0)"
+    ]
+  },
+  "owned_processes_remaining": 0,
+  "material_findings": []
+}
