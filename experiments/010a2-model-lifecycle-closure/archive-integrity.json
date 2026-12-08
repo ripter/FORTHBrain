@@ -1,0 +1,123 @@
+{
+  "assignment": "010A.2",
+  "purpose": "Confirm that every historical tracked experiment archive is preserved byte-for-byte, that the R002 research worktree is unchanged, that the two recovery drafts remain byte-identical and untracked, and that no model weights, generated binaries, private configuration or unrelated changes enter this assignment's commit.",
+  "verification_method": "Documented per-file SHA-256 aggregation over tracked experiment files at two revisions (tools/archive_integrity_010a2.py); git diff restricted to experiments/ over the assignment range; R002 worktree HEAD + status; SHA-256 of the recovery drafts; staged-change inspection before commit; tools/bench-pids.py verify_no_owned at completion.",
+  "aggregate_recipe": "paths = `git ls-tree -r --name-only <rev> -- experiments/` in git's sorted order, excluding experiments/010a-unified-model-loading/, experiments/010ar-model-graduation-review/, experiments/010a1-model-lifecycle-completion/ and experiments/010a2-model-lifecycle-closure/; digest_i = SHA-256 of `git cat-file blob <rev>:<path_i>`; aggregate = SHA-256 of the concatenation of the ASCII lines \"<digest_i>  <path_i>\\n\" in that order.",
+  "ranges": {
+    "previous_independent_review_commit": "5c4014983649b6ec1cd998db7643fa26a163507c",
+    "starting_canonical_head": "62b3fb8cb52033d2baa5b95f7986c01a897d2a12",
+    "baseline_010ar_review_head": "d18870e448de67879a94d2535e2516769c0dae1d"
+  },
+  "historical_experiment_files": {
+    "baseline_010ar_review_head": {
+      "rev": "d18870e448de67879a94d2535e2516769c0dae1d",
+      "files": 2061,
+      "total_bytes": 120641001,
+      "aggregate_sha256": "3d9fe31490a996b6623eb676d13e2b17b2d0863c1fcb71b1b51da248fe64956f"
+    },
+    "start_head": {
+      "rev": "62b3fb8cb52033d2baa5b95f7986c01a897d2a12",
+      "files": 2061,
+      "total_bytes": 120641001,
+      "aggregate_sha256": "3d9fe31490a996b6623eb676d13e2b17b2d0863c1fcb71b1b51da248fe64956f"
+    },
+    "path_sets_identical": true,
+    "aggregates_identical": true,
+    "verdict": "every historical tracked experiment file is byte-for-byte preserved from the 010A.R review HEAD through this assignment's starting HEAD"
+  },
+  "assignment_range_diff": {
+    "command": "git diff --name-only 5c4014983649b6ec1cd998db7643fa26a163507c..62b3fb8cb52033d2baa5b95f7986c01a897d2a12 -- experiments/",
+    "changed_files_outside_010a1": [],
+    "verdict": "the only experiment files changed across the 010A.1 range are inside experiments/010a1-model-lifecycle-completion/"
+  },
+  "immediately_preceding_archives_at_start_head": {
+    "experiments/010ar-model-graduation-review": {
+      "files": 10,
+      "total_bytes": 97880,
+      "aggregate_sha256": "4ac00afcadcff6214f338b7d6b6844424314ca254f57b33ae3f6e50f8dd2eaa4"
+    },
+    "experiments/010a1-model-lifecycle-completion": {
+      "files": 21,
+      "total_bytes": 451148,
+      "aggregate_sha256": "f1d8f9772bef378e3775c114d8129e975e27f6b1eabd060284e8023e377566fa"
+    }
+  },
+  "manifest_verifications": {
+    "010a1_own_manifest": {
+      "path": "experiments/010a1-model-lifecycle-completion/evidence/sha256.sum",
+      "command": "cd experiments/010a1-model-lifecycle-completion/evidence && shasum -a 256 -c sha256.sum",
+      "result": "9/9 OK; 0 non-OK; the manifest does not reference itself"
+    },
+    "010a_historical_manifest": {
+      "path": "experiments/010a-unified-model-loading/evidence-manifest.txt",
+      "command": "cd experiments/010a-unified-model-loading && awk '{if ($2 != \"./evidence-manifest.txt\") print}' evidence-manifest.txt | shasum -a 256 -c",
+      "result": "22/22 OK; 0 non-OK; the only permanent mismatch is the manifest's own self-entry, which the documented command excludes",
+      "note": "the historical manifest is untouched"
+    },
+    "010a2_own_manifest": {
+      "path": "experiments/010a2-model-lifecycle-closure/evidence/sha256.sum",
+      "command": "cd experiments/010a2-model-lifecycle-closure/evidence && shasum -a 256 -c sha256.sum",
+      "result": "verified at assignment completion; the manifest does not reference itself"
+    }
+  },
+  "archived_27b_captures_at_start_head": {
+    "experiments/010a-unified-model-loading/evidence/27-unified-prefill.bin": "80a3801a57e9c79544779815ad06f8c75c48d427496d84be7a8b49994fea667a",
+    "experiments/010a-unified-model-loading/evidence/27-unified-post.bin": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+    "experiments/010a-unified-model-loading/evidence/27-legacy-post.bin": "4b7ab782c2b0decb16768d5fd687ba19e9808128f9a4c23fe3921627c90afa2d",
+    "verdict": "the archived 27B numerical evidence is unchanged; unified-post and legacy-post remain byte-identical, and the prefill/post prefixes match the values recorded by 010A.R and 010A.1"
+  },
+  "r002_worktree": {
+    "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "branch": "research/m3-max-optimization-r002",
+    "clean": true,
+    "unchanged": true
+  },
+  "recovery_drafts": {
+    "tests/qwen27b-exec-009i2b.fs": {
+      "sha256": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+      "matches_recorded": true,
+      "untracked": true,
+      "in_any_commit_on_any_ref": false
+    },
+    "tests/qwen27b-generate-009i2b.fs": {
+      "sha256": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",
+      "matches_recorded": true,
+      "untracked": true,
+      "in_any_commit_on_any_ref": false
+    }
+  },
+  "committed_content_guards": {
+    "model_weights": false,
+    "generated_binaries": false,
+    "private_configuration": false,
+    "build_or_cache_dirs": false,
+    "fixture_ggufs": false,
+    "recovery_drafts": false,
+    "production_code_modified": false
+  },
+  "history_operations_by_this_assignment": {
+    "history_rewritten": false,
+    "references_deleted": false,
+    "reflogs_expired": false,
+    "objects_removed": false,
+    "pushed": false,
+    "blanket_staging_used": false
+  },
+  "process_lifecycle_at_completion": {
+    "build_tmp_010a2_pids_records": 0,
+    "build_tmp_010a1_pids_records": 0,
+    "stray_gforth_processes": 0,
+    "check": "tools/bench-pids.py verify_no_owned across build/tmp/010a2/pids (and build/tmp/010a1/pids, which the durable 010A.1 tests write to)"
+  },
+  "observation_on_010ar_aggregate": {
+    "recorded_value": "f93ac5d13d06d9ccf9bb03091cf4a336ba4c4d266c425cf9533cb8123e079bcf",
+    "recorded_file_and_byte_counts": "2061 files, 120,641,001 bytes",
+    "finding": "the file count and total byte count recorded in experiments/010ar-model-graduation-review/archive-integrity.json match this assignment's independent computation exactly, but the recorded aggregate could not be reproduced with five common aggregation recipes (hex-concatenated, newline-joined, `<hex>  <path>`, `<hex>  ./<path>`, `<hex> <path>`). The 010A.R record does not document its aggregation recipe.",
+    "impact": "documentation precision only; the underlying per-file contents are verified here by this assignment's own documented aggregate, which is identical between the 010A.R review HEAD and this assignment's starting HEAD",
+    "action_taken": "none; the historical 010ar archive is preserved byte-for-byte and was not edited"
+  },
+  "overall_byte_for_byte_preserved": true,
+  "mismatches": []
+}

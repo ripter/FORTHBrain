@@ -1,0 +1,19 @@
+V0 fresh process, never loaded
+ SURFACE loaded=0open=0class=0class$=[none]config=[]arch=[]name=[]quant=[]lim=[]params=0bytes=0dims=0/0/0/0ctx=0/0cache=0exp27b=0lasttok=0exec=0profile=[none]
+fb_loaded=0 
+V1 load SmolLM2 and generate
+ SURFACE loaded=-1open=-1class=1class$=[supported]config=[smollm2-135m]arch=[llama]name=[Smollm2 135M 8k Lc100K Mix1 Ep2]quant=[f32=61 q4_0=207 q4_1=3 q8_0=1 ]lim=[sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain]params=0bytes=188802084dims=30/576/49152/8192ctx=5/2048cache=-1exp27b=0lasttok=4exec=2profile=[default]
+V2 failed replacement while a model is loaded (the F1 window)
+ code1=-2081 
+ diag1=[cgen: max-seq must be in [1, 4096]]
+ SURFACE loaded=0open=0class=0class$=[none]config=[]arch=[]name=[]quant=[]lim=[]params=0bytes=0dims=0/0/0/0ctx=0/0cache=0exp27b=0lasttok=0exec=0profile=[none]
+V3 the same failure through fb-open
+ code2=-2082 
+ diag2=[cgen: max-seq must be in [1, 4096]]
+ SURFACE loaded=0open=0class=0class$=[none]config=[]arch=[]name=[]quant=[]lim=[]params=0bytes=0dims=0/0/0/0ctx=0/0cache=0exp27b=0lasttok=0exec=0profile=[none]
+V4 subsequent valid loading and generation
+ SURFACE loaded=-1open=-1class=1class$=[supported]config=[smollm2-135m]arch=[llama]name=[Smollm2 135M 8k Lc100K Mix1 Ep2]quant=[f32=61 q4_0=207 q4_1=3 q8_0=1 ]lim=[sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain]params=0bytes=188802084dims=30/576/49152/8192ctx=5/2048cache=-1exp27b=0lasttok=4exec=2profile=[default]
+V5 normal unload publishes the same unloaded surface
+ SURFACE loaded=0open=0class=0class$=[none]config=[]arch=[]name=[]quant=[]lim=[]params=0bytes=0dims=0/0/0/0ctx=0/0cache=0exp27b=0lasttok=0exec=0profile=[none]
+V6 execution-configuration words in the unloaded state
+F1_CLOSURE_010A2_OK

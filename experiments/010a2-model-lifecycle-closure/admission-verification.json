@@ -1,0 +1,106 @@
+{
+  "assignment": "010A.2",
+  "purpose": "Independent closure verification of finding F2 of the 010A.R model graduation review: architecture-specific tensor admission at pre-flight for SmolLM2-135M and Qwen3.5-0.8B, preservation of the loaded model across rejected replacements, positive controls, and preservation of the Qwen3.8-27B admission predicate.",
+  "verification_kind": "independent fixtures written by this assignment (own GGUF v3 writer, no import of tests/gguf_synth.py) plus independent assertion probes; no production code modified",
+  "engine": "Gforth 1.0.2 arm64 (gforth-fast), FORTHBRAIN_LIBDIR=build, native build present, TERM=dumb, OPENBLAS_NUM_THREADS=1",
+  "starting_canonical_head": "62b3fb8cb52033d2baa5b95f7986c01a897d2a12",
+  "mechanism_under_test": {
+    "contract_defer": "arch-tensors-ok (src/architectures.fs), default `arch-tensors-ok-default` = true (no additional requirements)",
+    "shared_helper": "fb-tensor-req ( na nu type-mask nd ne0 ne1 -- flag ) in src/architectures.fs; read-only against the currently visible GGUF tables, no allocation, no state writes",
+    "smollm2": "smollm2-arch-tensors-ok in architectures/smollm2/arch.fs (globals + 30 blocks x 9 suffixes)",
+    "qwen35": "qwen35-arch-tensors-ok in architectures/qwen35/arch.fs (0.8B only: globals + full-attention blocks x 11 + recurrent blocks x 14, dims derived from metadata as q35-init/q35r-init do)",
+    "qwen35_27b": "no new code; q35m-target-27b-profile? in src/qwen35-model.fs is the configuration probe and already validates the complete tensor layout",
+    "evaluation_point": "(fb-load-check) in src/model-load.fs evaluates the predicate on the scratch inspection tables before ml-inspect-done / ml-restore-live, so a loaded model is never touched and no replacement Brain is allocated to validate a candidate"
+  },
+  "fixtures": {
+    "generator": "tools/make_fixtures_010a2.py (independent GGUF v3 writer; ggml type table taken from src/gguf.fs: F32(1,4) F16(1,2) Q4_0(32,18) Q4_1(32,20) Q8_0(32,34) BF16(1,2))",
+    "note": "fixture binaries are not archived (about 2.5 GB); the generator reproduces them deterministically. All fixtures are structurally complete layouts except for the single declared perturbation, so the rejections are attributable to that perturbation alone.",
+    "smollm2": [
+      { "file": "sm2-metadata-only.gguf", "class": "metadata-only", "perturbation": "valid SmolLM2 metadata, zero tensors", "bytes": 384 },
+      { "file": "sm2-missing-tensor.gguf", "class": "missing required tensor", "perturbation": "blk.29.attn_v.weight removed from the complete 273-tensor layout", "bytes": 89895520 },
+      { "file": "sm2-wrong-dims.gguf", "class": "incorrect tensor dimension", "perturbation": "blk.17.ffn_gate.weight dims (576,1537) instead of (576,1536)", "bytes": 89958144 },
+      { "file": "sm2-wrong-format.gguf", "class": "unsupported required format", "perturbation": "blk.8.attn_output.weight type F32 instead of Q4_0/Q4_1", "bytes": 91098272 },
+      { "file": "sm2-wrong-rank.gguf", "class": "incorrect tensor rank (extra class)", "perturbation": "blk.2.attn_norm.weight declared rank 2 (576,1) instead of rank 1", "bytes": 89957824 },
+      { "file": "sm2-valid-layout.gguf", "class": "positive control", "perturbation": "none (complete valid layout)", "bytes": 89957792 }
+    ],
+    "qwen35_08b": [
+      { "file": "q08-metadata-only.gguf", "class": "metadata-only", "perturbation": "valid Qwen3.5-0.8B metadata, zero tensors", "bytes": 736 },
+      { "file": "q08-missing-tensor.gguf", "class": "missing required tensor", "perturbation": "blk.22.ssm_out.weight removed from the complete layout", "bytes": 1037060416 },
+      { "file": "q08-wrong-dims.gguf", "class": "incorrect tensor dimension", "perturbation": "blk.7.attn_k.weight dims (1024,513) instead of (1024,512)", "bytes": 1039289792 },
+      { "file": "q08-wrong-format.gguf", "class": "unsupported required format", "perturbation": "blk.11.attn_q.weight type Q4_0, which is outside {F32,F16,Q8_0,BF16}", "bytes": 1037191552 },
+      { "file": "q08-valid-layout.gguf", "class": "positive control", "perturbation": "none (complete valid layout)", "bytes": 1039288704 }
+    ],
+    "qwen35_27b": [
+      { "file": "q27-profile-zero-tensors.gguf", "class": "preserved-predicate negative control", "perturbation": "complete validated Qwen3.8-27B profile metadata (including the 248,320-entry tokenizer arrays) with zero tensors", "bytes": 5952832 }
+    ]
+  },
+  "smollm2_results": {
+    "script": "tools/f2-smollm2-010a2.fs",
+    "sentinel": "F2_SMOLLM2_010A2_OK (rc=0)",
+    "evidence": "evidence/f2-smollm2-010a2.out",
+    "process": "llama/smollm2 package, real SmolLM2-135M loaded throughout so every rejection is a rejected *replacement*",
+    "rejections": [
+      { "class": "metadata-only", "rejected": true, "detail": "model loading: required tensor token_embd.weight is missing", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "missing required tensor", "rejected": true, "detail": "model loading: required tensor blk.29.attn_v.weight is missing", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "incorrect tensor dimension", "rejected": true, "detail": "model loading: required tensor blk.17.ffn_gate.weight has second dimension 1537  (expected 1536 )", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "unsupported required format", "rejected": true, "detail": "model loading: required tensor blk.8.attn_output.weight has unsupported format 0", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "incorrect tensor rank", "rejected": true, "detail": "model loading: required tensor blk.2.attn_norm.weight has rank 2  (expected 1 )", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" }
+    ],
+    "positive_controls": [
+      { "candidate": "sm2-valid-layout.gguf (synthetic complete layout)", "accepted": true },
+      { "candidate": "real SmolLM2-135M-Instruct-Q4_0.gguf", "accepted": true }
+    ],
+    "preservation": {
+      "live_gguf_state": "brain-map-addr, brain-map-size, brain-fd, g-kv-tab, g-t-tab, g-nkv, g-ntensors, g-base and g-size are bit-identical before and after every rejected and accepted pre-flight",
+      "model_still_loaded": true,
+      "config_and_class_preserved": true,
+      "post_rejection_generation": "the full 196,608-byte logit vector after all rejections is byte-identical to the pre-rejection baseline (SHA-256 02dcfb903500f74e270579246b3cde6eafe26bb70077e18d9a2f45952462471d for both captures)",
+      "rejected_replacement_through_fb_load": "A9 additionally runs fb-load (not only fb-load-check) against the missing-tensor fixture: it fails, and the loaded model, its live GGUF state, its config, its class and its name all survive",
+      "evidence": "evidence/f2-baseline-logits.bin; evidence/f2-after-logits.bin; evidence/f2-smollm2-010a2.out"
+    }
+  },
+  "qwen35_08b_results": {
+    "script": "tools/f2-qwen35-010a2.fs",
+    "sentinel": "F2_QWEN35_010A2_OK (rc=0)",
+    "evidence": "evidence/f2-qwen35-010a2.out",
+    "process": "qwen35 package in its own process (one architecture package per process; the kv-cache include-ordering rule)",
+    "loaded_model": "real Qwen3.5-0.8B-UD-Q8_K_XL.gguf, class=supported config=qwen35-0.8b, dims 24/1024/248320, generation produced tokens",
+    "rejections": [
+      { "class": "metadata-only", "rejected": true, "detail": "model loading: required tensor token_embd.weight is missing", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "missing required tensor", "rejected": true, "detail": "model loading: required tensor blk.22.ssm_out.weight is missing", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "incorrect tensor dimension", "rejected": true, "detail": "model loading: required tensor blk.7.attn_k.weight has second dimension 513  (expected 512 )", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" },
+      { "class": "unsupported required format", "rejected": true, "detail": "model loading: required tensor blk.11.attn_q.weight has unsupported format 2", "diagnostic": "model loading: the candidate does not satisfy the required tensor layout of its validated configuration" }
+    ],
+    "positive_controls": [
+      { "candidate": "q08-valid-layout.gguf (synthetic complete layout)", "accepted": true },
+      { "candidate": "real Qwen3.5-0.8B-UD-Q8_K_XL.gguf", "accepted": true }
+    ],
+    "preservation": {
+      "live_gguf_state": "bit-identical before and after every rejected and accepted pre-flight",
+      "model_still_loaded": true,
+      "config_and_class_preserved": true,
+      "post_rejection_generation": "generation still works after all rejected pre-flights (B7)"
+    }
+  },
+  "qwen35_27b_predicate_preservation": {
+    "source_review": "git diff 5c40149..62b3fb8 -- src/qwen35-model.fs changes only q35m-ops-info; q35m-target-27b-profile? (src/qwen35-model.fs:364-427) is byte-for-byte unchanged, and architectures/qwen35/arch.fs only adds the 0.8B predicate plus the `is arch-tensors-ok` registration",
+    "delegation": "qwen35-arch-tensors-ok returns true when qwen35-arch-supported? is false, so the 27B configuration keeps its existing complete admission through the configuration probe and the new defer adds no requirement to it",
+    "functional_check": "the complete-27B-profile-metadata / zero-tensor fixture is still refused, with 'model loading: no validated configuration for architecture qwen35' and the diagnostic 'model loading: unsupported configuration' - i.e. the 27B admission gate still rejects a degenerate file",
+    "verified": true
+  },
+  "recovered_010ar_probe_cross_check": {
+    "script": "tools/indep-a-010a2.fs (byte-identical to the 010A.R probe)",
+    "t3": "60 zero-tensor pre-flights of the original 010A.R fixture: accepted=0 rejected=60 (the 010A.R run recorded accepted=60 rejected=0)",
+    "t4": "preflight=REJECTED and load=FAILED with the admission diagnostic; the 010A.R run recorded preflight=ACCEPTED_ZERO_TENSOR_FILE and a mid-swap engine failure",
+    "t4_state": "clean unloaded state after the failed load (fb-loaded? 0, brain-open? 0)",
+    "evidence": "evidence/indep-a-010ar-repro-010a2.out; evidence/indep-a-010ar-baseline.out"
+  },
+  "durable_tests_run": {
+    "invocation": "python3 -m unittest -v tests.test_model_lifecycle_010a1 (5 tests) and tests.test_cli_010a1 (3 tests), among the 27 focused tests",
+    "result": "OK (exit 0)",
+    "evidence": "evidence/focused-durable-tests.out"
+  },
+  "scope_note": "no extensive malformed-file campaign and no second comprehensive GGUF parser audit were undertaken, per assignment scope; five rejection classes per architecture plus positive controls were used.",
+  "overall": "F2 closed",
+  "material_defects_found": []
+}

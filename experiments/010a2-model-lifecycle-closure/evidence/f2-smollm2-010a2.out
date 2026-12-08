@@ -1,0 +1,30 @@
+A0 load the real SmolLM2 model
+A1 metadata-only file (valid SmolLM2 metadata, zero tensors)
+model loading: required tensor token_embd.weight is missing
+ REJECT metadata-only code=-2081 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+A2 complete layout missing blk.29.attn_v.weight
+model loading: required tensor blk.29.attn_v.weight is missing
+ REJECT missing-required-tensor code=-2082 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+A3 complete layout with blk.17.ffn_gate.weight dims (576,1537)
+model loading: required tensor blk.17.ffn_gate.weight has second dimension 1537  (expected 1536 )
+ REJECT wrong-tensor-dimension code=-2083 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+A4 complete layout with blk.8.attn_output.weight format F32
+model loading: required tensor blk.8.attn_output.weight has unsupported format 0 
+ REJECT unsupported-required-format code=-2084 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+A5 complete layout with blk.2.attn_norm.weight rank 2
+model loading: required tensor blk.2.attn_norm.weight has rank 2  (expected 1 )
+ REJECT wrong-tensor-rank code=-2085 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+A6 structurally complete valid layout must still pass
+ ACCEPT valid-complete-layout
+A7 the real SmolLM2 model must still pass
+ ACCEPT real-smollm2
+A8 post-rejection generation must be byte-identical to the baseline
+A9 a rejected replacement through fb-load preserves the loaded model
+model loading: required tensor blk.29.attn_v.weight is missing
+ code=-2086  diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+F2_SMOLLM2_010A2_OK

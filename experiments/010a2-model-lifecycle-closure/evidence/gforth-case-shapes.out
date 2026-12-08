@@ -1,0 +1,19 @@
+# bounded mechanism probe: which default-branch stack shapes are safe
+# command: FB_CASE_SHAPE=<shape> gforth tools/gforth-case-shapes.fs
+--- FB_CASE_SHAPE=match ---
+SHAPE=match (an of branch matches)
+ len=1 addr=4297411952 
+--- FB_CASE_SHAPE=bad ---
+SHAPE=bad (default branch = compiled string, no drop)
+ len=4394880376 addr=0 
+--- FB_CASE_SHAPE=drop ---
+experiments/010a2-model-lifecycle-closure/tools/gforth-case-shapes.fs:40:89: error: Invalid memory address
+shape s" drop"  str= [IF] ." SHAPE=drop (default branch = drop + compiled string)" cr 0 >>>probe-drop<<< bye [THEN]
+experiments/010a2-model-lifecycle-closure/tools/gforth-case-shapes.fs:25:25:  2 $1055D0688 . SHAPE=drop (default branch = drop + compiled string)
+ len=4392783256 addr=
+--- FB_CASE_SHAPE=rot ---
+SHAPE=rot (default branch = compiled string + rot)
+ len=1 addr=4390620600 
+--- FB_CASE_SHAPE=empty ---
+SHAPE=empty (no default branch content)
+ depth=0 

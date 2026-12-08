@@ -1,0 +1,107 @@
+{
+  "assignment": "010A.2",
+  "purpose": "Independent closure verification of finding F1 of the 010A.R model graduation review: the engine information surface across loaded, unloaded and failed-replacement states, the preserved loading diagnostic, and the corrected failure-cleanup stack contract.",
+  "verification_kind": "independent reproduction and independent assertion probe; no production code modified",
+  "engine": "Gforth 1.0.2 arm64 (gforth-fast), FORTHBRAIN_LIBDIR=build, native build present, TERM=dumb, OPENBLAS_NUM_THREADS=1",
+  "starting_canonical_head": "62b3fb8cb52033d2baa5b95f7986c01a897d2a12",
+  "probes": [
+    {
+      "id": "recovered-010A.R-probe",
+      "script": "tools/indep-a-010a2.fs",
+      "provenance": "byte-identical copy of build/tmp/010ar/scripts/indep-a-010ar.fs (SHA-256 a7ec5d30171e087670dcdbc5e33f18b9472d1927a9f1a21f352e3b745dbc80ec), the previous independent review's own reproduction tool; recovered and re-run unmodified against the corrected engine",
+      "evidence": "evidence/indep-a-010ar-repro-010a2.out (trimmed); baseline evidence/indep-a-010ar-baseline.out",
+      "result": "INDEP_A_010AR_OK (rc=0). The 010A.R run of the same probe aborted inside T7."
+    },
+    {
+      "id": "independent-F1-closure-probe",
+      "script": "tools/f1-closure-010a2.fs",
+      "evidence": "evidence/f1-closure-010a2.out",
+      "result": "F1_CLOSURE_010A2_OK (rc=0)",
+      "model": "SmolLM2-135M-Instruct-Q4_0 (build/models), llama package, own process"
+    }
+  ],
+  "requirements": [
+    {
+      "requirement": "Loaded-state indicators accurately reflect the current engine state",
+      "verified": true,
+      "how": "V1 asserts fb-loaded? 1, brain-open? 1, fb-support-class 1, fb-support-class$ \"supported\", fb-model-config$ \"smollm2-135m\", fb-model-architecture$ \"llama\", non-empty name/quant/limitations, fb-model-bytes 188802084, dims 30/576/49152, fb-context-capacity 2048, fb-profile$ \"default\"; the same assertions hold again after recovery (V4) and after an ordinary reload (V6).",
+      "evidence": "evidence/f1-closure-010a2.out"
+    },
+    {
+      "requirement": "Unloaded model information is consistent and safe to query",
+      "verified": true,
+      "how": "V0 (fresh process, never loaded) queries every public information word including the previously aborting fb-support-class$; all report the documented unloaded values and none terminates the application. V2/V3/V5 query the same words after a failed replacement and after a normal unload.",
+      "evidence": "evidence/f1-closure-010a2.out"
+    },
+    {
+      "requirement": "Previous model identity is not reported after unloading",
+      "verified": true,
+      "how": "After the failed replacement (V2), after the fb-open failure (V3) and after fb-close (V5) the identity strings are empty: config=[], arch=[], name=[], quant=[], lim=[], params=0, bytes=0, class=0/none. The recovered 010A.R probe reports the same in T7_STATE (class=none bytes=0 config=[] arch=[] name=[] quant=[] params=0 limlen=0).",
+      "evidence": "evidence/f1-closure-010a2.out; evidence/indep-a-010ar-repro-010a2.out"
+    },
+    {
+      "requirement": "The original loading diagnostic is preserved",
+      "verified": true,
+      "how": "The F1 window (SmolLM2 already loaded, replacement with max-seq 5000) yields diag1=[cgen: max-seq must be in [1, 4096]] through fb-load and the byte-identical diag2 through fb-open. The diagnostic survives the corrected cleanup path; the numeric Gforth throw codes still differ (-2081 vs -2082), which is the documented residual.",
+      "evidence": "evidence/f1-closure-010a2.out"
+    },
+    {
+      "requirement": "A failed replacement leaves the documented recoverable state",
+      "verified": true,
+      "how": "After the failed replacement: fb-loaded? 0, brain-open? 0, class 0/none, all $-words empty, params 0, bytes 0, context cleared, cache invalid; a subsequent valid fb-load succeeds (V4) and the recovered 010A.R probe's T7 recovery load also succeeds.",
+      "evidence": "evidence/f1-closure-010a2.out; evidence/indep-a-010ar-repro-010a2.out"
+    },
+    {
+      "requirement": "Subsequent valid loading and generation work",
+      "verified": true,
+      "how": "V4 reloads at max-seq 2048 and generates; the full 196,608-byte logit vector after recovery is byte-identical to the pre-failure baseline (SHA-256 02dcfb903500f74e270579246b3cde6eafe26bb70077e18d9a2f45952462471d for both captures).",
+      "evidence": "evidence/f1-baseline-logits.bin; evidence/f1-recovered-logits.bin"
+    },
+    {
+      "requirement": "Normal unloading produces the same consistent unloaded information surface",
+      "verified": true,
+      "how": "V5 serialises the complete 20-field information surface after fb-close and byte-compares it with the surface captured after the failed replacement; they are identical (cap-eq true).",
+      "evidence": "evidence/f1-closure-010a2.out"
+    }
+  ],
+  "corrected_failure_cleanup_stack_contract": {
+    "reviewed": true,
+    "before": "both failure clauses in (fb-open) used `brain-close nip throw`; brain-close has stack effect ( -- ), so nip underflowed the data stack and throw re-threw a garbage code instead of the original diagnostic",
+    "after": "forthbrain.fs:332-337 now uses the codebase's own no-locals catch pattern: `>r brain-close r> throw` and `>r cgen-free brain-close r> throw`",
+    "empirical_confirmation": "the original cgen diagnostic now surfaces unchanged through both fb-load and fb-open in one process (byte-identical diag1/diag2); the process never aborts",
+    "residual": "Gforth's numeric throw codes still shift across repeated caught failures in one process (-2081 via fb-load, -2082 via fb-open, -2083..-2086 across the F2 rejections). The stable contract is the diagnostic string (error$), as documented by 010A.1 and recommended by 010A.R engine-interface-assessment.md section 4."
+  },
+  "gforth_compiled_string_issue": {
+    "claim": "Gforth 1.0.2 aborts when a case/of/endof default branch contains a compiled string and no `of` matches the selector",
+    "independently_reproduced": true,
+    "minimal_repro": "tools/gforth-case-repro.fs (the exact shape reported by 010A.1: `case 1 of s\" A\" endof s\" B\" endcase` with selector 0)",
+    "observed": "selector 1 (an `of` matches) returns the correct string; selector 0 (default branch) returns a corrupted pair and the process dies with SIGSEGV (rc=139) after 'error: Invalid memory address'",
+    "mechanism_probe": "tools/gforth-case-shapes.fs establishes the rule: `endcase` compiles exactly one `drop`, so a default branch must leave exactly one extra item (the selector) on the stack. `s\" ...\"` leaves two, so `endcase` removes the length and the word returns (selector, string-address) - for class 0 that is (0, addr), which is the reported 'Invalid memory address'. `drop s\" ...\"` underflows; `s\" ...\" rot` and an empty default branch are safe.",
+    "replacement_implementation": "fb-support-class$, arch-batch-fallback$, cgen-replay-reason$, cli-prog-label and cli-stop-kind$ are rewritten without case/of/endof; verified by source diff and by V0/V6 of the independent probe (fb-support-class$ returns \"none\" in a fresh process; fb-last-batch-fallback$ and fb-last-replay-reason$ are safe unloaded)",
+    "evidence": "evidence/gforth-case-repro.out; evidence/gforth-case-shapes.out"
+  },
+  "residual_case_words_audit": {
+    "scope": "every engine/CLI word still using case/of/endof was inspected for a compiled-string default branch reachable with a non-matching selector",
+    "safe_by_shape": [
+      "forthbrain.fs fb-apply-backend (default branch is net stack-neutral and leaves the selector; exercised on every default load because fb-config defaults to 0)",
+      "src/gguf.fs ggml-type>name and gguf-vtype>name (`s\" ...\" rot`)",
+      "src/gguf.fs gguf-scalar-bytes (`0 swap`)",
+      "src/kernel-contract.fs gate word (`drop s\" unknown\" exit` - exit bypasses endcase)",
+      "src/qwen35-model.fs 244/314/590 and src/qwen35-block.fs (default branch is `exception throw`, which never returns)",
+      "tools/cli/cli.fs cli-execution (default branch is net stack-neutral)",
+      "src/brain.fs brain-list-kv and src/act-probe.fs (empty default branch)"
+    ],
+    "hazard_shape_but_unreachable": [
+      "src/qwen-chat.fs qchat-reasoning-instructions$ (default branch is qchat-none$; every effort value 0/1/2 has an `of` branch and qchat-reasoning-effort! range-checks to 0..2)",
+      "tools/cli/cli.fs cli-help-group-name (default branch is s\" Other\"; only groups 1..4 are ever passed)"
+    ],
+    "verdict": "the 010A.1 correction closes the defect for every reachable path; two latent instances of the hazard shape remain but are unreachable by construction. No material defect."
+  },
+  "durable_tests_run": {
+    "invocation": "python3 -m unittest -v tests.test_model_lifecycle_010a1 tests.test_cli_010a1 tests.test_bench_pids_010a tests.test_model_load_010a tests.test_cli_loading_010a tests.test_qwen_loading_010a.TestQwen08BLoading010A",
+    "result": "Ran 27 tests ... OK (exit 0)",
+    "evidence": "evidence/focused-durable-tests.out"
+  },
+  "overall": "F1 closed",
+  "material_defects_found": []
+}

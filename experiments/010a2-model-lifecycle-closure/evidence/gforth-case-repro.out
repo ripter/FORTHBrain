@@ -1,0 +1,15 @@
+# gforth 1.0.2 minimal reproduction of the reported case/of/endof compiled-string defect
+# command: gforth tools/gforth-case-repro.fs   (rc recorded below)
+
+in file included from *args*:1:1: 
+experiments/010a2-model-lifecycle-closure/tools/gforth-case-repro.fs:25:3: error: Invalid memory address
+0 >>>probe<<<
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/io.fs:50:16:  0 $107A89B70 write-file 
+                                         1 $107B18568 CASE_DEFAULT_COMPILED_STRING_REPRO
+gforth version: 1.0.2
+selector 1 (an `of` matches):
+ -> ok, returned [A]
+selector 0 (default branch, no `of` matches):
+ -> ok, returned [
+=== rc=139 ===

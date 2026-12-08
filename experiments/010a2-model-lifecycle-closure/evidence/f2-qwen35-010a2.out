@@ -1,0 +1,28 @@
+B0 load the real Qwen3.5-0.8B
+B1 metadata-only file (valid 0.8B metadata, zero tensors)
+model loading: required tensor token_embd.weight is missing
+ REJECT code=-2081 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+B2 complete layout missing blk.22.ssm_out.weight
+model loading: required tensor blk.22.ssm_out.weight is missing
+ REJECT code=-2082 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+B3 complete layout with blk.7.attn_k.weight dims (1024,513)
+model loading: required tensor blk.7.attn_k.weight has second dimension 513  (expected 512 )
+ REJECT code=-2083 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+B4 complete layout with blk.11.attn_q.weight format Q4_0
+model loading: required tensor blk.11.attn_q.weight has unsupported format 2 
+ REJECT code=-2084 
+   diag=[model loading: the candidate does not satisfy the required tensor layout of its validated configuration]
+B5 structurally complete valid layout must still pass
+ ACCEPT
+B6 the real Qwen3.5-0.8B must still pass
+ ACCEPT
+B7 generation after all rejected pre-flights
+B8 preserved Qwen3.8-27B admission predicate
+model loading: no validated configuration for architecture qwen35
+model loading: supported configurations:
+ REJECT code=-2085 
+   diag=[model loading: unsupported configuration]
+F2_QWEN35_010A2_OK
