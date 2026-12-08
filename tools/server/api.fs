@@ -1,0 +1,1612 @@
+\ FORTHBrain 010B — OpenAI-compatible API application layer.
+\
+\ Application code (tools/server/), loaded by server.fs alongside
+\ forthbrain.fs, src/chat-session.fs, tools/server/json.fs and
+\ tools/server/httpd.fs. Forth owns all application logic and neural
+\ computation; the transport (httpd.fs) is the platform layer; the engine
+\ (forthbrain.fs) is untouched by any server code.
+\
+\ This file covers server configuration, startup (unified fb-load usage),
+\ request validation, the /v1 models and health payloads, and the chat
+\ completion pipeline: chat serialization through src/chat-session.fs,
+\ tokenization, exact-prefix incremental generation, request-local
+\ sampling with restore, stop strings (including across-token matches),
+\ SSE streaming with complete-UTF-8 deltas, usage accounting with cached
+\ tokens, and the centralized engine-diagnostic -> API error mapping.
+\
+\ Gforth 1.0.2 discipline (see json.fs/httpd.fs headers): no exit inside
+\ begin loops, no >r across string throws or locals, no pictured numeric
+\ output, no 32-bit stores inside locals words (httpd's pfd-set helper),
+\ locals never named i alongside ?do, escape-free literals use s" and
+\ CRLF-bearing literals use s\" (never ending in an escaped quote).
+\
+\ Public surface:
+\   api-start       ( -- lfd )      config -> load -> bind; throws
+\   api-serve       ( fd -- )        one request on an accepted socket
+\   api-shutdown    ( -- )           release engine state
+\   api-close-listen ( -- )          close the listening socket
+
+require ../../forthbrain.fs
+require ../../src/chat-session.fs
+require json.fs
+require httpd.fs
+
+\ ---------------------------------------------------------------------------
+\ Server configuration (plain globals, mirroring the CLI's storage style)
+\ ---------------------------------------------------------------------------
+
+18632 constant FB-DEFAULT-PORT        \ avoids 8080 (llama.cpp), 5000/8081
+                                      \ (local LLM servers incl. luaLLM),
+                                      \ 11434 (Ollama)
+2048  constant FB-DEFAULT-CONTEXT
+512   constant FB-DEFAULT-MAX-TOKENS
+8     constant FB-MAX-STOPS
+64    constant FB-MAX-STOP-LEN
+
+Create cfg-model 512 allot   Variable cfg-model-len
+Create cfg-alias 128 allot   Variable cfg-alias-len
+Create cfg-host 64 allot     Variable cfg-host-len
+Variable cfg-port
+Variable cfg-context
+Variable cfg-workers
+Variable cfg-batch
+Variable cfg-backend          \ 0 auto 1 portable 2 native
+Variable cfg-strict           \ 0 off, 1 single, N pool
+Variable cfg-profile          \ 0 precision 1 reference
+Variable cfg-reuse
+FVariable cfg-temp
+Variable cfg-topk
+FVariable cfg-topp
+Variable cfg-seed-set
+Variable cfg-seed-hi
+Variable cfg-seed-lo
+Variable cfg-max-tokens
+Variable cfg-stop-count
+Create cfg-stop-buf 4096 allot  \ packed (a u) pairs, max FB-MAX-STOPS
+Variable cfg-body-limit
+Variable cfg-timeout-ms
+Variable cfg-backlog
+Variable cfg-thinking           \ -1 unset 0 off 1 on
+Variable cfg-effort             \ -1 unset 0 xhigh 1 medium 2 low
+Variable cfg-preserve           \ -1 unset 0 off 1 on
+Variable cfg-loaded             \ 1 after a successful load
+Variable cfg-start-us           \ utime at startup (uptime base)
+
+: cfg-init ( -- )
+  0 cfg-model-len !  0 cfg-alias-len !  0 cfg-host-len !
+  s" 127.0.0.1" cfg-host swap cmove
+  s" 127.0.0.1" cfg-host-len !
+  FB-DEFAULT-PORT cfg-port !
+  FB-DEFAULT-CONTEXT cfg-context !
+  1 cfg-workers !
+  1 cfg-batch !
+  0 cfg-backend !
+  0 cfg-strict !
+  0 cfg-profile !
+  1 cfg-reuse !
+  0.8e cfg-temp f!
+  40 cfg-topk !
+  0.95e cfg-topp f!
+  0 cfg-seed-set !
+  0 cfg-seed-hi !  0 cfg-seed-lo !
+  FB-DEFAULT-MAX-TOKENS cfg-max-tokens !
+  0 cfg-stop-count !
+  1048576 cfg-body-limit !
+  30000 cfg-timeout-ms !
+  8 cfg-backlog !
+  -1 cfg-thinking !
+  -1 cfg-effort !
+  -1 cfg-preserve !
+  0 cfg-loaded !
+  utime drop cfg-start-us ! ;
+
+\ ---------------------------------------------------------------------------
+\ Model path resolution and configuration validation
+\ ---------------------------------------------------------------------------
+
+\ named model shortcuts (mirrors the CLI's cli-resolve-path)
+: api-model-path$ ( -- a u )
+  cfg-model cfg-model-len @ { ma mu | ea eu ha hu }
+  ma mu s" smollm2" str= if
+    s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" exit
+  then
+  ma mu s" qwen35-0.8b" str= if
+    s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
+      2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    then
+    exit
+  then
+  ma mu s" qwen38-27b" str= if
+    s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
+      2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+    then
+    exit
+  then
+  ma mu ;
+
+: api-default-alias$ ( -- a u )
+  { | ma mu }
+  cfg-alias cfg-alias-len @ to mu to ma
+  mu 0<> if ma mu exit then
+  cfg-model cfg-model-len @ to mu to ma
+  ma mu s" smollm2" str= if s" smollm2" exit then
+  ma mu s" qwen35-0.8b" str= if s" qwen35-0.8b" exit then
+  ma mu s" qwen38-27b" str= if s" qwen38-27b" exit then
+  ma mu ;
+
+: api-verify-config ( -- )
+  cfg-model-len @ 0= if
+    s" server: no model configured (set --model, FORTHBRAIN_MODEL or use a model alias)" exception throw
+  then
+  cfg-context @ 1 < cfg-context @ 4096 > or if
+    s" server: context capacity must be in [1, 4096]" exception throw
+  then
+  cfg-workers @ 1 < cfg-workers @ 32 > or if
+    s" server: workers must be in [1, 32]" exception throw
+  then
+  cfg-batch @ 1 < cfg-batch @ 32 > or if
+    s" server: batch size must be in [1, 32]" exception throw
+  then
+  cfg-port @ 0 >= cfg-port @ 65536 < and 0= if
+    s" server: port must be in [0, 65535]" exception throw
+  then
+  cfg-temp f@ fdup f-finite? 0= if fdrop
+    s" server: temperature must be finite" exception throw
+  then
+  f0< if s" server: temperature must be non-negative" exception throw then
+  cfg-topk @ 0< if s" server: top-k must be non-negative" exception throw then
+  cfg-topp f@ fdup f-finite? 0= if fdrop
+    s" server: top-p must be finite" exception throw
+  then
+  fdup f0<= if fdrop
+    s" server: top-p must be in (0, 1]" exception throw
+  then
+  1e f> if s" server: top-p must be in (0, 1]" exception throw then ;
+
+\ ---------------------------------------------------------------------------
+\ Engine configuration and model loading
+\ ---------------------------------------------------------------------------
+
+: api-apply-exec-config ( -- )
+  \ backend first (fb-select-backend records the choice; a loaded model
+  \ would be re-bound, nothing is loaded yet)
+  cfg-backend @ case
+    1 of fb-use-portable endof
+    2 of fb-use-native endof
+    fb-use-auto
+  endcase
+  cfg-workers @ fb-set-workers
+  cfg-batch @ fb-set-batch-size
+  cfg-reuse @ fb-set-state-reuse ;
+
+: api-apply-profile ( -- )
+  \ the precision/reference profiles exist for Qwen Brains only
+  { | ca cu }
+  fb-model-config$ to cu to ca
+  ca cu s" qwen" str= 0= if
+    exit
+  then
+  cfg-profile @ 1 = if
+    cfg-backend @ 1 <> if
+      s" server: reference profile requires portable execution (--backend portable)" exception throw
+    then
+    fb-use-reference
+  else
+    fb-use-precision
+  then ;
+
+: api-apply-strict ( -- )
+  cfg-strict @ 0= if exit then
+  fb-loaded? 0= if exit then
+  fb-config @ 1 = if
+    s" server: strict kernels require native execution" exception throw
+  then
+  cfg-strict @ 1 <= if
+    s" forthbrain-use-r002-strict" find-name 0= if
+      s" server: strict-parity kernels unavailable (native backend not built?)" exception throw
+    then
+    name>interpret execute
+  else
+    s" forthbrain-parallel-r002-strict" find-name 0= if
+      s" server: strict-parity kernels unavailable (native backend not built?)" exception throw
+    then
+    name>interpret cfg-strict @ swap execute
+  then ;
+
+: api-apply-sampler-defaults ( -- )
+  cfg-temp f@ f0> if
+    cfg-temp f@ cfg-topp f@ cfg-topk @ fb-sampler-prob
+  else
+    fb-sampler-greedy
+  then ;
+
+: api-preset-seed ( -- )
+  cfg-seed-set @ 0= if exit then
+  cfg-seed-hi @ cfg-seed-lo @ fb-seed ;
+
+: api-apply-chat-template ( -- )
+  fb-chat-template dup 0= if
+    2drop
+    s" server: model has no chat template" exception throw
+  then
+  chat-select-template drop
+  chat-init
+  \ configured serializer settings (capability-gated)
+  cfg-thinking @ 0>= if
+    CHAT-CAP-THINKING chat-capability? if
+      cfg-thinking @ CHAT-SET-THINKING chat-setting!
+    else
+      cfg-thinking @ 1 = if
+        ." note: thinking requested but the serializer does not support it" cr
+      then
+    then
+  then
+  cfg-effort @ 0>= if
+    CHAT-CAP-EFFORT chat-capability? if
+      cfg-effort @ CHAT-SET-EFFORT chat-setting!
+    then
+  then
+  cfg-preserve @ 0>= if
+    CHAT-CAP-PRESERVE chat-capability? if
+      cfg-preserve @ CHAT-SET-PRESERVE chat-setting!
+    then
+  then ;
+
+: api-load-model ( -- )
+  0 cfg-loaded !
+  \ unified load: fb-load performs its own pre-flight and swap; on failure
+  \ the engine stays cleanly unloaded and the diagnostic is reported
+  api-model-path$ cfg-context @ fb-load
+  1 cfg-loaded !
+  api-apply-profile
+  api-apply-strict
+  api-preset-seed
+  api-apply-sampler-defaults
+  api-apply-chat-template ;
+
+\ ---------------------------------------------------------------------------
+\ Request-scoped generation state (one active generation at a time)
+\ ---------------------------------------------------------------------------
+
+Variable gq-fd                 \ current client fd (0 = none)
+Variable gq-stream             \ 1 = SSE
+Variable gq-stop-requested
+Variable gq-stop-at            \ truncate emitted content at this byte count
+Variable gq-transport-dead
+Variable gq-nstops
+Create gq-stop-a FB-MAX-STOPS cells allot
+Create gq-stop-n FB-MAX-STOPS cells allot
+Variable gq-max-stop-len
+Create gq-out sbuf allot
+Variable gq-flushed            \ bytes already written to the socket
+Variable gq-include-usage
+Create gq-id 64 allot          \ request/response id (chatcmpl-...)
+Variable gq-id-len
+Variable gq-created
+FVariable gq-samp-temp
+Variable gq-samp-topk
+FVariable gq-samp-topp
+
+\ sampler snapshot for request-local restore (mode + parameters)
+Variable gq-samp-greedy
+
+: gq-samp-snapshot ( -- )
+  action-of op-select-token ['] sample-greedy = 0<> gq-samp-greedy !
+  samp-temp f@ gq-samp-temp f!
+  samp-top-k @ gq-samp-topk !
+  samp-top-p f@ gq-samp-topp f! ;
+
+: gq-samp-restore ( -- )
+  gq-samp-greedy @ if
+    fb-sampler-greedy
+  else
+    gq-samp-temp f@ gq-samp-topp f@ gq-samp-topk @ fb-sampler-prob
+  then ;
+
+\ per-request id (chatcmpl-<hex of utime + counter>)
+Variable gq-id-counter
+
+: gq-make-id ( -- )
+  utime drop { base }
+  gq-id-counter @ base 32 lshift xor to base
+  gq-id-counter @ 1+ gq-id-counter !
+  s" chatcmpl-" gq-id swap move
+  s" chatcmpl-" gq-id-len !
+  \ append 12 hex digits of base
+  base { v }
+  12 0 ?do
+    v 15 and { d }
+    d 10 < if [char] 0 d + else [char] a d 10 - + then
+    gq-id 9 + 11 i - + c!     \ "chatcmpl-" = 9 chars; digits at 9..20
+    v 4 rshift to v
+  loop
+  21 gq-id-len ! ;
+
+: gq-now-seconds ( -- n )
+  utime drop 1000000 / ;
+
+\ stop-string scan over the accumulated emitted content
+Variable gq-best-pos
+Variable gq-best-len
+
+: gq-scan-stops ( -- )
+  gq-out sbuf-len@ { olen | i sa su from ma mu res }
+  gq-max-stop-len @ { msl }
+  olen msl 1+ - 0 max to from
+  olen gq-best-pos !
+  0 gq-best-len !
+  gq-nstops @ 0 ?do
+    i cells gq-stop-a + @ to sa
+    i cells gq-stop-n + @ to su
+    gq-out sbuf-a@ from + olen from - sa su search to res to mu to ma
+    res if
+      ma gq-out sbuf-a@ - { pos }
+      pos gq-best-pos @ < if
+        pos gq-best-pos !
+        su gq-best-len !
+      else
+        pos gq-best-pos @ = if
+          su gq-best-len @ > if
+            su gq-best-len !
+          then
+        then
+      then
+    then
+  loop
+  gq-best-pos @ olen < if
+    gq-best-pos @ gq-stop-at !
+    1 gq-stop-requested !
+  then ;
+
+\ one SSE content delta, JSON text built via the emitter
+: gq-sse-delta ( a u -- ok? )
+  { da du | ba bu }
+  json-begin
+  json-begin-obj
+  s" id" json-key gq-id gq-id-len @ json-put-str
+  s" object" json-key s" chat.completion.chunk" json-put-str
+  s" created" json-key gq-created @ s>d json-put-int
+  s" model" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" choices" json-key
+  json-begin-arr
+  json-begin-obj
+  s" index" json-key 0. json-put-int
+  s" delta" json-key
+  json-begin-obj
+  s" content" json-key da du json-put-str
+  json-end
+  s" finish_reason" json-key json-put-null
+  json-end
+  json-end
+  json-end
+  json-finish to ba to bu
+  gq-fd @ ba bu sse-data ;
+
+: gq-sse-final ( finish$ -- ok? )
+  { fa fu | ba bu }
+  json-begin
+  json-begin-obj
+  s" id" json-key gq-id gq-id-len @ json-put-str
+  s" object" json-key s" chat.completion.chunk" json-put-str
+  s" created" json-key gq-created @ s>d json-put-int
+  s" model" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" choices" json-key
+  json-begin-arr
+  json-begin-obj
+  s" index" json-key 0. json-put-int
+  s" delta" json-key json-begin-obj json-end
+  s" finish_reason" json-key fa fu json-put-str
+  json-end
+  json-end
+  json-end
+  json-finish to ba to bu
+  gq-fd @ ba bu sse-data ;
+
+\ emitted byte callback (complete UTF-8 sequences only): accumulate, check
+\ stop strings, and in streaming mode send content deltas as they appear
+: gq-emit ( a u -- )
+  { a u | olen flush msl fa fn ok }
+  gq-transport-dead @ if exit then
+  a u gq-out sbuf-append
+  gq-stop-requested @ 0= if gq-scan-stops then
+  gq-stream @ if
+    gq-out sbuf-len@ to olen
+    gq-max-stop-len @ to msl
+    olen msl u> if olen msl - to flush else 0 to flush then
+    flush gq-flushed @ > if
+      gq-out sbuf-a@ gq-flushed @ + flush gq-flushed @ - to fn to fa
+      fa fn gq-sse-delta to ok
+      ok 0= if
+        1 gq-transport-dead !
+      else
+        flush gq-flushed !
+      then
+    then
+  then ;
+
+\ per-token hook: cancellation sources (client disconnect, stop strings)
+: gq-token-hook ( tok step -- stop? )
+  2drop
+  gq-transport-dead @ if true exit then
+  gq-stop-requested @ if true exit then
+  gq-fd @ afile-gone? if
+    1 gq-transport-dead !
+    true
+  else
+    false
+  then ;
+
+\ installed once at startup (application-level hook policy)
+: gq-install-hooks ( -- )
+  ['] gq-emit fb-set-emit
+  ['] gq-token-hook fb-set-token-hook
+  1 fb-set-stream ;
+
+\ ---------------------------------------------------------------------------
+\ API errors: centralized status/message, engine-diagnostic mapping
+\ ---------------------------------------------------------------------------
+
+Variable api-err-status
+Create api-err-msg 512 allot Variable api-err-len
+Create api-err-code-buf 32 allot Variable api-err-code-len
+
+\ the API layer's own error throw (code -4000; details in the globals)
+: api-throw-err ( status code-a code-u msg-a msg-u -- )
+  { st ca cu ma mu }
+  st api-err-status !
+  mu 512 > if 512 to mu then
+  ma api-err-msg mu move  mu api-err-len !
+  cu 32 > if 32 to cu then
+  ca api-err-code-buf cu move cu api-err-code-len !
+  -4000 throw ;
+
+: api-status$ ( n -- a u )
+  dup 200 = if drop s" OK" exit then
+  dup 400 = if drop s" Bad Request" exit then
+  dup 404 = if drop s" Not Found" exit then
+  dup 405 = if drop s" Method Not Allowed" exit then
+  dup 413 = if drop s" Payload Too Large" exit then
+  dup 429 = if drop s" Too Many Requests" exit then
+  dup 500 = if drop s" Internal Server Error" exit then
+  dup 501 = if drop s" Not Implemented" exit then
+  dup 503 = if drop s" Service Unavailable" exit then
+  drop s" Error" ;
+
+: api-respond-error ( fd status msg-a msg-u code-a code-u -- ok? )
+  { fd st ma mu ca cu | ba bu }
+  json-begin
+  json-begin-obj
+  s" error" json-key
+  json-begin-obj
+  s" message" json-key ma mu json-put-str
+  s" type" json-key s" invalid_request_error" json-put-str
+  s" param" json-key json-put-null
+  s" code" json-key ca cu json-put-str
+  json-end
+  json-end
+  json-finish to ba to bu
+  fd st api-status$ s" application/json" ba bu http-respond ;
+
+: api-prefix? ( a u pre-a pre-u -- flag )
+  { a u pa pu }
+  u pu < if false exit then
+  a pu pa pu compare 0= ;
+
+\ engine diagnostic prefix -> ( status code-ish ); the caller composes the
+\ message from the diagnostic itself. This is the single place the server
+\ couples to engine diagnostic strings (010A.2 readiness contract); the
+\ regression suite pins the prefixes below.
+: api-map-diag ( a u -- status )
+  { da du }
+  da du s" model loading:" api-prefix? if 503 exit then
+  da du s" chat:" api-prefix? if 400 exit then
+  da du s" tok:" api-prefix? if 400 exit then
+  da du s" cgen:" api-prefix? if 400 exit then
+  da du s" engine:" api-prefix? if 400 exit then
+  da du s" sampler:" api-prefix? if 400 exit then
+  da du s" brain:" api-prefix? if 500 exit then
+  da du s" arch:" api-prefix? if 400 exit then
+  da du s" ml:" api-prefix? if 500 exit then
+  da du s" server:" api-prefix? if 400 exit then
+  da du s" http:" api-prefix? if 400 exit then
+  500 ;
+
+: api-report-error ( fd code -- )
+  { fd code | ea eu st }
+  code -4000 = if
+    fd api-err-status @ api-err-msg api-err-len @ api-err-code-buf api-err-code-len @
+    api-respond-error drop
+    exit
+  then
+  code error$ to eu to ea
+  ea eu api-map-diag to st
+  \ keep the engine diagnostic verbatim as the client message; classify as
+  \ invalid_request_error for 4xx and internal_error otherwise
+  fd st ea eu s" engine_error" api-respond-error drop ;
+
+\ ---------------------------------------------------------------------------
+\ Request validation helpers (operate on parsed JSON nodes)
+\ ---------------------------------------------------------------------------
+
+Create qc-content 16384 allot   \ text-content accumulation buffer
+Variable qc-content-len
+
+: qc-add-content ( a u -- )
+  { a u }
+  qc-content-len @ u + 16384 > if
+    s" server: message content too long" exception throw
+  then
+  a qc-content qc-content-len @ + u move
+  u qc-content-len +! ;
+
+\ content: string | [{"type":"text","text":...}] | null/missing
+: api-check-content ( node -- ok? )
+  { n | i ok t t2 }
+  n 0= if true exit then
+  n jn-type@ JN-T-STR = if true exit then
+  n jn-type@ JN-T-ARR = if
+    true to ok
+    n jn-count 0 ?do
+      ok 0= if leave then
+      n i jn-child { item }
+      item jn-type@ JN-T-OBJ <> if
+        false to ok
+        leave
+      then
+      item s" type" jn-find { typ }
+      typ jn-null? if
+        \ no type -> require "text"
+        item s" text" jn-find 0= if
+          false to ok
+          leave
+        then
+      else
+        typ jn-str$ to t2 to t
+        t t2 s" text" str= 0= if
+          \ explicit reject for image/audio/video/tool content
+          false to ok
+          leave
+        then
+        item s" text" jn-find 0= if
+          false to ok
+          leave
+        then
+      then
+    loop
+    ok exit
+  then
+  false ;
+
+\ ---------------------------------------------------------------------------
+\ Chat completion request handling
+\ ---------------------------------------------------------------------------
+
+Variable cp-stream
+Variable cp-usage-flag
+Variable cp-max-tokens
+FVariable cp-temp           \ unset marker = -1
+Variable cp-topk            \ unset marker = -1
+FVariable cp-topp           \ unset marker = -1
+Variable cp-seed-set
+Variable cp-seed-hi
+Variable cp-seed-lo
+
+\ -- json value accessors ------------------------------------------------
+
+: api-opt-i64 ( node key-a key-u -- d flag )
+  { n ka ku | c }
+  n ka ku jn-find to c
+  c 0= if 0. false exit then
+  c jn-null? if 0. false exit then
+  c jn-int64 true ;
+
+: api-opt-f ( node key-a key-u -- ) ( F: -- r flag )
+  { n ka ku | c }
+  n ka ku jn-find to c
+  c 0= if 0e false exit then
+  c jn-null? if 0e false exit then
+  c jn-double true ;
+
+: api-opt-bool ( node key-a key-u -- v flag )
+  { n ka ku | c }
+  n ka ku jn-find to c
+  c 0= if 0 false exit then
+  c jn-null? if 0 false exit then
+  c jn-bool true ;
+
+\ stop parameter: string or array of 1..8 strings of 1..64 bytes; the
+\ strings point into the parsed tree (live for the request duration)
+: api-stop-parse ( stop-node -- )
+  { sn | i cnt sa su c2 }
+  0 gq-nstops !
+  0 gq-max-stop-len !
+  sn jn-type@ JN-T-ARR = if
+    sn jn-count to cnt
+    cnt 0= if
+      400 s" bad_request" s" stop must be a non-empty string or array" api-throw-err
+    then
+    cnt FB-MAX-STOPS > if
+      400 s" bad_request" s" too many stop strings (max 8)" api-throw-err
+    then
+    cnt 0 ?do
+      sn i jn-child to c2
+      c2 jn-type@ JN-T-STR <> if
+        400 s" bad_request" s" stop entries must be strings" api-throw-err
+      then
+      c2 jn-str$ to su to sa
+      su 0= su FB-MAX-STOP-LEN > or if
+        400 s" bad_request" s" stop strings must be 1..64 bytes" api-throw-err
+      then
+      sa gq-stop-a i cells + !
+      su gq-stop-n i cells + !
+      su gq-max-stop-len @ > if su gq-max-stop-len ! then
+    loop
+    cnt gq-nstops !
+    exit
+  then
+  sn jn-type@ JN-T-STR = if
+    sn jn-str$ to su to sa
+    su 0= su FB-MAX-STOP-LEN > or if
+      400 s" bad_request" s" stop strings must be 1..64 bytes" api-throw-err
+    then
+    sa gq-stop-a !
+    su gq-stop-n !
+    1 gq-nstops !
+    su gq-max-stop-len !
+    exit
+  then
+  400 s" bad_request" s" stop must be a string or array of strings" api-throw-err ;
+
+\ one message: role + content (string, text-only array, null, or missing)
+: api-add-msg ( m -- )
+  { m | rn role cn item txt txa txn cta ctn rz i cnt }
+  m s" role" jn-find { rnode }
+  rnode jn-type@ JN-T-STR <> if
+    400 s" bad_request" s" message role must be a string" api-throw-err
+  then
+  rnode jn-str$ to rn
+  3 to role                 \ invalid sentinel
+  rn s" system" str= if 2 to role then
+  rn s" developer" str= if 2 to role then
+  rn s" user" str= if 0 to role then
+  rn s" assistant" str= if 1 to role then
+  role 3 = if
+    400 s" unsupported_role" rn api-throw-err
+  then
+  \ assistant reasoning-content history is not representable
+  role 1 = if
+    m s" reasoning" jn-find to rz
+    rz 0<> rz jn-null? 0= and if
+      400 s" feature_not_supported" s" assistant reasoning contents are not supported" api-throw-err
+    then
+  then
+  m s" content" jn-find to cn
+  cn 0= if
+    role s" " chat-add
+    exit
+  then
+  cn jn-type@ JN-T-STR = if
+    cn jn-str$ to ctn to cta
+    role cta ctn chat-add
+    exit
+  then
+  cn jn-type@ JN-T-ARR = if
+    0 qc-content-len !
+    cn jn-count to cnt
+    cnt 0 ?do
+      cn i jn-child to item
+      item s" text" jn-find to txt
+      txt 0= if
+        400 s" content_type_unsupported" s" multimodal content is not supported (text only)" api-throw-err
+      then
+      txt jn-str$ to txn to txa
+      txa txn qc-add-content
+    loop
+    role qc-content qc-content-len @ chat-add
+    exit
+  then
+  cn jn-null? if
+    role s" " chat-add
+    exit
+  then
+  400 s" bad_request" s" message content must be a string or text items" api-throw-err ;
+
+: api-msgs-chat ( msgs -- )
+  { msgs | i m }
+  msgs jn-count to i
+  i 0= if
+    400 s" bad_request" s" messages must not be empty" api-throw-err
+  then
+  i 0 ?do
+    msgs i jn-child to m
+    m jn-type@ JN-T-OBJ <> if
+      400 s" bad_request" s" each message must be an object" api-throw-err
+    then
+    m api-add-msg
+  loop ;
+
+
+: api-uptime-s ( -- n )
+  utime drop cfg-start-us @ - 1000000 / ;
+
+: api-backend-name$ ( -- a u )
+  fb-execution-kind case
+    2 of s" native" endof
+    1 of s" native" endof
+    0 of s" portable" endof
+    drop s" unknown"
+  endcase ;
+
+: api-health ( fd -- ok? )
+  { fd | ba bu }
+  json-begin
+  json-begin-obj
+  s" status" json-key
+  fb-loaded? if s" ok" json-put-str else s" degraded" json-put-str then
+  s" ready" json-key fb-loaded? json-put-bool
+  s" model" json-key
+  json-begin-obj
+  s" id" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" config" json-key fb-model-config$ json-put-str
+  s" architecture" json-key fb-model-architecture$ json-put-str
+  s" name" json-key fb-model-name$ json-put-str
+  s" support_class" json-key fb-support-class$ json-put-str
+  s" quant" json-key fb-model-quant$ json-put-str
+  s" limitations" json-key fb-model-limitations$ json-put-str
+  s" params" json-key fb-model-params s>d json-put-int
+  s" workers" json-key fb-worker-count s>d json-put-int
+  s" batch_size" json-key fb-batch-size s>d json-put-int
+  s" context" json-key
+  json-begin-obj
+  s" model_metadata" json-key fb-model-context s>d json-put-int
+  s" allocated_capacity" json-key fb-context-capacity s>d json-put-int
+  s" used" json-key fb-context-used s>d json-put-int
+  json-end
+  s" backend" json-key fb-profile$ json-put-str
+  s" execution" json-key api-backend-name$ json-put-str
+  s" strict" json-key cfg-strict @ s>d json-put-int
+  s" engine_bytes" json-key fb-model-bytes s>d json-put-int
+  json-end
+  s" server" json-key
+  json-begin-obj
+  s" uptime_s" json-key api-uptime-s s>d json-put-int
+  s" address" json-key cfg-host cfg-host-len @ json-put-str
+  s" port" json-key cfg-port @ s>d json-put-int
+  json-end
+  json-end
+  json-finish to ba to bu
+  fd 200 s" OK" s" application/json" ba bu http-respond ;
+
+: api-models ( fd -- ok? )
+  { fd | ba bu created }
+  gq-now-seconds to created
+  fb-loaded? 0= if
+    fd 503 s" no model loaded" s" model_unavailable" api-respond-error
+    exit
+  then
+  json-begin
+  json-begin-obj
+  s" object" json-key s" list" json-put-str
+  s" data" json-key
+  json-begin-arr
+  json-begin-obj
+  s" id" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" object" json-key s" model" json-put-str
+  s" created" json-key created s>d json-put-int
+  s" owned_by" json-key s" FORTHBrain" json-put-str
+  s" config" json-key fb-model-config$ json-put-str
+  s" support_class" json-key fb-support-class$ json-put-str
+  s" limitations" json-key fb-model-limitations$ json-put-str
+  json-end
+  json-end
+  json-end
+  json-finish to ba to bu
+  fd 200 s" OK" s" application/json" ba bu http-respond ;
+
+\ ---------------------------------------------------------------------------
+\ Environment and command-line configuration
+\ ---------------------------------------------------------------------------
+
+
+: cfg-env-str ( key-a key-u buf max var-len -- )
+  { ka ku buf max vl | v vn }
+  ka ku getenv ?dup 0= if exit then
+  to vn to v
+  vn max > if exit then
+  v buf vn move
+  vn vl ! ;
+
+: cfg-env-str-eq ( key-a key-u want-a want-u -- flag )
+  { ka ku wa wu | v vn }
+  ka ku getenv ?dup 0= if drop false exit then
+  to vn to v
+  v vn wa wu str= ;
+
+: cfg-env-int ( key-a key-u var -- )
+  { ka ku var | v vn }
+  ka ku getenv ?dup 0= if exit then
+  to vn to v
+  0 0 v vn >number { rem remn }
+  remn 0<> if exit then
+  to v
+  v var ! ;
+
+: cfg-env-fvar ( key-a key-u fvar -- )
+  { ka ku fv | v vn }
+  ka ku getenv ?dup 0= if exit then
+  to vn to v
+  v vn >float 0= if exit then
+  fv f! ;
+
+: cfg-env-on? ( key-a key-u -- flag )
+  { ka ku }
+  ka ku s" 1" cfg-env-str-eq ka ku s" on" cfg-env-str-eq or ;
+
+: cfg-env-off? ( key-a key-u -- flag )
+  { ka ku }
+  ka ku s" 0" cfg-env-str-eq ka ku s" off" cfg-env-str-eq or ;
+
+: cfg-env-seed ( key-a key-u -- )
+  { ka ku | v vn lo }
+  ka ku getenv ?dup 0= if exit then
+  to vn to v
+  v c@ [char] - = if
+    0 0 v 1+ vn 1- >number { rem remn }
+    remn 0<> if exit then
+    dnegate
+  else
+    0 0 v vn >number { rem remn }
+    remn 0<> if exit then
+  then
+  to lo to v
+  1 cfg-seed-set !
+  v cfg-seed-hi !
+  lo cfg-seed-lo ! ;
+
+: cfg-set-stop ( a u -- )
+  { a u | n }
+  u 0= u FB-MAX-STOP-LEN > or if 2drop exit then
+  cfg-stop-count @ FB-MAX-STOPS >= if
+    s" server: too many stop strings (max 8)" exception throw
+  then
+  cfg-stop-count @ to n
+  a cfg-stop-buf n 2 * cells + u move
+  u cfg-stop-buf n 2 * cells + cell+ !
+  cfg-stop-count @ 1+ cfg-stop-count ! ;
+
+: cfg-parse-env ( -- )
+  s" FORTHBRAIN_MODEL" cfg-model 512 cfg-model-len cfg-env-str
+  s" FORTHBRAIN_ALIAS" cfg-alias 128 cfg-alias-len cfg-env-str
+  s" FORTHBRAIN_HOST" cfg-host 64 cfg-host-len cfg-env-str
+  s" FORTHBRAIN_PORT" cfg-port cfg-env-int
+  s" FORTHBRAIN_CONTEXT" cfg-context cfg-env-int
+  s" FORTHBRAIN_WORKERS" cfg-workers cfg-env-int
+  s" FORTHBRAIN_BATCH_SIZE" cfg-batch cfg-env-int
+  s" FORTHBRAIN_MAX_TOKENS" cfg-max-tokens cfg-env-int
+  s" FORTHBRAIN_MAX_BODY_BYTES" cfg-body-limit cfg-env-int
+  s" FORTHBRAIN_REQUEST_TIMEOUT" cfg-timeout-ms cfg-env-int
+  s" FORTHBRAIN_BACKLOG" cfg-backlog cfg-env-int
+  s" FORTHBRAIN_TEMPERATURE" cfg-temp cfg-env-fvar
+  s" FORTHBRAIN_TOP_K" cfg-topk cfg-env-int
+  s" FORTHBRAIN_TOP_P" cfg-topp cfg-env-fvar
+  s" FORTHBRAIN_SEED" cfg-env-seed
+  s" FORTHBRAIN_BACKEND" s" portable" cfg-env-str-eq if
+    1 cfg-backend !
+  then
+  s" FORTHBRAIN_BACKEND" s" native" cfg-env-str-eq if
+    2 cfg-backend !
+  then
+  s" FORTHBRAIN_PROFILE" s" reference" cfg-env-str-eq if
+    1 cfg-profile !
+  then
+  s" FORTHBRAIN_STRICT" s" 1" cfg-env-str-eq if 1 cfg-strict ! then
+  s" FORTHBRAIN_STATE_REUSE" cfg-env-off? if 0 cfg-reuse ! then
+  s" FORTHBRAIN_THINKING" cfg-env-on? if 1 cfg-thinking ! then
+  s" FORTHBRAIN_THINKING" cfg-env-off? if 0 cfg-thinking ! then
+  s" FORTHBRAIN_EFFORT" s" xhigh" cfg-env-str-eq if 0 cfg-effort ! then
+  s" FORTHBRAIN_EFFORT" s" medium" cfg-env-str-eq if 1 cfg-effort ! then
+  s" FORTHBRAIN_EFFORT" s" low" cfg-env-str-eq if 2 cfg-effort ! then
+  s" FORTHBRAIN_PRESERVE" cfg-env-on? if 1 cfg-preserve ! then
+  s" FORTHBRAIN_PRESERVE" cfg-env-off? if 0 cfg-preserve ! then ;
+
+\ -- arguments ---------------------------------------------------------------
+
+Variable cfg-arg-pushed-a
+Variable cfg-arg-pushed-n
+Variable cfg-arg-pushed?
+
+: cfg-arg-unget ( a u -- )
+  cfg-arg-pushed-a !  cfg-arg-pushed-n !
+  1 cfg-arg-pushed? ! ;
+
+: cfg-arg-value ( -- a u | throws )
+  { | v vn }
+  next-arg ?dup 0= if
+    s" server: missing option value" exception throw
+  then
+  to vn to v
+  v vn ;
+
+: cfg-arg-int ( var -- )
+  { var | v vn rem remn }
+  cfg-arg-value to vn to v
+  0 0 v vn >number { rem remn }
+  remn 0<> if
+    s" server: expected an integer option value" exception throw
+  then
+  d>s to v
+  v var ! ;
+
+: cfg-arg-fvar ( fvar -- )
+  { fv | v vn }
+  cfg-arg-value to vn to v
+  v vn >float 0= if
+    s" server: expected a numeric option value" exception throw
+  then
+  fv f! ;
+
+: cfg-arg-name ( a u -- )
+  { a u | v vn }
+  a u s" --model" str= if
+    cfg-arg-value to vn to v
+    vn 512 > if s" server: model path too long" exception throw then
+    v cfg-model vn move vn cfg-model-len ! exit
+  then
+  a u s" --alias" str= if
+    cfg-arg-value to vn to v
+    vn 128 > if s" server: alias too long" exception throw then
+    v cfg-alias vn move vn cfg-alias-len ! exit
+  then
+  a u s" --host" str= if
+    cfg-arg-value to vn to v
+    vn 64 > if s" server: host too long" exception throw then
+    v cfg-host vn move vn cfg-host-len ! exit
+  then
+  a u s" --port" str= if cfg-port cfg-arg-int exit then
+  a u s" --context" str= if cfg-context cfg-arg-int exit then
+  a u s" --workers" str= if cfg-workers cfg-arg-int exit then
+  a u s" --batch" str= if
+    cfg-arg-value { ba bu }
+    ba bu s" seq" str= if 1 cfg-batch ! exit then
+    ba bu s" sequential" str= if 1 cfg-batch ! exit then
+    ba bu { bb bu2 }
+    bb bu2 0 0 2swap >number { rem remn }
+    remn 0<> if
+      s" server: invalid batch size" exception throw
+    then
+    d>s cfg-batch ! exit
+  then
+  a u s" --backend" str= if
+    cfg-arg-value to vn to v
+    v vn s" auto" str= if 0 cfg-backend ! exit then
+    v vn s" portable" str= if 1 cfg-backend ! exit then
+    v vn s" native" str= if 2 cfg-backend ! exit then
+    s" server: invalid backend (auto|portable|native)" exception throw
+  then
+  a u s" --profile" str= if
+    cfg-arg-value to vn to v
+    v vn s" precision" str= if 0 cfg-profile ! exit then
+    v vn s" reference" str= if 1 cfg-profile ! exit then
+    s" server: invalid profile (precision|reference)" exception throw
+  then
+  a u s" --strict" str= if
+    \ optional numeric value; a non-numeric next argument is pushed back
+    cfg-arg-value to vn to v
+    0 0 v vn >number { rem remn }
+    remn 0<> if
+      1 cfg-strict !      \ bare --strict means single-worker strict
+      v vn cfg-arg-unget
+    else
+      d>s cfg-strict !
+    then
+    exit
+  then
+  a u s" --reuse" str= if
+    cfg-arg-value to vn to v
+    v vn s" on" str= if 1 cfg-reuse ! exit then
+    v vn s" off" str= if 0 cfg-reuse ! exit then
+    s" server: invalid reuse value (on|off)" exception throw
+  then
+  a u s" --temperature" str= if cfg-temp cfg-arg-fvar exit then
+  a u s" --top-k" str= if cfg-topk cfg-arg-int exit then
+  a u s" --top-p" str= if cfg-topp cfg-arg-fvar exit then
+  a u s" --seed" str= if
+    cfg-arg-value to vn to v
+    v c@ [char] - = if
+      0 0 v 1+ vn 1- >number { rem remn }
+      remn 0<> if
+        s" server: invalid seed" exception throw
+      then
+      dnegate
+    else
+      0 0 v vn >number { rem remn }
+      remn 0<> if
+        s" server: invalid seed" exception throw
+      then
+    then
+    { lo hi }
+    1 cfg-seed-set !
+    hi cfg-seed-hi !
+    lo cfg-seed-lo !
+    exit
+  then
+  a u s" --max-tokens" str= if cfg-max-tokens cfg-arg-int exit then
+  a u s" --stop" str= if cfg-arg-value cfg-set-stop exit then
+  a u s" --thinking" str= if
+    cfg-arg-value { ta tu }
+    ta tu s" on" str= if 1 cfg-thinking ! exit then
+    ta tu s" off" str= if 0 cfg-thinking ! exit then
+    s" server: invalid thinking value (on|off)" exception throw
+  then
+  a u s" --effort" str= if
+    cfg-arg-value { ea eu }
+    ea eu s" xhigh" str= if 0 cfg-effort ! exit then
+    ea eu s" medium" str= if 1 cfg-effort ! exit then
+    ea eu s" low" str= if 2 cfg-effort ! exit then
+    s" server: invalid effort (xhigh|medium|low)" exception throw
+  then
+  a u s" --preserve" str= if
+    cfg-arg-value { pa pu }
+    pa pu s" on" str= if 1 cfg-preserve ! exit then
+    pa pu s" off" str= if 0 cfg-preserve ! exit then
+    s" server: invalid preserve value (on|off)" exception throw
+  then
+  a u s" --body-limit" str= if cfg-body-limit cfg-arg-int exit then
+  a u s" --request-timeout" str= if cfg-timeout-ms cfg-arg-int exit then
+  a u s" --backlog" str= if cfg-backlog cfg-arg-int exit then
+  a u s" --help" str= if
+    s" started with --help; see README" exception throw
+  then
+  s" server: unknown option" exception throw ;
+
+: cfg-parse-args ( -- )
+  0 cfg-arg-pushed? !
+  begin
+    cfg-arg-pushed? @ if
+      0 cfg-arg-pushed? !
+      cfg-arg-pushed-a @ cfg-arg-pushed-n @
+    else
+      next-arg
+    then
+    dup 0<>
+  while
+    cfg-arg-name
+  repeat
+  drop ;
+
+\ ---------------------------------------------------------------------------
+\ Chat completion pipeline
+\ ---------------------------------------------------------------------------
+
+\ request-local sampling application (validated values guaranteed by the
+\ validation step); the sampler snapshot is restored by the caller
+: api-apply-sampling ( -- )
+  cp-temp f@ f0= if
+    fb-sampler-greedy
+  else
+    cp-temp f@ cp-topp f@ cp-topk @ fb-sampler-prob
+  then
+  cp-seed-set @ if
+    cp-seed-hi @ cp-seed-lo @ fb-seed
+  then ;
+
+: api-finish-reason$ ( -- a u )
+  gq-transport-dead @ if s" error" exit then
+  gq-stop-requested @ if s" stop" exit then
+  fb-stop-reason dup GEN-STOP-MAX = if drop s" length" exit then
+  drop s" stop" ;
+
+\ tail flush for streaming: deliver the unflushed window (stop-trimmed)
+: gq-flush-tail ( -- )
+  gq-stream @ gq-transport-dead @ 0= and if
+    gq-out sbuf-len@ { olen | fl fa fn ok }
+    gq-stop-requested @ if
+      gq-stop-at @ olen min to olen
+    then
+    olen gq-flushed @ > if
+      gq-out sbuf-a@ gq-flushed @ + olen gq-flushed @ - to fn to fa
+      fa fn gq-sse-delta to ok
+      ok 0= if 1 gq-transport-dead ! else olen gq-flushed ! then
+    then
+  then ;
+
+: gq-sse-role ( fd -- ok? )
+  { fd | ba bu }
+  json-begin
+  json-begin-obj
+  s" id" json-key gq-id gq-id-len @ json-put-str
+  s" object" json-key s" chat.completion.chunk" json-put-str
+  s" created" json-key gq-created @ s>d json-put-int
+  s" model" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" choices" json-key
+  json-begin-arr
+  json-begin-obj
+  s" index" json-key 0. json-put-int
+  s" delta" json-key
+  json-begin-obj
+  s" role" json-key s" assistant" json-put-str
+  json-end
+  s" finish_reason" json-key json-put-null
+  json-end
+  json-end
+  json-end
+  json-finish to ba to bu
+  fd ba bu sse-data ;
+
+: gq-put-usage-obj ( -- )
+  s" usage" json-key
+  json-begin-obj
+  s" prompt_tokens" json-key fb-last-prompt-tokens s>d json-put-int
+  s" completion_tokens" json-key fb-last-token-count s>d json-put-int
+  s" total_tokens" json-key
+  fb-last-prompt-tokens fb-last-token-count + s>d json-put-int
+  s" prompt_tokens_details" json-key
+  json-begin-obj
+  s" cached_tokens" json-key fb-last-reused-tokens s>d json-put-int
+  json-end
+  json-end ;
+
+: gq-sse-usage-chunk ( fd -- ok? )
+  { fd | ba bu }
+  json-begin
+  json-begin-obj
+  s" id" json-key gq-id gq-id-len @ json-put-str
+  s" object" json-key s" chat.completion.chunk" json-put-str
+  s" created" json-key gq-created @ s>d json-put-int
+  s" model" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" choices" json-key json-begin-arr json-end
+  gq-put-usage-obj
+  json-end
+  json-finish to ba to bu
+  fd ba bu sse-data ;
+
+: gq-respond-json ( fd -- ok? )
+  { fd | ba bu olen }
+  json-begin
+  json-begin-obj
+  s" id" json-key gq-id gq-id-len @ json-put-str
+  s" object" json-key s" chat.completion" json-put-str
+  s" created" json-key gq-created @ s>d json-put-int
+  s" model" json-key cfg-alias cfg-alias-len @ json-put-str
+  s" choices" json-key
+  json-begin-arr
+  json-begin-obj
+  s" index" json-key 0. json-put-int
+  s" message" json-key
+  json-begin-obj
+  s" role" json-key s" assistant" json-put-str
+  \ content: emitted bytes, stop-trimmed
+  gq-out sbuf-len@ to olen
+  gq-stop-requested @ if
+    gq-stop-at @ olen min to olen
+  then
+  s" content" json-key gq-out sbuf-a@ olen json-put-str
+  json-end
+  s" finish_reason" json-key api-finish-reason$ json-put-str
+  json-end
+  json-end
+  gq-put-usage-obj
+  \ FORTHBrain extension info (documented; ignored by ordinary clients)
+  s" x_fb" json-key
+  json-begin-obj
+  s" replayed" json-key fb-last-full-replay? json-put-bool
+  s" replay_reason" json-key fb-last-replay-reason$ json-put-str
+  s" reused_tokens" json-key fb-last-reused-tokens s>d json-put-int
+  s" new_prompt_tokens" json-key fb-last-new-prompt-tokens s>d json-put-int
+  s" exec" json-key api-backend-name$ json-put-str
+  s" workers" json-key fb-worker-count s>d json-put-int
+  s" batch_effective" json-key fb-last-effective-batch s>d json-put-int
+  json-end
+  json-end
+  json-finish to ba to bu
+  fd 200 s" OK" s" application/json" ba bu http-respond ;
+
+
+: sse-head ( afile -- ok? )
+  { af | ok }
+  true to ok
+  ok if af s" HTTP/1.1 200 OK" file-write-all to ok then
+  ok if af s\" \r\nContent-Type: text/event-stream" file-write-all to ok then
+  ok if af s\" \r\nCache-Control: no-cache" file-write-all to ok then
+  ok if af s\" \r\nAccess-Control-Allow-Origin: *" file-write-all to ok then
+  ok if af s\" \r\nConnection: close\r\n\r\n" file-write-all to ok then
+  ok ;
+
+: api-chat-impl ( fd root -- )
+  { fd root | msgs }
+  \ -- model identity
+  root s" model" jn-find { mn }
+  mn jn-type@ JN-T-STR <> if
+    400 s" bad_request" s" missing model field" api-throw-err
+  then
+  mn jn-str$ { mda mdu }
+  mda mdu cfg-alias cfg-alias-len @ str= 0= if
+    400 s" model_not_found" mda mdu api-throw-err
+  then
+  \ -- explicit feature rejections (no silent reinterpretation)
+  root s" tools" jn-find dup 0<> if
+    drop 400 s" feature_not_supported" s" tool calling is not supported" api-throw-err
+  then
+  root s" tool_choice" jn-find dup 0<> if
+    drop 400 s" feature_not_supported" s" tool calling is not supported" api-throw-err
+  then
+  root s" response_format" jn-find { rf }
+  rf 0<> if
+    rf jn-type@ JN-T-OBJ <> if
+      400 s" feature_not_supported" s" response_format is not supported (text only)" api-throw-err
+    then
+    rf s" type" jn-find { rt }
+    rt 0= rt jn-null? or if
+      400 s" feature_not_supported" s" response_format is not supported (text only)" api-throw-err
+    then
+    rt jn-str$ { rta rtn }
+    rta rtn s" text" str= 0= if
+      400 s" feature_not_supported" s" response_format is not supported (text only)" api-throw-err
+    then
+  then
+  root s" logprobs" api-opt-bool { lb lf }
+  lf if lb if
+    400 s" feature_not_supported" s" logprobs is not supported" api-throw-err
+  then then
+  root s" top_logprobs" jn-find dup 0<> if
+    drop 400 s" feature_not_supported" s" top_logprobs is not supported" api-throw-err
+  then
+  root s" n" api-opt-i64 { nh nl nf }
+  nf if
+    nh 0<> nl 1 <> or if
+      400 s" feature_not_supported" s" n != 1 is not supported" api-throw-err
+    then
+  then
+  root s" presence_penalty" jn-find { pp }
+  pp 0= pp jn-null? or 0= if
+    pp jn-double fabs 1e-9 f> if
+      400 s" feature_not_supported" s" presence_penalty is not supported (0 only)" api-throw-err
+    then
+  then
+  root s" frequency_penalty" jn-find { fp2 }
+  fp2 0= fp2 jn-null? or 0= if
+    fp2 jn-double fabs 1e-9 f> if
+      400 s" feature_not_supported" s" frequency_penalty is not supported (0 only)" api-throw-err
+    then
+  then
+  root s" min_p" jn-find { mp }
+  mp 0= mp jn-null? or 0= if
+    mp jn-double fabs 1e-9 f> if
+      400 s" feature_not_supported" s" min_p is not supported (0 only)" api-throw-err
+    then
+  then
+  \ -- stream / usage reporting
+  0 cp-stream !
+  root s" stream" api-opt-bool { sb sf }
+  sf if sb cp-stream ! then
+  0 cp-usage-flag !
+  root s" stream_options" jn-find { so }
+  so 0<> if
+    so jn-type@ JN-T-OBJ = if
+      so s" include_usage" api-opt-bool { ib ibf }
+      ibf if ib cp-usage-flag ! then
+    then
+  then
+  \ -- generation limits
+  root s" max_tokens" api-opt-i64 { m1h m1l m1f }
+  root s" max_completion_tokens" api-opt-i64 { m2h m2l m2f }
+  m1f m2f and if
+    m1h m2h <> m1l m2l <> or if
+      400 s" bad_request" s" max_tokens and max_completion_tokens conflict" api-throw-err
+    then
+  then
+  m1f if
+    m1l 0< if
+      400 s" bad_request" s" max_tokens must be non-negative" api-throw-err
+    then
+    m1l cfg-max-tokens !
+  else
+    m2f if
+      m2l 0< if
+        400 s" bad_request" s" max_completion_tokens must be non-negative" api-throw-err
+      then
+      m2l cfg-max-tokens !
+    then
+  then
+  \ -- sampling parameters
+  root s" temperature" jn-find { tn2 }
+  tn2 0= tn2 jn-null? or if
+    -1e cp-temp f!
+  else
+    tn2 jn-double
+    fdup f-finite? 0= if fdrop
+      400 s" bad_request" s" temperature must be finite" api-throw-err
+    then
+    f0< if
+      400 s" bad_request" s" temperature must be non-negative" api-throw-err
+    then
+    cp-temp f!
+  then
+  root s" top_k" api-opt-i64 { kh kl kf }
+  kf if
+    kl 0< if
+      400 s" bad_request" s" top_k must be non-negative" api-throw-err
+    then
+    kl cp-topk !
+  else
+    -1 cp-topk !
+  then
+  root s" top_p" jn-find { pn }
+  pn 0= pn jn-null? or if
+    -1e cp-topp f!
+  else
+    pn jn-double
+    fdup f-finite? 0= if fdrop
+      400 s" bad_request" s" top_p must be finite" api-throw-err
+    then
+    fdup f0<= if fdrop
+      400 s" bad_request" s" top_p must be in (0, 1]" api-throw-err
+    then
+    1e f> if
+      400 s" bad_request" s" top_p must be in (0, 1]" api-throw-err
+    then
+    cp-topp f!
+  then
+  0 cp-seed-set !
+  root s" seed" api-opt-i64 { sh sl sf2 }
+  sf2 if
+    1 cp-seed-set !
+    sh cp-seed-hi !
+    sl cp-seed-lo !
+  then
+  \ -- stops
+  root s" stop" jn-find { sn }
+  sn 0= if
+    0 gq-nstops !
+    0 gq-max-stop-len !
+  else
+    sn api-stop-parse
+  then
+  \ -- messages
+  root s" messages" jn-find to msgs
+  msgs 0= msgs jn-type@ JN-T-ARR <> or if
+    400 s" bad_request" s" messages must be an array" api-throw-err
+  then
+  chat-init
+  msgs api-msgs-chat
+  \ -- serialize + tokenize + capacity
+  chat-build-alloc { pbuf plen | ids np }
+  plen cells allocate throw to ids
+  pbuf plen ids plen fb-tokenize to np
+  np 0= if
+    ids free drop pbuf free drop
+    400 s" bad_request" s" the conversation serializes to zero tokens" api-throw-err
+  then
+  np fb-context-capacity > if
+    ids free drop pbuf free drop
+    400 s" context_length_exceeded"
+    s" prompt longer than the engine context capacity" api-throw-err
+  then
+  \ effective per-turn limit: request value clamped to remaining capacity
+  fb-context-capacity np - 1+ cfg-max-tokens @ min cfg-max-tokens !
+  \ -- request-local sampling (snapshot is restored by the caller)
+  gq-samp-snapshot
+  api-apply-sampling
+  \ -- request identity and per-request state
+  gq-make-id
+  gq-now-seconds gq-created !
+  0 gq-stop-requested !
+  0 gq-stop-at !
+  0 gq-transport-dead !
+  0 gq-flushed !
+  gq-out sbuf-init
+  fd gq-fd !
+  cp-stream @ gq-stream !
+  \ -- stream? -> SSE head + role introduction
+  cp-stream @ if
+    fd sse-head { ok }
+    ok 0= if 1 gq-transport-dead ! then
+    gq-transport-dead @ 0= if
+      fd gq-sse-role { ok }
+      ok 0= if 1 gq-transport-dead ! then
+    then
+  then
+  \ -- generation (exact-prefix reuse; hooks stream content)
+  ids np cfg-max-tokens @ fb-generate-tokens-incremental drop
+  gq-flush-tail
+  \ -- cleanup
+  ids free drop
+  pbuf free drop
+  \ a cancelled (transport-dead) rollout is not a completed conversation
+  gq-transport-dead @ if fb-invalidate then
+  \ -- response
+  gq-transport-dead @ if exit then
+  cp-stream @ if
+    api-finish-reason$ { fa fu }
+    fa fu gq-sse-final drop
+    cp-usage-flag @ if
+      fd gq-sse-usage-chunk drop
+    then
+    fd sse-done drop
+  else
+    fd gq-respond-json drop
+  then ;
+
+
+\ one chat request under a guard that always restores the sampler
+: api-chat-guarded ( fd root -- )
+  { fd root | c2 ea eu st }
+  0 gq-transport-dead !
+  fd root ['] api-chat-impl catch { c2 }
+  gq-samp-restore
+  c2 ?dup if
+    c2 -4000 = if
+      fd api-err-status @ api-err-msg api-err-len @
+      api-err-code-buf api-err-code-len @ api-respond-error drop
+    else
+      c2 error$ to eu to ea
+      ea eu api-map-diag to st
+      fd st ea eu s" engine_error" api-respond-error drop
+    then
+  then ;
+
+: api-chat-json ( fd body-a body-u -- )
+  { fd ba bu | root c2 }
+  ba bu json-parse to root
+  root jn-type@ JN-T-OBJ <> if
+    root json-free
+    fd 400 s" bad_request" s" request body must be a JSON object" api-respond-error drop
+    exit
+  then
+  fd root ['] api-chat-guarded catch { c2 }
+  root json-free
+  c2 ?dup if
+    \ uncaught (unexpected) failure: report with the normal mapping
+    fd c2 api-report-error drop
+  then ;
+
+\ ---------------------------------------------------------------------------
+\ Router
+\ ---------------------------------------------------------------------------
+
+: api-route ( fd hq -- )
+  { fd hq | ta tu m1 m2 }
+  hq hq-target$ to tu to ta
+  ta tu s" /health" str= if
+    fd api-health drop
+    exit
+  then
+  ta tu s" /v1/models" str= if
+    hq hq-method$ to m2 to m1
+    m1 m2 s" GET" str= if
+      fd api-models drop
+    else
+      fd http-405 drop
+    then
+    exit
+  then
+  ta tu s" /v1/chat/completions" str= if
+    hq hq-method$ to m2 to m1
+    m1 m2 s" POST" str= 0= if
+      fd http-405 drop
+      exit
+    then
+    hq hq-content-length 0>= if
+      hq hq-body$ { b1 b2 }
+      fd b1 b2 api-chat-json
+      exit
+    then
+    fd 400 s" bad_request" s" POST body required" api-respond-error drop
+    exit
+  then
+  fd http-404 drop ;
+
+Variable gq-hq
+
+: api-request ( cfd -- )
+  { cfd | hq }
+  cfd http-read-request to hq
+  hq gq-hq !
+  cfd hq api-route ;
+
+\ one connection: read a request, answer, close. Errors during transport
+\ parsing also produce machine-readable bodies where possible.
+: api-serve ( cfd -- )
+  { cfd | c2 }
+  0 gq-hq !
+  cfd gq-fd !
+  cfd ['] api-request catch { c2 }
+  c2 ?dup if
+    cfd c2 api-report-error drop
+  then
+  gq-hq @ ?dup if http-req-free then ;
+
+\ ---------------------------------------------------------------------------
+\ Startup and shutdown
+\ ---------------------------------------------------------------------------
+
+Variable api-lfd
+
+: api-bind ( -- lfd )
+  { | lfd }
+  cfg-host cfg-host-len @ cfg-port @ fb-server-bind to lfd
+  lfd api-lfd !
+  lfd cfg-backlog @ fb-server-listen
+  lfd ;
+
+: api-close-listen ( -- )
+  api-lfd @ ?dup if close drop then
+  0 api-lfd ! ;
+
+: api-apply-serializer-settings ( -- )
+  cfg-thinking @ 0>= if
+    CHAT-CAP-THINKING chat-capability? if
+      cfg-thinking @ CHAT-SET-THINKING chat-setting!
+    then
+  then
+  cfg-effort @ 0>= if
+    CHAT-CAP-EFFORT chat-capability? if
+      cfg-effort @ CHAT-SET-EFFORT chat-setting!
+    then
+  then
+  cfg-preserve @ 0>= if
+    CHAT-CAP-PRESERVE chat-capability? if
+      cfg-preserve @ CHAT-SET-PRESERVE chat-setting!
+    then
+  then ;
+
+: api-fill-alias ( -- )
+  cfg-alias-len @ 0<> if exit then
+  api-default-alias$ { aa an }
+  an 128 > if 128 to an then
+  an 0> if
+    aa cfg-alias an move
+    an cfg-alias-len !
+  then ;
+
+: api-start ( -- lfd )
+  cfg-init
+  cfg-parse-env
+  cfg-parse-args
+  api-fill-alias
+  api-verify-config
+  s" chat/catalog.txt" file-status nip 0<> if
+    s" server: run from the repository root (chat/catalog.txt required)" exception throw
+  then
+  api-apply-exec-config
+  api-load-model
+  fb-loaded? 0= if
+    s" server: model did not load" exception throw
+  then
+  gq-install-hooks
+  api-bind ;
+
+: api-banner ( -- )
+  ." FORTHBrain OpenAI-compatible inference server" cr
+  ."   model: " fb-model-name$ type ."  (" fb-model-config$ type ." )" cr
+  ."   support: " fb-support-class$ type cr
+  ."   limitations: " fb-model-limitations$ type cr
+  ."   model id: " cfg-alias cfg-alias-len @ type cr
+  ."   listening: http://" cfg-host cfg-host-len @ type ." :" cfg-port @ . cr
+  ."   backend: " api-backend-name$ type
+  ."   profile: " fb-profile$ type
+  ."   workers: " fb-worker-count .
+  ."   batch: " fb-batch-size .
+  cfg-strict @ ?dup if ."   strict: " . then cr
+  ."   context capacity: " fb-context-capacity .
+  ."  (model metadata: " fb-model-context . ." )" cr
+  ."   engine working set: " fb-model-bytes . ." bytes" cr
+  ."  endpoints: GET /health, GET /v1/models, POST /v1/chat/completions" cr
+  ."  stop with SIGINT or SIGTERM" cr ;
+
+: api-shutdown ( -- )
+  fb-loaded? if fb-close then
+  api-close-listen
+  ." server shutdown complete" cr ;
+
+\ the accept loop: serial processing (bounded kernel backlog queues other
+\ connections while one request runs); signals land as throws at these
+\ boundaries and unwind to the caller of api-run
+: api-run ( lfd -- )
+  { lfd | afile cfd }
+  begin
+    lfd fb-accept-file to afile
+    afile fileno to cfd
+    cfd api-serve
+    afile close-file drop
+  again ;

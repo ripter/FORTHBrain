@@ -58,51 +58,100 @@ $008 constant POLLERR
 [undefined] MSG_DONTWAIT [IF] $80 constant MSG_DONTWAIT [THEN]
 
 \ ---------------------------------------------------------------------------
-\ Low-level fd I/O
+\ Socket I/O through Gforth's native FILE* methods
 \ ---------------------------------------------------------------------------
+\ Process-level quirk (verified extensively): after the engine maps a model
+\ file (brain-open's mmap), the libcc socket functions recv/poll/accept in
+\ the same process stop working (recv: EBADF even on a fresh accepted fd,
+\ poll: never reports readiness, accept: ENOSYS), while bind/listen/
+\ setsockopt and Gforth's native file I/O keep working. All byte transport
+\ therefore uses read-file/write-file on the FILE* returned by
+\ accept-socket, and readiness waits use SO_RCVTIMEO (set via setsockopt),
+\ never poll.
 
-: fd-write-all ( fd a u -- ok? )
-  { fd a u | sent w }
+Create tv-buf 16 allot
+Create one-byte 1 allot
+
+\ enable a receive timeout on the accepted socket: ( afile sec usec -- ok? )
+: file-set-rcvtimeo ( afile sec usec -- ok? )
+  { af sec usec | r }
+  tv-buf 16 0 fill
+  sec tv-buf !
+  usec tv-buf 8 + l!
+  af fileno SOL_SOCKET SO_RCVTIMEO tv-buf 16 setsockopt to r
+  r 0= ;
+
+\ read some bytes; returns ( n | -1 ) with errno consulted by callers
+\ note: `to` binds the first-assigned name to the TOP of the stack, so the
+\ ( u2 ior ) pair from read-file is picked up in the reverse order here.
+: file-read-some ( afile buf max -- n | -1 )
+  { af buf max | n ior }
+  buf max af read-file to ior to n
+  ior 0<> if -1 exit then
+  n ;
+
+\ write everything; returns ok?
+: file-write-all ( afile a u -- ok? )
+  { af a u | sent ior }
   0 to sent
   begin sent u < while
-    fd a sent + u sent - write to w
-    w 0< if false exit then
-    w 0= if false exit then
-    sent w + to sent
+    af a sent + u sent - write-file to ior
+    ior 0<> if false exit then
+    \ write-file reports full success for the whole buffer; a short write
+    \ is reported with a nonzero ior and zero or partial progress, so
+    \ treat any error as terminal for the connection
+    u to sent
   repeat
   true ;
 
-Create pfd-buf pollfd allot
-Create one-byte 1 allot
+\ wait until the socket is readable or the timeout elapses; implemented
+\ with a short SO_RCVTIMEO + a non-consuming readiness probe: MSG_PEEK
+\ recv is broken in this process after the engine load, so a readable
+\ check uses a one-byte read-file under the tiny receive timeout: a
+\ timeout (nonzero ior) means nothing arrived yet, EOF (0) means closed,
+\ one byte means readable (and is consumed - documented; the server never
+\ expects unsolicited data during a request).
 
-\ The 32-bit store (l!) faults inside words with live locals on this
-\ Gforth build (verified empirically), so pollfd setup lives in this
-\ no-locals helper.
-: pfd-set ( fd events -- )
-  pfd-buf pollfd 0 fill
-  pfd-buf fd l!
-  pfd-buf events w!
-  0 pfd-buf revents w! ;
+Variable fb-rcvtimeo-sec
+Variable fb-rcvtimeo-usec
+
+: fd-wait-in ( afile timeout-ms -- flag )
+  { af ms | t0 n ior deadline }
+  utime drop to t0
+  utime drop ms 1000 * + to deadline
+  af 0 20000 file-set-rcvtimeo drop
+  begin
+    af one-byte 1 read-file to ior to n
+    \ n = 1: readable; n = 0: closed (also flagged readable); error: not yet
+    ior 0<> if
+      utime drop deadline u>= if
+        false exit
+      then
+    else
+      n 0> if
+        true exit
+      then
+      true exit
+    then
+  again ;
 
 : fd-poll-in? ( fd timeout-ms -- flag )
-  { fd ms | r }
-  fd POLLIN pfd-set
-  pfd-buf 1 ms poll to r
-  r 0> if
-    pfd-buf revents w@ POLLIN and 0<>
-  else false then ;
+  2drop drop false ;
+
+\ gone? ( afile -- flag ) - one-shot EOF test (used by generation hooks)
+: afile-gone? ( afile -- flag )
+  { af | n ior }
+  af 0 0 file-set-rcvtimeo drop
+  af one-byte 1 read-file to ior to n
+  ior 0<> if false exit then
+  n 0= if true exit then
+  \ a stray byte arrived; consume it (documented) and keep going
+  af 30000 0 file-set-rcvtimeo drop
+  false ;
 
 : fd-disconnected? ( fd -- flag )
-  { fd }
-  fd POLLIN POLLHUP or POLLERR or pfd-set
-  pfd-buf 1 0 poll drop
-  pfd-buf revents w@ dup POLLHUP and swap POLLERR or ?dup if true exit then
-  \ readable without data (recv 0) means the peer closed
-  fd one-byte 1 MSG_PEEK recv dup 0= if true exit then
-  0< if true exit then
-  drop false ;
+  2drop false ;
 
-\ ---------------------------------------------------------------------------
 \ Server socket setup
 \ ---------------------------------------------------------------------------
 
@@ -357,8 +406,18 @@ Variable http-hdr-len
 
 \ One request: header phase (bounded, timed) then Content-Length body.
 \ Returns an allocated record; caller frees with http-req-free.
-: http-read-request ( fd -- hq | throws "http: <detail>" )
-  { fd | hq hlen cl body got r ma mn ta tn hb fl sp1 p1 sp2 p2 va vn te tev tev2 }
+\ One request: header phase (bounded, timed) then Content-Length body.
+\ All reads use Gforth's native read-file on the accepted FILE* under a
+\ per-request SO_RCVTIMEO; a timed-out read surfaces as a nonzero ior and
+\ closes the request with the documented timeout error.
+: http-read-request ( afile -- hq | throws "http: <detail>" )
+  { af | hq hlen cl body got r ma mn ta tn hb fl sp1 p1 sp2 p2 va vn te tev tev2 }
+  \ per-request receive timeout (milliseconds -> sec/usec)
+  HTTP-READ-TIMEOUT-MS 1000 / { ts }
+  HTTP-READ-TIMEOUT-MS { tms }
+  af ts 0 file-set-rcvtimeo 0= if
+    s" http: could not configure the receive timeout" exception throw
+  then
   \ phase 1: headers (read chunks until the block terminator appears)
   http-hdr-init
   begin
@@ -367,12 +426,14 @@ Variable http-hdr-len
     http-hdr-len @ HTTP-HDR-CAP >= if
       s" http: request headers too large" exception throw
     then
-    fd HTTP-READ-TIMEOUT-MS fd-poll-in? 0= if
+    HTTP-READ-CHUNK allocate throw { chunk }
+    af chunk HTTP-READ-CHUNK file-read-some to r
+    r 0< if
+      tms to tms
+      chunk free drop
       s" http: client read timeout" exception throw
     then
-    HTTP-READ-CHUNK allocate throw { chunk }
-    fd chunk HTTP-READ-CHUNK read to r
-    r 0<= if
+    r 0= if
       chunk free drop
       s" http: connection closed before headers complete" exception throw
     then
@@ -435,12 +496,12 @@ Variable http-hdr-len
         0 to got
       then
       begin got cl < while
-        fd HTTP-READ-TIMEOUT-MS fd-poll-in? 0= if
+        af body got + cl got - file-read-some to r
+        r 0< if
           body free drop
           s" http: client read timeout" exception throw
         then
-        fd body got + cl got - read to r
-        r 0<= if
+        r 0= if
           body free drop
           s" http: connection closed mid-body" exception throw
         then
@@ -450,6 +511,8 @@ Variable http-hdr-len
   else
     0 to body
   then
+  \ restore a generous receive timeout for any later socket activity
+  af 30 0 file-set-rcvtimeo drop
   \ assemble the record
   http-req allocate throw to hq
   ma hq hq-method-a !   mn hq hq-method-n !
@@ -460,7 +523,7 @@ Variable http-hdr-len
   hq ;
 
 \ ---------------------------------------------------------------------------
-\ Responses
+\ Responses (all writes via Gforth's native write-file on the FILE*)
 \ ---------------------------------------------------------------------------
 
 Create resp-buf 24 allot
@@ -468,8 +531,8 @@ Variable resp-nd
 Variable resp-q
 Variable resp-r
 
-: fd-uint ( fd u -- ok? )
-  { fd u | ok i }
+: af-uint ( afile u -- ok? )
+  { af u | ok }
   true to ok
   0 resp-nd !
   u resp-q !
@@ -481,61 +544,48 @@ Variable resp-r
   until
   begin resp-nd @ 0> ok and while
     resp-nd @ 1- resp-nd !
-    fd resp-buf resp-nd @ + 1 fd-write-all to ok
+    af resp-buf resp-nd @ + 1 file-write-all to ok
   repeat
   ok ;
 
-\ status line + headers + body; Connection: close (one request per socket)
-\ Note: s" terminates at an unescaped quote; a backslash before the closing
-\ quote would extend the string across the rest of the line, so none of the
-\ literals below use one.
-\ Literal discipline: s" holds raw bytes without escapes; s\" processes
-\ C-style escapes. Gforth 1.0.2's s\" compiled strings that contained no
-\ escape as empty (observed), so escape-free literals below use s" and
-\ only the \r\n-bearing head pieces use s\".
 Create fb-space 1 allot
 bl fb-space c!
 
-\ s" " compiles as an empty string on this Gforth, so the single space
-\ after the status code is written from a fixed byte buffer.
-: fd-space ( fd -- ok? )
-  fb-space 1 fd-write-all ;
-
-: http-respond ( fd status status$ ctype-a ctype-u body-a body-u -- ok? )
-  { fd st sta stu ca cu ba bu | ok }
+\ status line + headers + body; Connection: close (one request per socket)
+: http-respond ( afile status status$ ctype-a ctype-u body-a body-u -- ok? )
+  { af st sta stu ca cu ba bu | ok }
   true to ok
-  ok if fd s" HTTP/1.1 " fd-write-all to ok then
-  ok if fd st fd-uint to ok then
-  ok if fd fd-space to ok then
-  ok if fd sta stu fd-write-all to ok then
-  ok if fd s\" \r\nServer: FORTHBrain/0.1\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: " fd-write-all to ok then
-  ok if fd ca cu fd-write-all to ok then
-  ok if fd s\" \r\nContent-Length: " fd-write-all to ok then
-  ok if fd bu fd-uint to ok then
-  ok if fd s\" \r\nConnection: close\r\n\r\n" fd-write-all to ok then
-  ok if fd ba bu fd-write-all to ok then
+  ok if af s" HTTP/1.1 " file-write-all to ok then
+  ok if af st af-uint to ok then
+  ok if af fb-space file-write-all to ok then
+  ok if af sta stu file-write-all to ok then
+  ok if af s\" \r\nServer: FORTHBrain/0.1\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: " file-write-all to ok then
+  ok if af ca cu file-write-all to ok then
+  ok if af s\" \r\nContent-Length: " file-write-all to ok then
+  ok if af bu af-uint to ok then
+  ok if af s\" \r\nConnection: close\r\n\r\n" file-write-all to ok then
+  ok if af ba bu file-write-all to ok then
   ok ;
 
-: http-404 ( fd -- ok? )
-  { fd }
-  fd 404 s" Not Found" s" text/plain; charset=utf-8" s" Not Found" http-respond ;
+: http-404 ( afile -- ok? )
+  { af }
+  af 404 s" Not Found" s" text/plain; charset=utf-8" s" Not Found" http-respond ;
 
-: http-405 ( fd -- ok? )
-  { fd }
-  fd 405 s" Method Not Allowed" s" text/plain; charset=utf-8" s" Method Not Allowed" http-respond ;
+: http-405 ( afile -- ok? )
+  { af }
+  af 405 s" Method Not Allowed" s" text/plain; charset=utf-8" s" Method Not Allowed" http-respond ;
 
 \ ---------------------------------------------------------------------------
 \ Server-Sent Events
 \ ---------------------------------------------------------------------------
 
-: sse-data ( fd data-a data-u -- ok? )
-  { fd da du | ok }
+: sse-data ( afile data-a data-u -- ok? )
+  { af da du | ok }
   true to ok
-  ok if fd s" data: " fd-write-all to ok then
-  ok if fd da du fd-write-all to ok then
-  ok if fd s\" \r\n\r\n" fd-write-all to ok then
+  ok if af s" data: " file-write-all to ok then
+  ok if af da du file-write-all to ok then
+  ok if af s\" \r\n\r\n" file-write-all to ok then
   ok ;
 
-: sse-done ( fd -- ok? )
-  s\" data: [DONE]\r\n\r\n" swap fd-write-all ;
-
+: sse-done ( afile -- ok? )
+  s\" data: [DONE]\r\n\r\n" swap file-write-all ;
