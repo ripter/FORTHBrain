@@ -5,8 +5,9 @@
 \ src/qwen-chat.fs (Experiment 009D); this package adapts reusable session
 \ state to it and registers it. No CLI dependency.
 \
-\ Supported: leading system/developer messages (merged), user and assistant
-\ turns, generation prompt, enable_thinking, reasoning_effort
+\ Supported: leading system/developer messages (merged), user, assistant,
+\ and interspersed system/developer turns (emitted in-place as ChatML system
+\ blocks), generation prompt, enable_thinking, reasoning_effort
 \ (xhigh/medium/low), preserve_thinking. Unsupported requests throw.
 
 require ../src/qwen-chat.fs
@@ -35,12 +36,12 @@ require ../src/qwen-chat.fs
   \ formatter-private copy; the caller's destination buffer remains owned by
   \ the caller.
   ['] (chat-qwen38-27b-build) catch ?dup if
-    >r qchat-clear r> throw
+    >r qchat-clear qchat-sys-free r> throw
   then
   { len }
   \ qchat is a transient formatting view of the dynamic generic session.
   \ Release its copies immediately; the returned bytes live in the caller buffer.
-  qchat-clear
+  qchat-clear qchat-sys-free
   len ;
 
 s" qwen38-27b"  ' chat-qwen38-27b-build  ' chat-qwen38-27b-init

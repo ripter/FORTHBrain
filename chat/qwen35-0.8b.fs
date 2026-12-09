@@ -7,8 +7,9 @@
 \
 \ Supported text subset:
 \   - one leading system message (trimmed; omitted when none was supplied;
-\     more than one is rejected because the template raises);
-\   - user and assistant turns (trimmed);
+\     more than one leading system message is rejected because the template raises);
+\   - user, assistant, and interspersed system/developer turns (trimmed;
+\     interspersed system/developer turns emit in-place ChatML system blocks);
 \   - generation prompt;
 \   - enable_thinking on/off (template default is off).
 \
@@ -47,17 +48,23 @@
       i chat-turn$ chat-trim chat-out!
       s" <" chat-out! s" |im_end|>" chat-out! chat-out-nl
     else
-      i chat-turn$ chat-qwen08b-has-think-end? if
-        s" chat: assistant reasoning-content history is not supported" exception throw
+      i chat-turn-role 2 = if
+        s" <" chat-out! s" |im_start|>system" chat-out! chat-out-nl
+        i chat-turn$ chat-trim chat-out!
+        s" <" chat-out! s" |im_end|>" chat-out! chat-out-nl
+      else
+        i chat-turn$ chat-qwen08b-has-think-end? if
+          s" chat: assistant reasoning-content history is not supported" exception throw
+        then
+        s" <" chat-out! s" |im_start|>assistant" chat-out! chat-out-nl
+        i lastu > if
+          s" <think" chat-out! s" >" chat-out! chat-out-nl
+          chat-out-nl
+          s" </think" chat-out! s" >" chat-out! chat-out-nl chat-out-nl
+        then
+        i chat-turn$ chat-trim chat-out!
+        s" <" chat-out! s" |im_end|>" chat-out! chat-out-nl
       then
-      s" <" chat-out! s" |im_start|>assistant" chat-out! chat-out-nl
-      i lastu > if
-        s" <think" chat-out! s" >" chat-out! chat-out-nl
-        chat-out-nl
-        s" </think" chat-out! s" >" chat-out! chat-out-nl chat-out-nl
-      then
-      i chat-turn$ chat-trim chat-out!
-      s" <" chat-out! s" |im_end|>" chat-out! chat-out-nl
     then
   loop
   s" <" chat-out! s" |im_start|>assistant" chat-out! chat-out-nl

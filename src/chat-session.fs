@@ -14,6 +14,8 @@
 \   chat-system-count ( -- n )    leading system/developer message count
 \   chat-system-turn$ ( i -- a n ) one recorded leading system message
 \   chat-add ( role a n -- )      0=user, 1=assistant, 2=system/developer
+\                                 (leading role=2 merges into system block;
+\                                  interspersed role=2 stays in turn order)
 \   chat-pop
 \   chat-turns ( -- n )
 \   chat-turn-role ( i -- role )
@@ -22,12 +24,11 @@
 \   chat-history-bytes ( -- n )   stored system + turn text bytes
 \   chat-build-alloc ( -- a n )   allocate a sufficient build buffer; caller frees
 \
-\ Conversation turns and their text are dynamically allocated. There is no
-\ fixed message-count or per-message byte limit. `chat-clear`/`chat-init`
-\ release every turn allocation. `chat-pop` releases only the popped turn.
-\ The system/developer buffer remains a bounded 1 KiB merged compatibility
-\ buffer with at most 8 leading messages; that limit is independent of ordinary
-\ conversation growth. Serializer output buffers are application-owned.
+\ Conversation turns, leading system messages, and their text are dynamically
+\ allocated. There is no fixed message-count or per-message byte limit.
+\ `chat-clear` releases every turn allocation while retaining the leading system
+\ prompt; `chat-init` releases both turn and system allocations. `chat-pop`
+\ releases only the popped turn. Serializer output buffers are application-owned.
 \
 \ Settings (generic; unsupported settings are rejected)
 \   CHAT-SET-THINKING  CHAT-SET-EFFORT  CHAT-SET-PRESERVE
@@ -46,7 +47,8 @@
 \ Serializer packages register themselves via chat-register; they never depend
 \ on CLI code. The catalog lives in chat/catalog.txt and is data only.
 
-1024 constant CHAT-SYS-CAP
+256 constant CHAT-INITIAL-SYS-BYTES
+8   constant CHAT-INITIAL-SYS-MSGS
 
 \ ---- generic conversation state -------------------------------------------
 \ One growable metadata array holds (role, byte-length, text-address) per turn.
@@ -67,26 +69,32 @@
   a CHAT-MAX-CELL b / > if s" chat: serializer size overflow" exception throw then
   a b * ;
 : chat-turn-max-cap ( -- n ) CHAT-MAX-CELL CHAT-TURN-REC-CELLS cells / ;
+: chat-sys-msg-max-cap ( -- n ) CHAT-MAX-CELL 1 cells / ;
 
 0 Value chat-turn-recs
 Variable chat-turn-cap 0 chat-turn-cap !
-Create chat-sys CHAT-SYS-CAP allot
+0 Value chat-sys-buf
+Variable chat-sys-cap 0 chat-sys-cap !
 Variable chat-sys-len 0 chat-sys-len !
 Variable chat-sys-set 0 chat-sys-set !
-8 constant CHAT-MAX-SYS-MESSAGES
-Create chat-sys-msg-a CHAT-MAX-SYS-MESSAGES cells allot
-Create chat-sys-msg-n CHAT-MAX-SYS-MESSAGES cells allot
+0 Value chat-sys-msg-off
+0 Value chat-sys-msg-n
+Variable chat-sys-msg-cap 0 chat-sys-msg-cap !
 Variable chat-sys-msg-count 0 chat-sys-msg-count !
 Variable chat-turn-count 0 chat-turn-count !
 
 : chat-turns ( -- n ) chat-turn-count @ ;
-: chat-system$ ( -- a n ) chat-sys chat-sys-len @ ;
+: chat-system$ ( -- a n )
+  chat-sys-len @ dup 0<= if drop 0 0 exit then
+  chat-sys-buf swap ;
 : chat-system-set? ( -- flag ) chat-sys-set @ 0<> ;
 : chat-system-count ( -- n ) chat-sys-msg-count @ ;
 : chat-system-turn$ ( i -- a n )
-  { i }
+  { i | len }
   i 0< i chat-sys-msg-count @ >= or if s" " exit then
-  chat-sys-msg-a i cells + @  chat-sys-msg-n i cells + @ ;
+  chat-sys-msg-n i cells + @ to len
+  len 0<= if 0 0 exit then
+  chat-sys-buf chat-sys-msg-off i cells + @ + len ;
 : chat-turn-rec ( i -- addr )
   CHAT-TURN-REC-CELLS * cells chat-turn-recs + ;
 : chat-turn-role ( i -- role )
@@ -128,48 +136,143 @@ Variable chat-turn-count 0 chat-turn-count !
   new to chat-turn-recs
   newcap chat-turn-cap ! ;
 
+\ Grow leading system byte buffer fail-safely; preserves existing bytes on throw.
+\   Data stack:  ( need -- )
+\   FP stack:    ( -- )
+: chat-sys-grow-bytes ( need -- )
+  dup 0< if drop s" chat: negative system byte capacity request" exception throw then
+  dup chat-sys-cap @ <= if drop exit then
+  { need | newcap new }
+  chat-sys-cap @ 0= if
+    CHAT-INITIAL-SYS-BYTES
+  else
+    chat-sys-cap @ dup CHAT-MAX-CELL 2/ > if
+      drop s" chat: serializer size overflow" exception throw
+    then
+    2*
+  then to newcap
+  need newcap > if need to newcap then
+  newcap allocate throw to new
+  chat-sys-buf 0<> if
+    chat-sys-len @ 0> if
+      chat-sys-buf new chat-sys-len @ move
+    then
+    chat-sys-buf free throw
+  then
+  new to chat-sys-buf
+  newcap chat-sys-cap ! ;
+
+\ Grow leading system message metadata arrays fail-safely.
+\   Data stack:  ( need -- )
+\   FP stack:    ( -- )
+: chat-sys-grow-msgs ( need -- )
+  dup 0< if drop s" chat: negative system message capacity request" exception throw then
+  dup chat-sys-msg-max-cap > if drop s" chat: system message capacity overflow" exception throw then
+  dup chat-sys-msg-cap @ <= if drop exit then
+  { need | newcap newoff newn }
+  chat-sys-msg-cap @ 0= if
+    CHAT-INITIAL-SYS-MSGS
+  else
+    chat-sys-msg-cap @ dup chat-sys-msg-max-cap 2/ > if
+      drop s" chat: system message capacity overflow" exception throw
+    then
+    2*
+  then to newcap
+  need newcap > if need to newcap then
+  newcap cells allocate throw to newoff
+  newcap cells allocate ?dup if
+    nip newoff free drop throw
+  then to newn
+  chat-sys-msg-off 0<> if
+    chat-sys-msg-off newoff chat-sys-msg-cap @ cells move
+    chat-sys-msg-off free throw
+  then
+  chat-sys-msg-n 0<> if
+    chat-sys-msg-n newn chat-sys-msg-cap @ cells move
+    chat-sys-msg-n free throw
+  then
+  newoff to chat-sys-msg-off
+  newn to chat-sys-msg-n
+  newcap chat-sys-msg-cap ! ;
+
+\ Release all dynamically allocated leading system storage.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+: chat-sys-free ( -- )
+  chat-sys-buf ?dup if free drop then
+  0 to chat-sys-buf
+  0 chat-sys-cap !
+  0 chat-sys-len !
+  0 chat-sys-set !
+  chat-sys-msg-off ?dup if free drop then
+  0 to chat-sys-msg-off
+  chat-sys-msg-n ?dup if free drop then
+  0 to chat-sys-msg-n
+  0 chat-sys-msg-cap !
+  0 chat-sys-msg-count ! ;
+
+\ Replace the leading system prompt (raw bytes).
+\   Data stack:  ( a n -- )
+\   FP stack:    ( -- )
+\   Exceptions:  Throws on negative length or allocation failure.
 : chat-system! ( a n -- )
-  dup CHAT-SYS-CAP > if 2drop s" chat: system prompt too long" exception throw then
-  dup chat-sys-len !  chat-sys swap move
-  chat-sys chat-sys-msg-a !
-  chat-sys-len @ chat-sys-msg-n !
+  { a n }
+  n 0< if s" chat: negative system length" exception throw then
+  n chat-sys-grow-bytes
+  1 chat-sys-grow-msgs
+  n 0> if a chat-sys-buf n move then
+  n chat-sys-len !
+  0 chat-sys-msg-off !
+  n chat-sys-msg-n !
   1 chat-sys-msg-count !
   1 chat-sys-set ! ;
 
+\ Append one leading system/developer message, separated by LF when non-first.
+\   Data stack:  ( a n -- )
+\   FP stack:    ( -- )
+\   Exceptions:  Throws on negative length, overflow, or allocation failure.
 : chat-system-append ( a n -- )
-  { a n | idx }
-  chat-sys-msg-count @ CHAT-MAX-SYS-MESSAGES >= if
-    s" chat: too many system messages" exception throw
-  then
-  chat-sys-len @ n + 1+ CHAT-SYS-CAP > if s" chat: system prompt too long" exception throw then
+  { a n | sep need idx off }
+  n 0< if s" chat: negative system length" exception throw then
+  chat-sys-set @ if 1 else 0 then to sep
+  chat-sys-len @ sep chat-checked+ n chat-checked+ to need
+  need chat-sys-grow-bytes
+  chat-sys-msg-count @ 1+ chat-sys-grow-msgs
   chat-sys-msg-count @ to idx
-  chat-sys-set @ if 10 chat-sys chat-sys-len @ + c! 1 chat-sys-len +! then
-  chat-sys chat-sys-len @ + chat-sys-msg-a idx cells + !
-  n chat-sys-msg-n idx cells + !
-  a chat-sys chat-sys-len @ + n move
-  chat-sys-len @ n + chat-sys-len !
-  chat-sys-msg-count @ 1+ chat-sys-msg-count !
+  sep if 10 chat-sys-buf chat-sys-len @ + c! then
+  chat-sys-len @ sep + to off
+  n 0> if a chat-sys-buf off + n move then
+  off chat-sys-msg-off idx cells + !
+  n   chat-sys-msg-n   idx cells + !
+  need chat-sys-len !
+  idx 1+ chat-sys-msg-count !
   1 chat-sys-set ! ;
 
+\ Append one conversation message in order:
+\   role=2 (system/developer) before any turn merges into the leading system
+\   block; role=2 after any turn is stored in-place in the turn sequence;
+\   role=0 (user) and role=1 (assistant) are always stored in the turn sequence.
+\   Data stack:  ( role a n -- )
+\   FP stack:    ( -- )
+\   Exceptions:  Throws on invalid role, negative length, or allocation failure.
 : chat-add ( role a n -- )
   { role a n | idx text }
-  role 2 = if
-    chat-turn-count @ 0<> if
-      s" chat: system/developer message must be leading" exception throw
-    then
+  role 2 = chat-turn-count @ 0= and if
     a n chat-system-append
-  else
-    role 0<> role 1 <> and if s" chat: role must be user or assistant" exception throw then
-    n 0< if s" chat: negative turn length" exception throw then
-    chat-turn-count @ 1+ chat-turn-grow
-    chat-turn-count @ to idx
-    n 0= if 1 else n then allocate throw to text
-    a text n move
-    role idx chat-turn-rec !
-    n    idx chat-turn-rec cell+ !
-    text idx chat-turn-rec 2 cells + !
-    chat-turn-count @ 1+ chat-turn-count !
-  then ;
+    exit
+  then
+  role 0< role 2 > or if
+    s" chat: role must be user, assistant, or system/developer" exception throw
+  then
+  n 0< if s" chat: negative turn length" exception throw then
+  chat-turn-count @ 1+ chat-turn-grow
+  chat-turn-count @ to idx
+  n 0= if 1 else n then allocate throw to text
+  n 0> if a text n move then
+  role idx chat-turn-rec !
+  n    idx chat-turn-rec cell+ !
+  text idx chat-turn-rec 2 cells + !
+  chat-turn-count @ 1+ chat-turn-count ! ;
 
 : chat-pop ( -- )
   chat-turn-count @ 0> if
@@ -294,7 +397,7 @@ Variable chat-active-len 0 chat-active-len !
 
 : chat-init ( -- )
   chat-clear
-  0 chat-sys-len !  0 chat-sys-set !  0 chat-sys-msg-count !
+  chat-sys-free
   CHAT-SET-COUNT 0 ?do 0 i cells chat-settings + ! loop
   chat-active @ 0>= if
     chat-active @ cells chat-ser-init + @ execute
@@ -526,7 +629,7 @@ Variable chat-pick -1 chat-pick !
 \ counted exactly; 256 bytes per turn covers all registered text serializers.
 : chat-build-bound ( -- n )
   chat-history-bytes
-  chat-turns 4 chat-checked+
+  chat-turns chat-system-count chat-checked+ 4 chat-checked+
   256 chat-checked*
   chat-checked+
   4096 chat-checked+ ;

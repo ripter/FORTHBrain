@@ -71,6 +71,7 @@ Variable cfg-effort             \ -1 unset 0 xhigh 1 medium 2 low
 Variable cfg-preserve           \ -1 unset 0 off 1 on
 Create cfg-serializer 64 allot
 Variable cfg-serializer-len
+Variable cfg-log-stats
 Variable cfg-loaded             \ 1 after a successful load
 Variable cfg-start-us           \ utime at startup (uptime base)
 
@@ -99,6 +100,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   -1 cfg-thinking !
   -1 cfg-effort !
   -1 cfg-preserve !
+  0 cfg-log-stats !
   0 cfg-loaded !
   utime drop cfg-start-us ! ;
 
@@ -993,6 +995,8 @@ Variable cp-seed
   s" FORTHBRAIN_EFFORT" s" low" cfg-env-str-eq if 2 cfg-effort ! then
   s" FORTHBRAIN_PRESERVE" cfg-env-on? if 1 cfg-preserve ! then
   s" FORTHBRAIN_PRESERVE" cfg-env-off? if 0 cfg-preserve ! then
+  s" FORTHBRAIN_LOG_STATS" cfg-env-on? if 1 cfg-log-stats ! then
+  s" FORTHBRAIN_LOG_STATS" cfg-env-off? if 0 cfg-log-stats ! then
   s" FORTHBRAIN_CHAT_SERIALIZER" cfg-serializer 64 cfg-serializer-len cfg-env-str ;
 
 \ -- arguments ---------------------------------------------------------------
@@ -1149,6 +1153,17 @@ Variable cfg-arg-pushed?
     su 64 > if s" server: serializer id too long" exception throw then
     sa cfg-serializer su move su cfg-serializer-len ! exit
   then
+  a u s" --log-stats" str= if
+    next-arg dup 0= if
+      2drop 1 cfg-log-stats ! exit
+    then
+    to vn to v
+    v vn s" on" str= v vn s" 1" str= or if 1 cfg-log-stats ! exit then
+    v vn s" off" str= v vn s" 0" str= or if 0 cfg-log-stats ! exit then
+    1 cfg-log-stats !
+    v vn cfg-arg-unget
+    exit
+  then
   a u s" --body-limit" str= if cfg-body-limit cfg-arg-int exit then
   a u s" --request-timeout" str= if cfg-timeout-ms cfg-arg-int exit then
   a u s" --backlog" str= if cfg-backlog cfg-arg-int exit then
@@ -1196,6 +1211,46 @@ Variable cfg-arg-pushed?
   gq-stop-requested @ if s" stop" exit then
   fb-stop-reason dup GEN-STOP-MAX = if drop s" length" exit then
   drop s" stop" ;
+
+\ Print a microsecond duration in milliseconds with 1 decimal digit (rounded).
+\   Data stack:  ( us -- )
+\   FP stack:    ( -- )
+: api-print-ms1 ( us -- )
+  dup 0<= if drop ." 0.0" exit then
+  50 + 100 / { tenths }
+  tenths 10 / 0 .r [char] . emit tenths 10 mod 0 .r ;
+
+\ Print a throughput in tokens/sec with 1 decimal digit.
+\   Data stack:  ( tokens us -- )
+\   FP stack:    ( -- )
+: api-print-rate1 ( tokens us -- )
+  { toks us | tenths }
+  toks 0<= us 0<= or if ." 0.0" exit then
+  toks 10000000 * us / to tenths
+  tenths 10 / 0 .r [char] . emit tenths 10 mod 0 .r ;
+
+\ Emit one concise per-request summary line when --log-stats is active.
+\ Logs only token counts, timings, batch size, and replay metadata (never
+\ prompt text, message contents, or character cards).
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+: api-log-request-stats ( -- )
+  cfg-log-stats @ 0= if exit then
+  ." [stats] id=" gq-id gq-id-len @ type
+  ."  stream=" cp-stream @ if 1 else 0 then 0 .r
+  ."  finish=" gq-transport-dead @ if s" cancelled" else api-finish-reason$ then type
+  ."  prompt=" fb-last-prompt-tokens 0 .r
+  ."  reused=" fb-last-reused-tokens 0 .r
+  ."  new=" fb-last-new-prompt-tokens 0 .r
+  ."  batch=" fb-last-effective-batch 0 .r
+  ."  prefill_ms=" fb-last-prefill-us api-print-ms1
+  ."  prompt_tps=" fb-last-new-prompt-tokens fb-last-prefill-us api-print-rate1
+  ."  ttft_ms=" fb-last-ttft-us api-print-ms1
+  ."  gen=" fb-last-token-count 0 .r
+  ."  gen_tps=" fb-last-token-count fb-last-decode-us api-print-rate1
+  ."  replay=" fb-last-replay-reason$ type
+  ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r cr
+  stdout flush-file drop ;
 
 \ tail flush for streaming: deliver the unflushed window (stop-trimmed)
 : gq-flush-tail ( -- )
@@ -1599,6 +1654,7 @@ Variable cfg-arg-pushed?
   then
   drop
   gq-flush-tail
+  api-log-request-stats
   \ -- cleanup
   ids free drop
   pbuf free drop
@@ -1789,6 +1845,7 @@ Variable api-lfd
   ."   workers: " fb-worker-count .
   ."   batch: " fb-batch-size .
   cfg-strict @ ?dup if ."   strict: " . then cr
+  cfg-log-stats @ 0<> if ."   request stats: on" cr then
   ."   context capacity: " fb-context-capacity .
   ."  (model metadata: " fb-model-context . ." )" cr
   ."   engine working set: " fb-model-bytes . ." bytes" cr

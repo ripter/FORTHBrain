@@ -6,11 +6,17 @@
 \
 \ Template identity: chat/templates/smollm2.txt
 \ Supported: leading system prompts (one block each) or the built-in default,
-\ user and assistant turns, generation prompt. Content is emitted verbatim, as
-\ in the template.
+\ user, assistant, and interspersed system/developer turns, generation prompt.
+\ Content is emitted verbatim, as in the template.
 
 : chat-smollm2-default-system$ ( -- a u )
   s" You are a helpful AI assistant named SmolLM, trained by Hugging Face" ;
+
+: chat-smollm2-role$ ( role -- a u )
+  dup 0= if drop s" user" exit then
+  dup 1 = if drop s" assistant" exit then
+  2 = if s" system" exit then
+  s" chat: invalid turn role" exception throw ;
 
 : chat-smollm2-init ( -- )
   chat-smollm2-default-system$ chat-system! ;
@@ -32,7 +38,7 @@
   then
   chat-turns 0 ?do
     s" <" chat-out! s" |im_start|>" chat-out!
-    i chat-turn-role 0= if s" user" else s" assistant" then chat-out!
+    i chat-turn-role chat-smollm2-role$ chat-out!
     chat-out-nl
     i chat-turn$ chat-out!
     s" <" chat-out! s" |im_end|>" chat-out! chat-out-nl

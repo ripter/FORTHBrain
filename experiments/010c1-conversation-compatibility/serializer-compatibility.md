@@ -1,0 +1,22 @@
+# 010C.1 — Model-Specific Serializer Compatibility Matrix
+
+## 1. Compatibility Matrix Across Registered Serializers
+
+| Scenario | `smollm2` (`chat/smollm2.fs`) | `qwen38-27b` (`chat/qwen38-27b.fs` + `src/qwen-chat.fs`) | `qwen35-0.8b` (`chat/qwen35-0.8b.fs`) |
+|---|---|---|---|
+| **Single leading `system` / `developer`** | Matches `smollm2.txt` byte-for-byte (prepended after default system prompt if added via `chat-add`, or replaces default via `chat-system!`). | Matches `qwen38-27b.txt` byte-for-byte (trimmed; appended below active reasoning effort instruction). | Matches `qwen35-0.8b.txt` byte-for-byte (trimmed). |
+| **Multiple leading `system` / `developer` (> 8 blocks, > 1 KiB)** | **Supported** (dynamic; emits one `<|im_start|>system` block per message, matching `smollm2.txt`). | **Supported** (dynamic; merges trimmed leading messages with `\n`, matching `qwen38-27b.txt`). | **Rejected with explicit HTTP 400** (`"chat: Qwen3.5 template does not accept multiple system messages"`), matching `qwen35-0.8b.txt`. |
+| **Interspersed `system` / `developer` (Author's Note, depth prompts, reminders)** | **Supported** (exact native `smollm2.txt` behavior: emits `<|im_start|>system\n...\n<|im_end|>\n` in-place). | **Supported extension beyond Jinja template** (emits in-place ChatML `<|im_start|>system\n<trimmed><|im_end|>\n`, preserving chronological order and KV/SSM prefixes). | **Supported extension beyond Jinja template** when conversation has `<= 1` leading system and `>= 1` user message (emits in-place `<|im_start|>system\n<trimmed><|im_end|>\n`). |
+| **SillyTavern Continue after edited assistant (`[sys..., user, assistant, system(nudge)]`)** | **Supported** (trailing `<|im_start|>system\n...<|im_end|>\n` + `<|im_start|>assistant\n`). | **Supported** (trailing `<|im_start|>system\n...<|im_end|>\n` + `<|im_start|>assistant\n<think>\n\n</think>\n\n` when thinking=off). | **Supported** (trailing `<|im_start|>system\n...<|im_end|>\n` + generation prompt; assistant before Continue receives `<think>\n\n</think>\n\n` since `i > lastu`). |
+| **Greeting-only Continue (`[system(card), assistant(greeting), system(nudge)]`, no `user` message)** | **Supported**. | **Supported**. | **Rejected with explicit HTTP 400** (`"chat: Qwen3.5 template requires a user message"`), matching `qwen35-0.8b.txt`'s `No user query found in messages.` rule. |
+| **Assistant `reasoning` field or `</think>` in assistant history** | Content emitted verbatim; JSON `reasoning` key rejected (`400 feature_not_supported`). | JSON `reasoning` key rejected (`400 feature_not_supported`). | Both JSON `reasoning` key (`400`) and literal `</think>` inside assistant content (`"chat: assistant reasoning-content history is not supported"`) rejected. |
+| **Tool calls / multimodal content** | Explicitly rejected (`400 feature_not_supported` / `content_type_unsupported`). | Explicitly rejected (`400`). | Explicitly rejected (`400`). |
+
+---
+
+## 2. Role Mapping & Limitation Notes
+
+- **`developer` role fidelity:** Both FORTHBrain's API layer (`tools/server/api.fs:745`) and `qwen38-27b.txt` treat `"developer"` identically to `"system"` (`role = 2`). On `smollm2.txt` (which literally concatenates `message['role']`), `"developer"` is mapped to `"system"` in ChatML rather than `<|im_start|>developer`, because SmolLM2's vocabulary/ChatML convention only recognizes `system`, `user`, and `assistant`.
+- **Template vs. ChatML semantics for Qwen3.5/3.8:** Upstream `qwen38-27b.txt` and `qwen35-0.8b.txt` Jinja templates explicitly call `raise_exception('System message must be at the beginning.')` on non-leading `system`/`developer` messages. Rather than failing or silently relocating Author's Notes and Continue nudges to the top (which would alter prompt semantics and invalidate the entire KV/SSM prefix on every injection), FORTHBrain emits them in-place using Qwen's native ChatML `<|im_start|>system\n...<|im_end|>\n` turn framing.
+- **SillyTavern `qwen35-0.8b` testing recommendation:** When using `qwen35-0.8b` as a fast proxy for SillyTavern multi-block character cards or greeting-only continuations, start the server with `--chat-serializer qwen38-27b` (as already recommended in `docs/sillytavern.md`).
+- **Verification:** `tests/chat-compat-010c1.fs` + `tests/test_server_compat_010c1.py` (`test_01_forth_serializers_and_jinja_parity`, `test_03_qwen35_08b_native_serializer_diagnostics`) and `tests/test_chat_sessions_009g1.py` (`8/8`) verify byte-for-byte Jinja2 parity and explicit diagnostics.

@@ -16,10 +16,11 @@ From the `FORTHBrain` repository root, start the primary `Qwen3.8-27B` server on
   --context 2048 \
   --thinking off \
   --preserve on \
-  --max-tokens 256
+  --max-tokens 256 \
+  --log-stats
 ```
 
-Wait until the banner prints `stop with SIGINT or SIGTERM`. For rapid lightweight testing with `Qwen3.5-0.8B` instead, replace `--model qwen38-27b --workers 10` with `--model qwen35-0.8b --workers 8 --chat-serializer qwen38-27b`.
+Wait until the banner prints `stop with SIGINT or SIGTERM`. For rapid lightweight testing with `Qwen3.5-0.8B` instead, replace `--model qwen38-27b --workers 10` with `--model qwen35-0.8b --workers 8 --chat-serializer qwen38-27b`. Passing `--log-stats` (or setting `FORTHBRAIN_LOG_STATS=1`) is optional and prints one concise summary line per completed request without logging any prompt or message content.
 
 ---
 
@@ -86,3 +87,29 @@ When FORTHBrain rejects an unsupported request or oversized prompt, it returns a
 - **In SillyTavern:** Non-streaming errors show in SillyTavern's status toast and SillyTavern's Node terminal prints `Chat completion request error: Bad Request {"error":{"message":...,"code":...}}`.
 - **In FORTHBrain's terminal:** Check `[server] request error (...)` or test directly with `curl -i` against `http://127.0.0.1:18632/v1/chat/completions` to see the exact JSON error `code` and `message`.
 - **On disconnect/Stop button:** Aborting generation in SillyTavern closes the SSE HTTP stream; FORTHBrain detects the closed socket on the next token, stops decode, invalidates partial neural state (`state-invalidated`), and accepts the next request cleanly.
+
+---
+
+## 5. Conversation Compatibility & Editing Workflows
+
+FORTHBrain supports standard SillyTavern editing, regeneration, continuation, Author's Note, and contextual-injection workflows:
+
+- **Leading system/developer prompts:** Consecutive leading `system` and `developer` messages (such as character-card prompts and world info) are dynamically sized on `qwen38-27b` and `smollm2` with no 1 KiB / 8-message ceiling. (The `qwen35-0.8b` native serializer still enforces the Qwen3.5-0.8B GGUF template's 1-leading-system and >=1-user-message rules; pass `--chat-serializer qwen38-27b` when testing `qwen35-0.8b` with multi-system character cards or greeting-only continuations.)
+- **Interspersed `system`/`developer` messages:** Trailing **Continue** nudges (`continue_prefill: false`), **Author's Note** / depth injections, and **Post-History Instructions** are preserved in exact chronological order and emitted as in-place ChatML `<|im_start|>system ... <|im_end|>` blocks rather than being rejected or moved to the top.
+- **Prefix reuse vs. replay:** Editing an earlier message or injecting an instruction mid-history changes the tokenized prefix and triggers a full replay (`replay=prefix-mismatch`), preserving exact numerical equivalence with a fresh run. Appending a contextual reminder or continuing from an unchanged prefix reuses the matching KV/SSM prefix (`replay=none`, `reused > 0`).
+
+---
+
+## 6. Prompt-Processing Diagnostics (`--log-stats`)
+
+SillyTavern's built-in `Custom` connection does not send `stream_options.include_usage: true` and ignores FORTHBrain's `x_fb` response extension. When started with `--log-stats` (or `FORTHBRAIN_LOG_STATS=1`), FORTHBrain prints one concise summary line to stdout after each completed or cancelled request:
+
+```text
+[stats] id=chatcmpl-... stream=1 finish=stop prompt=512 reused=480 new=32 batch=8 prefill_ms=142.3 prompt_tps=224.9 ttft_ms=155.1 gen=64 gen_tps=3.1 replay=none ctx=576/2048
+```
+
+- `prompt`, `reused`, `new`: logical prompt tokens, KV/SSM-reused prefix tokens, and newly evaluated prompt tokens.
+- `batch`: effective prefill batch size.
+- `prefill_ms`, `prompt_tps`, `ttft_ms`, `gen`, `gen_tps`: prefill duration, prompt evaluation rate (`new / prefill_s`), time to first generated token, generated token count, and decode rate.
+- `replay`: `none` on incremental reuse, or the replay reason (`empty-state`, `prefix-mismatch`, `state-invalidated`, etc.).
+- **Privacy:** Only counts, timings, batch size, and replay metadata are logged—never prompt text, message contents, or character-card text.
