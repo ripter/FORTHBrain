@@ -116,8 +116,15 @@ Variable sm2-name-len 0 sm2-name-len !
   kv-ready @ if kv-free then
   m-ready  @ if model-free then ;
 
+4096 constant SMOLLM2-MAX-CONTEXT
 : smollm2-arch-vocab ( -- n ) model-vocab-size ;
 : smollm2-arch-context ( -- n ) model-ctx-len ;
+: smollm2-arch-max-context ( -- n )
+  ?brain-open
+  s" llama.context_length" brain-kv-find dup 0< if
+    drop SMOLLM2-MAX-CONTEXT exit
+  then
+  brain-kv-u32 SMOLLM2-MAX-CONTEXT min ;
 : smollm2-arch-layers ( -- n ) model-n-layer ;
 : smollm2-arch-width ( -- n ) model-d-model ;
 : smollm2-arch-scratch ( -- n ) model-scratch-bytes ;
@@ -154,6 +161,7 @@ Variable sm2-name-len 0 sm2-name-len !
 ' smollm2-arch-free          is arch-free
 ' smollm2-arch-vocab         is arch-model-vocab
 ' smollm2-arch-context       is arch-model-context
+' smollm2-arch-max-context   is arch-max-context
 ' smollm2-arch-layers        is arch-model-layers
 ' smollm2-arch-width         is arch-model-width
 ' smollm2-arch-scratch       is arch-model-scratch-bytes

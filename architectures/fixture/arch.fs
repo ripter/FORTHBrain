@@ -13,6 +13,7 @@ Variable fixture-step-count  0 fixture-step-count !
 : fixture-arch-free ( -- ) 0 fixture-alloc-count ! ;
 : fixture-arch-vocab ( -- n ) 3 ;
 : fixture-arch-context ( -- n ) 16 ;
+: fixture-arch-max-context ( -- n ) 16 ;
 : fixture-arch-layers ( -- n ) 1 ;
 : fixture-arch-width ( -- n ) 2 ;
 : fixture-arch-scratch ( -- n ) 0 ;
@@ -36,6 +37,7 @@ Variable fixture-step-count  0 fixture-step-count !
 ' fixture-arch-free          is arch-free
 ' fixture-arch-vocab         is arch-model-vocab
 ' fixture-arch-context       is arch-model-context
+' fixture-arch-max-context   is arch-max-context
 ' fixture-arch-layers        is arch-model-layers
 ' fixture-arch-width         is arch-model-width
 ' fixture-arch-scratch       is arch-model-scratch-bytes

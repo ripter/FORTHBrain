@@ -148,8 +148,8 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   cfg-model-len @ 0= if
     s" server: no model configured (set --model, FORTHBRAIN_MODEL or use a model alias)" exception throw
   then
-  cfg-context @ 1 < cfg-context @ 4096 > or if
-    s" server: context capacity must be in [1, 4096]" exception throw
+  cfg-context @ 1 < cfg-context @ CGEN-MAX-CONTEXT > or if
+    s" server: context capacity must be in [1, 32768]" exception throw
   then
   cfg-workers @ 1 < cfg-workers @ 32 > or if
     s" server: workers must be in [1, 32]" exception throw
@@ -311,6 +311,7 @@ Create gq-stop-a FB-MAX-STOPS cells allot
 Create gq-stop-n FB-MAX-STOPS cells allot
 Variable gq-max-stop-len
 Create gq-out sbuf allot
+gq-out sbuf-init
 Variable gq-flushed            \ bytes already written to the socket
 Variable gq-include-usage
 Create gq-id 64 allot          \ request/response id (chatcmpl-...)
@@ -606,16 +607,13 @@ Create api-err-code-buf 32 allot Variable api-err-code-len
 \ Request validation helpers (operate on parsed JSON nodes)
 \ ---------------------------------------------------------------------------
 
-Create qc-content 16384 allot   \ text-content accumulation buffer
-Variable qc-content-len
+Create qc-content sbuf allot   \ dynamic text-content accumulation buffer
+qc-content sbuf-init
 
 : qc-add-content ( a u -- )
   { a u }
-  qc-content-len @ u + 16384 > if
-    s" server: message content too long" exception throw
-  then
-  a qc-content qc-content-len @ + u move
-  u qc-content-len +! ;
+  u 0<= if exit then
+  a u qc-content sbuf-append ;
 
 \ content: string | [{"type":"text","text":...}] | null/missing
 : api-check-content ( node -- ok? )
@@ -768,7 +766,7 @@ Variable cp-seed
     exit
   then
   cn jn-type@ JN-T-ARR = if
-    0 qc-content-len !
+    qc-content sbuf-reset
     cn jn-count to cnt
     cnt 0 ?do
       cn i jn-child to item
@@ -795,7 +793,7 @@ Variable cp-seed
       txt jn-str$ to txn to txa
       txa txn qc-add-content
     loop
-    role qc-content qc-content-len @ chat-add
+    role qc-content sbuf-a@ qc-content sbuf-len@ chat-add
     exit
   then
   400 s" bad_request" s" message content must be a string or text items" api-throw-err ;
@@ -848,6 +846,7 @@ Variable cp-seed
   json-begin-obj
   s" model_metadata" json-key fb-model-context s>d json-put-int
   s" allocated_capacity" json-key fb-context-capacity s>d json-put-int
+  s" max_supported" json-key fb-max-context s>d json-put-int
   s" used" json-key fb-context-used s>d json-put-int
   json-end
   s" backend" json-key fb-profile$ json-put-str
@@ -1847,7 +1846,7 @@ Variable api-lfd
   cfg-strict @ ?dup if ."   strict: " . then cr
   cfg-log-stats @ 0<> if ."   request stats: on" cr then
   ."   context capacity: " fb-context-capacity .
-  ."  (model metadata: " fb-model-context . ." )" cr
+  ."  (max supported: " fb-max-context . ." , model metadata: " fb-model-context . ." )" cr
   ."   engine working set: " fb-model-bytes . ." bytes" cr
   ."  endpoints: GET /health, GET /v1/models, POST /v1/chat/completions" cr
   ."  stop with SIGINT or SIGTERM" cr
@@ -1855,6 +1854,8 @@ Variable api-lfd
 
 : api-shutdown ( -- )
   fb-loaded? if fb-close then
+  qc-content sbuf-free
+  gq-out sbuf-free
   api-close-listen
   ." server shutdown complete" cr
   stdout flush-file drop ;

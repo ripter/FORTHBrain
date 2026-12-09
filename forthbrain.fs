@@ -161,6 +161,7 @@ fb-init-batch-env
 : fb-experimental-27b? ( -- flag ) fb-experimental-27b @ 0<> ;
 : fb-context-used ( -- n ) fb-loaded? if arch-context-used else 0 then ;
 : fb-context-capacity ( -- n ) fb-loaded? if arch-context-capacity else 0 then ;
+: fb-max-context ( -- n ) fb-loaded? if arch-max-context else 0 then ;
 : fb-cache-valid? ( -- flag ) fb-loaded? if arch-cache-valid? else false then ;
 : fb-execution-kind ( -- n ) fb-loaded? if arch-execution-kind else 0 then ;
 : fb-configured-workers ( -- n ) fb-workers @ ;
@@ -406,11 +407,15 @@ fb-init-batch-env
 
 : fb-generate-text ( text-a text-u max-new -- n-gen )
   fb-loaded? 0= if 2drop drop s" engine: load a Brain first" exception throw then
-  { ta tu maxn }
-  fb-model-context cells allocate throw { pbuf }
-  ta tu pbuf fb-model-context false false tok-encode { np }
-  pbuf np maxn ['] fb-generate-tokens catch ?dup if pbuf free throw throw then
-  pbuf free throw ;
+  { ta tu maxn | pbuf np }
+  tu 16 + cells allocate throw to pbuf
+  ta tu pbuf tu 16 + false false ['] tok-encode catch ?dup if
+    >r pbuf free drop r> throw
+  then to np
+  pbuf np maxn ['] fb-generate-tokens catch ?dup if
+    >r pbuf free drop r> throw
+  then
+  pbuf free drop ;
 
 : fb-set-emit ( xt -- ) is tok-emit-fn ;
 : fb-set-token-hook ( xt -- ) is on-gen-token ;

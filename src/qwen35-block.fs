@@ -362,6 +362,8 @@ Variable q35-ftids-gen -1 q35-ftids-gen !
 \ ---------------------------------------------------------------------------
 Variable q35-kv-cap-v     0 q35-kv-cap-v !
 Variable q35-kv-len-v     0 q35-kv-len-v !
+Variable q35-kv-dirty     0 q35-kv-dirty !
+Variable q35-last-reset-bytes 0 q35-last-reset-bytes !
 Variable q35-kv-valid     0 q35-kv-valid !
 Variable q35-kv-dim       0 q35-kv-dim !
 Variable q35-kv-mem       0 q35-kv-mem !
@@ -471,6 +473,8 @@ Create q35-sig 10 cells allot
 
 : q35-kv-cap ( -- n ) q35-kv-cap-v @ ;
 : q35-kv-len ( -- n ) q35-kv-len-v @ ;
+: q35-kv-dirty-slots ( -- n ) q35-kv-dirty @ ;
+: q35-kv-reset-bytes ( -- n ) q35-last-reset-bytes @ ;
 : q35-kv-mem-bytes ( -- n ) q35-kv-mem @ ;
 : q35-kv-dim-size ( -- n ) q35-kv-dim @ ;
 : q35-kv-pos ( slot -- n ) q35-pos-base swap cells + @ ;
@@ -495,18 +499,45 @@ Create q35-sig 10 cells allot
   q35-b-q8-len @ +
   q35-bf16-scratch-bytes + ;
 
-: q35-kv-layer-bytes ( -- n ) q35-kv-cap-v @ q35-kv-dim @ * 4 * ;
+1 cell 8 * 1- lshift 1- constant Q35-MAX-CELL
+: q35-checked+ ( a b -- c )
+  { a b }
+  a 0< b 0< or if s" q35: allocation size overflow" exception throw then
+  a b + dup a < if s" q35: allocation size overflow" exception throw then ;
+: q35-checked* ( a b -- c )
+  { a b }
+  a 0< b 0< or if s" q35: allocation size overflow" exception throw then
+  b 0= if 0 exit then
+  a Q35-MAX-CELL b / > if s" q35: allocation size overflow" exception throw then
+  a b * ;
+
+: q35-kv-layer-bytes ( -- n )
+  q35-kv-cap-v @ q35-kv-dim @ q35-checked* 4 q35-checked* ;
 : q35-kv-offset ( blk slot -- off )
   { blk slot } blk q35-slot q35-kv-layer-bytes * slot q35-kv-dim @ * 4 * + ;
 : q35-kv-k-ptr ( blk slot -- addr ) q35-kv-offset q35-k-base + ;
 : q35-kv-v-ptr ( blk slot -- addr ) q35-kv-offset q35-v-base + ;
 
+\ Reset only populated/dirty KV slots [0, max(q35-kv-dirty, q35-kv-len-v)),
+\ avoiding multi-gigabyte full-capacity memsets at large context capacities.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
 : q35-kv-reset ( -- )
   q35-ready @ 0= if s" q35: q35-kv-reset before q35-alloc" exception throw then
+  q35-kv-dirty @ q35-kv-len-v @ max q35-kv-cap-v @ min { nclear | slot-bytes tot-bytes }
   0 q35-kv-len-v !
-  q35-n-full @ q35-kv-layer-bytes * q35-k-base swap 0 fill
-  q35-n-full @ q35-kv-layer-bytes * q35-v-base swap 0 fill
-  q35-kv-cap-v @ cells q35-pos-base swap 0 fill
+  0 to tot-bytes
+  nclear 0> if
+    nclear q35-kv-dim @ * 4 * to slot-bytes
+    q35-n-full @ 0 ?do
+      q35-k-base i q35-kv-layer-bytes * + slot-bytes 0 fill
+      q35-v-base i q35-kv-layer-bytes * + slot-bytes 0 fill
+    loop
+    q35-pos-base nclear cells 0 fill
+    q35-n-full @ slot-bytes * 2 * nclear cells + to tot-bytes
+  then
+  tot-bytes q35-last-reset-bytes !
+  0 q35-kv-dirty !
   q35-snapshot
   1 q35-kv-valid ! ;
 
@@ -545,21 +576,25 @@ Create q35-sig 10 cells allot
   q35-pos-base q35-free-one  0 to q35-pos-base
   q35-scores q35-free-one    0 to q35-scores
   0 q35-kv-mem !
+  0 q35-kv-len-v !
+  0 q35-kv-dirty !
+  0 q35-last-reset-bytes !
   0 q35-kv-valid !
   0 q35-ready ! ;
 
 : q35-alloc-inner ( max-seq -- )
-  { cap }
+  { cap | kv-half }
   q35-inited @ 0= if s" q35: call q35-init before q35-alloc" exception throw then
   q35-ready @ if q35-free then
   cap 0 <= if s" q35: max-seq must be positive" exception throw then
   q35-n-kv @ q35-hd @ * q35-kv-dim !
   cap q35-kv-cap-v !
-  q35-n-full @ q35-kv-layer-bytes * 2 * cap cells + cap 4 * + q35-kv-mem !
-  q35-n-full @ q35-kv-layer-bytes * q35-cell-grab to q35-k-base
-  q35-n-full @ q35-kv-layer-bytes * q35-cell-grab to q35-v-base
+  q35-n-full @ q35-kv-layer-bytes q35-checked* to kv-half
+  kv-half 2 q35-checked* cap cells q35-checked+ cap 4 q35-checked* q35-checked+ q35-kv-mem !
+  kv-half q35-cell-grab to q35-k-base
+  kv-half q35-cell-grab to q35-v-base
   cap cells q35-cell-grab to q35-pos-base
-  cap 4 * q35-cell-grab to q35-scores
+  cap 4 q35-checked* q35-cell-grab to q35-scores
   q35-d-model @ 4 * q35-cell-grab to q35-b-xnorm
   q35-n-head @ q35-hd @ * 2 * 4 * q35-cell-grab to q35-b-qg
   q35-n-head @ q35-hd @ * 4 * q35-cell-grab to q35-b-q
@@ -584,6 +619,9 @@ Create q35-sig 10 cells allot
   q35-b-bf16 to q35-gemv-bf16-scratch
   brain-map-addr @ q35-bound-map !
   brain-gen-id @ q35-bound-gen !
+  0 q35-kv-len-v !
+  0 q35-kv-dirty !
+  0 q35-last-reset-bytes !
   1 q35-ready !
   q35-kv-reset ;
 
@@ -760,6 +798,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   q35-b-k  blk slot q35-kv-k-ptr  q35-kv-dim @ 4 * move
   q35-b-v  blk slot q35-kv-v-ptr  q35-kv-dim @ 4 * move
   pos q35-pos-base slot cells + !
+  slot 1+ q35-kv-dirty @ max q35-kv-dirty !
   slot 1+ q35-kv-len-v ! ;
 
 : q35-require-full ( blk -- )

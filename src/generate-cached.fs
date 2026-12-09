@@ -114,9 +114,8 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
 
 0 Value cgen-out-ids         \ [cgen-max-seq] cells: generated token IDs of last call
 0 Value cgen-logits-buf      \ [vocab_size] 4B floats
-0 Value cgen-fmt-buf         \ [GEN-FMT-CAP] bytes
 0 Value cgen-step-us         \ [cgen-max-seq] cells: per-token latency in us
-4096 constant CGEN-MAX-CONTEXT
+32768 constant CGEN-MAX-CONTEXT
 
 : ?cgen-ready ( -- )
   ?arch-ready
@@ -130,7 +129,6 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   cgen-busy @ 0<> if s" cgen: cannot free while cached generation is active" exception throw then
   cgen-out-ids    cgen-free-one  0 to cgen-out-ids
   cgen-logits-buf cgen-free-one  0 to cgen-logits-buf
-  cgen-fmt-buf    cgen-free-one  0 to cgen-fmt-buf
   cgen-step-us    cgen-free-one  0 to cgen-step-us
   cgen-forget-pending
   cgen-clear-logits-valid
@@ -145,22 +143,33 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   sampler-free
   tok-free ;
 
+\ Validate requested capacity against the selected architecture's maximum.
+\   Data stack:  ( max-seq -- max-seq )
+\   FP stack:    ( -- )
+: cgen-check-max-seq ( max-seq -- max-seq )
+  { n | amax }
+  arch-max-context to amax
+  n 1 < n amax > or if
+    amax 4096  = if s" cgen: max-seq must be in [1, 4096]" exception throw then
+    amax 32768 = if s" cgen: max-seq must be in [1, 32768]" exception throw then
+    amax 16    = if s" cgen: max-seq must be in [1, 16]" exception throw then
+    s" cgen: max-seq exceeds architecture capacity" exception throw
+  then
+  n ;
+
 \ Allocate 1-token model scratch + tokenizer + persistent FP32 KV cache of capacity `max-seq`!
 : cgen-alloc ( max-seq -- )
   ?brain-open
   arch-selected? 0= if arch-select then
   ?matvec-quiescent
   cgen-busy @ 0<> if s" cgen: cannot allocate while cached generation is active" exception throw then
-  dup 1 < over CGEN-MAX-CONTEXT > or if
-    drop s" cgen: max-seq must be in [1, 4096]" exception throw
-  then
+  cgen-check-max-seq
   cgen-ready @ if cgen-free then
   dup cgen-max-seq !
   dup arch-alloc
   tok-init
   dup cells              allocate throw to cgen-out-ids
   arch-model-vocab 4 *   allocate throw to cgen-logits-buf
-  GEN-FMT-CAP            allocate throw to cgen-fmt-buf
   cells                  allocate throw to cgen-step-us
   cgen-forget-pending
   cgen-clear-logits-valid
@@ -182,8 +191,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
 : cgen-total-scratch-bytes ( -- u )
   arch-model-scratch-bytes tok-mem-usage + arch-context-bytes +
   cgen-max-seq @ 2 * cells +
-  arch-model-vocab 4 * +
-  GEN-FMT-CAP + ;
+  arch-model-vocab 4 * + ;
 
 \ Internal: given logits already populated in `cgen-logits-buf` (step 0) OR a pending
 \ token in `cgen-pending-tok` (continuation), generate up to `max-new` tokens incrementally.
@@ -443,14 +451,22 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
 \ High-level cached SmolLM2 chat completion (with explicit system prompt)
 : generate-chat-sys-cached ( sys-a sys-u user-a user-u max-new -- n-gen )
   ?cgen-ready
-  { sa su ua uu maxn }
-  utime drop { te0 }
-  sa su ua uu true cgen-fmt-buf GEN-FMT-CAP chat-format-smollm2 { flen }
-  arch-context-capacity cells allocate throw { pbuf }
-  cgen-fmt-buf flen pbuf arch-context-capacity true false ['] tok-encode catch ?dup if
-    pbuf free throw throw
+  { sa su ua uu maxn | te0 cap fbuf flen pbuf np }
+  utime drop to te0
+  su uu + 512 + to cap
+  cap allocate throw to fbuf
+  sa su ua uu true fbuf cap ['] chat-format-smollm2 catch ?dup if
+    fbuf free drop throw
   then
-  { np }
+  to flen
+  arch-context-capacity cells allocate ?dup if
+    nip fbuf free drop throw
+  then to pbuf
+  fbuf flen pbuf arch-context-capacity true false ['] tok-encode catch ?dup if
+    pbuf free drop fbuf free drop throw
+  then
+  to np
+  fbuf free drop
   utime drop te0 - cgen-encode-us !
   pbuf np maxn ['] cgen-from-tokens catch ?dup if
     pbuf free throw throw

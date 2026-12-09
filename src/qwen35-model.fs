@@ -516,7 +516,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 
 : q35m-reset ( -- )
   ?q35m-ready
-  0 q35-kv-len-v !  0 q35r-len !  -1 q35r-last-pos !
+  0 q35r-len !  -1 q35r-last-pos !
   0 q35m-len-v !  0 q35m-pos0-v !
   q35-kv-reset
   q35r-reset
@@ -543,8 +543,9 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 : q35m-alloc ( max-seq -- )
   { cap }
   q35m-inited @ 0= if s" q35m: call q35m-init before q35m-alloc" exception throw then
-  q35m-ready @ if q35m-free then
   cap 0<= if s" q35m: max-seq must be positive" exception throw then
+  cap q35m-context-v @ > if s" q35m: max-seq exceeds model context_length" exception throw then
+  q35m-ready @ if q35m-free then
   cap ['] q35m-alloc-inner catch ?dup if q35m-free nip throw then
   q35m-reset ;
 

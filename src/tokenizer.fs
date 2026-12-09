@@ -17,7 +17,8 @@ require progress.fs
 
 1048576 constant TOK-HT-SIZE     \ supports Qwen35 248k vocab/merges with low load factor
 1048575 constant TOK-HT-MASK
-16384  constant TOK-MAX-INPUT    \ max input UTF-8 bytes per tok-encode call
+4096   constant TOK-PT-INIT-CAP  \ initial pre-tokenizer scratch capacity (bytes/cps)
+1048576 constant TOK-MAX-INPUT   \ max input UTF-8 bytes per tok-encode call (1 MiB)
 4096   constant TOK-MAX-WORD     \ max byte-encoded symbols in a single pre-token word
 64     constant TOK-MAX-SPECIAL  \ max special/control tokens
 
@@ -60,11 +61,13 @@ Create gpt2-b2u-b0  256 allot
 Create gpt2-b2u-b1  256 allot
 Create gpt2-u2b     324 cells allot
 
-\ Scratch buffers for pre-tokenization and BPE merging (allocated once in tok-init)
-0 Value pt-cp      \ [TOK-MAX-INPUT] 4B uint32 codepoints
-0 Value pt-off     \ [TOK-MAX-INPUT] 4B uint32 start byte offset
-0 Value pt-end     \ [TOK-MAX-INPUT] 4B uint32 end byte offset
-0 Value pt-fl      \ [TOK-MAX-INPUT] 1B flags
+\ Scratch buffers for pre-tokenization and BPE merging (allocated in tok-init,
+\ pre-tokenizer span arrays grow on demand up to TOK-MAX-INPUT)
+Variable tok-pt-cap 0 tok-pt-cap !
+0 Value pt-cp      \ [tok-pt-cap] 4B uint32 codepoints
+0 Value pt-off     \ [tok-pt-cap] 4B uint32 start byte offset
+0 Value pt-end     \ [tok-pt-cap] 4B uint32 end byte offset
+0 Value pt-fl      \ [tok-pt-cap] 1B flags
 0 Value bpe-buf    \ [TOK-MAX-WORD * 2] raw GPT-2 UTF-8 bytes of one word
 0 Value sym-off    \ [TOK-MAX-WORD] 4B uint32
 0 Value sym-len    \ [TOK-MAX-WORD] 4B uint32
@@ -73,6 +76,41 @@ Create gpt2-u2b     324 cells allot
 
 : tok-grab ( n -- addr ) dup tok-mem-bytes +! allocate throw ;
 : tok-free-one ( addr -- ) ?dup if free throw then ;
+
+: tok-pt-free ( -- )
+  pt-cp  tok-free-one  0 to pt-cp
+  pt-off tok-free-one  0 to pt-off
+  pt-end tok-free-one  0 to pt-end
+  pt-fl  tok-free-one  0 to pt-fl
+  tok-pt-cap @ 13 * negate tok-mem-bytes +!
+  0 tok-pt-cap ! ;
+
+\ Grow pre-tokenizer scratch arrays fail-safely up to TOK-MAX-INPUT bytes/cps.
+\ Preserves existing buffers and tok-mem-bytes on error.
+\   Data stack:  ( need -- )
+\   FP stack:    ( -- )
+: tok-pt-ensure ( need -- )
+  dup 0<= if drop exit then
+  dup TOK-MAX-INPUT > if drop s" tok: input exceeds TOK-MAX-INPUT" exception throw then
+  dup tok-pt-cap @ <= if drop exit then
+  { need | oldcap newcap ncp noff nend nfl }
+  tok-pt-cap @ to oldcap
+  oldcap 0= if TOK-PT-INIT-CAP else oldcap 2* then to newcap
+  begin newcap need < while newcap 2* to newcap repeat
+  newcap TOK-MAX-INPUT > if TOK-MAX-INPUT to newcap then
+  newcap 4 * allocate throw to ncp
+  newcap 4 * allocate ?dup if nip ncp free drop throw then to noff
+  newcap 4 * allocate ?dup if nip noff free drop ncp free drop throw then to nend
+  newcap     allocate ?dup if nip nend free drop noff free drop ncp free drop throw then to nfl
+  oldcap 0> if
+    pt-cp  ncp  oldcap 4 * move  pt-cp  free drop
+    pt-off noff oldcap 4 * move  pt-off free drop
+    pt-end nend oldcap 4 * move  pt-end free drop
+    pt-fl  nfl  oldcap     move  pt-fl  free drop
+  then
+  ncp to pt-cp  noff to pt-off  nend to pt-end  nfl to pt-fl
+  newcap oldcap - 13 * tok-mem-bytes +!
+  newcap tok-pt-cap ! ;
 
 : tok-map-end ( -- addr ) brain-map-addr @ brain-map-size @ + ;
 : tok-string-in-map? ( addr len -- flag )
@@ -207,10 +245,7 @@ $100000001b3      constant FNV-PRIME
   tok-mrg-addr tok-free-one  0 to tok-mrg-addr
   tok-mrg-len  tok-free-one  0 to tok-mrg-len
   tok-mrg-ht   tok-free-one  0 to tok-mrg-ht
-  pt-cp        tok-free-one  0 to pt-cp
-  pt-off       tok-free-one  0 to pt-off
-  pt-end       tok-free-one  0 to pt-end
-  pt-fl        tok-free-one  0 to pt-fl
+  tok-pt-free
   bpe-buf      tok-free-one  0 to bpe-buf
   sym-off      tok-free-one  0 to sym-off
   sym-len      tok-free-one  0 to sym-len
@@ -357,10 +392,7 @@ Defer tok-encode-raw-span-mode
   loop
 
   \ Allocate pre-tokenizer & BPE scratch buffers
-  TOK-MAX-INPUT 4 * tok-grab to pt-cp
-  TOK-MAX-INPUT 4 * tok-grab to pt-off
-  TOK-MAX-INPUT 4 * tok-grab to pt-end
-  TOK-MAX-INPUT     tok-grab to pt-fl
+  TOK-PT-INIT-CAP tok-pt-ensure
   TOK-MAX-WORD 2 *  tok-grab to bpe-buf
   TOK-MAX-WORD 4 *  tok-grab to sym-off
   TOK-MAX-WORD 4 *  tok-grab to sym-len
@@ -572,7 +604,7 @@ Variable enc-out-cnt
 : tok-encode-raw-span-smollm ( addr len -- )
   { base len }
   len 0<= if exit then
-  len TOK-MAX-INPUT > if s" tok: input span exceeds TOK-MAX-INPUT" exception throw then
+  len tok-pt-ensure
   \ Decode UTF-8 codepoints and classify
   0 { ncp }
   base { p }

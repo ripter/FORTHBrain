@@ -169,8 +169,15 @@ require ../../src/qwen35-model.fs
 : qwen35-arch-alloc ( max-seq -- ) q35m-alloc ;
 : qwen35-arch-free ( -- ) q35m-free ;
 
+32768 constant Q35-MAX-CONTEXT
 : qwen35-arch-vocab ( -- n ) q35m-vocab ;
 : qwen35-arch-context ( -- n ) q35m-context ;
+: qwen35-arch-max-context ( -- n )
+  ?brain-open
+  s" qwen35.context_length" q35-meta-u32-safe dup 0<= if
+    drop Q35-MAX-CONTEXT exit
+  then
+  Q35-MAX-CONTEXT min ;
 : qwen35-arch-layers ( -- n ) q35m-layers ;
 : qwen35-arch-width ( -- n ) q35-d-model @ ;
 : qwen35-arch-scratch ( -- n ) q35m-scratch-bytes ;
@@ -217,6 +224,7 @@ require ../../src/qwen35-model.fs
 ' qwen35-arch-free            is arch-free
 ' qwen35-arch-vocab           is arch-model-vocab
 ' qwen35-arch-context         is arch-model-context
+' qwen35-arch-max-context     is arch-max-context
 ' qwen35-arch-layers          is arch-model-layers
 ' qwen35-arch-width           is arch-model-width
 ' qwen35-arch-scratch         is arch-model-scratch-bytes

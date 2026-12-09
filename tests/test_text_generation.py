@@ -164,7 +164,7 @@ class TestTextGeneration(unittest.TestCase):
             # Fix bracket syntax cleanly
             lines[-1] = (
                 ": test-guards ( -- ) "
-                "inbuf 20000 idbuf 16384 0 0 ['] tok-encode catch 0<> if .\" OVF_REJECT_OK\" cr else 1 (bye) then "
+                "inbuf TOK-MAX-INPUT 1+ idbuf 16384 0 0 ['] tok-encode catch 0<> if .\" OVF_REJECT_OK\" cr else 1 (bye) then "
                 "49152 decbuf 64 0 ['] tok-decode-piece-bytes catch 0<> if .\" BAD_TID_OK\" cr else 1 (bye) then ; test-guards"
             )
             lines.append("decbuf free throw idbuf free throw inbuf free throw tok-free brain-close bye")

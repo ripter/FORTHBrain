@@ -23,8 +23,9 @@ Variable cli-dispatch-n
 \ Static formatter buffer retained for the 009B byte-compatibility test.
 \ Interactive turns use chat-build-alloc so history growth is not output-bound.
 Create cli-msg 32768 allot
-Create cli-ids CGEN-MAX-CONTEXT 1+ cells allot
-Create cli-last-prompt CGEN-MAX-CONTEXT cells allot
+0 Value cli-ids
+0 Value cli-last-prompt
+Variable cli-id-cap 0 cli-id-cap !
 Variable cli-last-np 0 cli-last-np !
 0 Value cli-asst
 Variable cli-asst-len 0 cli-asst-len !
@@ -224,6 +225,34 @@ Variable cli-prog-total 0 cli-prog-total !
     fb-sampler-greedy
   then
   cli-seed @ fb-seed ;
+: cli-free-id-bufs ( -- )
+  cli-ids ?dup if free drop then
+  0 to cli-ids
+  cli-last-prompt ?dup if free drop then
+  0 to cli-last-prompt
+  0 cli-id-cap !
+  0 cli-last-np ! ;
+
+: cli-ensure-id-bufs ( need -- )
+  dup 0<= if drop exit then
+  dup cli-id-cap @ <= if drop exit then
+  { need | newcap nids nlast }
+  cli-id-cap @ 0= if 2048 else cli-id-cap @ 2* then to newcap
+  begin newcap need < while newcap 2* to newcap repeat
+  newcap 1+ cells allocate throw to nids
+  newcap cells allocate ?dup if nip nids free drop throw then to nlast
+  cli-ids 0<> if
+    cli-ids nids cli-id-cap @ cells move
+    cli-ids free drop
+  then
+  cli-last-prompt 0<> if
+    cli-last-prompt nlast cli-id-cap @ cells move
+    cli-last-prompt free drop
+  then
+  nids to cli-ids
+  nlast to cli-last-prompt
+  newcap cli-id-cap ! ;
+
 : cli-unload ( -- )
   fb-loaded? if
     act-restore
@@ -231,6 +260,7 @@ Variable cli-prog-total 0 cli-prog-total !
     fb-close
   then
   chat-clear
+  cli-free-id-bufs
   cli-assistant-reset
   cli-style-muted ." unloaded" cli-style-reset cr ;
 : cli-chat-select ( -- )
@@ -472,7 +502,8 @@ Variable cli-prog-total 0 cli-prog-total !
   then
   to np
   utime drop cli-tokenize-us @ - cli-tokenize-us !
-  np CGEN-MAX-CONTEXT <= if
+  np cli-ensure-id-bufs
+  np 0> if
     ids cli-last-prompt np cells move
     ids cli-ids np cells move
   then
@@ -626,6 +657,7 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-context ( -- )
   fb-loaded? if
     ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
+    ."  max_supported=" fb-max-context . ."  model_metadata=" fb-model-context .
     ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
     ."  cache_valid=" fb-cache-valid? if 1 else 0 then .
     ."  state_reuse=" fb-state-reuse? if 1 else 0 then .
@@ -636,7 +668,7 @@ Variable cli-prog-total 0 cli-prog-total !
   cli-style-muted ." next_load_capacity=" cli-load-context @ . cli-style-reset cr ;
 : cli-context! ( n -- )
   dup 1 < over CGEN-MAX-CONTEXT > or if
-    drop s" /context capacity must be in [1, 4096]" exception throw
+    drop s" /context capacity must be in [1, 32768]" exception throw
   then
   cli-load-context !
   cli-context ;

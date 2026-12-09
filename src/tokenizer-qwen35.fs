@@ -118,7 +118,7 @@
 
 : tok-encode-raw-span-qwen35 { base len | ncp cp p e run-s pn }
   len 0<= if exit then
-  len TOK-MAX-INPUT > if s" tok: input span exceeds TOK-MAX-INPUT" exception throw then
+  len tok-pt-ensure
   0 to ncp
   base to p
   base len + to e

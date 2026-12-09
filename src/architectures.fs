@@ -171,6 +171,9 @@ Defer arch-use-reference
 \ it; the engine uses it for classification without duplicating package
 \ selection logic.
 Defer arch-config-id ( -- c-addr u )
+Defer arch-max-context ( -- n )
+: arch-max-context-default ( -- n ) 4096 ;
+' arch-max-context-default is arch-max-context
 
 \ 010A.1: pure, allocation-free tensor-admission predicate for the currently
 \ visible Brain (live or inspection tables): whether the validated
@@ -306,6 +309,7 @@ Defer arch-tensors-ok ( -- flag )
   ['] arch-no-profiles is arch-use-precision
   ['] arch-no-profiles is arch-use-reference
   ['] arch-none-config is arch-config-id
+  ['] arch-max-context-default is arch-max-context
   ['] arch-tensors-ok-default is arch-tensors-ok
   idx arch-package-source arch-source-abs included
   begin depth arch-base-depth @ > while drop repeat
