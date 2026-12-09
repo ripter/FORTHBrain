@@ -13,14 +13,16 @@ From the `FORTHBrain` repository root, start the primary `Qwen3.8-27B` server on
   --model qwen38-27b \
   --workers 10 \
   --batch 8 \
-  --context 2048 \
+  --context 16384 \
   --thinking off \
   --preserve on \
-  --max-tokens 256 \
+  --max-tokens 512 \
   --log-stats
 ```
 
-Wait until the banner prints `stop with SIGINT or SIGTERM`. For rapid lightweight testing with `Qwen3.5-0.8B` instead, replace `--model qwen38-27b --workers 10` with `--model qwen35-0.8b --workers 8 --chat-serializer qwen38-27b`. Passing `--log-stats` (or setting `FORTHBRAIN_LOG_STATS=1`) is optional and prints one concise summary line per completed request without logging any prompt or message content.
+For lower-memory 8K testing use `--context 8192`. Wait until the banner prints `stop with SIGINT or SIGTERM`. For rapid lightweight testing with `Qwen3.5-0.8B` at 8K or 16K instead, replace `--model qwen38-27b --workers 10` with `--model qwen35-0.8b --workers 8 --chat-serializer qwen38-27b`. Passing `--log-stats` (or setting `FORTHBRAIN_LOG_STATS=1`) is optional and prints one concise summary line per completed request without logging any prompt or message content.
+
+> **Memory & first-turn prefill note:** On `Qwen3.8-27B`, `--context 16384` reserves `2.15 GiB` of engine state (`1.15 GiB` at 8K) lazily alongside the `29.3 GiB` mmap'd GGUF weights. Only `new` (un-cached) tokens are prefilled: Turn 1 on a large character card evaluates the full prompt on CPU (~`13 tok/s` batch=8 on 27B, ~`25–40 tok/s` on 0.8B), while subsequent turns with an unchanged prefix reuse cached KV/SSM state (`reused > 0`) and only evaluate the newly appended turn.
 
 ---
 
@@ -49,8 +51,8 @@ Configure SillyTavern's **AI Response Configuration** panel as follows:
 
 | Parameter | Status in FORTHBrain | Recommended SillyTavern Setting |
 |---|---|---|
-| **Context (tokens)** | Allocated at startup via `--context` (1–4096; distinct from GGUF `model_metadata` 262144) | Set `Context Size` `<=` your server `--context` (e.g., `2048`). Oversized prompts return `400 context_length_exceeded`. |
-| **Max Response (tokens)** | Supported (`max_tokens`, `max_completion_tokens`); clamped to `context - prompt + 1` | Set to `128`–`512` (note: on `Qwen3.8-27B` native decode is ~`2.6–3.6 tok/s`, so keep responses reasonably bounded). |
+| **Context (tokens)** | Allocated at startup via `--context` (`1`–`32768` Qwen3.5 [`16384` tested on 27B; `16384` long-execution + `32768` stretch on 0.8B]; `1`–`4096` SmolLM2; distinct from GGUF `model_metadata` `262144`) | Set SillyTavern `Context Size` slightly below `--context` so your `--max-tokens` reply headroom fits (for `--context 16384` + `--max-tokens 512`, set SillyTavern `Context Size` to `15360`–`15872`; for 8K, `7680`). FORTHBrain never truncates oversized prompts silently: prompts exceeding `allocated_capacity` return `400 context_length_exceeded` and leave prior cached KV/SSM state recoverable. |
+| **Max Response (tokens)** | Supported (`max_tokens`, `max_completion_tokens`); clamped to `allocated_capacity - prompt_tokens + 1` | Set to `128`–`512` (on `Qwen3.8-27B`, native decode is ~`2.6–7.2 tok/s` and prefill is ~`13 tok/s` at 10 workers / batch 8, so keep responses and new-card lengths bounded). |
 | **Temperature** | Supported (`>= 0`; `0` = greedy) | Any value `>= 0` (e.g., `0.7` creative or `0` deterministic). |
 | **Top P** | Supported (`0 < top_p <= 1.0`) | e.g. `0.9`–`0.95` (never `0`). |
 | **Top K** | Supported (`>= 0`; `0` disables top-k truncation) | `0`–`40`. |
@@ -105,7 +107,7 @@ FORTHBrain supports standard SillyTavern editing, regeneration, continuation, Au
 SillyTavern's built-in `Custom` connection does not send `stream_options.include_usage: true` and ignores FORTHBrain's `x_fb` response extension. When started with `--log-stats` (or `FORTHBRAIN_LOG_STATS=1`), FORTHBrain prints one concise summary line to stdout after each completed or cancelled request:
 
 ```text
-[stats] id=chatcmpl-... stream=1 finish=stop prompt=512 reused=480 new=32 batch=8 prefill_ms=142.3 prompt_tps=224.9 ttft_ms=155.1 gen=64 gen_tps=3.1 replay=none ctx=576/2048
+[stats] id=chatcmpl-... stream=1 finish=stop prompt=5120 reused=5090 new=30 batch=8 prefill_ms=1380.4 prompt_tps=21.7 ttft_ms=1392.1 gen=64 gen_tps=5.2 replay=none ctx=5184/16384
 ```
 
 - `prompt`, `reused`, `new`: logical prompt tokens, KV/SSM-reused prefix tokens, and newly evaluated prompt tokens.

@@ -1,0 +1,231 @@
+{
+  "before_full_capacity_zeroing": {
+    "qwen35-0.8b": [
+      {
+        "capacity": 4096,
+        "bytes_cleared": 100696064,
+        "reset_us": 539
+      },
+      {
+        "capacity": 8192,
+        "bytes_cleared": 201392128,
+        "reset_us": 974
+      },
+      {
+        "capacity": 16384,
+        "bytes_cleared": 402784256,
+        "reset_us": 4892
+      },
+      {
+        "capacity": 32768,
+        "bytes_cleared": 805568512,
+        "reset_us": 3983
+      }
+    ],
+    "qwen38-27b": [
+      {
+        "capacity": 4096,
+        "bytes_cleared": 536903680,
+        "reset_us": 9373
+      },
+      {
+        "capacity": 8192,
+        "bytes_cleared": 1073807360,
+        "reset_us": 10187
+      },
+      {
+        "capacity": 16384,
+        "bytes_cleared": 2147614720,
+        "reset_us": 16546
+      },
+      {
+        "capacity": 32768,
+        "bytes_cleared": 4295229440,
+        "reset_us": 39248
+      }
+    ]
+  },
+  "after_dirty_slot_zeroing": {
+    "qwen35-0.8b": [
+      {
+        "capacity": 4096,
+        "zero_dirty": {
+          "capacity": 4096,
+          "kv_mem_bytes": 100712448,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 87
+        },
+        "populated_dirty": {
+          "capacity": 4096,
+          "dirty_slots": 64,
+          "bytes_cleared": 1573376,
+          "reset_us": 111
+        }
+      },
+      {
+        "capacity": 8192,
+        "zero_dirty": {
+          "capacity": 8192,
+          "kv_mem_bytes": 201424896,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 85
+        },
+        "populated_dirty": {
+          "capacity": 8192,
+          "dirty_slots": 64,
+          "bytes_cleared": 1573376,
+          "reset_us": 98
+        }
+      },
+      {
+        "capacity": 16384,
+        "zero_dirty": {
+          "capacity": 16384,
+          "kv_mem_bytes": 402849792,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 85
+        },
+        "populated_dirty": {
+          "capacity": 16384,
+          "dirty_slots": 64,
+          "bytes_cleared": 1573376,
+          "reset_us": 106
+        }
+      },
+      {
+        "capacity": 32768,
+        "zero_dirty": {
+          "capacity": 32768,
+          "kv_mem_bytes": 805699584,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 85
+        },
+        "populated_dirty": {
+          "capacity": 32768,
+          "dirty_slots": 64,
+          "bytes_cleared": 1573376,
+          "reset_us": 98
+        }
+      }
+    ],
+    "qwen38-27b": [
+      {
+        "capacity": 4096,
+        "zero_dirty": {
+          "capacity": 4096,
+          "kv_mem_bytes": 536920064,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 1044
+        },
+        "populated_dirty": {
+          "capacity": 4096,
+          "dirty_slots": 8,
+          "bytes_cleared": 1048640,
+          "reset_us": 743
+        }
+      },
+      {
+        "capacity": 8192,
+        "zero_dirty": {
+          "capacity": 8192,
+          "kv_mem_bytes": 1073840128,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 678
+        },
+        "populated_dirty": {
+          "capacity": 8192,
+          "dirty_slots": 8,
+          "bytes_cleared": 1048640,
+          "reset_us": 715
+        }
+      },
+      {
+        "capacity": 16384,
+        "zero_dirty": {
+          "capacity": 16384,
+          "kv_mem_bytes": 2147680256,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 656
+        },
+        "populated_dirty": {
+          "capacity": 16384,
+          "dirty_slots": 8,
+          "bytes_cleared": 1048640,
+          "reset_us": 718
+        }
+      },
+      {
+        "capacity": 32768,
+        "zero_dirty": {
+          "capacity": 32768,
+          "kv_mem_bytes": 4295360512,
+          "dirty_slots_after": 0,
+          "bytes_cleared": 0,
+          "reset_us": 655
+        },
+        "populated_dirty": {
+          "capacity": 32768,
+          "dirty_slots": 8,
+          "bytes_cleared": 1048640,
+          "reset_us": 749
+        }
+      }
+    ]
+  },
+  "dirty_slot_correctness_and_short_after_long": {
+    "forth_dirty_tracking_probe": "tests/dynamic-context-010c2.fs (12 dirty steps -> partial reset bytes < full KV; second reset -> 0 bytes; post-invalid-token error reset clears previously touched slots)",
+    "short_after_4170_tok_logit_parity": {
+      "api_state": {
+        "used": 25,
+        "reused": 0,
+        "new": 24,
+        "replayed": 1,
+        "reason": "prefix-mismatch",
+        "ng": 2,
+        "ids": [
+          19,
+          248046
+        ]
+      },
+      "fresh_state": {
+        "used": 25,
+        "reused": 0,
+        "new": 24,
+        "replayed": 1,
+        "reason": "forced",
+        "ng": 2,
+        "ids": [
+          19,
+          248046
+        ]
+      },
+      "sha256": "9e2b22543d6f1528ecbc853099b978db29f30a10390bfc946528d5553c5de3b8",
+      "max_abs_diff": 0.0,
+      "exact_bitwise_identical": true
+    },
+    "short_after_5147_tok_server_reply": {
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 24,
+        "context_used": 25,
+        "prefill_us": 256999,
+        "decode_us": 30824,
+        "ttft_us": 259550,
+        "total_us": 287823,
+        "exec": "native",
+        "workers": 8,
+        "batch_effective": 8
+      },
+      "reply": "7"
+    }
+  }
+}

@@ -283,8 +283,8 @@ history remains and is replayed on the next turn.
 
 | Command | Effect |
 | --- | --- |
-| `/context` | Show used tokens, capacity, and cache validity. |
-| `/context N` | Set the next load's context capacity (1–4096); reload to apply. |
+| `/context` | Show used tokens, allocated capacity, architecture `max_supported`, `model_metadata`, and cache validity. |
+| `/context N` | Set the next load's context capacity (per-model cap: `1`–`4096` SmolLM2, `1`–`32768` Qwen3.5); reload to apply. |
 | `/temperature N` | Sampling temperature; `0` selects greedy sampling. |
 | `/top-k N` | Probabilistic top-k. |
 | `/top-p N` | Probabilistic top-p. |
@@ -344,20 +344,23 @@ implementation under `tools/server/`). It embeds the unmodified engine
 
 ### Start and stop the server
 
-**A. Primary large-model server (`Qwen3.8-27B`, M3 Max M-series representative config):**
+**A. Primary large-model server (`Qwen3.8-27B`, M3 Max representative 16K config):**
 
 ```sh
 ./tools/server/run-server.sh \
   --model qwen38-27b \
   --workers 10 \
   --batch 8 \
-  --context 2048 \
+  --context 16384 \
   --thinking off \
   --preserve on \
-  --max-tokens 256
+  --max-tokens 512 \
+  --log-stats
 ```
 
-**B. Lightweight real-model server (`Qwen3.5-0.8B`):**
+*(For lower-memory 8K runs on 27B, pass `--context 8192` — engine allocation drops from `2.15 GiB` to `1.15 GiB` alongside the mmap'd weights.)*
+
+**B. Lightweight real-model server (`Qwen3.5-0.8B`, 8K / 16K tested):**
 
 ```sh
 # Uses native qwen35-0.8b GGUF template by default (replays on historical <think> strip);
@@ -366,12 +369,15 @@ implementation under `tools/server/`). It embeds the unmodified engine
   --model qwen35-0.8b \
   --workers 8 \
   --batch 8 \
-  --context 2048 \
+  --context 16384 \
   --thinking off \
   --preserve on \
   --chat-serializer qwen38-27b \
-  --max-tokens 256
+  --max-tokens 512 \
+  --log-stats
 ```
+
+*(Pass `--context 8192` for 8K runs or `--context 32768` for stretch 32K testing on `Qwen3.5-0.8B`.)*
 
 **C. Qualified strict-parity native execution (R002 BF16/FP16 kernels, explicit opt-in):**
 
@@ -398,17 +404,19 @@ implementation under `tools/server/`). It embeds the unmodified engine
 ```
 
 Override defaults with `--host`, `--port`, `--alias`, `--model`, `--context`
-(`1`–`4096`), `--workers`, `--batch`, `--temperature`, `--top-k`, `--top-p`,
-`--seed`, `--max-tokens`, `--stop`, `--thinking on|off`, `--effort
-xhigh|medium|low`, `--preserve on|off`, `--chat-serializer <id>`, `--reuse
-on|off`, or the corresponding `FORTHBRAIN_*` environment variables. Press `Ctrl-C`
-(`SIGINT`) or send `SIGTERM` for graceful shutdown (`server shutdown complete`).
+(`1`–`4096` SmolLM2; `1`–`32768` Qwen3.5), `--workers`, `--batch`, `--temperature`,
+`--top-k`, `--top-p`, `--seed`, `--max-tokens`, `--stop`, `--thinking on|off`,
+`--effort xhigh|medium|low`, `--preserve on|off`, `--chat-serializer <id>`,
+`--reuse on|off`, `--log-stats`, or the corresponding `FORTHBRAIN_*`
+environment variables. Press `Ctrl-C` (`SIGINT`) or send `SIGTERM` for graceful
+shutdown (`server shutdown complete`).
 
 ### Endpoints and curl examples
 
 Implemented endpoints:
-- `GET /health` — server readiness, model identity/limitations/metadata context
-  vs. `allocated_capacity`, active `chat_serializer`, execution backend, and strict flag.
+- `GET /health` — server readiness, model identity/limitations, `model_metadata`
+  vs. `allocated_capacity` vs. architecture `max_supported`, active `chat_serializer`,
+  execution backend, and strict flag.
 - `GET /v1/models` — OpenAI model discovery object (`"id"` matches `--alias` / model shortcut).
 - `POST /v1/chat/completions` — text-only `system`/`developer`/`user`/`assistant`
   messages, `stream: false|true`, `stream_options: {"include_usage": true}`,
@@ -481,11 +489,34 @@ curl -sS -X POST http://127.0.0.1:18632/v1/chat/completions \
   concurrent connections wait serially in the kernel listen backlog (up to
   `--backlog`). Disconnecting mid-stream halts decode on the next token and
   invalidates incomplete neural state (`fb-invalidate`).
-- **Context capacity vs. model metadata:** `--context` (1–4096) caps engine KV/SSM
-  allocation (`allocated_capacity`), independent of GGUF `model_metadata` (`262144`).
-  Prompts exceeding `allocated_capacity` are rejected pre-generation with HTTP
-  `400 context_length_exceeded` (both `stream: false` and `stream: true`), while
-  remaining generation tokens are clamped to `allocated_capacity - np + 1`.
+- **Context capacity, qualification ranges & memory:** `--context` sets engine
+  KV/SSM `allocated_capacity`, bounded by per-architecture `max_supported` (`4096`
+  for `SmolLM2-135M`; `32768` for `Qwen3.5`), distinct from GGUF `model_metadata`
+  (`8192` SmolLM2; `262144` Qwen3.5). Prompt tokenization and chat formatting scale
+  dynamically up to the `1 MiB` (`1,048,576` B) input guard.
+  - **Qualified ranges:** `SmolLM2-135M`: `1`–`4096`; `Qwen3.5-0.8B`: `1`–`16384`
+    (verified with >5,000- and >8,200-token actual execution, long-position
+    reuse/edit replay, and `512`–`32768` capacity-independent logits) plus `32768`
+    stretch allocation & bounded turns; `Qwen3.8-27B`: `1`–`16384` startup,
+    allocation, multi-turn reuse, edit/Continue streaming, and `512`/`4096`/`16384`
+    capacity-independent logits verified (`32768` is allocation-only; multi-thousand
+    initial CPU prefills on 27B take minutes at ~`13 tok/s`).
+  - **Engine memory vs. RSS (`fb-model-bytes` / KV+recurrent, excluding GGUF mmap):**
+    `Qwen3.5-0.8B` uses `115 MiB` (4K), `211 MiB` (8K), `404 MiB` (16K), `788 MiB`
+    (32K); `Qwen3.8-27B` allocates `662 MiB` (4K), `1.15 GiB` (8K), `2.15 GiB`
+    (16K), `4.15 GiB` (32K) virtually (only populated KV slots are zeroed on
+    reset, so untouched capacity stays un-faulted at ~`196 MiB` initial RSS until
+    inference faults mmap weights to ~`27.7 GiB`).
+  - **Accounting & overflow:** `allocated_capacity` must hold both `prompt_tokens`
+    and committed generated tokens; `max_tokens` is clamped to `allocated_capacity - np + 1`
+    (reported as `finish_reason: "length"`). Prompts exceeding `allocated_capacity`
+    are rejected pre-generation with HTTP `400 context_length_exceeded` without
+    truncating history, and existing valid cached state remains intact for the next
+    compatible request.
+  - **Prompt-processing observability:** Pass `--log-stats` (or `FORTHBRAIN_LOG_STATS=1`)
+    for one `[stats]` summary line per completed or cancelled request (`prompt`,
+    `reused`, `new`, `batch`, `prefill_ms`, `prompt_tps`, `ttft_ms`, `gen`,
+    `gen_tps`, `replay`, `ctx=used/allocated`) without logging message text.
 - **Unsupported parameters & features:** Non-neutral penalties
   (`presence_penalty != 0`, `frequency_penalty != 0`, `min_p != 0`,
   `repeat_penalty != 1.0`, `repetition_penalty != 1.0`), `logit_bias`, `logprobs: true`,
@@ -525,7 +556,9 @@ curl -sS -X POST http://127.0.0.1:18632/v1/chat/completions \
   completion, history, and performance statistics.
 - Standalone OpenAI-compatible HTTP/1.1 + SSE inference server (`server.fs`)
   with exact-prefix neural-state reuse, request-local sampling, disconnect
-  cancellation, and isolated SillyTavern compatibility (`010B.1`–`010B.4`).
+  cancellation, per-architecture dynamic context capacities (up to `32768` Qwen3.5
+  and `4096` SmolLM2), dynamic tokenizer/chat buffers, dirty-slot KV reset,
+  `--log-stats` telemetry, and SillyTavern compatibility (`010B.1`–`010C.2`).
 - Reproducible numerical research archives with independent oracles and
   negative results.
 

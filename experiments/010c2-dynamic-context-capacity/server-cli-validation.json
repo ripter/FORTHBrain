@@ -1,0 +1,193 @@
+{
+  "qwen38_27b_target_16k_server": {
+    "command": "/Users/<user>/dev/FORTHBrain/tools/server/run-server.sh --model qwen38-27b --workers 10 --batch 8 --context 16384 --thinking off --preserve on --max-tokens 512 --log-stats --port 64742",
+    "banner_matched_16384": true,
+    "health": {
+      "status": "ok",
+      "ready": true,
+      "model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 16384,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 2304745472
+      },
+      "server": {
+        "uptime_s": 0,
+        "address": "127.0.0.1",
+        "port": 64742
+      }
+    },
+    "turn1": {
+      "usage": {
+        "prompt_tokens": 217,
+        "completion_tokens": 2,
+        "total_tokens": 219,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "empty-state",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 217,
+        "context_used": 218,
+        "prefill_us": 16309671,
+        "decode_us": 277236,
+        "ttft_us": 16310581,
+        "total_us": 16586907,
+        "exec": "native",
+        "workers": 10,
+        "batch_effective": 8
+      },
+      "reply": "OK"
+    },
+    "turn2_reuse": {
+      "usage": {
+        "prompt_tokens": 244,
+        "completion_tokens": 3,
+        "total_tokens": 247,
+        "prompt_tokens_details": {
+          "cached_tokens": 218
+        }
+      },
+      "x_fb": {
+        "replayed": false,
+        "replay_reason": "none",
+        "reused_tokens": 218,
+        "new_prompt_tokens": 26,
+        "context_used": 246,
+        "prefill_us": 2111421,
+        "decode_us": 572900,
+        "ttft_us": 2112451,
+        "total_us": 2684321,
+        "exec": "native",
+        "workers": 10,
+        "batch_effective": 8
+      },
+      "reply": "AMBER"
+    },
+    "turn3_edit_continue_stream": {
+      "usage": {
+        "prompt_tokens": 243,
+        "completion_tokens": 5,
+        "total_tokens": 248,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 243,
+        "context_used": 247,
+        "prefill_us": 17947287,
+        "decode_us": 1108991,
+        "ttft_us": 17948200,
+        "total_us": 19056278,
+        "exec": "native",
+        "workers": 10,
+        "batch_effective": 8
+      },
+      "content": "3, 4"
+    },
+    "stats_lines": [
+      "[stats] id=chatcmpl-c5ce00000000 stream=0 finish=stop prompt=217 reused=0 new=217 batch=8 prefill_ms=16309.7 prompt_tps=13.3 ttft_ms=16310.6 gen=2 gen_tps=7.2 replay=empty-state ctx=218/16384",
+      "[stats] id=chatcmpl-e69200000001 stream=0 finish=stop prompt=244 reused=218 new=26 batch=8 prefill_ms=2111.4 prompt_tps=12.3 ttft_ms=2112.5 gen=3 gen_tps=5.2 replay=none ctx=246/16384",
+      "[stats] id=chatcmpl-2fe300000002 stream=1 finish=stop prompt=243 reused=0 new=243 batch=8 prefill_ms=17947.3 prompt_tps=13.5 ttft_ms=17948.2 gen=5 gen_tps=4.5 replay=prefix-mismatch ctx=247/16384"
+    ],
+    "clean_shutdown_rc": 0
+  },
+  "qwen35_08b_8k_server": {
+    "health": {
+      "model_metadata": 262144,
+      "allocated_capacity": 8192,
+      "max_supported": 32768,
+      "used": 0
+    },
+    "stats_lines": [
+      "[stats] id=chatcmpl-922600000000 stream=0 finish=stop prompt=5095 reused=0 new=5095 batch=8 prefill_ms=125675.8 prompt_tps=40.5 ttft_ms=125677.1 gen=3 gen_tps=23.6 replay=empty-state ctx=5097/8192",
+      "[stats] id=chatcmpl-80c800000001 stream=1 finish=stop prompt=5124 reused=5097 new=27 batch=8 prefill_ms=1245.5 prompt_tps=21.6 ttft_ms=1246.7 gen=4 gen_tps=20.7 replay=none ctx=5127/8192",
+      "[stats] id=chatcmpl-a70900000002 stream=1 finish=stop prompt=5124 reused=0 new=5124 batch=8 prefill_ms=114767.4 prompt_tps=44.6 ttft_ms=114768.6 gen=5 gen_tps=19.5 replay=prefix-mismatch ctx=5128/8192",
+      "[stats] id=chatcmpl-0fa000000003 stream=0 finish=stop prompt=5145 reused=5128 new=17 batch=8 prefill_ms=810.2 prompt_tps=20.9 ttft_ms=811.4 gen=3 gen_tps=23.7 replay=none ctx=5147/8192",
+      "[stats] id=chatcmpl-617900000004 stream=0 finish=stop prompt=24 reused=0 new=24 batch=8 prefill_ms=257.0 prompt_tps=93.3 ttft_ms=259.6 gen=2 gen_tps=64.8 replay=prefix-mismatch ctx=25/8192"
+    ]
+  },
+  "qwen35_08b_16k_server": {
+    "stats_lines": [
+      "[stats] id=chatcmpl-afb900000000 stream=0 finish=stop prompt=8269 reused=0 new=8269 batch=8 prefill_ms=323428.7 prompt_tps=25.5 ttft_ms=323429.6 gen=3 gen_tps=15.0 replay=empty-state ctx=8271/16384",
+      "[stats] id=chatcmpl-1d2300000001 stream=0 finish=stop prompt=8289 reused=8271 new=18 batch=8 prefill_ms=1497.8 prompt_tps=12.0 ttft_ms=1498.7 gen=3 gen_tps=15.4 replay=none ctx=8291/16384"
+    ]
+  },
+  "qwen35_08b_32k_stretch_server": {
+    "health": {
+      "model_metadata": 262144,
+      "allocated_capacity": 32768,
+      "max_supported": 32768,
+      "used": 0
+    },
+    "turn1": {
+      "replayed": true,
+      "replay_reason": "empty-state",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 25,
+      "context_used": 26,
+      "prefill_us": 161670,
+      "decode_us": 15277,
+      "ttft_us": 162686,
+      "total_us": 176947,
+      "exec": "native",
+      "workers": 8,
+      "batch_effective": 8
+    },
+    "turn2": {
+      "replayed": false,
+      "replay_reason": "none",
+      "reused_tokens": 26,
+      "new_prompt_tokens": 27,
+      "context_used": 57,
+      "prefill_us": 154388,
+      "decode_us": 58808,
+      "ttft_us": 155404,
+      "total_us": 213196,
+      "exec": "native",
+      "workers": 8,
+      "batch_effective": 8
+    },
+    "stats_lines": [
+      "[stats] id=chatcmpl-cf7b00000000 stream=0 finish=stop prompt=25 reused=0 new=25 batch=8 prefill_ms=161.7 prompt_tps=154.6 ttft_ms=162.7 gen=2 gen_tps=130.9 replay=empty-state ctx=26/32768",
+      "[stats] id=chatcmpl-88a700000001 stream=0 finish=stop prompt=53 reused=26 new=27 batch=8 prefill_ms=154.4 prompt_tps=174.8 ttft_ms=155.4 gen=5 gen_tps=85.0 replay=none ctx=57/32768"
+    ]
+  },
+  "smollm2_4097_server_rejection": {
+    "returncode": 1,
+    "diagnostic": "cgen: max-seq must be in [1, 4096]"
+  },
+  "cli_8k_and_16k_validation": {
+    "cli_8k": {
+      "rejected_32769": true,
+      "loaded_8192": true,
+      "reported_max_supported_32768": true,
+      "generated_ready": true
+    },
+    "cli_16k_ok": true
+  }
+}

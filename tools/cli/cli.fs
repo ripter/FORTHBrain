@@ -657,11 +657,11 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-context ( -- )
   fb-loaded? if
     ." context_used=" fb-context-used . ."  capacity=" fb-context-capacity .
-    ."  max_supported=" fb-max-context . ."  model_metadata=" fb-model-context .
     ."  turns=" chat-turns . ."  max_tokens=" cli-max-tokens @ .
     ."  cache_valid=" fb-cache-valid? if 1 else 0 then .
     ."  state_reuse=" fb-state-reuse? if 1 else 0 then .
-    ."  batch_size=" fb-batch-size . cr
+    ."  batch_size=" fb-batch-size .
+    ."  max_supported=" fb-max-context . ."  model_metadata=" fb-model-context . cr
   else
     cli-style-warn ." no Brain loaded" cli-style-reset cr
   then
