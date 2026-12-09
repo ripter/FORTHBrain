@@ -1,0 +1,84 @@
+{
+ "assignment": "010C.2.R",
+ "verified_commit": "9034adb6d423b924353e60c30b7811d1bd31f496",
+ "probe": "experiments/010c2r-context-closure/evidence/long-position-27b.fs",
+ "driver": "experiments/010c2r-context-closure/evidence/run-long-position.py",
+ "model": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+ "model_path": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+ "configuration": {
+  "allocated_capacity": 8192,
+  "workers": 10,
+  "prefill_batch": 8,
+  "sampling": "greedy (deterministic), seed 0",
+  "input": "synthetic repeated pangram sentence, 20000 bytes tokenized"
+ },
+ "qualification_boundary": "This is ONE bounded validation just beyond the previous 4096-token limit at allocated capacity 8192. It is NOT a qualification of every position through 8192, 16384 or 32768, and it is NOT an extensive 27B long-context sweep.",
+ "probe_log": "LP config: workers=10  batch=8 \nLP load_us=507795 \nLP tokenized 20000 bytes -> 4442 tokens\n The quick brown fox[A-prefill] ctx_used=4113  ctx_cap=8192  pos0=0  dirty=4113  reset_bytes=0  reused=0  replay=empty-state prefill_us=1263619370  decode_us=2252000 \nLP A: prompt=4110  gen=4  total_us=1265871395 \n\n\n[B-reuse] ctx_used=4133  ctx_cap=8192  pos0=0  dirty=4133  reset_bytes=0  reused=4113  replay=none prefill_us=9133518  decode_us=1283 \nLP B: prompt=4133  gen=1  total_us=9134862 \n\n\n[C-fresh-replay] ctx_used=4133  ctx_cap=8192  pos0=0  dirty=4133  reset_bytes=541753640  reused=0  replay=forced prefill_us=1143508365  decode_us=1488 \nLP C: prompt=4133  gen=1  total_us=1143515050 \nLP K=4110  HL=4113  NP2=4133  vocab=248320 \nLP_A_OK=1\nLONG_POSITION_27B_DONE\n",
+ "probe_completed": true,
+ "probe_ok_marker": true,
+ "reported_values": {
+  "K_prompt_tokens": 4110,
+  "HL_committed_history": 4113,
+  "NP2_continuation_prompt": 4133,
+  "vocab": 248320,
+  "load_us": 507795,
+  "phase_A_prefill_and_decode": {
+   "ctx_used": "4113",
+   "ctx_cap": "8192",
+   "pos0": "0",
+   "dirty": "4113",
+   "reset_bytes": "0",
+   "reused": "0",
+   "replay": "empty-state",
+   "prefill_us": "1263619370",
+   "decode_us": "2252000"
+  },
+  "phase_B_continuation_reuse": {
+   "ctx_used": "4133",
+   "ctx_cap": "8192",
+   "pos0": "0",
+   "dirty": "4133",
+   "reset_bytes": "0",
+   "reused": "4113",
+   "replay": "none",
+   "prefill_us": "9133518",
+   "decode_us": "1283"
+  },
+  "phase_C_forced_fresh_replay": {
+   "ctx_used": "4133",
+   "ctx_cap": "8192",
+   "pos0": "0",
+   "dirty": "4133",
+   "reset_bytes": "541753640",
+   "reused": "0",
+   "replay": "forced",
+   "prefill_us": "1143508365",
+   "decode_us": "1488"
+  }
+ },
+ "complete_logit_dumps": {
+  "A": {
+   "file": "lp-A.f32",
+   "bytes": 993280,
+   "sha256": "2931a81a6b1738c2f7b80b7ea8adf078c62fcbb94082d111ed0886a813e32384"
+  },
+  "B": {
+   "file": "lp-B.f32",
+   "bytes": 993280,
+   "sha256": "27d2ec51bf83add1509c3173ce3eac9bdcd1ce3cfc1d254ca99a9f24013c99e7"
+  },
+  "C": {
+   "file": "lp-C.f32",
+   "bytes": 993280,
+   "sha256": "27d2ec51bf83add1509c3173ce3eac9bdcd1ce3cfc1d254ca99a9f24013c99e7"
+  }
+ },
+ "reuse_vs_fresh_replay": {
+  "length_match": true,
+  "bytes": 993280,
+  "floats": 248320,
+  "differing_floats": 0,
+  "max_abs_diff": 0.0,
+  "exact_bitwise_identical": true
+ }
+}

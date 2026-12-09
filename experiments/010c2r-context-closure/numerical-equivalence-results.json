@@ -1,0 +1,136 @@
+{
+ "assignment": "010C.2.R",
+ "verified_commit": "9034adb6d423b924353e60c30b7811d1bd31f496",
+ "probe": "experiments/010c2r-context-closure/evidence/numerical-equivalence-probe.fs",
+ "supplementary_probe": "experiments/010c2r-context-closure/evidence/numerical-equivalence-long.fs",
+ "smollm2_probe": "experiments/010c2r-context-closure/evidence/numerical-equivalence-smol.fs",
+ "probe_log": "\nNQ_CAP|512|tokens=442 |vocab=248320 \n\nNQ_CAP|4096|tokens=442 |vocab=248320 \n\nNQ_CAP|8192|tokens=442 |vocab=248320 \n\nNQ_CAP|16384|tokens=442 |vocab=248320 \n TheNQ_LONG_FRESH|ctx=4200 \n\\\"NQ_LONG_REUSE|ctx=4220 |reused=4200 \n\\\"NQ_LONG_EDIT|ctx=4220 \n</NQ_LONG_SHORT|ctx=100 \n</NQ_QWEN_DONE\n\n--- supplementary long-position probe ---\n TheNQ2_LONG_FRESH|ctx=4200 \n\\\"NQ2_LONG_REUSE|ctx=4220 |reused=4200 \n\\\"NQ2_LONG_REUSE_FRESH|ctx=4220 \n\\\"NQ2_LONG_EDIT|ctx=4220 \n\\\"NQ2_LONG_EDIT_FRESH|ctx=4220 \n</NQ2_LONG_SHORT|ctx=100 \n</NQ2_LONG_SHORT_FRESH|ctx=100 \nNQ2_DONE\n",
+ "method": "Complete FP32 logit vectors (vocab x 4 bytes) dumped to disk and compared with SHA-256 and an exhaustive element-wise max-abs-diff.",
+ "capacity_independence_qwen35_08b": {
+  "dumps": {
+   "nq-q08-512.f32": {
+    "file": "nq-q08-512.f32",
+    "bytes": 993280,
+    "sha256": "66082d82b3038a24c9c0799b97c64168e14c33406c15aead92fae3e8ad922b7b"
+   },
+   "nq-q08-4096.f32": {
+    "file": "nq-q08-4096.f32",
+    "bytes": 993280,
+    "sha256": "66082d82b3038a24c9c0799b97c64168e14c33406c15aead92fae3e8ad922b7b"
+   },
+   "nq-q08-8192.f32": {
+    "file": "nq-q08-8192.f32",
+    "bytes": 993280,
+    "sha256": "66082d82b3038a24c9c0799b97c64168e14c33406c15aead92fae3e8ad922b7b"
+   },
+   "nq-q08-16384.f32": {
+    "file": "nq-q08-16384.f32",
+    "bytes": 993280,
+    "sha256": "66082d82b3038a24c9c0799b97c64168e14c33406c15aead92fae3e8ad922b7b"
+   }
+  },
+  "all_sha256_identical": true,
+  "distinct_sha256": [
+   "66082d82b3038a24c9c0799b97c64168e14c33406c15aead92fae3e8ad922b7b"
+  ]
+ },
+ "capacity_independence_smollm2": {
+  "dumps": {
+   "nq-sml-512.f32": {
+    "file": "nq-sml-512.f32",
+    "bytes": 196608,
+    "sha256": "d9f95b9f5d8f2b2af16385db0a10c176989e5538ab2a642e96dcb06e9c08b4d1"
+   },
+   "nq-sml-4096.f32": {
+    "file": "nq-sml-4096.f32",
+    "bytes": 196608,
+    "sha256": "d9f95b9f5d8f2b2af16385db0a10c176989e5538ab2a642e96dcb06e9c08b4d1"
+   }
+  },
+  "all_sha256_identical": true,
+  "distinct_sha256": [
+   "d9f95b9f5d8f2b2af16385db0a10c176989e5538ab2a642e96dcb06e9c08b4d1"
+  ]
+ },
+ "long_position_08b_8k": {
+  "long_position_reuse_vs_forced_fresh_replay": {
+   "a": {
+    "file": "nq2-long-reuse.f32",
+    "sha256": "de6df6bb25344cc8a8dbcf82b248d0f3839f8fc2a974388152d047bdd06deca9"
+   },
+   "b": {
+    "file": "nq2-long-reuse-fresh.f32",
+    "sha256": "de6df6bb25344cc8a8dbcf82b248d0f3839f8fc2a974388152d047bdd06deca9"
+   },
+   "comparison": {
+    "length_match": true,
+    "bytes": 993280,
+    "floats": 248320,
+    "differing_floats": 0,
+    "max_abs_diff": 0.0,
+    "exact_bitwise_identical": true
+   }
+  },
+  "long_position_edit_replay_vs_forced_fresh_replay": {
+   "a": {
+    "file": "nq2-long-edit.f32",
+    "sha256": "1ca9b9c2fc2294a2a58de7799ae408f53f8c4a3eb165f3c820244f62def47cf6"
+   },
+   "b": {
+    "file": "nq2-long-edit-fresh.f32",
+    "sha256": "1ca9b9c2fc2294a2a58de7799ae408f53f8c4a3eb165f3c820244f62def47cf6"
+   },
+   "comparison": {
+    "length_match": true,
+    "bytes": 993280,
+    "floats": 248320,
+    "differing_floats": 0,
+    "max_abs_diff": 0.0,
+    "exact_bitwise_identical": true
+   }
+  },
+  "short_after_long_vs_forced_fresh_replay": {
+   "a": {
+    "file": "nq2-long-short.f32",
+    "sha256": "3664cbb0050c7adff8244bb8fe6f404ae9341751c37dc8b62c7922e4b29a3b2e"
+   },
+   "b": {
+    "file": "nq2-long-short-fresh.f32",
+    "sha256": "3664cbb0050c7adff8244bb8fe6f404ae9341751c37dc8b62c7922e4b29a3b2e"
+   },
+   "comparison": {
+    "length_match": true,
+    "bytes": 993280,
+    "floats": 248320,
+    "differing_floats": 0,
+    "max_abs_diff": 0.0,
+    "exact_bitwise_identical": true
+   }
+  }
+ },
+ "qwen38_27b_long_position": {
+  "source": "long-position-validation.json",
+  "reuse_vs_forced_fresh_replay": {
+   "length_match": true,
+   "bytes": 993280,
+   "floats": 248320,
+   "differing_floats": 0,
+   "max_abs_diff": 0.0,
+   "exact_bitwise_identical": true
+  }
+ },
+ "dirty_slot_reset_and_recovery": {
+  "source": "dirty-slot-reset-verification.json",
+  "method": "Forth `compare` over complete FP32 logit vectors (248320 x 4 = 993280 bytes)",
+  "cases_verified_bitwise_identical": [
+   "post-cancellation recovery (T4)",
+   "post-exception recovery (T5a, T5b)",
+   "capacity change 256 vs 512 (T6)",
+   "model-state replacement instance (T6)",
+   "shorter-after-longer via cgen vs fresh instance (T7)",
+   "batched prefill with partial final batch vs sequential (T3)",
+   "poisoned-beyond-length run vs clean run (T2)"
+  ],
+  "max_abs_diff": 0.0
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "command": "/Users/<user>/dev/FORTHBrain/tools/server/run-server.sh --model qwen35-0.8b --port 53017 --workers 4 --batch 8 --context 4096 --thinking off --preserve on --max-tokens 32 --log-stats --chat-serializer qwen38-27b",
+ "port": 53017,
+ "steps": [
+  {
+   "step": "turn1_leading_card",
+   "status": 200,
+   "x_fb": {
+    "replayed": true,
+    "replay_reason": "empty-state",
+    "reused_tokens": 0,
+    "new_prompt_tokens": 314,
+    "context_used": 316,
+    "prefill_us": 3450817,
+    "decode_us": 43475,
+    "ttft_us": 3451730,
+    "total_us": 3494292,
+    "exec": "native",
+    "workers": 4,
+    "batch_effective": 8
+   },
+   "usage": {
+    "prompt_tokens": 314,
+    "completion_tokens": 3,
+    "total_tokens": 317,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "reply": "ALPHA"
+  },
+  {
+   "step": "turn2_append_reuse",
+   "status": 200,
+   "x_fb": {
+    "replayed": false,
+    "replay_reason": "none",
+    "reused_tokens": 316,
+    "new_prompt_tokens": 20,
+    "context_used": 338,
+    "prefill_us": 204971,
+    "decode_us": 48642,
+    "ttft_us": 205883,
+    "total_us": 253613,
+    "exec": "native",
+    "workers": 4,
+    "batch_effective": 8
+   },
+   "usage": {
+    "prompt_tokens": 336,
+    "completion_tokens": 3,
+    "total_tokens": 339,
+    "prompt_tokens_details": {
+     "cached_tokens": 316
+    }
+   },
+   "reply": "BETA"
+  },
+  {
+   "step": "turn3_edit_replay",
+   "status": 200,
+   "x_fb": {
+    "replayed": true,
+    "replay_reason": "prefix-mismatch",
+    "reused_tokens": 0,
+    "new_prompt_tokens": 339,
+    "context_used": 341,
+    "prefill_us": 3143793,
+    "decode_us": 57424,
+    "ttft_us": 3144732,
+    "total_us": 3201217,
+    "exec": "native",
+    "workers": 4,
+    "batch_effective": 8
+   },
+   "usage": {
+    "prompt_tokens": 339,
+    "completion_tokens": 3,
+    "total_tokens": 342,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "reply": "BETA"
+  },
+  {
+   "step": "turn4_continue_after_edit",
+   "status": 200,
+   "x_fb": {
+    "replayed": true,
+    "replay_reason": "prefix-mismatch",
+    "reused_tokens": 0,
+    "new_prompt_tokens": 353,
+    "context_used": 364,
+    "prefill_us": 3292197,
+    "decode_us": 247718,
+    "ttft_us": 3293226,
+    "total_us": 3539915,
+    "exec": "native",
+    "workers": 4,
+    "batch_effective": 8
+   },
+   "usage": {
+    "prompt_tokens": 353,
+    "completion_tokens": 12,
+    "total_tokens": 365,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "reply": "ALPHA-EDITED, 1, 2"
+  },
+  {
+   "step": "turn5_authors_note",
+   "status": 200,
+   "x_fb": {
+    "replayed": true,
+    "replay_reason": "prefix-mismatch",
+    "reused_tokens": 0,
+    "new_prompt_tokens": 353,
+    "context_used": 356,
+    "prefill_us": 3328279,
+    "decode_us": 85598,
+    "ttft_us": 3329311,
+    "total_us": 3413877,
+    "exec": "native",
+    "workers": 4,
+    "batch_effective": 8
+   },
+   "usage": {
+    "prompt_tokens": 353,
+    "completion_tokens": 4,
+    "total_tokens": 357,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "reply": "GAMMA"
+  },
+  {
+   "step": "oversized_rejected",
+   "status": 400,
+   "body": {
+    "error": {
+     "message": "prompt longer than the engine context capacity",
+     "type": "invalid_request_error",
+     "param": null,
+     "code": "context_length_exceeded"
+    }
+   }
+  },
+  {
+   "step": "post_overflow_recovery",
+   "status": 200,
+   "x_fb": {
+    "replayed": true,
+    "replay_reason": "prefix-mismatch",
+    "reused_tokens": 0,
+    "new_prompt_tokens": 315,
+    "context_used": 317,
+    "prefill_us": 2982958,
+    "decode_us": 50743,
+    "ttft_us": 2983928,
+    "total_us": 3033701,
+    "exec": "native",
+    "workers": 4,
+    "batch_effective": 8
+   },
+   "usage": {
+    "prompt_tokens": 315,
+    "completion_tokens": 3,
+    "total_tokens": 318,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "reply": "DELTA"
+  }
+ ],
+ "banner_context_line": [
+  "context capacity: 4096  (max supported: 32768 , model metadata: 262144 )"
+ ],
+ "health": {
+  "status": "ok",
+  "ready": true,
+  "model": {
+   "id": "qwen35-0.8b",
+   "config": "qwen35-0.8b",
+   "architecture": "qwen35",
+   "name": "Qwen3.5-0.8B",
+   "support_class": "supported",
+   "quant": "f32=133 f16=94 q8_0=93 ",
+   "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+   "params": 0,
+   "workers": 4,
+   "batch_size": 8,
+   "context": {
+    "model_metadata": 262144,
+    "allocated_capacity": 4096,
+    "max_supported": 32768,
+    "used": 0
+   },
+   "backend": "precision",
+   "execution": "native",
+   "strict": 0,
+   "chat_serializer": "qwen38-27b",
+   "engine_bytes": 120954880
+  },
+  "server": {
+   "uptime_s": 0,
+   "address": "127.0.0.1",
+   "port": 53017
+  }
+ },
+ "card_bytes": 1384,
+ "shutdown_rc": 0,
+ "stdout_tail": "[stats] id=chatcmpl-3b5900000000 stream=0 finish=stop prompt=314 reused=0 new=314 batch=8 prefill_ms=3450.8 prompt_tps=90.9 ttft_ms=3451.7 gen=3 gen_tps=69.0 replay=empty-state ctx=316/4096\n[stats] id=chatcmpl-970000000001 stream=0 finish=stop prompt=336 reused=316 new=20 batch=8 prefill_ms=205.0 prompt_tps=97.5 ttft_ms=205.9 gen=3 gen_tps=61.6 replay=none ctx=338/4096\n[stats] id=chatcmpl-7b1400000002 stream=0 finish=stop prompt=339 reused=0 new=339 batch=8 prefill_ms=3143.8 prompt_tps=107.8 ttft_ms=3144.7 gen=3 gen_tps=52.2 replay=prefix-mismatch ctx=341/4096\n[stats] id=chatcmpl-5b7900000003 stream=0 finish=stop prompt=353 reused=0 new=353 batch=8 prefill_ms=3292.2 prompt_tps=107.2 ttft_ms=3293.2 gen=12 gen_tps=48.4 replay=prefix-mismatch ctx=364/4096\n[stats] id=chatcmpl-674e00000004 stream=0 finish=stop prompt=353 reused=0 new=353 batch=8 prefill_ms=3328.3 prompt_tps=106.0 ttft_ms=3329.3 gen=4 gen_tps=46.7 replay=prefix-mismatch ctx=356/4096\n[stats] id=chatcmpl-a30c00000005 stream=0 finish=stop prompt=315 reused=0 new=315 batch=8 prefill_ms=2983.0 prompt_tps=105.5 ttft_ms=2983.9 gen=3 gen_tps=59.1 replay=prefix-mismatch ctx=317/4096\nserver shutdown complete\n",
+ "stderr_tail": "",
+ "stats_lines": [
+  "[stats] id=chatcmpl-3b5900000000 stream=0 finish=stop prompt=314 reused=0 new=314 batch=8 prefill_ms=3450.8 prompt_tps=90.9 ttft_ms=3451.7 gen=3 gen_tps=69.0 replay=empty-state ctx=316/4096",
+  "[stats] id=chatcmpl-970000000001 stream=0 finish=stop prompt=336 reused=316 new=20 batch=8 prefill_ms=205.0 prompt_tps=97.5 ttft_ms=205.9 gen=3 gen_tps=61.6 replay=none ctx=338/4096",
+  "[stats] id=chatcmpl-7b1400000002 stream=0 finish=stop prompt=339 reused=0 new=339 batch=8 prefill_ms=3143.8 prompt_tps=107.8 ttft_ms=3144.7 gen=3 gen_tps=52.2 replay=prefix-mismatch ctx=341/4096",
+  "[stats] id=chatcmpl-5b7900000003 stream=0 finish=stop prompt=353 reused=0 new=353 batch=8 prefill_ms=3292.2 prompt_tps=107.2 ttft_ms=3293.2 gen=12 gen_tps=48.4 replay=prefix-mismatch ctx=364/4096",
+  "[stats] id=chatcmpl-674e00000004 stream=0 finish=stop prompt=353 reused=0 new=353 batch=8 prefill_ms=3328.3 prompt_tps=106.0 ttft_ms=3329.3 gen=4 gen_tps=46.7 replay=prefix-mismatch ctx=356/4096",
+  "[stats] id=chatcmpl-a30c00000005 stream=0 finish=stop prompt=315 reused=0 new=315 batch=8 prefill_ms=2983.0 prompt_tps=105.5 ttft_ms=2983.9 gen=3 gen_tps=59.1 replay=prefix-mismatch ctx=317/4096"
+ ],
+ "canary_in_stats": false,
+ "canary_in_stdout": false,
+ "card_text_in_stats": false
+}

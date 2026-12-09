@@ -1,0 +1,140 @@
+{
+  "assignment": "010C.2.R",
+  "verified_commit": "9034adb6d423b924353e60c30b7811d1bd31f496",
+  "probe": "experiments/010c2r-context-closure/evidence/dirty-slot-probe.fs",
+  "log": "experiments/010c2r-context-closure/evidence/log-dirty-slot-probe.txt",
+  "model": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "model_path": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "probe_configuration": {
+    "capacity": 512,
+    "n_full_attention_blocks": 6,
+    "kv_dim": 512,
+    "vocab": 248320,
+    "logits_bytes": 993280,
+    "prefill_batch_cfg": 1,
+    "note": "Sequential path unless a group explicitly calls q35m-prefill-batched with bcfg=8."
+  },
+  "overall_result": "PASS",
+  "groups": {
+    "T1_fresh_alloc_and_sequential": {
+      "result": "PASS",
+      "checks": [
+        "fresh alloc: q35-kv-dirty-slots = 0",
+        "fresh alloc: q35-kv-reset-bytes = 0",
+        "fresh alloc: q35-kv-len = 0",
+        "sequential prefill of 100 tokens: dirty = 100, len = 100",
+        "logical populated length (q35m-len = 100) equals committed tokens",
+        "q35m-lengths-consistent? true",
+        "NO physical write beyond the recorded dirty boundary: slots [100,512) still hold the pre-poisoned 0xA5 pattern after the 100-token prefill",
+        "q35-kv-reset-bytes after reset == n_full*(nclear*dim*4)*2 + nclear*8 exactly",
+        "reset zeroed slots [0,100)",
+        "reset left slots [100,512) untouched",
+        "second consecutive reset clears 0 bytes",
+        "depth/fdepth balanced"
+      ],
+      "method": "All K/V bytes and q35-pos-base were poisoned with a known pattern before the prefill, then the region at and beyond the dirty boundary was verified byte-for-byte after execution and after reset."
+    },
+    "T2_stale_slot_invisibility": {
+      "result": "PASS",
+      "checks": [
+        "clean 20-token run logits == 20-token run logits after poisoning the entire KV + pos-base region",
+        "poison beyond the populated length survives the run (never read)"
+      ],
+      "significance": "Directly establishes that stale physical slots cannot become visible to later attention or inference: with every slot beyond the populated length filled with a non-zero pattern, complete logits are bit-identical to a clean run."
+    },
+    "T3_batched_prefill_partial_final_batch": {
+      "result": "PASS",
+      "checks": [
+        "batched prefill bcfg=8 over 19 tokens (chunks 8,8,3): dirty = 19, len = 19",
+        "q35m-lengths-consistent? true after batched prefill",
+        "batched partial-final-batch logits == sequential logits (bit-identical)",
+        "batched prefill performs no physical write beyond the dirty boundary"
+      ]
+    },
+    "T4_interrupted_execution_cancelled_generation": {
+      "result": "PASS",
+      "checks": [
+        "progress hook throws after 10 committed tokens (simulated cancellation)",
+        "dirty = 10, i.e. the dirty high-water mark covers every physically written slot",
+        "q35-kv-len rolled back to 0 by q35m-txn-rollback",
+        "q35m-valid? false (state invalidated)",
+        "post-cancel reset clears exactly 10 slots (reset-bytes matches formula)",
+        "subsequent complete 30-token logits == fresh execution logits (bit-identical)"
+      ]
+    },
+    "T5_exception_paths": {
+      "result": "PASS",
+      "subchecks": {
+        "a_rejected_token_prevalidation": [
+          "out-of-range token id rejected",
+          "state PRESERVED and still valid (pure pre-validation, nothing written)",
+          "dirty unchanged (100) and logical length unchanged (100)",
+          "continuation after the rejection == fresh execution of the full sequence (bit-identical)"
+        ],
+        "b_mid_token_interruption": [
+          "q35m-layer-hook throws after 30 fully committed tokens and 5 layers of the 31st token",
+          "dirty = 31, i.e. 30 committed slots plus the partially written 31st slot",
+          "q35-kv-len rolled back to 0",
+          "q35m-valid? false (state invalidated)",
+          "post-interruption reset clears exactly 31 slots",
+          "subsequent complete 40-token logits == fresh execution logits (bit-identical)"
+        ],
+        "c_capacity_exhaustion": [
+          "step at capacity rejected",
+          "dirty unchanged by the rejected overflow step"
+        ]
+      }
+    },
+    "T6_capacity_change_and_model_replacement": {
+      "result": "PASS",
+      "checks": [
+        "zero capacity rejected; loaded model, validity and dirty count preserved",
+        "absurd capacity (100000000) rejected; loaded model, validity and dirty count preserved",
+        "capacity change 512 -> 256: dirty = 0, len = 0, reset-bytes = 0",
+        "no physical write beyond the dirty boundary after a capacity change",
+        "logits identical across 256 vs 512 capacity (bit-identical)",
+        "q35m-free clears dirty and len",
+        "replacement instance (q35m-init + q35m-alloc) logits == original instance logits (bit-identical)"
+      ]
+    },
+    "T7_shorter_after_longer_via_cgen": {
+      "result": "PASS",
+      "checks": [
+        "first 200-token request: full replay, dirty = 200",
+        "compatible 250-token extension: no replay, reused = 200, dirty = 250",
+        "edited history (token 5 changed): full replay, reason prefix-mismatch",
+        "shorter 100-token request after a 250-token request: full replay, dirty = 100",
+        "replay reset cleared exactly the 250 previously written slots",
+        "subsequent reset cleared exactly the 100 re-written slots",
+        "shorter-after-longer complete logits == fresh-instance execution logits (bit-identical)"
+      ]
+    }
+  },
+  "invariants_established": {
+    "single_writer": "q35-write-kv (src/qwen35-block.fs:787) is the only code path that writes q35-k-base / q35-v-base / q35-pos-base. Both the sequential path (q35-block-inner) and the batched path (q35-block-batch-attn-step, line 974) route through it.",
+    "monotonic_high_water_mark": "q35-write-kv sets q35-kv-dirty = max(q35-kv-dirty, slot+1) on every write and never decreases it except inside q35-kv-reset (after clearing [0, max(dirty,len))) and inside q35-free / q35-alloc-inner (after freeing or reallocating the buffers).",
+    "logical_length_never_exceeds_dirty": "Every writer sets q35-kv-len-v = slot+1 at the same time it raises q35-kv-dirty, and every non-writer assignment to q35-kv-len-v (q35m-layer, q35m-core-inner, q35m-chunk-core, q35m-txn-rollback) assigns a value <= the committed token count <= dirty.",
+    "reset_covers_every_touched_slot": "q35-kv-reset clears [0, min(max(q35-kv-dirty, q35-kv-len-v), q35-kv-cap-v)) for every full-attention block plus q35-pos-base, then zeroes q35-kv-dirty. The byte accounting q35-kv-reset-bytes was verified to equal n_full*(nclear*dim*4)*2 + nclear*8 exactly.",
+    "reads_bounded_by_logical_length": "q35-nvalid scans q35-pos-base over [0, q35-kv-len-v) only, and every attention kernel (portable, dotnative, neon-stages, neon-gqa3) reads exactly nvalid = pos+1 slots. No reader indexes beyond the logical length.",
+    "no_write_beyond_dirty": "Established directly by T1/T3/T6: after poisoning the whole KV region, slots at and beyond the dirty boundary are byte-identical to the poison pattern following sequential prefill, batched prefill with a partial final batch, and a capacity change."
+  },
+  "stale_slot_visibility_conclusion": "No reviewed operation writes KV state beyond the recorded dirty-slot boundary, and stale physical slots cannot become visible to later attention or inference. T2 demonstrates this end-to-end: poisoning every slot beyond the populated length leaves complete logits bit-identical to a clean run.",
+  "reset_and_recovery_logit_equivalence": {
+    "method": "Complete FP32 logits (248320 x 4 = 993280 bytes) compared with Forth `compare` against a fresh execution of the identical token sequence.",
+    "cases_verified_bitwise_identical": [
+      "post-cancellation recovery (T4)",
+      "post-exception recovery (T5a, T5b)",
+      "capacity change 256 vs 512 (T6)",
+      "model-state replacement instance (T6)",
+      "shorter-after-longer via cgen vs fresh instance (T7)",
+      "batched prefill with partial final batch vs sequential (T3)",
+      "poisoned-beyond-length run vs clean run (T2)"
+    ],
+    "max_abs_diff": 0.0
+  },
+  "observations": [
+    "A rejected token id (pure pre-validation in q35m-core) does NOT invalidate state; nothing has been written, so the state remains valid and reusable. This is correct and is stronger than the invalidation used for mid-execution failures.",
+    "q35-kv-len-v can transiently exceed q35m-len-v after a mid-token interruption (the last completed full-attention layer has already advanced it). q35m-lengths-consistent? then reports false and q35m-invalidate is applied, so the state is not usable until an explicit reset. Verified safe in T5b.",
+    "Cosmetic: cgen-stream-on defaults to 1 and tok-emit-fn defaults to `type`, so engine-level decode echoes generated token text to stdout. This is why the probe log contains stray fragments; it is not an error."
+  ]
+}
