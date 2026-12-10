@@ -49,35 +49,48 @@ Variable cli-stats 0 cli-stats !
 \ integrated R002 kernels without research-specific Forth knowledge; the
 \ engine's /ops command shows the resulting bindings.
 Variable cli-strict 0 cli-strict !
+Variable cli-gemm 0 cli-gemm !
 Variable cli-interactive 0 cli-interactive !
 
-\ 010A — qualified optimized kernel selection through ordinary configuration.
-\ The integrated strict-parity BF16/FP16 kernels (009I.5B) are selectable with
-\ /strict [N]; N workers (1 = single) match forgeforthbrain's
-\ forthbrain-parallel-r002-strict. Production defaults are untouched until the
-\ user opts in; /portable and /native return to the stock binding families.
-: cli-apply-strict ( -- )
-  cli-strict @ 0= if exit then
+\ 010A / 009I.5C — qualified optimized kernel selection through ordinary
+\ configuration: /strict [N] selects strict-parity GEMV kernels, and
+\ /gemm [incumbent|r002] selects R002 batched GEMM kernels (default incumbent).
+\ /portable and /native return to the stock binding families.
+: cli-apply-kernels ( -- )
+  cli-strict @ 0= cli-gemm @ 0= and if exit then
   fb-loaded? 0= if exit then
   fb-config @ 1 = if exit then              \ portable selected: keep stock portable
   fb-reference-profile @ if exit then       \ reference profile is portable-only
-  \ The strict-parity backend words exist only once the Apple native backend
-  \ has been loaded, so resolve them at run time.
-  s" forthbrain-use-r002-strict" find-name ?dup 0= if
-    0 cli-strict !
+  cli-strict @ ?dup 0= if fb-workers @ then { nw }
+  cli-strict @ 0<> cli-gemm @ 0<> and if
+    nw 1 <= if
+      s" forthbrain-use-r002-strict-gemm"
+    else
+      s" forthbrain-parallel-r002-strict-gemm"
+    then
+  else
+    cli-strict @ 0<> if
+      nw 1 <= if
+        s" forthbrain-use-r002-strict"
+      else
+        s" forthbrain-parallel-r002-strict"
+      then
+    else
+      nw 1 <= if
+        s" forthbrain-use-r002-gemm"
+      else
+        s" forthbrain-parallel-r002-gemm"
+      then
+    then
+  then
+  find-name ?dup 0= if
+    0 cli-strict ! 0 cli-gemm !
     exit
   then
-  name>interpret { single-xt }
-  cli-strict @ 1 <= if
-    single-xt execute
-  else
-    s" forthbrain-parallel-r002-strict" find-name ?dup 0= if
-      0 cli-strict !
-      exit
-    then
-    name>interpret { par-xt }
-    cli-strict @ par-xt execute
-  then ;
+  name>interpret
+  nw 1 <= if execute else nw swap execute then ;
+
+: cli-apply-strict ( -- ) cli-apply-kernels ;
 Variable cli-tokenize-us 0 cli-tokenize-us !
 Variable cli-prog-drawn 0 cli-prog-drawn !
 Variable cli-prog-phase -1 cli-prog-phase !
@@ -822,13 +835,51 @@ Variable cli-prog-total 0 cli-prog-total !
     cli-style-ok ." strict-parity kernels selected (" cli-style-reset
     cli-strict @ cli-dec. cli-style-ok ."  workers)" cli-style-reset cr
   then ;
+: cli-gemm-show ( -- )
+  ." gemm: " cli-gemm @ 0<> if ." r002" else ." incumbent" then cr ;
+: cli-gemm-command ( -- )
+  cli-arg-n @ 0= if
+    cli-gemm-show exit
+  then
+  cli-arg$ { a n }
+  a n s" incumbent" str= if
+    0 cli-gemm !
+    cli-strict @ 0<> if
+      cli-apply-kernels
+    else
+      fb-loaded? fb-config @ 1 <> and fb-reference-profile @ 0= and if
+        fb-use-native
+      then
+    then
+    cli-style-ok ." batched GEMM kernels selected: incumbent" cli-style-reset cr
+    exit
+  then
+  a n s" r002" str= if
+    fb-reference-profile @ if
+      cli-style-err ." /gemm r002 is a native configuration; /profile reference requires portable execution" cli-style-reset cr
+      exit
+    then
+    fb-config @ 1 = if
+      cli-style-err ." /gemm r002 requires native execution (/native)" cli-style-reset cr
+      exit
+    then
+    1 cli-gemm !
+    fb-use-native
+    cli-apply-kernels
+    cli-style-ok ." batched GEMM kernels selected: r002 (" cli-style-reset
+    fb-worker-count cli-dec. cli-style-ok ."  workers)" cli-style-reset cr
+    exit
+  then
+  s" /gemm expects incumbent or r002" exception throw ;
 : cli-portable-command ( -- )
   0 cli-strict !
+  0 cli-gemm !
   fb-use-portable
   cli-style-warn ." portable execution selected" cli-style-reset cr
   cli-perf-warning ;
 : cli-native-command ( -- )
   0 cli-strict !
+  0 cli-gemm !
   fb-use-native
   cli-style-ok ." native execution selected" cli-style-reset cr ;
 : cli-workers-show ( -- )
@@ -845,11 +896,10 @@ Variable cli-prog-total 0 cli-prog-total !
     fb-cache-valid? 0= if fb-reset then
   then
   cli-workers-show
-  \ 010A: with strict-parity kernels active, /workers re-applies the strict
-  \ selection at the new worker count.
-  cli-strict @ 0<> if
-    fb-workers @ cli-strict !
-    cli-apply-strict
+  \ 010A / 009I.5C: re-apply qualified strict / r002-gemm at the new worker count.
+  cli-strict @ 0<> cli-gemm @ 0<> or if
+    cli-strict @ 0<> if fb-workers @ cli-strict ! then
+    cli-apply-kernels
   then ;
 : cli-batch-show ( -- )
   ." batch_size: " fb-batch-size cli-dec.
@@ -976,6 +1026,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-workers-command ['] cli-comp-workers ['] cli-always 2 false cli-register
   s" /strict" s" use the qualified strict-parity native kernels" s" /strict [N]"
   ['] cli-strict-command ['] cli-comp-workers ['] cli-always 2 false cli-register
+  s" /gemm" s" select batched GEMM kernels (incumbent or r002)" s" /gemm [incumbent|r002]"
+  ['] cli-gemm-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /batch" s" show or set prefill batch size (1-32 or seq)" s" /batch [N|seq]"
   ['] cli-batch-command ['] cli-comp-batch ['] cli-always 2 false cli-register
   \ Sampling
