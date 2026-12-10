@@ -145,6 +145,22 @@ Remove completed, inactive worktrees only after verifying that their committed
 history and all unique work are preserved. Retain research branches unless
 explicitly authorized otherwise. Use normal `git worktree remove` (not forced).
 
+## Host resource and process discipline
+
+Before loading large models or beginning timing measurements:
+
+- Identify existing model inference processes and check host memory pressure and
+  swap (`sysctl vm.swapusage`, `vm_stat`, `ps`).
+- Run large-model incumbent/candidate performance comparisons sequentially; do not
+  overlap large-model instances unnecessarily.
+- Preserve owner-operated inference services; never terminate unrelated
+  processes or bind their active ports.
+- Do not proceed with a memory-intensive test if it would materially interfere
+  with existing owner workloads.
+- Record assignment-owned benchmark, capture, and server PIDs under
+  `build/tmp/<assignment-id>/pids/` using `tools/bench-pids.py` and verify zero
+  live owned records remain at completion.
+
 ## Safety
 
 Never perform broad destructive cleanup merely to achieve a clean Git status.
