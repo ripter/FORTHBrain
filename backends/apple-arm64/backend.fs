@@ -63,6 +63,7 @@ s" ../../src/ssm-native.fs" included
 s" ../../src/r002-strict-native.fs" included
 
 s" ../../src/gemm-native.fs" included
+s" ../../src/r002-gemm-native.fs" included
 ' gemm-q8_0-q8_0-forth-neon s" apple.q8.gemm"   s" gemm.q8_0.q8_0" 0 apple-register drop
 ' matmul-q8_0-q8_0-scalar   s" apple.q8.gemm.scalar" s" gemm.q8_0.q8_0" 1 apple-register drop
 ' gemm-f16-f32-forth-neon   s" apple.f16.gemm"  s" gemm.f16.f32"   0 apple-register drop
@@ -212,4 +213,81 @@ s" forthbrain-use-r002-strict" find-name 0= [IF]
   ['] r002-f16-f2-pw-ldnp pool-f16-kernel !
   ['] r002-bf16-f2-pw-ldnp pool-bf16-kernel !
   (r002-strict-publish-pooled) ;
+[THEN]
+
+s" forthbrain-use-r002-gemm" find-name 0= [IF]
+\ 009I.5C / R002.C Step 3 — explicit selection of the qualified R002 BF16/FP16
+\ batched GEMM optimizations (`r002-gemm-{f16,bf16}-raw` / `-forth-neon`),
+\ standalone (`*-r002-gemm`) or composed with 009I.5B strict GEMV
+\ (`*-r002-strict-gemm`).
+\
+\ Production defaults (`forthbrain-use-native`, `forthbrain-parallel-on`) and
+\ 009I.5B strict GEMV selection (`*-r002-strict`) are untouched. All selection
+\ words call `?matvec-quiescent` and republish TIER-FUSED2 contract records so
+\ the batch gate and state signature reflect the live bindings.
+
+: (r002-gemm-publish-single) ( strict? -- )
+  { strict? }
+  kernel-contract-f16
+  strict? if ['] r002-f16-f2-pw-ldnp else ['] gemv-f16-f32-forth-fused2 then
+  ['] r002-gemm-f16-raw ['] r002-gemm-f16-forth-neon
+  strict? if s" r002-f16-f2-pw-ldnp" else s" gemv-f16-f32-forth-fused2" then
+  s" r002-gemm-f16-forth-neon" contract-publish-fused2
+  kernel-contract-bf16
+  strict? if ['] r002-bf16-f2-pw-ldnp else ['] gemv-bf16-f32-forth-fused2 then
+  ['] r002-gemm-bf16-raw ['] r002-gemm-bf16-forth-neon
+  strict? if s" r002-bf16-f2-pw-ldnp" else s" gemv-bf16-f32-forth-fused2" then
+  s" r002-gemm-bf16-forth-neon" contract-publish-fused2 ;
+
+: (r002-gemm-publish-pooled) ( -- )
+  kernel-contract-f16
+  ['] pool-gemv-f16 ['] r002-gemm-f16-raw pool-f16-gemm-kernel @ ['] pool-gemm-f16 pool-f16-kernel
+  s" pool-gemv-f16" s" pool-gemm-f16" contract-publish-pooled-fused2
+  kernel-contract-bf16
+  ['] pool-gemv-bf16 ['] r002-gemm-bf16-raw pool-bf16-gemm-kernel @ ['] pool-gemm-bf16 pool-bf16-kernel
+  s" pool-gemv-bf16" s" pool-gemm-bf16" contract-publish-pooled-fused2 ;
+
+\ Select bounded R002 BF16/FP16 batched GEMM in single-worker mode (incumbent GEMV).
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+\   Exceptions:  throws if worker pool is busy (?matvec-quiescent).
+: forthbrain-use-r002-gemm ( -- )
+  ?matvec-quiescent
+  pool-active @ if pool-destroy then
+  (forthbrain-bind-native-single)
+  ['] r002-gemm-f16-forth-neon  is op-matmul-f16
+  ['] r002-gemm-bf16-forth-neon is op-matmul-bf16
+  false (r002-gemm-publish-single) ;
+
+\ Select bounded R002 BF16/FP16 batched GEMM in pooled mode (incumbent GEMV).
+\   Data stack:  ( nw -- )
+\   FP stack:    ( -- )
+\   Exceptions:  throws if worker pool is busy (?matvec-quiescent).
+: forthbrain-parallel-r002-gemm ( nw -- )
+  dup 1 <= if drop forthbrain-use-r002-gemm exit then
+  forthbrain-parallel-on
+  ['] r002-gemm-f16-forth-neon  pool-f16-gemm-kernel !
+  ['] r002-gemm-bf16-forth-neon pool-bf16-gemm-kernel !
+  (r002-gemm-publish-pooled) ;
+
+\ Select 009I.5B strict GEMV + 009I.5C bounded GEMM in single-worker mode.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+\   Exceptions:  throws if worker pool is busy (?matvec-quiescent).
+: forthbrain-use-r002-strict-gemm ( -- )
+  forthbrain-use-r002-strict
+  ['] r002-gemm-f16-forth-neon  is op-matmul-f16
+  ['] r002-gemm-bf16-forth-neon is op-matmul-bf16
+  true (r002-gemm-publish-single) ;
+
+\ Select 009I.5B strict GEMV + 009I.5C bounded GEMM in pooled mode.
+\   Data stack:  ( nw -- )
+\   FP stack:    ( -- )
+\   Exceptions:  throws if worker pool is busy (?matvec-quiescent).
+: forthbrain-parallel-r002-strict-gemm ( nw -- )
+  dup 1 <= if drop forthbrain-use-r002-strict-gemm exit then
+  forthbrain-parallel-r002-strict
+  ['] r002-gemm-f16-forth-neon  pool-f16-gemm-kernel !
+  ['] r002-gemm-bf16-forth-neon pool-bf16-gemm-kernel !
+  (r002-gemm-publish-pooled) ;
 [THEN]

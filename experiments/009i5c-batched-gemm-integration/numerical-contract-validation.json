@@ -1,0 +1,80 @@
+{
+  "assignment": "009I.5C",
+  "probe": "experiments/009i5c-batched-gemm-integration/probes/009i5c-numerical-probe.fs",
+  "contract_tier": "TIER-FUSED2",
+  "reference_incumbents": [
+    "gemm-bf16-f32-raw",
+    "gemm-f16-f32-raw",
+    "gemv-bf16-f32-forth-fused2",
+    "gemv-f16-f32-forth-fused2"
+  ],
+  "disassembly_audit": {
+    "bf16": {
+      "dylib": "build/libforth_r002_gemm_bf16.dylib",
+      "total_instructions": 1103,
+      "fmla_2d_count": 176,
+      "narrow_or_f32_fma_count": 0,
+      "scalar_fmadd_d_count": 11,
+      "single_rounding_fcvt_s_d_count": 11,
+      "mnemonic_diffs_vs_r002_research": 0
+    },
+    "f16": {
+      "dylib": "build/libforth_r002_gemm_f16.dylib",
+      "total_instructions": 1098,
+      "fmla_2d_count": 176,
+      "narrow_or_f32_fma_count": 0,
+      "scalar_fmadd_d_count": 11,
+      "single_rounding_fcvt_s_d_count": 11,
+      "mnemonic_diffs_vs_r002_research": 0
+    }
+  },
+  "adversarial_binary64_cancellation": [
+    "009I5C_ADV_CTRL kernel=wrong.bf16.f32acc mismatches=8 ",
+    "009I5C_ADV_GEMM kernel=bf16.portable B=1  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=f16.portable B=1  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=bf16.gemm.raw B=4  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=f16.gemm.raw B=4  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=bf16.r002.gemm_b4_pw B=4  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=f16.r002.gemm_b4_pw B=4  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=bf16.r002.gemm_l1tile B=4  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=f16.r002.gemm_l1tile B=4  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=bf16.r002.gemm_raw B=8  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 ",
+    "009I5C_ADV_GEMM kernel=f16.r002.gemm_raw B=8  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 "
+  ],
+  "canary_and_edge_sweeps": [
+    "009I5C_SWEEP kernel=bf16.r002.gemm_b4_pw cases=1011 cum_fails=0 ",
+    "009I5C_SWEEP kernel=bf16.r002.gemm_l1tile cases=1011 cum_fails=0 ",
+    "009I5C_SWEEP kernel=bf16.r002.gemm_raw cases=1011 cum_fails=0 ",
+    "009I5C_SWEEP kernel=f16.r002.gemm_b4_pw cases=1011 cum_fails=0 ",
+    "009I5C_SWEEP kernel=f16.r002.gemm_l1tile cases=1011 cum_fails=0 ",
+    "009I5C_SWEEP kernel=f16.r002.gemm_raw cases=1011 cum_fails=0 "
+  ],
+  "dispatcher_bound_fallbacks": [
+    "009I5C_BOUNDS kernel=bf16.r002.gemm_raw cases=4 cum_fails=0 ",
+    "009I5C_BOUNDS kernel=f16.r002.gemm_raw cases=4 cum_fails=0 "
+  ],
+  "b1_gemv_parity": [
+    "009I5C_B1_GEMV kernel=bf16.r002.gemm_raw M=65 K=1033 dbad=0 ",
+    "009I5C_B1_GEMV kernel=f16.r002.gemm_raw M=65 K=1033 dbad=0 "
+  ],
+  "exceptional_value_parity": [
+    "009I5C_EXC kernel=bf16.r002.gemm_raw B=2 M=7 K=16 dbad=0 ",
+    "009I5C_EXC kernel=bf16.r002.gemm_raw B=5 M=33 K=1033 dbad=0 ",
+    "009I5C_EXC kernel=bf16.r002.gemm_raw B=8 M=33 K=2055 dbad=0 ",
+    "009I5C_EXC kernel=f16.r002.gemm_raw B=2 M=7 K=16 dbad=0 ",
+    "009I5C_EXC kernel=f16.r002.gemm_raw B=5 M=33 K=1033 dbad=0 ",
+    "009I5C_EXC kernel=f16.r002.gemm_raw B=8 M=33 K=2055 dbad=0 "
+  ],
+  "summary_line": "009I5C_NUM_SUMMARY cases=6093 fails=0  canary_bad=0 bytes_differ=0  status=PASS",
+  "self_tests": {
+    "canary_injection": {
+      "rc": 1,
+      "summary": "009I5C_NUM_SUMMARY cases=6093 fails=1  canary_bad=1 bytes_differ=0  status=FAIL"
+    },
+    "numeric_1ulp_injection": {
+      "rc": 1,
+      "summary": "009I5C_NUM_SUMMARY cases=6093 fails=1  canary_bad=0 bytes_differ=1  status=FAIL"
+    }
+  },
+  "status": "PASS"
+}

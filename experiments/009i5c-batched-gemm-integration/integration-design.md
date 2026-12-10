@@ -47,9 +47,10 @@ architecture and `gemm-native.fs` pooled/direct dispatchers, preserving:
      - Guard: `K > 16384` or `B > 8` → incumbent `gemm-{bf16,f16}-f32-raw`
        (protects against research `b4_pw` `K > 16384` silent return and keeps
        unmeasured `B > 8` strictly on incumbent).
-     - `K > 1024 && B >= 4` (with `B <= 8` or narrower if Milestone 4 restricts
-       `B = 8`) → `r002-{bf16,f16}-gemm-l1tile-raw`.
-     - Otherwise (`B <= 3` or `K <= 1024`) → `r002-{bf16,f16}-gemm-b4-pw-raw`.
+     - `K > 1024 && B >= 4` → `r002-{bf16,f16}-gemm-l1tile-raw`.
+     - `K > 5120` (with `B <= 3`) → incumbent `gemm-{bf16,f16}-f32-raw`
+       (avoids `b4_pw`'s `_kbig` `B=1` fallback, which regressed `-37%` at `K=6144, B=2`).
+     - Otherwise (`K <= 1024`, or `B <= 3 && K <= 5120`) → `r002-{bf16,f16}-gemm-b4-pw-raw`.
    - Defines single-call/inline wrappers `r002-gemm-bf16-forth-neon` and
      `r002-gemm-f16-forth-neon` `( W X Y B M K -- )`:
      - Enforces `?batch-bmk`, `contract-check-dispatch`, `B=1` → incumbent

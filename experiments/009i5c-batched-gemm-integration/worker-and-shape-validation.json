@@ -1,0 +1,48 @@
+{
+  "assignment": "009I.5C",
+  "probe": "experiments/009i5c-batched-gemm-integration/probes/009i5c-worker-dispatch-probe.fs",
+  "visible_bindings": [
+    "BINDING incumbent_single op_mv_bf16=gemv-bf16-f32-forth-fused2 op_mm_bf16=gemm-bf16-f32-forth-neon op_mv_f16=gemv-f16-f32-forth-fused2 op_mm_f16=gemm-f16-f32-forth-neon pool_bf16_mv=gemv-bf16-f32-forth-fused2 pool_bf16_mm=gemm-bf16-f32-forth-neon rec_bf16_raw=gemm-bf16-f32-raw rec_bf16_inl=gemm-bf16-f32-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING incumbent_pool8 op_mv_bf16=pool-gemv-bf16 op_mm_bf16=pool-gemm-bf16 op_mv_f16=pool-gemv-f16 op_mm_f16=pool-gemm-f16 pool_bf16_mv=gemv-bf16-f32-forth-fused2 pool_bf16_mm=gemm-bf16-f32-forth-neon rec_bf16_raw=gemm-bf16-f32-raw rec_bf16_inl=gemm-bf16-f32-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING strict_pool8 op_mv_bf16=pool-gemv-bf16 op_mm_bf16=pool-gemm-bf16 op_mv_f16=pool-gemv-f16 op_mm_f16=pool-gemm-f16 pool_bf16_mv=r002-bf16-f2-pw-ldnp pool_bf16_mm=gemm-bf16-f32-forth-neon rec_bf16_raw=gemm-bf16-f32-raw rec_bf16_inl=gemm-bf16-f32-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING r002_gemm_single op_mv_bf16=gemv-bf16-f32-forth-fused2 op_mm_bf16=r002-gemm-bf16-forth-neon op_mv_f16=gemv-f16-f32-forth-fused2 op_mm_f16=r002-gemm-f16-forth-neon pool_bf16_mv=r002-bf16-f2-pw-ldnp pool_bf16_mm=gemm-bf16-f32-forth-neon rec_bf16_raw=r002-gemm-bf16-raw rec_bf16_inl=r002-gemm-bf16-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING r002_gemm_pool10 op_mv_bf16=pool-gemv-bf16 op_mm_bf16=pool-gemm-bf16 op_mv_f16=pool-gemv-f16 op_mm_f16=pool-gemm-f16 pool_bf16_mv=gemv-bf16-f32-forth-fused2 pool_bf16_mm=r002-gemm-bf16-forth-neon rec_bf16_raw=r002-gemm-bf16-raw rec_bf16_inl=r002-gemm-bf16-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING r002_strict_gemm_single op_mv_bf16=r002-bf16-f2-pw-ldnp op_mm_bf16=r002-gemm-bf16-forth-neon op_mv_f16=r002-f16-f2-pw-ldnp op_mm_f16=r002-gemm-f16-forth-neon pool_bf16_mv=gemv-bf16-f32-forth-fused2 pool_bf16_mm=r002-gemm-bf16-forth-neon rec_bf16_raw=r002-gemm-bf16-raw rec_bf16_inl=r002-gemm-bf16-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING r002_strict_gemm_pool10 op_mv_bf16=pool-gemv-bf16 op_mm_bf16=pool-gemm-bf16 op_mv_f16=pool-gemv-f16 op_mm_f16=pool-gemm-f16 pool_bf16_mv=r002-bf16-f2-pw-ldnp pool_bf16_mm=r002-gemm-bf16-forth-neon rec_bf16_raw=r002-gemm-bf16-raw rec_bf16_inl=r002-gemm-bf16-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 ",
+    "BINDING restored_incumbent op_mv_bf16=gemv-bf16-f32-forth-fused2 op_mm_bf16=gemm-bf16-f32-forth-neon op_mv_f16=gemv-f16-f32-forth-fused2 op_mm_f16=gemm-f16-f32-forth-neon pool_bf16_mv=r002-bf16-f2-pw-ldnp pool_bf16_mm=r002-gemm-bf16-forth-neon rec_bf16_raw=gemm-bf16-f32-raw rec_bf16_inl=gemm-bf16-f32-forth-neon rec_bf16_tier=3  bf16_elig=-1  f16_elig=-1  q8_elig=-1 "
+  ],
+  "worker_shape_matrix": [
+    "009I5C_WORKERS shape=small_m64 fmt=bf16 B=4 M=64 K=2048 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=small_m64 fmt=f16 B=4 M=64 K=2048 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=edge_m65 fmt=bf16 B=4 M=65 K=1033 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=edge_m65 fmt=f16 B=8 M=65 K=1033 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=odd_m1025 fmt=bf16 B=1 M=1025 K=5120 nw=1 dbad=0 ",
+    "009I5C_WORKERS shape=odd_m1025 fmt=bf16 B=2 M=1025 K=5120 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=odd_m1025 fmt=bf16 B=4 M=1025 K=5120 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=odd_m1025 fmt=bf16 B=8 M=1025 K=5120 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=odd_m1025 fmt=f16 B=4 M=1025 K=1033 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=odd_m1025 fmt=f16 B=8 M=1025 K=1033 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=bf16 B=1 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=bf16 B=2 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=bf16 B=4 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=bf16 B=8 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=bf16 B=16 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=f16 B=4 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=f16 B=8 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=08b_attn_q fmt=f16 B=16 M=4096 K=1024 nw=8 dbad=0 ",
+    "009I5C_WORKERS shape=27b_attn_q fmt=bf16 B=2 M=12288 K=5120 nw=1 dbad=0 ",
+    "009I5C_WORKERS shape=27b_attn_q fmt=bf16 B=2 M=12288 K=5120 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=27b_attn_q fmt=bf16 B=4 M=12288 K=5120 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=27b_attn_q fmt=bf16 B=8 M=12288 K=5120 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=27b_attn_q fmt=f16 B=4 M=12288 K=5120 nw=10 dbad=0 ",
+    "009I5C_WORKERS shape=27b_attn_q fmt=f16 B=8 M=12288 K=5120 nw=10 dbad=0 "
+  ],
+  "max_b_c4_enforcement": [
+    "009I5C_C4_MAXB err=-2081 status=PASS"
+  ],
+  "model_free_invocation_proxy": [
+    "009I5C_INVOCATION_PROXY m64_inl=1 m256_raw_slices=8 status=PASS"
+  ],
+  "summary_line": "009I5C_WD_SUMMARY cases=26 fails=0  status=PASS",
+  "status": "PASS"
+}
