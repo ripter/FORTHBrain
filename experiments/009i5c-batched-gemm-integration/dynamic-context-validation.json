@@ -1,0 +1,62 @@
+{
+  "assignment": "009I.5C",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "workers": 8,
+  "requested_batch_size": 8,
+  "probe": "experiments/009i5c-batched-gemm-integration/probes/009i5c-08b-dynamic-ctx.fs",
+  "log": "build/tmp/009i5c/logs/08b-dynamic-ctx.log",
+  "summary": {
+    "cases": 3,
+    "fails": 0,
+    "duration_s": 613,
+    "status": "PASS"
+  },
+  "checks": [
+    {
+      "name": "capacity_independence",
+      "capacities": [512, 4096, 8192, 16384],
+      "prompt_tokens": 19,
+      "diff_4k_vs_512_bytes": 0,
+      "diff_8k_vs_512_bytes": 0,
+      "diff_16k_vs_512_bytes": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "long_position_execution_gt_4096",
+      "allocated_capacity": 8192,
+      "selection": "forthbrain-parallel-r002-strict-gemm",
+      "initial_prompt_tokens": 4100,
+      "decode_tokens": 3,
+      "committed_context_used": 4102,
+      "dirty_slots_after_prefill_and_decode": 4102,
+      "continuation_total_tokens": 4120,
+      "reused_tokens": 4102,
+      "new_prompt_tokens": 18,
+      "full_replay": false,
+      "reset_bytes": 101286080,
+      "expected_reset_bytes": 101286080,
+      "status": "PASS"
+    },
+    {
+      "name": "poison_dirty_slot_boundary_cancel_and_short_after_long",
+      "allocated_capacity": 512,
+      "selection": "forthbrain-parallel-r002-gemm",
+      "poison_byte": "0xA5",
+      "partial_batch_prompt_tokens": 19,
+      "dirty_slots": 19,
+      "tail_poison_intact_after_prefill": true,
+      "partial_batch_diff_bytes": 0,
+      "reset_bytes_19_slots": 467096,
+      "tail_poison_intact_after_reset": true,
+      "cancel_after_tokens": 8,
+      "dirty_slots_after_cancel": 8,
+      "cache_valid_after_cancel": false,
+      "reset_bytes_after_cancel": 196672,
+      "post_cancel_recovery_diff_bytes": 0,
+      "long_before_short_tokens": 250,
+      "short_after_long_reset_bytes": 6146000,
+      "short_after_long_diff_bytes": 0,
+      "status": "PASS"
+    }
+  ]
+}

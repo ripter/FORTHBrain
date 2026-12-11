@@ -1,0 +1,667 @@
+{
+  "assignment": "009I.5C",
+  "port": 18741,
+  "launcher": "./tools/server/run-server.sh",
+  "qwen38_27b_config": {
+    "model": "qwen38-27b",
+    "workers": 10,
+    "batch_size": 8,
+    "context": 4096,
+    "thinking": "off",
+    "preserve": "on",
+    "serializer": "qwen38-27b",
+    "max_tokens": 16,
+    "seed": 42,
+    "temperature": 0,
+    "stream": true,
+    "include_usage": true
+  },
+  "host_conditions": {
+    "power_source": "Battery Power (55%)",
+    "note": "Initial capture experienced cold-mmap/heavy background CPU shift during incumbent Turn 1 (96.4s vs 3.5s on Turn 2). Warm matched re-run executed sequentially immediately afterward under consistent OS page-cache state."
+  },
+  "warm_matched_comparison": [
+    {
+      "label": "incumbent",
+      "extra_args": [
+        "--gemm",
+        "incumbent"
+      ],
+      "exit_code": 0,
+      "health_model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 4096,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "incumbent",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 693886976
+      },
+      "turn1": {
+        "content": "The frost on the mast is a warning, not a surprise. At this altitude",
+        "client_first_chunk_s": 0.0008,
+        "client_ttft_content_s": 14.3423,
+        "client_total_s": 18.8215,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 16,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "empty-state",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 169,
+          "context_used": 184,
+          "prefill_us": 14340520,
+          "decode_us": 4479991,
+          "ttft_us": 14341409,
+          "total_us": 18820512,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "turn2": {
+        "content": "Verified readings from the 18:00 log:\n\n**Keros",
+        "client_first_chunk_s": 0.001,
+        "client_ttft_content_s": 2.6724,
+        "client_total_s": 7.1607,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 215,
+          "completion_tokens": 16,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 184
+          }
+        },
+        "x_fb": {
+          "replayed": false,
+          "replay_reason": "none",
+          "reused_tokens": 184,
+          "new_prompt_tokens": 31,
+          "context_used": 230,
+          "prefill_us": 2670345,
+          "decode_us": 4489306,
+          "ttft_us": 2671366,
+          "total_us": 7159651,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "stats_lines": [
+        "[stats] id=chatcmpl-931d00000000 stream=1 finish=length prompt=169 reused=0 new=169 batch=8 prefill_ms=14340.5 prompt_tps=11.7 ttft_ms=14341.4 gen=16 gen_tps=3.5 replay=empty-state ctx=184/4096",
+        "[stats] id=chatcmpl-c58200000001 stream=1 finish=length prompt=215 reused=184 new=31 batch=8 prefill_ms=2670.3 prompt_tps=11.6 ttft_ms=2671.4 gen=16 gen_tps=3.5 replay=none ctx=230/4096"
+      ]
+    },
+    {
+      "label": "r002_gemm",
+      "extra_args": [
+        "--gemm",
+        "r002"
+      ],
+      "exit_code": 0,
+      "health_model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 4096,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "r002",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 693886976
+      },
+      "turn1": {
+        "content": "The frost on the mast is a warning, not a surprise. At this altitude",
+        "client_first_chunk_s": 0.0009,
+        "client_ttft_content_s": 14.227,
+        "client_total_s": 18.6791,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 16,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "state-invalidated",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 169,
+          "context_used": 184,
+          "prefill_us": 14225185,
+          "decode_us": 4452986,
+          "ttft_us": 14226105,
+          "total_us": 18678171,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "turn2": {
+        "content": "Verified readings from the 18:00 log:\n\n**Keros",
+        "client_first_chunk_s": 0.0043,
+        "client_ttft_content_s": 2.5857,
+        "client_total_s": 7.0319,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 215,
+          "completion_tokens": 16,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 184
+          }
+        },
+        "x_fb": {
+          "replayed": false,
+          "replay_reason": "none",
+          "reused_tokens": 184,
+          "new_prompt_tokens": 31,
+          "context_used": 230,
+          "prefill_us": 2580169,
+          "decode_us": 4447357,
+          "ttft_us": 2581293,
+          "total_us": 7027526,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "stats_lines": [
+        "[stats] id=chatcmpl-f11300000000 stream=1 finish=length prompt=169 reused=0 new=169 batch=8 prefill_ms=14225.2 prompt_tps=11.8 ttft_ms=14226.1 gen=16 gen_tps=3.5 replay=state-invalidated ctx=184/4096",
+        "[stats] id=chatcmpl-049a00000001 stream=1 finish=length prompt=215 reused=184 new=31 batch=8 prefill_ms=2580.2 prompt_tps=12.0 ttft_ms=2581.3 gen=16 gen_tps=3.5 replay=none ctx=230/4096"
+      ]
+    },
+    {
+      "label": "r002_strict_gemm",
+      "extra_args": [
+        "--strict",
+        "10",
+        "--gemm",
+        "r002"
+      ],
+      "exit_code": 0,
+      "health_model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 4096,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 10,
+        "gemm": "r002",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 693886976
+      },
+      "turn1": {
+        "content": "The frost on the mast is a warning, not a surprise. At this altitude",
+        "client_first_chunk_s": 0.001,
+        "client_ttft_content_s": 14.3932,
+        "client_total_s": 18.8802,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 16,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "state-invalidated",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 169,
+          "context_used": 184,
+          "prefill_us": 14391252,
+          "decode_us": 4487899,
+          "ttft_us": 14392163,
+          "total_us": 18879151,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "turn2": {
+        "content": "Verified readings from the 18:00 log:\n\n**Keros",
+        "client_first_chunk_s": 0.0009,
+        "client_ttft_content_s": 2.6465,
+        "client_total_s": 7.0707,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 215,
+          "completion_tokens": 16,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 184
+          }
+        },
+        "x_fb": {
+          "replayed": false,
+          "replay_reason": "none",
+          "reused_tokens": 184,
+          "new_prompt_tokens": 31,
+          "context_used": 230,
+          "prefill_us": 2644389,
+          "decode_us": 4425353,
+          "ttft_us": 2645409,
+          "total_us": 7069742,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "stats_lines": [
+        "[stats] id=chatcmpl-422500000000 stream=1 finish=length prompt=169 reused=0 new=169 batch=8 prefill_ms=14391.3 prompt_tps=11.7 ttft_ms=14392.2 gen=16 gen_tps=3.5 replay=state-invalidated ctx=184/4096",
+        "[stats] id=chatcmpl-591b00000001 stream=1 finish=length prompt=215 reused=184 new=31 batch=8 prefill_ms=2644.4 prompt_tps=11.7 ttft_ms=2645.4 gen=16 gen_tps=3.6 replay=none ctx=230/4096"
+      ]
+    }
+  ],
+  "warm_speedups_vs_incumbent": {
+    "r002_gemm": {
+      "turn1_prefill_speedup": 1.0081,
+      "turn1_client_ttft_speedup": 1.0081,
+      "turn2_prefill_speedup": 1.0349,
+      "turn2_client_ttft_speedup": 1.0335,
+      "turn1_text_identical": true,
+      "turn2_text_identical": true
+    },
+    "r002_strict_gemm": {
+      "turn1_prefill_speedup": 0.9965,
+      "turn1_client_ttft_speedup": 0.9965,
+      "turn2_prefill_speedup": 1.0098,
+      "turn2_client_ttft_speedup": 1.0098,
+      "turn1_text_identical": true,
+      "turn2_text_identical": true
+    }
+  },
+  "initial_cold_first_capture": [
+    {
+      "label": "incumbent",
+      "extra_args": [
+        "--gemm",
+        "incumbent"
+      ],
+      "exit_code": 0,
+      "health_model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 4096,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "incumbent",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 693886976
+      },
+      "turn1": {
+        "content": "The frost on the mast is a warning, not a surprise. At this altitude",
+        "client_first_chunk_s": 0.0033,
+        "client_ttft_content_s": 96.4044,
+        "client_total_s": 101.7823,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 16,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "empty-state",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 169,
+          "context_used": 184,
+          "prefill_us": 96399674,
+          "decode_us": 5379007,
+          "ttft_us": 96400873,
+          "total_us": 101778681,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "turn2": {
+        "content": "Verified readings from the 18:00 log:\n\n**Keros",
+        "client_first_chunk_s": 0.0012,
+        "client_ttft_content_s": 3.4983,
+        "client_total_s": 8.4156,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 215,
+          "completion_tokens": 16,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 184
+          }
+        },
+        "x_fb": {
+          "replayed": false,
+          "replay_reason": "none",
+          "reused_tokens": 184,
+          "new_prompt_tokens": 31,
+          "context_used": 230,
+          "prefill_us": 3495719,
+          "decode_us": 4918668,
+          "ttft_us": 3497111,
+          "total_us": 8414387,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "stats_lines": [
+        "[stats] id=chatcmpl-1b7900000000 stream=1 finish=length prompt=169 reused=0 new=169 batch=8 prefill_ms=96399.7 prompt_tps=1.7 ttft_ms=96400.9 gen=16 gen_tps=2.9 replay=empty-state ctx=184/4096",
+        "[stats] id=chatcmpl-290000000001 stream=1 finish=length prompt=215 reused=184 new=31 batch=8 prefill_ms=3495.7 prompt_tps=8.8 ttft_ms=3497.1 gen=16 gen_tps=3.2 replay=none ctx=230/4096"
+      ]
+    },
+    {
+      "label": "r002_gemm",
+      "extra_args": [
+        "--gemm",
+        "r002"
+      ],
+      "exit_code": 0,
+      "health_model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 4096,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "r002",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 693886976
+      },
+      "turn1": {
+        "content": "The frost on the mast is a warning, not a surprise. At this altitude",
+        "client_first_chunk_s": 0.0008,
+        "client_ttft_content_s": 18.2445,
+        "client_total_s": 23.0555,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 16,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "state-invalidated",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 169,
+          "context_used": 184,
+          "prefill_us": 18242263,
+          "decode_us": 4812311,
+          "ttft_us": 18243621,
+          "total_us": 23054574,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "turn2": {
+        "content": "Verified readings from the 18:00 log:\n\n**Keros",
+        "client_first_chunk_s": 0.0012,
+        "client_ttft_content_s": 3.3845,
+        "client_total_s": 8.1737,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 215,
+          "completion_tokens": 16,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 184
+          }
+        },
+        "x_fb": {
+          "replayed": false,
+          "replay_reason": "none",
+          "reused_tokens": 184,
+          "new_prompt_tokens": 31,
+          "context_used": 230,
+          "prefill_us": 3381832,
+          "decode_us": 4790513,
+          "ttft_us": 3383211,
+          "total_us": 8172345,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "stats_lines": [
+        "[stats] id=chatcmpl-b35600000000 stream=1 finish=length prompt=169 reused=0 new=169 batch=8 prefill_ms=18242.3 prompt_tps=9.2 ttft_ms=18243.6 gen=16 gen_tps=3.3 replay=state-invalidated ctx=184/4096",
+        "[stats] id=chatcmpl-81b000000001 stream=1 finish=length prompt=215 reused=184 new=31 batch=8 prefill_ms=3381.8 prompt_tps=9.1 ttft_ms=3383.2 gen=16 gen_tps=3.3 replay=none ctx=230/4096"
+      ]
+    },
+    {
+      "label": "r002_strict_gemm",
+      "extra_args": [
+        "--strict",
+        "10",
+        "--gemm",
+        "r002"
+      ],
+      "exit_code": 0,
+      "health_model": {
+        "id": "qwen38-27b",
+        "config": "qwen35-27b",
+        "architecture": "qwen35",
+        "name": "Qwen3.8-27B",
+        "support_class": "supported",
+        "quant": "f32=360 q8_0=453 bf16=53 ",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded",
+        "params": 0,
+        "workers": 10,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 4096,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 10,
+        "gemm": "r002",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 693886976
+      },
+      "turn1": {
+        "content": "The frost on the mast is a warning, not a surprise. At this altitude",
+        "client_first_chunk_s": 0.0008,
+        "client_ttft_content_s": 18.0982,
+        "client_total_s": 22.7537,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 169,
+          "completion_tokens": 16,
+          "total_tokens": 185,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "state-invalidated",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 169,
+          "context_used": 184,
+          "prefill_us": 18096287,
+          "decode_us": 4656458,
+          "ttft_us": 18097379,
+          "total_us": 22752745,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "turn2": {
+        "content": "Verified readings from the 18:00 log:\n\n**Keros",
+        "client_first_chunk_s": 0.0012,
+        "client_ttft_content_s": 3.4262,
+        "client_total_s": 8.1188,
+        "finish_reason": "length",
+        "saw_done": true,
+        "usage": {
+          "prompt_tokens": 215,
+          "completion_tokens": 16,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 184
+          }
+        },
+        "x_fb": {
+          "replayed": false,
+          "replay_reason": "none",
+          "reused_tokens": 184,
+          "new_prompt_tokens": 31,
+          "context_used": 230,
+          "prefill_us": 3423503,
+          "decode_us": 4694015,
+          "ttft_us": 3424914,
+          "total_us": 8117518,
+          "exec": "native",
+          "workers": 10,
+          "batch_effective": 8
+        }
+      },
+      "stats_lines": [
+        "[stats] id=chatcmpl-697e00000000 stream=1 finish=length prompt=169 reused=0 new=169 batch=8 prefill_ms=18096.3 prompt_tps=9.3 ttft_ms=18097.4 gen=16 gen_tps=3.4 replay=state-invalidated ctx=184/4096",
+        "[stats] id=chatcmpl-9cc400000001 stream=1 finish=length prompt=215 reused=184 new=31 batch=8 prefill_ms=3423.5 prompt_tps=9.0 ttft_ms=3424.9 gen=16 gen_tps=3.4 replay=none ctx=230/4096"
+      ]
+    }
+  ],
+  "qwen08b_nonregression": {
+    "portable_rejection": {
+      "returncode": 1,
+      "message": "server: r002 gemm kernels require native execution"
+    },
+    "exit_code": 0,
+    "health_gemm": "r002",
+    "post_disconnect_recovery": {
+      "content": "PINE",
+      "client_first_chunk_s": 0.0006,
+      "client_ttft_content_s": 0.1138,
+      "client_total_s": 0.1449,
+      "finish_reason": "stop",
+      "saw_done": true,
+      "usage": {
+        "prompt_tokens": 20,
+        "completion_tokens": 3,
+        "total_tokens": 23,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "state-invalidated",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 20,
+        "context_used": 22,
+        "prefill_us": 112230,
+        "decode_us": 31806,
+        "ttft_us": 113127,
+        "total_us": 144036,
+        "exec": "native",
+        "workers": 8,
+        "batch_effective": 8
+      }
+    },
+    "stats_lines": [
+      "[stats] id=chatcmpl-173100000000 stream=1 finish=cancelled prompt=21 reused=0 new=21 batch=8 prefill_ms=136.3 prompt_tps=154.0 ttft_ms=137.2 gen=1 gen_tps=1023.5 replay=state-invalidated ctx=21/2048",
+      "[stats] id=chatcmpl-ce4300000001 stream=1 finish=stop prompt=20 reused=0 new=20 batch=8 prefill_ms=112.2 prompt_tps=178.2 ttft_ms=113.1 gen=3 gen_tps=94.3 replay=state-invalidated ctx=22/2048"
+    ]
+  }
+}

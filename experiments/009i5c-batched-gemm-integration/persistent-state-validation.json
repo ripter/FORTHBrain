@@ -1,0 +1,22 @@
+{
+  "assignment": "009I.5C",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "probe": "experiments/009i5c-batched-gemm-integration/probes/009i5c-08b-state.fs",
+  "log": "build/tmp/009i5c/logs/08b-state.log",
+  "summary": {
+    "cases": 9,
+    "fails": 0,
+    "status": "PASS"
+  },
+  "cases": [
+    {"case": "inc_clean", "type": "clean_reuse", "reused": 8, "new": 8, "replay": false, "eff_batch": 8, "fb": "none", "prefill_diff_bytes": 0, "continue_diff_bytes": 0, "status": "PASS"},
+    {"case": "r002_gemm_clean", "type": "clean_reuse", "reused": 8, "new": 8, "replay": false, "eff_batch": 8, "fb": "none", "prefill_diff_bytes": 0, "continue_diff_bytes": 0, "status": "PASS"},
+    {"case": "strict_gemm_clean", "type": "clean_reuse", "reused": 8, "new": 8, "replay": false, "eff_batch": 8, "fb": "none", "prefill_diff_bytes": 0, "continue_diff_bytes": 0, "status": "PASS"},
+    {"case": "inc_to_gemm", "type": "mid_conversation_switch", "sig_match": false, "cache_valid": false, "pending_throw": -2081, "reused": 0, "replay_reason": "state-invalidated", "eff_batch": 8, "diff_bytes": 0, "status": "PASS"},
+    {"case": "gemm_to_inc", "type": "mid_conversation_switch", "sig_match": false, "cache_valid": false, "pending_throw": -2082, "reused": 0, "replay_reason": "state-invalidated", "eff_batch": 8, "diff_bytes": 0, "status": "PASS"},
+    {"case": "gemm_to_strict", "type": "mid_conversation_switch", "sig_match": false, "cache_valid": false, "pending_throw": -2083, "reused": 0, "replay_reason": "state-invalidated", "eff_batch": 8, "diff_bytes": 0, "status": "PASS"},
+    {"case": "b8_to_b4", "type": "batch_size_change", "reused": 8, "new": 8, "eff_batch": 4, "fb": "none", "diff_bytes": 0, "status": "PASS"},
+    {"case": "b8_to_b1", "type": "batch_size_change", "reused": 8, "new": 8, "eff_batch": 1, "fb": "batch-size-1", "diff_bytes": 0, "status": "PASS"},
+    {"case": "custom_op_fallback", "type": "custom_op_fallback", "eff_batch": 1, "fb": "custom-op", "replay_reason": "state-invalidated", "diff_bytes": 0, "status": "PASS"}
+  ]
+}

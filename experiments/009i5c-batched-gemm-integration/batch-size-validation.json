@@ -1,0 +1,29 @@
+{
+  "assignment": "009I.5C",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "probe": "experiments/009i5c-batched-gemm-integration/probes/009i5c-08b-batch-matrix.fs",
+  "log": "build/tmp/009i5c/logs/08b-batch-matrix.log",
+  "summary": {
+    "cases": 57,
+    "fails": 0,
+    "status": "PASS"
+  },
+  "coverage": {
+    "configurations": ["incumbent", "r002-gemm", "r002-strict-gemm"],
+    "requested_batch_sizes": [1, 2, 4, 8, 16],
+    "worker_counts": [1, 8, 10],
+    "prompts": {
+      "full16": {"tokens": 16, "pre_vs_dec_diff_bytes": 917788},
+      "partial15": {"tokens": 15, "pre_vs_dec_diff_bytes": 893841},
+      "partial22": {"tokens": 22, "pre_vs_dec_diff_bytes": 881839}
+    },
+    "logit_bytes_compared_per_step": 993280,
+    "prefill_diff_bytes_max": 0,
+    "decode_diff_bytes_max": 0,
+    "effective_batch_notes": [
+      "B=1 requests fall back with fb=batch-size-1 and eff_B=1.",
+      "B=16 on partial15 executes single full prompt chunk eff_B=15 with fb=none.",
+      "B=16 on full16 and partial22 executes eff_B=16 (with chunking and partial tail on partial22) and fb=none."
+    ]
+  }
+}

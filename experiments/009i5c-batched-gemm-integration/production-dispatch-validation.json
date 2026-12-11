@@ -1,0 +1,42 @@
+{
+  "assignment": "009I.5C",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "workers": 8,
+  "requested_batch_size": 8,
+  "probe": "experiments/009i5c-batched-gemm-integration/probes/009i5c-08b-dispatch.fs",
+  "log": "build/tmp/009i5c/logs/08b-dispatch.log",
+  "checks": [
+    {
+      "name": "incumbent_baseline",
+      "prompt_tokens": 22,
+      "effective_batch": 8,
+      "fallback": "none",
+      "decode_tokens": 4,
+      "prefill_vs_decode_diff_bytes": 881839,
+      "status": "PASS"
+    },
+    {
+      "name": "r002_gemm_proxy_invocation",
+      "selection_word": "forthbrain-parallel-r002-gemm",
+      "gate_compatible": true,
+      "effective_batch": 8,
+      "fallback": "none",
+      "f16_raw_calls_prefill": 2736,
+      "f16_inline_calls_prefill": 216,
+      "prefill_diff_bytes_vs_incumbent": 0,
+      "decode_diff_bytes_vs_incumbent": 0,
+      "total_logit_bytes": 993280,
+      "status": "PASS"
+    },
+    {
+      "name": "unqualified_custom_op_fail_closed",
+      "gate_compatible": false,
+      "gate_diagnostic": "f16: inline GEMM tier does not match the record",
+      "effective_batch": 1,
+      "fallback": "custom-op",
+      "prefill_diff_bytes_vs_incumbent": 0,
+      "status": "PASS"
+    }
+  ],
+  "overall_status": "PASS"
+}
