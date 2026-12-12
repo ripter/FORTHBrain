@@ -251,10 +251,12 @@ Defer op-rmsnorm     ( x w y n -- ) ( F: eps -- )
 Defer op-rope        ( vec n-head head-dim pos -- ) ( F: freq-base -- )
 Defer op-silu-mul    ( gate up dst n -- )
 Defer op-sigmoid-mul ( x gate dst n -- )
+Defer op-vec-add     ( a b dst n -- )
 Defer op-attn        ( Q K V out seq n-head n-head-kv head-dim scores-buf -- )
 
 ' rms-norm-f32        is op-rmsnorm
 ' rope-norm-f32       is op-rope
 ' silu-mul-f32        is op-silu-mul
 ' sigmoid-mul-f32     is op-sigmoid-mul
+' vec-add-f32         is op-vec-add
 ' causal-gqa-attn-f32 is op-attn

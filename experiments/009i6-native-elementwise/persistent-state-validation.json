@@ -1,0 +1,87 @@
+{
+  "experiment": "009i6-native-elementwise",
+  "status": "PASS",
+  "signature_extensions": {
+    "q35_sig_cells": 11,
+    "q35r_sig_cells": 16,
+    "q35m_sig_max_pairs": 35,
+    "kv_sig_cells": 14,
+    "added_deferred_word": "op-vec-add"
+  },
+  "qwen35_08b_state_checks": {
+    "incremental_reuse_r002_elem": {
+      "case": "incr.p16",
+      "reused_tokens": 8,
+      "new_tokens": 8,
+      "full_replay": false,
+      "bytes_differ": 0
+    },
+    "incremental_reuse_strict_r002_elem": {
+      "case": "incr.r002_elem",
+      "reused_tokens": 8,
+      "new_tokens": 8,
+      "full_replay": false,
+      "bytes_differ": 0
+    },
+    "committed_decode_continuation": {
+      "case": "cont.step1",
+      "bytes_differ": 0
+    },
+    "edited_history_replay": {
+      "case": "edited.replay.p15",
+      "full_replay": true,
+      "bytes_differ": 0
+    },
+    "switch_incumbent_to_elem_native": {
+      "case": "sw.inc2elem",
+      "q35m_sig_matches": false,
+      "fb_cache_valid": false,
+      "fb_continue_rejected": true,
+      "replay_reason": "state-invalidated",
+      "bytes_differ": 0
+    },
+    "switch_elem_native_to_incumbent": {
+      "case": "sw.elem2inc",
+      "q35m_sig_matches": false,
+      "fb_cache_valid": false,
+      "replay_reason": "state-invalidated",
+      "bytes_differ": 0
+    },
+    "custom_op_fallback": {
+      "case": "custom.op.fallback",
+      "op_matmul_f16_invalid_rejected": true,
+      "unqualified_wrapper_batch_compatible": false,
+      "fallback_reason": "ARCH-BATCH-FB-CUSTOM-OP",
+      "effective_batch": 1,
+      "bytes_differ": 0
+    },
+    "dynamic_context_010c2r": {
+      "cap": 4096,
+      "p15_dirty_slots": 15,
+      "p15_tail_intact": true,
+      "p15_bytes_differ": 0,
+      "fb_reset_bytes_cleared": 368760,
+      "post_reset_tail_intact": true,
+      "p250_then_p15_cleared_bytes": 6146000,
+      "short_after_long_bytes_differ": 0
+    },
+    "portable_fallback": {
+      "case": "portable.p15",
+      "bytes_differ": 0
+    }
+  },
+  "smollm2_135m_state_checks": {
+    "elem_on_invalidates_kv_sig_and_cache": true,
+    "elem_off_invalidates_kv_sig_and_cache": true,
+    "incremental_reuse": {
+      "case": "smollm2.nw4.incr",
+      "reused_tokens": 8,
+      "full_replay": false,
+      "bytes_differ": 0
+    },
+    "portable_fallback": {
+      "case": "smollm2.portable",
+      "bytes_differ": 0
+    }
+  }
+}

@@ -104,8 +104,8 @@ Defer q35m-layer-hook ( addr n layer -- )
   rec CONTRACT-RAW rec contract-gemm-raw-xt @     q35m-sig-kernel
   rec CONTRACT-INLINE rec contract-gemm-single-xt @ q35m-sig-kernel ;
 
-\ Four scalar cells, 34 token/target pairs, and three 25-cell family records.
-4 34 2 * + 3 25 * + cells constant /q35m-sig
+\ Four scalar cells, 35 token/target pairs, and three 25-cell family records.
+4 35 2 * + 3 25 * + cells constant /q35m-sig
 Create q35m-sig /q35m-sig allot
 Create q35m-cur-sig /q35m-sig allot
 
@@ -134,6 +134,7 @@ Create q35m-cur-sig /q35m-sig allot
   action-of op-ssm-sigmoid        q35m-sig-xt
   action-of op-ssm-gate           q35m-sig-xt
   action-of op-sigmoid-mul        q35m-sig-xt
+  action-of op-vec-add            q35m-sig-xt
   pool-q8-kernel @                q35m-sig-xt
   pool-f16-kernel @               q35m-sig-xt
   pool-bf16-kernel @              q35m-sig-xt
@@ -905,6 +906,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   ['] rope-norm-f32             is op-rope
   ['] silu-mul-f32              is op-silu-mul
   ['] sigmoid-mul-f32           is op-sigmoid-mul
+  ['] vec-add-f32               is op-vec-add
   \ 009I.5A — publish TIER-SCALAR kernel-contract records for the portable set.
   kernel-contract-q8 ['] gemv-q8_0-q8_0-scalar ['] matmul-q8_0-q8_0-scalar
   s" gemv-q8_0-q8_0-scalar" s" matmul-q8_0-q8_0-scalar" contract-publish-scalar
@@ -984,6 +986,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   ."   op-rope          -> " action-of op-rope          .xt-name cr
   ."   op-sigmoid-mul   -> " action-of op-sigmoid-mul   .xt-name cr
   ."   op-silu-mul      -> " action-of op-silu-mul      .xt-name cr
+  ."   op-vec-add       -> " action-of op-vec-add       .xt-name cr
   \ 010A.1 (F4): report the live pool kernels so /ops distinguishes the
   \ selected implementations even when the pooled bindings publish the
   \ shared contract tokens: the incumbent pool and the qualified

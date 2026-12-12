@@ -53,6 +53,7 @@ Variable cfg-batch
 Variable cfg-backend          \ 0 auto 1 portable 2 native
 Variable cfg-strict           \ 0 off, 1 single, N pool
 Variable cfg-gemm             \ 0 incumbent, 1 r002
+Variable cfg-elem             \ 0 incumbent, 1 native
 Variable cfg-profile          \ 0 precision 1 reference
 Variable cfg-reuse
 FVariable cfg-temp
@@ -87,6 +88,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   0 cfg-backend !
   0 cfg-strict !
   0 cfg-gemm !
+  0 cfg-elem !
   0 cfg-profile !
   1 cfg-reuse !
   0.8e cfg-temp f!
@@ -210,49 +212,63 @@ Variable cfg-start-us           \ utime at startup (uptime base)
 : api-gemm-name$ ( -- a u )
   cfg-gemm @ 0<> if s" r002" else s" incumbent" then ;
 
-\ Apply qualified strict-parity and/or r002 batched GEMM native bindings when
-\ `--strict` and/or `--gemm r002` are active.
+: api-elem-name$ ( -- a u )
+  cfg-elem @ 0<> if s" native" else s" incumbent" then ;
+
+\ Apply qualified strict-parity, r002 batched GEMM, and/or native elementwise
+\ bindings when `--strict`, `--gemm r002`, and/or `--elem native` are active.
 \   Data stack:  ( -- )
 \   FP stack:    ( -- )
 \   Exceptions:  Throws `"server: ..."` if portable or requested words missing.
 : api-apply-strict ( -- )
-  cfg-strict @ 0= cfg-gemm @ 0= and if exit then
+  cfg-strict @ 0= cfg-gemm @ 0= cfg-elem @ 0= and and if exit then
   fb-loaded? 0= if exit then
   fb-config @ 1 = if
     cfg-strict @ 0<> if
       s" server: strict kernels require native execution" exception throw
-    else
+    then
+    cfg-gemm @ 0<> if
       s" server: r002 gemm kernels require native execution" exception throw
     then
+    s" server: native elementwise kernels require native execution" exception throw
   then
-  cfg-strict @ ?dup 0= if fb-worker-count then { nw }
-  cfg-strict @ 0<> cfg-gemm @ 0<> and if
-    nw 1 <= if
-      s" forthbrain-use-r002-strict-gemm"
-    else
-      s" forthbrain-parallel-r002-strict-gemm"
-    then
-  else
-    cfg-strict @ 0<> if
+  cfg-strict @ 0<> cfg-gemm @ 0<> or if
+    cfg-strict @ ?dup 0= if fb-worker-count then { nw }
+    cfg-strict @ 0<> cfg-gemm @ 0<> and if
       nw 1 <= if
-        s" forthbrain-use-r002-strict"
+        s" forthbrain-use-r002-strict-gemm"
       else
-        s" forthbrain-parallel-r002-strict"
+        s" forthbrain-parallel-r002-strict-gemm"
       then
     else
-      nw 1 <= if
-        s" forthbrain-use-r002-gemm"
+      cfg-strict @ 0<> if
+        nw 1 <= if
+          s" forthbrain-use-r002-strict"
+        else
+          s" forthbrain-parallel-r002-strict"
+        then
       else
-        s" forthbrain-parallel-r002-gemm"
+        nw 1 <= if
+          s" forthbrain-use-r002-gemm"
+        else
+          s" forthbrain-parallel-r002-gemm"
+        then
       then
     then
+    find-name dup 0= if
+      drop
+      s" server: requested r002 kernels unavailable (native backend not built?)" exception throw
+    then
+    name>interpret
+    nw 1 <= if execute else nw swap execute then
   then
-  find-name dup 0= if
-    drop
-    s" server: requested r002 kernels unavailable (native backend not built?)" exception throw
-  then
-  name>interpret
-  nw 1 <= if execute else nw swap execute then ;
+  cfg-elem @ 0<> if
+    s" forthbrain-elem-on" find-name dup 0= if
+      drop
+      s" server: requested native elementwise kernels unavailable (native backend not built?)" exception throw
+    then
+    name>interpret execute
+  then ;
 
 : api-apply-sampler-defaults ( -- )
   cfg-temp f@ f0> if
@@ -878,6 +894,7 @@ Variable cp-seed
   s" execution" json-key api-backend-name$ json-put-str
   s" strict" json-key cfg-strict @ s>d json-put-int
   s" gemm" json-key api-gemm-name$ json-put-str
+  s" elem" json-key api-elem-name$ json-put-str
   s" chat_serializer" json-key chat-active-id json-put-str
   s" engine_bytes" json-key fb-model-bytes s>d json-put-int
   json-end
@@ -1025,6 +1042,19 @@ Variable cp-seed
   else
     2drop
   then
+  s" FORTHBRAIN_ELEM" getenv dup 0> if
+    2dup s" native" str= if
+      2drop 1 cfg-elem !
+    else
+      2dup s" incumbent" str= if
+        2drop 0 cfg-elem !
+      else
+        2drop s" server: invalid FORTHBRAIN_ELEM (incumbent|native)" exception throw
+      then
+    then
+  else
+    2drop
+  then
   s" FORTHBRAIN_STATE_REUSE" cfg-env-off? if 0 cfg-reuse ! then
   s" FORTHBRAIN_THINKING" cfg-env-on? if 1 cfg-thinking ! then
   s" FORTHBRAIN_THINKING" cfg-env-off? if 0 cfg-thinking ! then
@@ -1140,6 +1170,12 @@ Variable cfg-arg-pushed?
     v vn s" incumbent" str= if 0 cfg-gemm ! exit then
     v vn s" r002" str= if 1 cfg-gemm ! exit then
     s" server: invalid gemm (incumbent|r002)" exception throw
+  then
+  a u s" --elem" str= if
+    cfg-arg-value to vn to v
+    v vn s" incumbent" str= if 0 cfg-elem ! exit then
+    v vn s" native" str= if 1 cfg-elem ! exit then
+    s" server: invalid elem (incumbent|native)" exception throw
   then
   a u s" --reuse" str= if
     cfg-arg-value to vn to v
@@ -1889,7 +1925,8 @@ Variable api-lfd
   ."   workers: " fb-worker-count .
   ."   batch: " fb-batch-size .
   cfg-strict @ ?dup if ."   strict: " . then
-  cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then cr
+  cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then
+  cfg-elem @ 0<> if ."   elem: " api-elem-name$ type then cr
   cfg-log-stats @ 0<> if ."   request stats: on" cr then
   ."   context capacity: " fb-context-capacity .
   ."  (max supported: " fb-max-context . ." , model metadata: " fb-model-context . ." )" cr

@@ -277,7 +277,7 @@ Variable tb-name-len
 
   \ Step 5: First residual addition (ffn_inp = inp + attn_out)
   tb-t0
-  inp tb-attn-out tb-ffn-inp seq dm * vec-add-f32
+  inp tb-attn-out tb-ffn-inp seq dm * op-vec-add
   prof-res1-us tb-t+
 
   \ Step 6: FFN RMSNorm
@@ -331,7 +331,7 @@ Variable tb-name-len
 
   \ Step 10: Final residual addition (out = ffn_inp + ffn_down)
   tb-t0
-  tb-ffn-inp tb-ffn-down out seq dm * vec-add-f32
+  tb-ffn-inp tb-ffn-down out seq dm * op-vec-add
   prof-res2-us tb-t+ ;
 
 Defer op-transformer-block ( inp out pos0 seq blk-idx -- )

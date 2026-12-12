@@ -310,7 +310,7 @@ class TestTerminalRendering009I3a1(unittest.TestCase):
 
             cli.send("\x7f")
             cli.wait_for_screen(lambda s: s.row_text(prow) == "fb> /")
-            self.assertTrue(any("... 18 more" in ln for ln in cli.screen.lines()))
+            self.assertTrue(any("... 19 more" in ln for ln in cli.screen.lines()))
 
             cli.send("\x7f")
             cli.wait_for_screen(lambda s: s.row_text(prow) == "fb>")

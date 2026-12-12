@@ -1,0 +1,231 @@
+{
+  "experiment": "009i6-native-elementwise",
+  "status": "PASS",
+  "qwen35_08b": {
+    "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+    "vocab_size": 248320,
+    "logits_bytes": 993280,
+    "prompt": "p16=16 tokens + 2 decode steps at nw=8, B=8",
+    "production_dispatch_counts": {
+      "op_rmsnorm": 6734,
+      "op_silu_mul": 378,
+      "op_sigmoid_mul": 102,
+      "op_vec_add": 144
+    },
+    "complete_logit_cases_total": 33,
+    "complete_logit_cases_zero_diff": 33,
+    "max_bytes_differ": 0,
+    "cases": [
+      {
+        "case": "elem_native.nw1.p15.B8",
+        "cfg": "elem_native",
+        "nw": 1,
+        "bytes_differ": 0
+      },
+      {
+        "case": "elem_native.nw1.p15.dec4",
+        "cfg": "elem_native",
+        "nw": 1,
+        "bytes_differ": 0
+      },
+      {
+        "case": "elem_native.nw8.p15.B8",
+        "cfg": "elem_native",
+        "nw": 8,
+        "bytes_differ": 0
+      },
+      {
+        "case": "elem_native.nw8.p15.dec4",
+        "cfg": "elem_native",
+        "nw": 8,
+        "bytes_differ": 0
+      },
+      {
+        "case": "elem_native.nw10.p15.B8",
+        "cfg": "elem_native",
+        "nw": 10,
+        "bytes_differ": 0
+      },
+      {
+        "case": "elem_native.nw10.p15.dec4",
+        "cfg": "elem_native",
+        "nw": 10,
+        "bytes_differ": 0
+      },
+      {
+        "case": "r002_elem_native.nw1.p15.B8",
+        "cfg": "r002_elem_native",
+        "nw": 1,
+        "bytes_differ": 0
+      },
+      {
+        "case": "r002_elem_native.nw1.p15.dec4",
+        "cfg": "r002_elem_native",
+        "nw": 1,
+        "bytes_differ": 0
+      },
+      {
+        "case": "r002_elem_native.nw8.p15.B8",
+        "cfg": "r002_elem_native",
+        "nw": 8,
+        "bytes_differ": 0
+      },
+      {
+        "case": "r002_elem_native.nw8.p15.dec4",
+        "cfg": "r002_elem_native",
+        "nw": 8,
+        "bytes_differ": 0
+      },
+      {
+        "case": "r002_elem_native.nw10.p15.B8",
+        "cfg": "r002_elem_native",
+        "nw": 10,
+        "bytes_differ": 0
+      },
+      {
+        "case": "r002_elem_native.nw10.p15.dec4",
+        "cfg": "r002_elem_native",
+        "nw": 10,
+        "bytes_differ": 0
+      },
+      {
+        "case": "strict_r002_elem_native.nw1.p15.B8",
+        "cfg": "strict_r002_elem_native",
+        "nw": 1,
+        "bytes_differ": 0
+      },
+      {
+        "case": "strict_r002_elem_native.nw1.p15.dec4",
+        "cfg": "strict_r002_elem_native",
+        "nw": 1,
+        "bytes_differ": 0
+      },
+      {
+        "case": "strict_r002_elem_native.nw8.p15.B8",
+        "cfg": "strict_r002_elem_native",
+        "nw": 8,
+        "bytes_differ": 0
+      },
+      {
+        "case": "strict_r002_elem_native.nw8.p15.dec4",
+        "cfg": "strict_r002_elem_native",
+        "nw": 8,
+        "bytes_differ": 0
+      },
+      {
+        "case": "strict_r002_elem_native.nw10.p15.B8",
+        "cfg": "strict_r002_elem_native",
+        "nw": 10,
+        "bytes_differ": 0
+      },
+      {
+        "case": "strict_r002_elem_native.nw10.p15.dec4",
+        "cfg": "strict_r002_elem_native",
+        "nw": 10,
+        "bytes_differ": 0
+      },
+      {
+        "case": "B1.p15",
+        "bytes_differ": 0
+      },
+      {
+        "case": "B2.p15",
+        "bytes_differ": 0
+      },
+      {
+        "case": "B4.p15",
+        "bytes_differ": 0
+      },
+      {
+        "case": "B8.partial44",
+        "bytes_differ": 0
+      },
+      {
+        "case": "B16.p16.dec4",
+        "bytes_differ": 0
+      },
+      {
+        "case": "portable.p15",
+        "bytes_differ": 0
+      },
+      {
+        "case": "incr.p16",
+        "bytes_differ": 0
+      },
+      {
+        "case": "incr.r002_elem",
+        "bytes_differ": 0
+      },
+      {
+        "case": "cont.step1",
+        "bytes_differ": 0
+      },
+      {
+        "case": "edited.replay.p15",
+        "bytes_differ": 0
+      },
+      {
+        "case": "sw.inc2elem",
+        "bytes_differ": 0
+      },
+      {
+        "case": "sw.elem2inc",
+        "bytes_differ": 0
+      },
+      {
+        "case": "custom.op.fallback",
+        "bytes_differ": 0
+      },
+      {
+        "case": "dyn4096.p15",
+        "bytes_differ": 0
+      },
+      {
+        "case": "dyn.short_after_long",
+        "bytes_differ": 0
+      }
+    ],
+    "raw_log": "experiments/009i6-native-elementwise/logs/model-validation.log",
+    "reproduction_command": "PATH=\"/Users/<user>/local/gforth-1.0.2/bin:$PATH\" FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/tmp/009i6/gforth-cache\" OPENBLAS_NUM_THREADS=1 TERM=xterm-256color gforth-fast experiments/009i6-native-elementwise/probes/009i6-model-validation.fs"
+  },
+  "smollm2_135m": {
+    "model": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+    "prompt": "Say hello ChatML + 2 decode steps at nw=4, B=8",
+    "production_dispatch_counts": {
+      "op_rmsnorm": 782,
+      "op_silu_mul": 390,
+      "op_vec_add": 780
+    },
+    "complete_logit_cases_total": 5,
+    "complete_logit_cases_zero_diff": 5,
+    "max_bytes_differ": 0,
+    "cases": [
+      {
+        "case": "smollm2.nw4.pre",
+        "bytes_differ": 0
+      },
+      {
+        "case": "smollm2.nw4.dec4",
+        "bytes_differ": 0
+      },
+      {
+        "case": "smollm2.nw4.incr",
+        "bytes_differ": 0
+      },
+      {
+        "case": "smollm2.nw1.pre",
+        "bytes_differ": 0
+      },
+      {
+        "case": "smollm2.portable",
+        "bytes_differ": 0
+      }
+    ],
+    "raw_log": "experiments/009i6-native-elementwise/logs/smollm2-validation.log",
+    "reproduction_command": "PATH=\"/Users/<user>/local/gforth-1.0.2/bin:$PATH\" FORTHBRAIN_LIBDIR=\"$PWD/build\" XDG_CACHE_HOME=\"$PWD/build/tmp/009i6/gforth-cache\" OPENBLAS_NUM_THREADS=1 TERM=xterm-256color gforth-fast experiments/009i6-native-elementwise/probes/009i6-smollm2-validation.fs"
+  },
+  "qwen38_27b_status": {
+    "status": "SKIPPED_HOST_MEMORY_GUARD",
+    "reason": "Owner resident llama-server holds ~54 GB RSS; loading 31.46 GB 27B weights is unsafe under AGENTS.md host-resource rules."
+  }
+}

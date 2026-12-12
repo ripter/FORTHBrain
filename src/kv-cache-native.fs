@@ -173,6 +173,7 @@ require arm64/bind-attn-cached.fs
   ."   op-rmsnorm     -> " action-of op-rmsnorm     .xt-name cr
   ."   op-rope        -> " action-of op-rope        .xt-name cr
   ."   op-silu-mul    -> " action-of op-silu-mul    .xt-name cr
+  ."   op-vec-add     -> " action-of op-vec-add     .xt-name cr
   ."   op-block       -> " action-of op-transformer-block        .xt-name cr
   ."   op-block-kv    -> " action-of op-transformer-block-cached .xt-name cr
   ."   op-lm-head     -> " action-of op-lm-head     .xt-name cr ;

@@ -93,8 +93,8 @@ Variable kv-alloc-us      0 kv-alloc-us !
 \ Forward-declared cached transformer block deferred word (bound below)
 Defer op-transformer-block-cached ( inp out pos blk-idx -- )
 
-\ 13-cell conservative neural configuration signature (excludes sampler & LM head!)
-13 constant KV-SIG-LEN
+\ 14-cell conservative neural configuration signature (excludes sampler & LM head!)
+14 constant KV-SIG-LEN
 Create kv-sig KV-SIG-LEN cells allot
 
 : kv-snapshot-sig ( addr -- )
@@ -111,7 +111,8 @@ Create kv-sig KV-SIG-LEN cells allot
   job-kernel-xt @                       a  9 cells + !
   pool-q41-kernel @                     a 10 cells + !
   pool-partition-identity               a 11 cells + !
-  pool-partition-compat-nw              a 12 cells + ! ;
+  pool-partition-compat-nw              a 12 cells + !
+  action-of op-vec-add                  a 13 cells + ! ;
 
 Create kv-cur-sig KV-SIG-LEN cells allot
 
@@ -322,7 +323,7 @@ Create kv-cur-sig KV-SIG-LEN cells allot
 
   \ 6. Residual 1 + FFN RMSNorm
   kv-t0
-  inp tb-attn-out tb-ffn-inp dm vec-add-f32
+  inp tb-attn-out tb-ffn-inp dm op-vec-add
   tb-ffn-inp w-fnorm tb-ffn-norm dm tb-eps f@ op-rmsnorm
   kv-prof-other-us kv-t+
 
@@ -348,7 +349,7 @@ Create kv-cur-sig KV-SIG-LEN cells allot
 
   \ 8. Final residual -> out
   kv-t0
-  tb-ffn-inp tb-ffn-down out dm vec-add-f32
+  tb-ffn-inp tb-ffn-down out dm op-vec-add
   kv-prof-other-us kv-t+ ;
 
 ' transformer-block-cached is op-transformer-block-cached
@@ -364,6 +365,7 @@ Create kv-cur-sig KV-SIG-LEN cells allot
   ['] rms-norm-f32              is op-rmsnorm
   ['] rope-norm-f32             is op-rope
   ['] silu-mul-f32              is op-silu-mul
+  ['] vec-add-f32               is op-vec-add
   ['] causal-gqa-attn-f32       is op-attn
   ['] transformer-block-forward is op-transformer-block
   ['] transformer-block-cached  is op-transformer-block-cached

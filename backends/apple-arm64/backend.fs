@@ -60,6 +60,24 @@ s" ../../src/ssm-native.fs" included
 ' ssm-delta-f32-native   s" apple.ssm.delta" s" ssm.delta.f32" 0 apple-register drop
 ' ssm-conv-f32-forth-neon  s" apple.ssm.conv"  s" ssm.conv.f32"  0 apple-register drop
 
+s" ../../src/elementwise-native.fs" included
+' rms-norm-f32-forth-neon    s" apple.rmsnorm.neon"        s" rmsnorm.f32"     0 apple-register drop
+[defined] rms-norm-f32 [IF]
+' rms-norm-f32               s" apple.rmsnorm.portable"    s" rmsnorm.f32"     1 apple-register drop
+[THEN]
+' silu-mul-f32-forth-neon    s" apple.silumul.neon"        s" silu_mul.f32"    0 apple-register drop
+[defined] silu-mul-f32 [IF]
+' silu-mul-f32               s" apple.silumul.portable"    s" silu_mul.f32"    1 apple-register drop
+[THEN]
+' sigmoid-mul-f32-forth-neon s" apple.sigmoidmul.neon"     s" sigmoid_mul.f32" 0 apple-register drop
+[defined] sigmoid-mul-f32 [IF]
+' sigmoid-mul-f32            s" apple.sigmoidmul.portable" s" sigmoid_mul.f32" 1 apple-register drop
+[THEN]
+' vec-add-f32-forth-neon     s" apple.vecadd.neon"         s" vecadd.f32"      0 apple-register drop
+[defined] vec-add-f32 [IF]
+' vec-add-f32                s" apple.vecadd.portable"     s" vecadd.f32"      1 apple-register drop
+[THEN]
+
 s" ../../src/r002-strict-native.fs" included
 
 s" ../../src/gemm-native.fs" included
@@ -87,8 +105,12 @@ s" (forthbrain-bind-native-single)" find-name 0= [IF]
   s" gemv.bf16.f32"   s" op-matvec-bf16"  backend-activate-op drop
   s" gemm.bf16.f32"   s" op-matmul-bf16"  backend-activate-op drop
   s" attn.cached.f32" s" op-attn-cached"  backend-activate-op drop
-  s" ssm.delta.f32"   s" op-ssm-delta"    backend-activate-op drop
+  s" ssm.delta.f32"   s" op-ssm-delta"     backend-activate-op drop
   s" ssm.conv.f32"    s" op-ssm-conv"     backend-activate-op drop
+  s" rms-norm-f32"    find-name ?dup if name>interpret s" op-rmsnorm"     find-name ?dup if name>interpret defer! else drop then then
+  s" silu-mul-f32"    find-name ?dup if name>interpret s" op-silu-mul"    find-name ?dup if name>interpret defer! else drop then then
+  s" sigmoid-mul-f32" find-name ?dup if name>interpret s" op-sigmoid-mul" find-name ?dup if name>interpret defer! else drop then then
+  s" vec-add-f32"     find-name ?dup if name>interpret s" op-vec-add"     find-name ?dup if name>interpret defer! else drop then then
   1 native-backend-active !
 
   \ 009I.5A / R002.C Step 1 — publish TIER-FUSED2 kernel-contract records for the
@@ -290,4 +312,49 @@ s" forthbrain-use-r002-gemm" find-name 0= [IF]
   ['] r002-gemm-f16-forth-neon  pool-f16-gemm-kernel !
   ['] r002-gemm-bf16-forth-neon pool-bf16-gemm-kernel !
   (r002-gemm-publish-pooled) ;
+[THEN]
+
+s" forthbrain-elem-on" find-name 0= [IF]
+\ 009I.6 — Composable opt-in selection of Forth-authored ARM64 NEON elementwise
+\ and normalization kernels (`op-rmsnorm`, `op-silu-mul`, `op-sigmoid-mul`,
+\ `op-vec-add`). Default bindings remain portable incumbent until selected.
+
+\ Restore portable incumbent elementwise and normalization bindings.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+\   Exceptions:  throws if worker pool is busy (?matvec-quiescent).
+: forthbrain-elem-off ( -- )
+  ?matvec-quiescent
+  s" rms-norm-f32"    find-name ?dup if name>interpret s" op-rmsnorm"     find-name ?dup if name>interpret defer! else drop then then
+  s" silu-mul-f32"    find-name ?dup if name>interpret s" op-silu-mul"    find-name ?dup if name>interpret defer! else drop then then
+  s" sigmoid-mul-f32" find-name ?dup if name>interpret s" op-sigmoid-mul" find-name ?dup if name>interpret defer! else drop then then
+  s" vec-add-f32"     find-name ?dup if name>interpret s" op-vec-add"     find-name ?dup if name>interpret defer! else drop then then ;
+
+\ Select qualified native ARM64 NEON elementwise and normalization kernels,
+\ composing cleanly with single-worker, pooled, /strict, and /gemm r002 modes.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+\   Exceptions:  throws if worker pool is busy or native backend is inactive.
+: forthbrain-elem-on ( -- )
+  ?matvec-quiescent
+  native-backend-active @ 0= if
+    s" elementwise: native backend is not active" exception throw
+  then
+  s" op-rmsnorm"  find-name ?dup if ['] rms-norm-f32-forth-neon swap name>interpret defer! then
+  s" op-vec-add"  find-name ?dup if ['] vec-add-f32-forth-neon  swap name>interpret defer! then
+  pool-active @ 0<> if
+    s" pool-silu-mul" find-name ?dup if
+      name>interpret s" op-silu-mul" find-name ?dup if name>interpret defer! else drop then
+    else
+      s" op-silu-mul" find-name ?dup if ['] silu-mul-f32-forth-neon swap name>interpret defer! then
+    then
+    s" pool-sigmoid-mul" find-name ?dup if
+      name>interpret s" op-sigmoid-mul" find-name ?dup if name>interpret defer! else drop then
+    else
+      s" op-sigmoid-mul" find-name ?dup if ['] sigmoid-mul-f32-forth-neon swap name>interpret defer! then
+    then
+  else
+    s" op-silu-mul"    find-name ?dup if ['] silu-mul-f32-forth-neon    swap name>interpret defer! then
+    s" op-sigmoid-mul" find-name ?dup if ['] sigmoid-mul-f32-forth-neon swap name>interpret defer! then
+  then ;
 [THEN]

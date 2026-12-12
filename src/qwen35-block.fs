@@ -430,7 +430,7 @@ Variable q35b-bytes     0 q35b-bytes !
 : q35-t0 ( -- u ) q35-prof-on @ if utime drop else 0 then ;
 : q35-t+ ( t0 var -- ) q35-prof-on @ if utime drop rot - swap +! else 2drop then ;
 
-Create q35-sig 10 cells allot
+Create q35-sig 11 cells allot
 
 : q35-snapshot ( -- )
   brain-map-addr @          q35-sig 0 cells + !
@@ -442,7 +442,8 @@ Create q35-sig 10 cells allot
   action-of op-matvec-bf16  q35-sig 6 cells + !
   action-of q35-ffn-act-hook q35-sig 7 cells + !
   action-of op-bf16-prepare q35-sig 8 cells + !
-  action-of op-sigmoid-mul  q35-sig 9 cells + ! ;
+  action-of op-sigmoid-mul  q35-sig 9 cells + !
+  action-of op-vec-add      q35-sig 10 cells + ! ;
 
 : q35-sig-matches? ( -- flag )
   brain-map-addr @          q35-sig 0 cells + @ <> if false exit then
@@ -455,6 +456,7 @@ Create q35-sig 10 cells allot
   action-of q35-ffn-act-hook q35-sig 7 cells + @ <> if false exit then
   action-of op-bf16-prepare q35-sig 8 cells + @ <> if false exit then
   action-of op-sigmoid-mul  q35-sig 9 cells + @ <> if false exit then
+  action-of op-vec-add      q35-sig 10 cells + @ <> if false exit then
   true ;
 
 : q35-kv-valid? ( -- flag )
@@ -887,7 +889,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   blk 5 s" attn_output.weight" q35-ftid q35-b-gated q35-b-attnout q35-gemv
   t q35-prof-proj-us q35-t+
 
-  inp q35-b-attnout q35-b-res d vec-add-f32
+  inp q35-b-attnout q35-b-res d op-vec-add
 
   q35-b-res
   blk 1 s" post_attention_norm.weight" q35-ftid brain-tensor-data drop
@@ -902,7 +904,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   blk 10 s" ffn_down.weight" q35-ftid q35-b-swiglu q35-b-down q35-gemv
   t q35-prof-ffn-us q35-t+
 
-  q35-b-res q35-b-down out d vec-add-f32 ;
+  q35-b-res q35-b-down out d op-vec-add ;
 
 : q35-block-token ( inp out pos blk -- )
   ?q35-kv-valid
@@ -1022,11 +1024,8 @@ Variable q35-fb-an
   \ 4. Batched attn_output -> q35b-norm, residual -> q35b-res, post_attn_norm -> q35b-norm
   blk 5 s" attn_output.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
   blk 1 s" post_attention_norm.weight" q35-ftid brain-tensor-data drop q35-fb-an !
+  inp q35b-norm q35b-res B q35-fb-d @ * op-vec-add
   B 0 ?do
-    inp       i q35-fb-d @ * 4 * +
-    q35b-norm i q35-fb-d @ * 4 * +
-    q35b-res  i q35-fb-d @ * 4 * +
-    q35-fb-d @ vec-add-f32
     q35b-res  i q35-fb-d @ * 4 * +
     q35-fb-an @
     q35b-norm i q35-fb-d @ * 4 * +
@@ -1037,19 +1036,9 @@ Variable q35-fb-an
   q35-bprep-reset
   blk 9 s" ffn_up.weight"   q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
   blk 8 s" ffn_gate.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
-  B 0 ?do
-    q35b-bufb i q35-fb-ff @ * 4 * +
-    q35b-bufa i q35-fb-ff @ * 4 * +
-    q35b-bufc i q35-fb-ff @ * 4 * +
-    q35-fb-ff @ op-silu-mul
-  loop
+  q35b-bufb q35b-bufa q35b-bufc B q35-fb-ff @ * op-silu-mul
   blk 10 s" ffn_down.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
-  B 0 ?do
-    q35b-res  i q35-fb-d @ * 4 * +
-    q35b-norm i q35-fb-d @ * 4 * +
-    out       i q35-fb-d @ * 4 * +
-    q35-fb-d @ vec-add-f32
-  loop ;
+  q35b-res q35b-norm out B q35-fb-d @ * op-vec-add ;
 
 : q35-block-batch ( inp out pos0 B blk -- )
   ?q35-kv-valid

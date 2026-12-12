@@ -44,6 +44,11 @@ clang -arch arm64 -dynamiclib build/r002-gemm-bf16.o -o build/libforth_r002_gemm
 clang -c -arch arm64 build/r002-gemm-f16.s -o build/r002-gemm-f16.o
 clang -arch arm64 -dynamiclib build/r002-gemm-f16.o -o build/libforth_r002_gemm_f16.dylib
 
+# 2f. 009I.6 Forth-authored ARM64 NEON elementwise and normalization kernels
+"$GFORTH_BIN" src/arm64/generate-elementwise.fs > build/elementwise-forth-neon.s
+clang -c -arch arm64 build/elementwise-forth-neon.s -o build/elementwise-forth-neon.o
+clang -arch arm64 -dynamiclib build/elementwise-forth-neon.o -o build/libforth_elementwise.dylib
+
 # 3. Independent pinned GGML FP16/BF16 validation driver (never linked into FORTHBrain)
 GGML_INC=build/pinned-ggml-source/ggml/include
 LLAMA_INC=build/pinned-ggml-source/include
@@ -76,5 +81,7 @@ DIS=build/disassembly-009h.txt
     objdump --disassemble build/libforth_r002_gemm_bf16.dylib
     echo "=== 009I.5C R002 FP16 BATCHED GEMM (libforth_r002_gemm_f16.dylib) ==="
     objdump --disassemble build/libforth_r002_gemm_f16.dylib
+    echo "=== 009I.6 ELEMENTWISE & NORM (libforth_elementwise.dylib) ==="
+    objdump --disassemble build/libforth_elementwise.dylib
 } > "$DIS"
-echo "Built Experiment 009H/009H.1/009I.4D/009I.5B/009I.5C native libraries."
+echo "Built Experiment 009H/009H.1/009I.4D/009I.5B/009I.5C/009I.6 native libraries."

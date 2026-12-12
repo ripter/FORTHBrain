@@ -1,0 +1,45 @@
+{
+  "assignment": "009I.6",
+  "probe": "experiments/009i6-native-elementwise/probes/009i6-elem-numerical-probe.fs",
+  "python_independent_ref": "experiments/009i6-native-elementwise/probes/009i6_independent_ref.py",
+  "main_sweep": {
+    "log": "experiments/009i6-native-elementwise/logs/elem-numerical-main.log",
+    "rc": 0,
+    "cases": 598,
+    "fails": 0,
+    "apre_bad": 0,
+    "apost_bad": 0,
+    "bpre_bad": 0,
+    "bpost_bad": 0,
+    "dpre_bad": 0,
+    "dpost_bad": 0,
+    "bytes_differ": 0,
+    "stack_fail": 0,
+    "status": "PASS",
+    "adversarial_rmsnorm": {
+      "f32acc_cand_diff_bytes": 0,
+      "f32acc_ctrl_diff_bytes": 512,
+      "f32pass2_cand_diff_bytes": 0,
+      "f32pass2_ctrl_diff_bytes": 61
+    }
+  },
+  "negative_self_tests": [
+    {"mode": 1, "target": "A_pre", "rc": 1, "apre_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-1.log"},
+    {"mode": 2, "target": "A_post", "rc": 1, "apost_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-2.log"},
+    {"mode": 3, "target": "B_pre", "rc": 1, "bpre_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-3.log"},
+    {"mode": 4, "target": "B_post", "rc": 1, "bpost_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-4.log"},
+    {"mode": 5, "target": "DST_pre", "rc": 1, "dpre_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-5.log"},
+    {"mode": 6, "target": "DST_post", "rc": 1, "dpost_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-6.log"},
+    {"mode": 7, "target": "DST_1ulp", "rc": 1, "bytes_differ": 1, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/elem-numerical-inject-7.log"}
+  ],
+  "python_independent_ref_results": {
+    "elements_per_op": 2053,
+    "total_fail": 0,
+    "ops": [
+      {"op": "rmsnorm", "u32_mismatches": 0},
+      {"op": "silu_mul", "u32_mismatches": 0},
+      {"op": "sigmoid_mul", "u32_mismatches": 0},
+      {"op": "vec_add", "u32_mismatches": 0}
+    ]
+  }
+}
