@@ -1,0 +1,96 @@
+{
+  "assignment": "009I.5C.R",
+  "verification_type": "independent",
+  "host": "Apple M3 Max, AC power, no concurrent owner compute load",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "probes": [
+    "experiments/009i5cr-batched-gemm-verification/probes/env-probe.fs",
+    "experiments/009i5cr-batched-gemm-verification/probes/num-probe.fs",
+    "experiments/009i5cr-batched-gemm-verification/probes/hazard-probe.fs",
+    "experiments/009i5cr-batched-gemm-verification/probes/state-probe.fs",
+    "experiments/009i5cr-batched-gemm-verification/probes/prod-08b.fs"
+  ],
+  "selection_mechanisms": {
+    "forth_words": {
+      "forthbrain-use-r002-gemm": "present",
+      "forthbrain-parallel-r002-gemm": "present",
+      "forthbrain-use-r002-strict-gemm": "present",
+      "forthbrain-parallel-r002-strict-gemm": "present"
+    },
+    "cli": "/gemm [incumbent|r002] — covered by tests/test_009i5c_batched_gemm.py::test_03_cli_gemm_selection in the focused regression (see focused-regression-results.json)",
+    "server": "--gemm incumbent|r002 and FORTHBRAIN_GEMM — covered by tests/test_009i5c_batched_gemm.py::test_04_server_gemm_selection_and_nonregression in the focused regression",
+    "independent_note": "The CLI and server selection surfaces were not re-implemented in a new probe; they are exercised by the durable regression tests, which this assignment re-ran. The Forth-level selection words, dispatcher routing, and guard behaviour were independently verified."
+  },
+  "production_default": {
+    "verified": true,
+    "detail": "After s\" apple-arm64\" backend-load the active contract record is the portable scalar record (bf16_tier=1 = TIER-SCALAR). forthbrain-use-native / forthbrain-parallel-on publish the incumbent TIER-FUSED2 record (tier=3). The R002 GEMM words are opt-in only; no production default was changed by 009I.5C or by this verification.",
+    "evidence": "experiments/009i5cr-batched-gemm-verification/logs/env-probe.log"
+  },
+  "production_contract_record_properties": {
+    "bf16": {"tier_after_native_select": 3, "max_b": 0, "min_align": 0, "m_parity": 0, "pool_safe": 1, "worker_invariant": 1},
+    "f16":  {"tier_after_native_select": 3, "max_b": 0, "min_align": 0, "m_parity": 0, "pool_safe": 1, "worker_invariant": 1},
+    "q8_0": {"tier_after_native_select": 3, "max_b": 0, "min_align": 0, "m_parity": 0, "pool_safe": 1, "worker_invariant": 1},
+    "note": "max_b = 0 means unlimited. Production B > 8 is therefore handled by the bounded dispatcher fallback to the incumbent, NOT by a C4 max-b rejection."
+  },
+  "dispatcher_routing": {
+    "source": "src/r002-gemm-native.fs:47-77",
+    "decision_order": [
+      "1. B > 8 OR K > 16384  -> incumbent gemm-{bf16,f16}-f32-raw",
+      "2. K > 1024 AND B >= 4 -> r002-{bf16,f16}-gemm-l1tile-raw",
+      "3. K > 5120            -> incumbent gemm-{bf16,f16}-f32-raw",
+      "4. otherwise            -> r002-{bf16,f16}-gemm-b4-pw-raw"
+    ],
+    "matches_documented_qualified_domains": true,
+    "slice_invariance": "The pool partitions over M rows only (gemm-run-slice in src/gemm-native.fs). B and K are preserved per slice, so the dispatcher decision is identical for every worker slice. Verified by the model-free proxy evidence in the 009I.5C archive (m256_raw_slices=8, m64_inl=1) and by the byte-exact worker/shape matrix reproduced here.",
+    "worker_partition_restrictions": "contract-publish-pooled-fused2 publishes m_parity=0 and min_align=0, so pool-prepare-contract-slices returns immediately and the default partition-align4 partitioner is used. Worker boundaries are therefore multiples of 4 rows whenever M >= 4*nw. l1tile's internal M_STRIP=32 is a blocking factor, not a partition constraint."
+  },
+  "guard_boundary_verification": {
+    "method": "Direct raw-kernel calls bypassing the production dispatcher, compared byte-for-byte against the production incumbent, with over-allocated output buffers so any out-of-range write stays inside the probe's own allocation.",
+    "probe": "experiments/009i5cr-batched-gemm-verification/probes/hazard-probe.fs",
+    "log": "experiments/009i5cr-batched-gemm-verification/logs/hazard-probe.log",
+    "results": [
+      {"kernel": "r002-bf16-gemm-b4-pw-raw",  "B": 2,  "M": 7,  "K": 16385, "output_bytes_differing_from_incumbent": 56, "pad_bytes_written": 0, "interpretation": "K>16384 silent-return hazard CONFIRMED: the entire output is wrong. The dispatcher guard is a correctness necessity."},
+      {"kernel": "r002-f16-gemm-b4-pw-raw",   "B": 2,  "M": 7,  "K": 16385, "output_bytes_differing_from_incumbent": 56, "pad_bytes_written": 0, "interpretation": "same hazard, FP16 variant"},
+      {"kernel": "r002-bf16-gemm-l1tile-raw", "B": 2,  "M": 7,  "K": 16385, "output_bytes_differing_from_incumbent": 56, "pad_bytes_written": 0, "interpretation": "l1tile shares the same K>16384 hazard"},
+      {"kernel": "r002-f16-gemm-l1tile-raw",  "B": 2,  "M": 7,  "K": 16385, "output_bytes_differing_from_incumbent": 56, "pad_bytes_written": 0, "interpretation": "same hazard, FP16 variant"},
+      {"kernel": "r002-bf16-gemm-b4-pw-raw",  "B": 9,  "M": 33, "K": 1033,  "output_bytes_differing_from_incumbent": 0,  "pad_bytes_written": 0, "interpretation": "B>8 is numerically correct when called directly; the guard is precautionary (unmeasured performance regime), not a correctness necessity"},
+      {"kernel": "r002-f16-gemm-b4-pw-raw",   "B": 16, "M": 65, "K": 2048,  "output_bytes_differing_from_incumbent": 0,  "pad_bytes_written": 0, "interpretation": "B=16 numerically correct when called directly"},
+      {"kernel": "r002-bf16-gemm-l1tile-raw", "B": 9,  "M": 33, "K": 1033,  "output_bytes_differing_from_incumbent": 0,  "pad_bytes_written": 0, "interpretation": "B>8 numerically correct when called directly"},
+      {"kernel": "r002-f16-gemm-l1tile-raw",  "B": 16, "M": 65, "K": 2048,  "output_bytes_differing_from_incumbent": 0,  "pad_bytes_written": 0, "interpretation": "B=16 numerically correct when called directly"},
+      {"kernel": "r002-bf16-gemm-b4-pw-raw",  "B": 2,  "M": 33, "K": 6144,  "output_bytes_differing_from_incumbent": 0,  "pad_bytes_written": 0, "interpretation": "B<=3 with K>5120 is numerically correct; the guard is a PERFORMANCE guard (documented -37% regression), not a correctness necessity"},
+      {"kernel": "r002-f16-gemm-b4-pw-raw",   "B": 3,  "M": 33, "K": 6144,  "output_bytes_differing_from_incumbent": 0,  "pad_bytes_written": 0, "interpretation": "same"},
+      {"kernel": "r002-gemm-bf16-raw (dispatcher)", "B": 2,  "M": 7,  "K": 16385, "output_bytes_differing_from_incumbent": 0, "pad_bytes_written": 0, "interpretation": "PRODUCTION DISPATCHER CORRECT: K>16384 guard fires and routes to the incumbent"},
+      {"kernel": "r002-gemm-bf16-raw (dispatcher)", "B": 9,  "M": 33, "K": 1033,  "output_bytes_differing_from_incumbent": 0, "pad_bytes_written": 0, "interpretation": "B>8 guard fires"},
+      {"kernel": "r002-gemm-bf16-raw (dispatcher)", "B": 16, "M": 65, "K": 2048,  "output_bytes_differing_from_incumbent": 0, "pad_bytes_written": 0, "interpretation": "B>8 guard fires"},
+      {"kernel": "r002-gemm-bf16-raw (dispatcher)", "B": 2,  "M": 33, "K": 6144,  "output_bytes_differing_from_incumbent": 0, "pad_bytes_written": 0, "interpretation": "B<=3 && K>5120 guard fires"},
+      {"kernel": "r002-gemm-f16-raw (dispatcher)",  "B": 2,  "M": 7,  "K": 16385, "output_bytes_differing_from_incumbent": 0, "pad_bytes_written": 0, "interpretation": "PRODUCTION DISPATCHER CORRECT"},
+      {"kernel": "r002-gemm-f16-raw (dispatcher)",  "B": 16, "M": 65, "K": 2048,  "output_bytes_differing_from_incumbent": 0, "pad_bytes_written": 0, "interpretation": "B>8 guard fires"}
+    ]
+  },
+  "dispatcher_coverage_in_independent_sweep": {
+    "bf16_dispatcher_cases": 1705,
+    "f16_dispatcher_cases": 1705,
+    "B_values": [0, 1, 2, 3, 4, 5, 8, 9, 16],
+    "M_values": [0, 1, 2, 7, 31, 32, 33, 64, 65],
+    "K_values": [0, 1, 7, 8, 9, 15, 16, 17, 33, 513, 1023, 1024, 1025, 1032, 1033, 5120, 5121, 6144, 8200, 16384, 16385],
+    "extra_cases": ["B=5 M=33 K=1033 ldy=40 woff=2 xoff=4", "B=4 M=65 K=8200 ldy=72 woff=2 xoff=4", "B=8 M=33 K=5120 ldy=96 woff=2 xoff=4", "B=8 M=1025 K=5120 ldy=1025"],
+    "requested_batch_sizes_1_2_4_8_16_covered": true,
+    "partial_final_batch_covered": "B values 1,2,3,5 and M values 1,2,7,31,33,65 exercise partial/odd shapes; end-to-end partial final batches are covered by the 0.8B production runs (185-token and 44-token prompts at B=8) and by the independent state probe."
+  },
+  "qualification_enforced_at_invocation": {
+    "verified": true,
+    "mechanism": "contract-check-dispatch (src/kernel-contract.fs:441) runs on every op-matmul-* and pool-gemm-* invocation and enforces pool-safe, worker-invariant, min-k, k-blk, min-align, m-parity and max-b preconditions.",
+    "unqualified_implementation_rejection": "The 009I.5C archive records a fail-closed custom-op test (gate_diagnostic 'f16: inline GEMM tier does not match the record', fb=custom-op, pre_diff=0). The durable regression tests/test_009i5c_batched_gemm.py and tests/r002-gemm-contract-009i5c.fs re-exercise this; see focused-regression-results.json.",
+    "independent_note": "This verification did not construct a new unqualified-implementation probe; the mechanism is covered by the durable tests re-run in this assignment."
+  },
+  "sub_kernel_identity": {
+    "directly_observable": false,
+    "reason": "r002-gemm-{bf16,f16}-raw calls the libcc-bound raw kernels directly (src/r002-gemm-native.fs:47-77). Intercepting them would require modifying committed production code, which is out of scope.",
+    "what_was_verified_instead": [
+      "The dispatcher decision function was read from source and matched against the documented qualified domains (see dispatcher_routing.decision_order).",
+      "Every boundary of that decision function is behaviourally verified: K>16384 (correctness hazard), B>8 and B<=3&&K>5120 (precautionary/performance) all produce byte-identical output through the production dispatcher, and the K>16384 case is byte-WRONG when the guard is bypassed.",
+      "All four integrated candidates were individually exercised in the independent sweep (b4_pw and l1tile, bf16 and f16) and are byte-identical to the production incumbent."
+    ]
+  },
+  "overall_status": "PASS"
+}

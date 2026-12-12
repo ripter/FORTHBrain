@@ -1,0 +1,22 @@
+SH_INIT toks=185 
+SH_RUN prefill_us=1060929  eff=8  q8_us=0  q8_calls=0  bf16_us=0  bf16_calls=0  f16_us=11316  f16_calls=11316  gemm_us_total=11316  non_gemm_us=1049613 
+
+in file included from *args*:1:1: 
+build/tmp/009i5cr/scripts/gemm-share-08b.fs:80:1: error: Invalid memory address
+>>>one-run<<<
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2:  0 $108F8ACD8 execute  [catch frame]
+/Users/<user>/dev/FORTHBrain/src/qwen35-recurrent.fs:1000:30:  1 $109080998 perform 
+/Users/<user>/dev/FORTHBrain/src/qwen35-model.fs:769:24:  2 $10908A4D8 q35r-block-batch 
+                                         3 $15 
+                                         4 $18 
+/Users/<user>/dev/FORTHBrain/src/qwen35-model.fs:799:44:  5 $10908A9D8 q35m-chunk-core 
+/Users/<user>/dev/FORTHBrain/src/qwen35-model.fs:814:41:  6 $10908ABE8 q35m-prefill-batched 
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2:  7 $108F8ACD8 execute  [catch frame]
+/Users/<user>/dev/FORTHBrain/src/qwen35-model.fs:828:38:  8 $10908AF28 perform 
+/Users/<user>/dev/FORTHBrain/architectures/qwen35/arch.fs:201:43:  9 $10909DF50 q35m-prefill 
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2: 10 $108F8ACD8 execute  [catch frame]
+src/generate-cached.fs:254:20:          11 $109035110 perform 
+src/generate-cached.fs:311:31:          12 $1090359B0 (cgen-run-prefill) 
+forthbrain.fs:398:3:                    13 $10904CB08 cgen-from-tokens 
+build/tmp/009i5cr/scripts/gemm-share-08b.fs:67:25: 14 $1090A1D00 fb-generate-tokens 

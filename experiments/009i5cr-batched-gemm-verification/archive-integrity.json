@@ -1,0 +1,61 @@
+{
+  "assignment": "009I.5C.R",
+  "verified_at_commit": "19672b3f22173d8eab43918707b87b11b019d89d",
+  "pre_gemm_integration_baseline": "48fb4e9043f7258ddccaa13712b90867e0438be8",
+  "starting_repository_state": {
+    "expected_head": "19672b3f22173d8eab43918707b87b11b019d89d",
+    "actual_head": "19672b3f22173d8eab43918707b87b11b019d89d",
+    "branch": "main",
+    "match": true
+  },
+  "historical_experiments_integrity": {
+    "method": "git diff --name-status 48fb4e9..HEAD -- experiments/",
+    "files_added": 25,
+    "files_modified": 0,
+    "files_deleted": 0,
+    "all_changes_confined_to": "experiments/009i5c-batched-gemm-integration/",
+    "historical_experiments_byte_identical": true,
+    "detail": "Every path under experiments/ changed between the pre-integration baseline and HEAD is an ADD under the new 009i5c archive directory. No pre-existing tracked experiment file was modified or deleted."
+  },
+  "r002_research_worktree": {
+    "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "actual_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "worktree_clean": true,
+    "unchanged": true,
+    "access": "read-only; no file in this worktree was created, modified or deleted by this assignment"
+  },
+  "protected_recovery_drafts": {
+    "tests/qwen27b-exec-009i2b.fs": {
+      "exists": true,
+      "tracked": false,
+      "bytes": 8740,
+      "sha256": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+      "matches_009i5c_recorded_hash": true
+    },
+    "tests/qwen27b-generate-009i2b.fs": {
+      "exists": true,
+      "tracked": false,
+      "bytes": 7345,
+      "sha256": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",
+      "matches_009i5c_recorded_hash": true
+    }
+  },
+  "evidence_durability_finding": {
+    "severity": "minor",
+    "detail": "The 009I.5C archive JSON files reference raw measurement logs under build/tmp/009i5c/logs/ (08b-dispatch.log, 08b-state.log, 08b-batch-matrix.log, 08b-dynamic-ctx.log, focused-regression.log). That directory no longer exists on this host. build/ is gitignored, so those raw logs were never committed. Only the summarized JSON evidence in experiments/009i5c-batched-gemm-integration/ survives.",
+    "impact": "The 009I.5C conclusions rest on summarized archives rather than preserved raw captures. This does not invalidate the reported results, but it prevents independent re-analysis of the raw runs (for example, per-repetition timing traces or the exact worker slice dimensions).",
+    "recommendation": "Future assignments should promote raw measurement logs into experiments/<assignment-id>/logs/ (as this assignment does) rather than leaving the only copy in gitignored temporary storage.",
+    "policy_reference": "AGENTS.md: 'Preserve raw measurements and failed attempts'; docs/development-workspace.md: 'Do not store important research evidence exclusively in temporary storage.'"
+  },
+  "production_code_modifications_by_this_assignment": {
+    "count": 0,
+    "detail": "No file under src/, backends/, tools/ or tests/ was created, modified or deleted. Only build/tmp/009i5cr/ (gitignored temporary area) and experiments/009i5cr-batched-gemm-verification/ (new archive) were written."
+  },
+  "prebuilt_native_libraries": {
+    "rebuilt": false,
+    "detail": "build/*.dylib mtimes were unchanged by this assignment (verified before and after the environment probe). libcc regenerated only its own ABI glue in the assignment-local Gforth cache.",
+    "dylib_mtimes_observed": "2026-12-10 16:32 (unchanged)"
+  },
+  "status": "PASS"
+}

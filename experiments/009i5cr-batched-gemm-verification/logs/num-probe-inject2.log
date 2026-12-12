@@ -1,0 +1,39 @@
+V_BEGIN
+V_ADV_CTRL kernel=CTRL.wrong.f32acc M=8  K=264  expected_u32=$40780000  got_u32=$0  mismatches=8 
+V_ADV kernel=bf16.portable B=1  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=f16.portable B=1  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=bf16.incumbent B=4  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=f16.incumbent B=4  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=bf16.r002.b4_pw B=4  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=f16.r002.b4_pw B=4  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=bf16.r002.l1tile B=4  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=f16.r002.l1tile B=4  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=bf16.r002.dispatch B=8  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV kernel=f16.r002.dispatch B=8  M=8  K=264  expected_u32=$40780000  got_u32=$40780000  mismatches=0 
+V_ADV_CTRL kernel=CTRL.wrong.f32acc M=8  K=520  expected_u32=$40FC0000  got_u32=$0  mismatches=8 
+V_ADV kernel=bf16.incumbent B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=f16.incumbent B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=bf16.r002.b4_pw B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=f16.r002.b4_pw B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=bf16.r002.l1tile B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=f16.r002.l1tile B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=bf16.r002.dispatch B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_ADV kernel=f16.r002.dispatch B=8  M=8  K=520  expected_u32=$40FC0000  got_u32=$40FC0000  mismatches=0 
+V_FAIL kernel=bf16.r002.b4_pw B=1 M=1 K=0  ldy=1  woff=0  xoff=0  cbad=0  dbad=1 
+V_SWEEP kernel=bf16.r002.b4_pw cases=1264  cum_fails=1 
+V_SWEEP kernel=bf16.r002.l1tile cases=1264  cum_fails=1 
+V_SWEEP kernel=f16.r002.b4_pw cases=1264  cum_fails=1 
+V_SWEEP kernel=f16.r002.l1tile cases=1264  cum_fails=1 
+V_SWEEP kernel=bf16.r002.dispatch cases=1705  cum_fails=1 
+V_SWEEP kernel=f16.r002.dispatch cases=1705  cum_fails=1 
+V_B1 kernel=bf16.r002.dispatch M=65  K=1033  dbad=0 
+V_B1 kernel=f16.r002.dispatch M=65  K=1033  dbad=0 
+V_B1 kernel=bf16.r002.dispatch M=1025  K=5120  dbad=0 
+V_B1 kernel=f16.r002.dispatch M=1025  K=5120  dbad=0 
+V_EXC kernel=bf16.r002.dispatch B=2  M=7  K=16  dbad=0 
+V_EXC kernel=bf16.r002.dispatch B=5  M=33  K=1033  dbad=0 
+V_EXC kernel=bf16.r002.dispatch B=8  M=33  K=2055  dbad=0 
+V_EXC kernel=f16.r002.dispatch B=2  M=7  K=16  dbad=0 
+V_EXC kernel=f16.r002.dispatch B=5  M=33  K=1033  dbad=0 
+V_EXC kernel=f16.r002.dispatch B=8  M=33  K=2055  dbad=0 
+V_SUMMARY cases=8496  fails=1  guard_bad=0  bytes_differ=1  stack_fail=0  status=FAIL

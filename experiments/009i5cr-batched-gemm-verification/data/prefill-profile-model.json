@@ -1,0 +1,206 @@
+{
+ "assignment": "009I.5C.R",
+ "model": "Qwen3.8-27B-UD-Q8_K_XL",
+ "host": "Apple M3 Max, AC power, no concurrent owner compute load during measurement",
+ "measurement_config": {
+  "workers": 10,
+  "batch_size": 8,
+  "execution": "native ARM64",
+  "thinking": "disabled",
+  "buffers": "synthetic at exact GGUF shapes"
+ },
+ "IMPORTANT": "The 27B model was NOT loaded. Per-op costs were measured with the real production dispatch paths on synthetic buffers at the exact 27B tensor shapes. Per-batch totals are a bottom-up MODEL, not a measured prefill.",
+ "architecture": {
+  "trunk_layers": 64,
+  "gdn_recurrent_layers": 48,
+  "full_attention_layers": 16,
+  "embedding_length": 5120,
+  "feed_forward_length": 17408,
+  "ssm_inner_size": 6144,
+  "ssm_state_size": 128,
+  "ssm_group_count": 16
+ },
+ "measured_per_call_us": {
+  "q8_0_gemm": {
+   "ffn_gate_17408x5120": 927,
+   "ffn_up_17408x5120": 927,
+   "ffn_down_5120x17408": 995,
+   "attn_qkv_10240x5120": 547,
+   "attn_gate_6144x5120": 330,
+   "ssm_out_5120x6144": 324,
+   "attn_output_5120x6144": 324,
+   "ssm_alpha_48x5120": 23,
+   "ssm_beta_48x5120": 23
+  },
+  "q8_0_gemv": {
+   "ffn_gate_17408x5120": 629,
+   "ffn_up_17408x5120": 629,
+   "ffn_down_5120x17408": 654,
+   "attn_qkv_10240x5120": 301,
+   "ssm_out_5120x6144": 72
+  },
+  "bf16_gemm_incumbent": {
+   "attn_q_12288x5120": 4399,
+   "attn_k_1024x5120": 364,
+   "attn_v_1024x5120": 364
+  },
+  "bf16_gemm_r002": {
+   "attn_q_12288x5120": 3925,
+   "attn_k_1024x5120": 256,
+   "attn_v_1024x5120": 256
+  },
+  "activation_quantization": {
+   "K5120": 6,
+   "K6144": 8,
+   "K17408": 22
+  },
+  "elementwise": {
+   "rmsnorm_d5120": 214,
+   "rmsnorm_d256": 10,
+   "rmsnorm_d128": 5,
+   "silu_mul_n17408": 701,
+   "vec_add_d5120": 130
+  },
+  "lm_head_bf16_248320x5120_b1": 20001
+ },
+ "per_batch_model_us": {
+  "incumbent": {
+   "q8_0_gemm": 247376,
+   "bf16_fp16_gemm": 82032,
+   "activation_quantization": 3840,
+   "rms_normalization": 27952,
+   "silu_gated_elementwise": 44864,
+   "vector_add_residual": 16640
+  },
+  "r002_gemm": {
+   "q8_0_gemm": 247376,
+   "bf16_fp16_gemm": 70992,
+   "activation_quantization": 3840,
+   "rms_normalization": 27952,
+   "silu_gated_elementwise": 44864,
+   "vector_add_residual": 16640
+  },
+  "measured_component_total_incumbent": 422704,
+  "measured_component_total_r002": 411664,
+  "r002_vs_incumbent_component_speedup": 1.0268
+ },
+ "q8_0_batching_efficiency": {
+  "ffn_gate_17408x5120": {
+   "batched_gemm_us_per_batch": 927,
+   "batched_us_per_token": 115.9,
+   "gemv_us_per_token": 629,
+   "per_token_speedup_vs_gemv": 5.428
+  },
+  "ffn_up_17408x5120": {
+   "batched_gemm_us_per_batch": 927,
+   "batched_us_per_token": 115.9,
+   "gemv_us_per_token": 629,
+   "per_token_speedup_vs_gemv": 5.428
+  },
+  "ffn_down_5120x17408": {
+   "batched_gemm_us_per_batch": 995,
+   "batched_us_per_token": 124.4,
+   "gemv_us_per_token": 654,
+   "per_token_speedup_vs_gemv": 5.258
+  },
+  "attn_qkv_10240x5120": {
+   "batched_gemm_us_per_batch": 547,
+   "batched_us_per_token": 68.4,
+   "gemv_us_per_token": 301,
+   "per_token_speedup_vs_gemv": 4.402
+  },
+  "ssm_out_5120x6144": {
+   "batched_gemm_us_per_batch": 324,
+   "batched_us_per_token": 40.5,
+   "gemv_us_per_token": 72,
+   "per_token_speedup_vs_gemv": 1.778
+  }
+ },
+ "reference_totals_us_per_batch": {
+  "009I.4D_clean_71ms_per_token": 568000,
+  "009I.5C_server_84.9ms_per_token": 679200
+ },
+ "unmeasured_residual_us_per_batch": {
+  "009I.4D_clean_71ms_per_token": 145296,
+  "009I.5C_server_84.9ms_per_token": 256496
+ },
+ "unmeasured_residual_share_of_009i4d_total": 0.2558,
+ "unmeasured_residual_contents": [
+  "Gated DeltaNet recurrent computation (conv1d, delta-rule state update, gating)",
+  "Cached causal GQA attention (16 full-attention layers)",
+  "RoPE and position-related computation",
+  "sigmoid-mul gating in the GDN path",
+  "worker synchronization and dispatch overhead not captured by the isolated GEMM timings",
+  "memory copying and temporary buffers"
+ ],
+ "component_shares_of_reference_total": {
+  "q8_0_gemm": 0.4355,
+  "bf16_fp16_gemm": 0.1444,
+  "activation_quantization": 0.0068,
+  "rms_normalization": 0.0492,
+  "silu_gated_elementwise": 0.079,
+  "vector_add_residual": 0.0293
+ },
+ "amdahl_projections": {
+  "native_q8_0_batched_gemm": {
+   "component": "q8_0_gemm",
+   "measured_us_per_batch": 247376,
+   "share_of_reference_total": 0.4355,
+   "speedup_at_1.5x": 1.1698,
+   "speedup_at_2x": 1.2784,
+   "speedup_at_4x": 1.4851,
+   "speedup_if_eliminated": 1.7715
+  },
+  "native_bf16_fp16_gemm": {
+   "component": "bf16_fp16_gemm",
+   "measured_us_per_batch": 82032,
+   "share_of_reference_total": 0.1444,
+   "speedup_at_1.5x": 1.0506,
+   "speedup_at_2x": 1.0778,
+   "speedup_at_4x": 1.1215,
+   "speedup_if_eliminated": 1.1688
+  },
+  "native_rmsnorm": {
+   "component": "rms_normalization",
+   "measured_us_per_batch": 27952,
+   "share_of_reference_total": 0.0492,
+   "speedup_at_1.5x": 1.0167,
+   "speedup_at_2x": 1.0252,
+   "speedup_at_4x": 1.0383,
+   "speedup_if_eliminated": 1.0518
+  },
+  "native_silu_gated_elementwise": {
+   "component": "silu_gated_elementwise",
+   "measured_us_per_batch": 44864,
+   "share_of_reference_total": 0.079,
+   "speedup_at_1.5x": 1.027,
+   "speedup_at_2x": 1.0411,
+   "speedup_at_4x": 1.063,
+   "speedup_if_eliminated": 1.0858
+  },
+  "native_vector_add": {
+   "component": "vector_add_residual",
+   "measured_us_per_batch": 16640,
+   "share_of_reference_total": 0.0293,
+   "speedup_at_1.5x": 1.0099,
+   "speedup_at_2x": 1.0149,
+   "speedup_at_4x": 1.0225,
+   "speedup_if_eliminated": 1.0302
+  },
+  "activation_quantization": {
+   "component": "activation_quantization",
+   "measured_us_per_batch": 3840,
+   "share_of_reference_total": 0.0068,
+   "speedup_at_1.5x": 1.0023,
+   "speedup_at_2x": 1.0034,
+   "speedup_at_4x": 1.0051,
+   "speedup_if_eliminated": 1.0068
+  }
+ },
+ "combined_scenarios": {
+  "q8_2x_bf16_2x_elementwise_4x": 1.709,
+  "same_plus_residual_halved": 2.187,
+  "note": "Illustrative only. Not measured results."
+ },
+ "lm_head_note": "q35m-prefill-batched calls q35m-logits once per prefill, and q35m-logits dispatches a B=1 GEMV. The 27B BF16 LM head therefore costs ~20.0 ms once per prefill, not per batch; for a 169-token prompt that is ~0.14% of prefill."
+}

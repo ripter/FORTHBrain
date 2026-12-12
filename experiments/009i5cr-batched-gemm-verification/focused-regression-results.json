@@ -1,0 +1,97 @@
+{
+  "assignment": "009I.5C.R",
+  "run_type": "focused independent regression (re-run of the established focused suite)",
+  "command": "PATH=\"/Users/<user>/local/gforth-1.0.2/bin:$PATH\" FORTHBRAIN_LIBDIR=/Users/<user>/dev/FORTHBrain/build XDG_CACHE_HOME=/Users/<user>/dev/FORTHBrain/build/tmp/009i5cr/gforth-cache OPENBLAS_NUM_THREADS=1 TERM=xterm-256color python3 -m unittest -v tests.test_009i5c_batched_gemm tests.test_009i5b_acceptance tests.test_009i5a_acceptance tests.test_server_compat_010c1 tests.test_dynamic_context_010c2",
+  "commit": "19672b3f22173d8eab43918707b87b11b019d89d",
+  "environment": {
+    "gforth": "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast",
+    "gforth_version": "gforth 1.0.2 arm64",
+    "FORTHBRAIN_LIBDIR": "/Users/<user>/dev/FORTHBrain/build",
+    "XDG_CACHE_HOME": "/Users/<user>/dev/FORTHBrain/build/tmp/009i5cr/gforth-cache",
+    "OPENBLAS_NUM_THREADS": "1",
+    "TERM": "xterm-256color",
+    "power_source": "AC Power (battery 98%, charging)",
+    "concurrent_owner_compute_load": "none (llama-server resident but idle; no Blender, no MoonSweepers)",
+    "models_loaded": ["Qwen3.5-0.8B-UD-Q8_K_XL.gguf"]
+  },
+  "log": "experiments/009i5cr-batched-gemm-verification/logs/focused-regression.log",
+  "discovered": 26,
+  "executed": 26,
+  "passed": 26,
+  "failed": 0,
+  "errored": 0,
+  "skipped": 0,
+  "duration_s": 610.66,
+  "per_module_passed": {
+    "test_009i5c_batched_gemm": 4,
+    "test_009i5b_acceptance": 4,
+    "test_009i5a_acceptance": 9,
+    "test_server_compat_010c1": 4,
+    "test_dynamic_context_010c2": 5
+  },
+  "tests": [
+    {"module": "test_009i5c_batched_gemm", "test": "test_01_contract_numerical_and_worker_partitions", "result": "ok"},
+    {"module": "test_009i5c_batched_gemm", "test": "test_02_model_dispatch_batch_state_and_dynamic_context", "result": "ok"},
+    {"module": "test_009i5c_batched_gemm", "test": "test_03_cli_gemm_selection", "result": "ok"},
+    {"module": "test_009i5c_batched_gemm", "test": "test_04_server_gemm_selection_and_nonregression", "result": "ok"},
+    {"module": "test_009i5b_acceptance", "test": "test_adversarial_binary64_control", "result": "ok"},
+    {"module": "test_009i5b_acceptance", "test": "test_canary_against_production_incumbents", "result": "ok"},
+    {"module": "test_009i5b_acceptance", "test": "test_strict_selection_and_gate", "result": "ok"},
+    {"module": "test_009i5b_acceptance", "test": "test_batch_size_parity_and_incumbent_identity", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_raw_xt_coupling_resolved", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_actual_contract_bindings", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_custom_op_fallback", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_execution_policy_changes_replay_like_a_fresh_process", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_raw_rebinding_replays_like_a_fresh_process", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_contract_module_preserves_load_stack", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_independent_backend_selection", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_signature_tracks_active_execution_policy", "result": "ok"},
+    {"module": "test_009i5a_acceptance", "test": "test_synthetic_records", "result": "ok"},
+    {"module": "test_server_compat_010c1", "test": "test_01_forth_serializers_and_jinja_parity", "result": "ok"},
+    {"module": "test_server_compat_010c1", "test": "test_02_editing_workflows_and_stats_logging_qwen38_serializer", "result": "ok"},
+    {"module": "test_server_compat_010c1", "test": "test_03_qwen35_08b_native_serializer_diagnostics", "result": "ok"},
+    {"module": "test_server_compat_010c1", "test": "test_04_complete_logit_equivalence_08b", "result": "ok"},
+    {"module": "test_dynamic_context_010c2", "test": "test_01_forth_dynamic_tokenizer_reset_and_arch_limits", "result": "ok"},
+    {"module": "test_dynamic_context_010c2", "test": "test_02_long_context_8k_execution_and_workflows_qwen08b", "result": "ok"},
+    {"module": "test_dynamic_context_010c2", "test": "test_03_long_context_16k_execution_qwen08b", "result": "ok"},
+    {"module": "test_dynamic_context_010c2", "test": "test_04_cli_dynamic_context_configuration", "result": "ok"},
+    {"module": "test_dynamic_context_010c2", "test": "test_05_capacity_independence_and_long_position_logits", "result": "ok"}
+  ],
+  "comparison_with_009i5c_archived_focused_run": {
+    "archived": {"discovered": 26, "executed": 26, "passed": 26, "failed": 0, "errored": 0, "skipped": 0, "duration_s": 689.371},
+    "this_run": {"discovered": 26, "executed": 26, "passed": 26, "failed": 0, "errored": 0, "skipped": 0, "duration_s": 610.66},
+    "agreement": "identical pass/fail outcome; this run was 11% faster, consistent with the cleaner host (AC power, no concurrent owner compute load)"
+  },
+  "coverage_notes": {
+    "selection_mechanisms_covered": "test_03_cli_gemm_selection covers /gemm [incumbent|r002] and its rejection under /portable; test_04_server_gemm_selection_and_nonregression covers --gemm r002, the portable-backend rejection, /health 'gemm' field, SSE streaming with include_usage, mid-stream disconnect cancellation and conversation isolation.",
+    "state_and_dynamic_context_covered": "test_02_model_dispatch_batch_state_and_dynamic_context and the test_dynamic_context_010c2 module cover production dispatch, batch-size matrix, persistent-state lifecycle, capacity independence and long-position logits.",
+    "unqualified_implementation_rejection_covered": "test_009i5a_acceptance.test_custom_op_fallback and test_009i5b_acceptance.test_strict_selection_and_gate.",
+    "complete_logit_equivalence_covered": "test_server_compat_010c1.test_04_complete_logit_equivalence_08b."
+  },
+  "broad_regression": {
+    "rerun": false,
+    "reason": "Per the assignment: do not rerun the entire broad suite unless a material finding warrants it. The focused suite passed 26/26 with zero failures, errors or skips, and no material finding affecting the regression surface was produced. The archived broad result (358/358 on commit 166699f, 2468.308 s) stands.",
+    "archived_final_run": {"commit": "166699fd3cf0cc6de8de813c449d199caed5e1dc", "discovered": 358, "executed": 358, "passed": 358, "failed": 0, "errored": 0, "skipped": 0, "duration_s": 2468.308, "status": "PASS"},
+    "archived_preserved_failed_run": {
+      "commit": "296edab",
+      "power_source": "Battery Power + concurrent owner desktop load (Blender/MoonSweepers/mediaanalysisd)",
+      "discovered": 358, "executed": 353, "passed": 349, "failed": 2, "errored": 2, "skipped_by_setup_error": 5,
+      "duration_s": 4923.061,
+      "status": "FAILED",
+      "reported_causes": [
+        "ERROR setUpClass test_backend_modularity.TestBackendModularity009A (300s portable timeout under background CPU load)",
+        "ERROR test_batched_prefill_009i4d.test_04_qwen08b_comprehensive_batched_prefill_correctness (600s timeout under background CPU load)",
+        "FAIL test_bench_pids_010a.test_child_recorded_and_cleaned_after_exit (short-lived child exited before assertion under CPU contention)",
+        "FAIL test_terminal_rendering_009i3a1.test_02_selection_scroll_backspace_escape_tab_and_enter_cleanup (CLI slash footer changed '... 17 more' -> '... 18 more' after adding /gemm; test expectation updated in commit 166699f)"
+      ],
+      "assessment": "All four reported causes are consistent with the load-contamination finding in performance-evidence-review.md: three are timeouts or races under CPU contention, and the fourth is a legitimate test-expectation update following a deliberate CLI change. None indicates a production defect. The preserved failed run is retained as evidence and was not deleted."
+    }
+  },
+  "process_ownership": {
+    "pid_dir": "build/tmp/009i5cr/pids",
+    "driver_pid_recorded": true,
+    "live_owned_records_at_completion": 0,
+    "note": "The regression driver recorded its own PID; the durable tests use tools/bench-pids.py with their own temporary pid directories. No assignment-owned process remained running at completion."
+  },
+  "status": "PASS"
+}

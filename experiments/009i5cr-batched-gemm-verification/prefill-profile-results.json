@@ -1,0 +1,182 @@
+{
+  "assignment": "009I.5C.R",
+  "target_configuration": {
+    "model": "Qwen3.8-27B-UD-Q8_K_XL",
+    "workers": 10,
+    "batch_size": 8,
+    "execution": "native ARM64",
+    "thinking": "disabled",
+    "serializer": "qwen38-27b",
+    "prompt_style": "synthetic character-card-style prompts only"
+  },
+  "CRITICAL_SCOPE_LIMITATION": {
+    "model_loaded": false,
+    "reason": "Host-resource policy. An owner-operated llama-server process (PID 2062, ~54 GB resident, Qwen4-35B-A3B-UD-Q8_K_XL) was running throughout this assignment. vm_stat showed ~23.8 GB free, ~32.6 GB inactive and ~54.4 GB wired. Loading the 31.5 GB Qwen3.8-27B model would have materially interfered with the owner's workload, which AGENTS.md forbids.",
+    "consequence": "No end-to-end 27B prefill was measured by this assignment. The profile below is a BOTTOM-UP MODEL built from per-operation costs measured with the real production dispatch paths on synthetic buffers at the exact 27B tensor shapes, combined with the GGUF header tensor inventory.",
+    "uncertainty": "The unmeasured residual (Gated DeltaNet recurrent computation, cached causal GQA attention, RoPE, sigmoid-mul gating, worker synchronization and memory copies) is 25.6% of the reference total under the 009I.4D clean-host reference and 37.8% under the 009I.5C server reference. Its internal composition is NOT established by this assignment."
+  },
+  "measurement_host": {
+    "machine": "Apple M3 Max, 12 P-cores + 4 E-cores",
+    "power": "AC Power, battery 98% charging",
+    "load_average_at_measurement": "1.85-2.20 (1/5/15 min)",
+    "concurrent_owner_compute_load": "none (no Blender, no MoonSweepers; llama-server resident but not computing)",
+    "contrast_with_009i5c": "The 009I.5C complete-model and server benchmarks were run on Battery Power (55%) with Blender at ~85-92% CPU and MoonSweepers at ~60-89% CPU."
+  },
+  "measurement_method": {
+    "per_op_costs": "experiments/009i5cr-batched-gemm-verification/probes/cost-probe.fs — median of 3 blocks of N calls, utime, production pooled dispatch (nw=10, B=8)",
+    "lm_head": "experiments/009i5cr-batched-gemm-verification/probes/lmhead-probe.fs",
+    "tensor_inventory": "experiments/009i5cr-batched-gemm-verification/probes/gguf_inventory.py — GGUF header only, no tensor data read",
+    "model": "experiments/009i5cr-batched-gemm-verification/probes/prefill_model.py",
+    "logs": ["experiments/009i5cr-batched-gemm-verification/logs/cost-probe.log",
+             "experiments/009i5cr-batched-gemm-verification/logs/lmhead.log"]
+  },
+  "architecture_from_gguf_header": {
+    "trunk_layers": 64,
+    "gdn_recurrent_layers": 48,
+    "full_attention_layers": 16,
+    "nextn_mtp_layers_not_executed": 1,
+    "embedding_length": 5120,
+    "feed_forward_length": 17408,
+    "attention_head_count": 24,
+    "attention_head_count_kv": 4,
+    "attention_key_length": 256,
+    "attention_value_length": 256,
+    "ssm_inner_size": 6144,
+    "ssm_state_size": 128,
+    "ssm_group_count": 16,
+    "ssm_time_step_rank": 48,
+    "ssm_conv_kernel": 4,
+    "full_attention_interval": 4,
+    "rope_dimension_count": 64
+  },
+  "tensor_inventory_27b": {
+    "total_tensors": 866,
+    "by_type": {"Q8_0": 453, "F32": 360, "BF16": 53},
+    "bytes_by_type_gib": {"Q8_0": 24.487, "BF16": 4.79, "F32": 0.01},
+    "trunk_gemm_roles": {
+      "ffn_gate": {"count": 64, "type": "Q8_0", "shape": "5120x17408"},
+      "ffn_up": {"count": 64, "type": "Q8_0", "shape": "5120x17408"},
+      "ffn_down": {"count": 64, "type": "Q8_0", "shape": "17408x5120"},
+      "attn_qkv": {"count": 48, "type": "Q8_0", "shape": "5120x10240"},
+      "attn_gate": {"count": 48, "type": "Q8_0", "shape": "5120x6144"},
+      "ssm_out": {"count": 48, "type": "Q8_0", "shape": "6144x5120"},
+      "attn_output": {"count": 16, "type": "Q8_0", "shape": "6144x5120"},
+      "ssm_alpha": {"count": 48, "type": "Q8_0", "shape": "5120x48"},
+      "ssm_beta": {"count": 48, "type": "Q8_0", "shape": "5120x48"},
+      "attn_q": {"count": 16, "type": "BF16", "shape": "5120x12288"},
+      "attn_k": {"count": 16, "type": "BF16", "shape": "5120x1024"},
+      "attn_v": {"count": 16, "type": "BF16", "shape": "5120x1024"},
+      "output.weight": {"count": 1, "type": "BF16", "shape": "5120x248320"},
+      "token_embd": {"count": 1, "type": "Q8_0", "shape": "5120x248320", "note": "embedding lookup, not a GEMM"}
+    }
+  },
+  "measured_per_call_us_nw10_b8": {
+    "q8_0_gemm": {
+      "M=17408 K=5120": 927,
+      "M=5120 K=17408": 995,
+      "M=10240 K=5120": 547,
+      "M=6144 K=5120": 330,
+      "M=5120 K=6144": 324,
+      "M=48 K=5120": 23
+    },
+    "q8_0_gemv_b1": {
+      "M=17408 K=5120": 629,
+      "M=5120 K=17408": 654,
+      "M=10240 K=5120": 301,
+      "M=5120 K=6144": 72
+    },
+    "bf16_gemm_incumbent": {"M=12288 K=5120": 4399, "M=1024 K=5120": 364},
+    "bf16_gemm_r002": {"M=12288 K=5120": 3925, "M=1024 K=5120": 256},
+    "activation_quantization": {"K=5120": 6, "K=6144": 8, "K=17408": 22},
+    "bf16_activation_prepare": {"K=5120": 0, "note": "op-bf16-prepare-batch is a passthrough on the native path; the widening happens inside the GEMM kernels"},
+    "rmsnorm": {"n=5120": 214, "n=256": 10, "n=128": 5},
+    "silu_mul": {"n=17408": 701},
+    "vec_add": {"n=5120": 130},
+    "lm_head_bf16_248320x5120": {"B=1": 20001, "B=8": 86337}
+  },
+  "q8_0_batching_efficiency": {
+    "question": "Is current Q8_0 prefill genuinely batched and does it reuse weights across input tokens?",
+    "answer": "YES for the dominant shapes, WEAKLY for one shape.",
+    "per_token_us": {
+      "ffn_gate_17408x5120": {"batched_per_token": 115.9, "gemv_per_token": 629.0, "speedup": 5.428},
+      "ffn_up_17408x5120": {"batched_per_token": 115.9, "gemv_per_token": 629.0, "speedup": 5.428},
+      "ffn_down_5120x17408": {"batched_per_token": 124.4, "gemv_per_token": 654.0, "speedup": 5.258},
+      "attn_qkv_10240x5120": {"batched_per_token": 68.4, "gemv_per_token": 301.0, "speedup": 4.402},
+      "ssm_out_5120x6144": {"batched_per_token": 40.5, "gemv_per_token": 72.0, "speedup": 1.778}
+    },
+    "finding": "The 5120x6144 shape (ssm_out on all 48 GDN layers and attn_output on all 16 full-attention layers, 64 calls per token-batch) achieves only 1.78x per-token efficiency versus GEMV, against 4.4-5.4x at the FFN and qkv shapes. This is the clearest remaining inefficiency in the existing Q8_0 batched path.",
+    "arithmetic_intensity_note": "At B=8 the Q8_0 FFN GEMM streams 94.7 MB of weights in 927 us = 102 GB/s against an M3 Max DRAM bandwidth of roughly 400 GB/s, and sustains 770 GMAC/s against a 10-worker SDOT ceiling of roughly 2.6 TMAC/s. The existing kernel is therefore neither bandwidth-bound nor at the compute ceiling; there is theoretical headroom, but realizing it requires new kernel work."
+  },
+  "per_batch_model_us_b8": {
+    "incumbent": {
+      "q8_0_gemm": 247376,
+      "bf16_fp16_gemm": 82032,
+      "activation_quantization": 3840,
+      "rms_normalization": 27952,
+      "silu_gated_elementwise": 44864,
+      "vector_add_residual": 16640,
+      "measured_component_total": 422704
+    },
+    "r002_gemm": {
+      "q8_0_gemm": 247376,
+      "bf16_fp16_gemm": 70992,
+      "activation_quantization": 3840,
+      "rms_normalization": 27952,
+      "silu_gated_elementwise": 44864,
+      "vector_add_residual": 16640,
+      "measured_component_total": 411664
+    },
+    "r002_vs_incumbent_component_speedup": 1.0268
+  },
+  "reference_totals_us_per_batch_b8": {
+    "009I.4D_clean_host_71ms_per_token": 568000,
+    "009I.5C_server_84.9ms_per_token": 679200,
+    "note": "The 009I.5C server figure was measured on Battery Power with concurrent owner CPU load and is treated as an upper bound."
+  },
+  "component_shares_of_009i4d_reference_total": {
+    "q8_0_gemm": 0.4355,
+    "bf16_fp16_gemm": 0.1444,
+    "silu_gated_elementwise": 0.079,
+    "rms_normalization": 0.0492,
+    "vector_add_residual": 0.0293,
+    "activation_quantization": 0.0068,
+    "unmeasured_residual": 0.2558
+  },
+  "unmeasured_residual": {
+    "us_per_batch": 145296,
+    "share_of_009i4d_total": 0.2558,
+    "share_of_009i5c_server_total": 0.378,
+    "contents": [
+      "Gated DeltaNet recurrent computation (conv1d, delta-rule state update, gating)",
+      "Cached causal GQA attention (16 full-attention layers)",
+      "RoPE and position-related computation",
+      "sigmoid-mul gating in the GDN path",
+      "worker synchronization and dispatch overhead not captured by isolated GEMM timings",
+      "memory copying and temporary buffers"
+    ],
+    "status": "NOT MEASURED. Requires a bounded fresh profiling experiment."
+  },
+  "lm_head": {
+    "dispatch": "q35m-prefill-batched calls q35m-logits exactly once per prefill, and q35m-logits dispatches a B=1 GEMV (src/qwen35-model.fs:609-616).",
+    "cost_us_per_prefill": 20001,
+    "share_of_169_token_prefill": 0.0014,
+    "conclusion": "The 27B BF16 LM head is NOT a material prefill cost. It is a per-prefill cost, not a per-batch cost."
+  },
+  "elementwise_implementation_status": {
+    "op-rmsnorm": "rms-norm-f32 (portable Forth, src/nn-ops.fs:250)",
+    "op-silu-mul": "silu-mul-f32 (portable Forth, src/nn-ops.fs:252)",
+    "op-sigmoid-mul": "sigmoid-mul-f32 (portable Forth, src/nn-ops.fs:253)",
+    "rebound_by_apple_arm64_backend": false,
+    "detail": "backends/apple-arm64/backend.fs does not rebind op-rmsnorm, op-silu-mul or op-sigmoid-mul. They remain single-threaded portable Forth loops.",
+    "measured_cost_per_element_ns": {"rmsnorm_d5120": 5.2, "silu_mul_n17408": 5.0},
+    "implication": "These operations are both unvectorized and single-threaded, so they are a serialized Amdahl bottleneck alongside the 10-worker GEMMs."
+  },
+  "attempted_measurement_not_completed": {
+    "probe": "experiments/009i5cr-batched-gemm-verification/probes/gemm-share-08b.fs",
+    "purpose": "Measure the in-production GEMM time share directly on the 0.8B model by installing timing proxies at the contract dispatch-token level.",
+    "outcome": "Invocation counting worked (11,316 F16 GEMM dispatch calls during a 185-token B=8 prefill), but the per-call utime delta returned zero for every call, so the accumulated GEMM time was not usable. The probe was not pursued further within the assignment time budget.",
+    "preserved": true,
+    "note": "Recorded as a failed attempt per AGENTS.md. The bottom-up model above is the basis for the assessment instead."
+  },
+  "overall_status": "MODEL_ONLY_NO_27B_MEASUREMENT"
+}

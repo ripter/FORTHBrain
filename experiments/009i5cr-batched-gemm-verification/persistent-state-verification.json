@@ -1,0 +1,75 @@
+{
+  "assignment": "009I.5C.R",
+  "verification_type": "independent",
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "workers": 8,
+  "requested_batch_size": 8,
+  "context_capacity": 512,
+  "probe": "experiments/009i5cr-batched-gemm-verification/probes/state-probe.fs",
+  "log": "experiments/009i5cr-batched-gemm-verification/logs/state-probe.log",
+  "equivalence_method": "COMPLETE-LOGIT byte comparison (248,320 float32 = 993,280 bytes per step). Generated text was never used as an equivalence criterion.",
+  "prompts": "Own synthetic prompts tokenized at run time (lenL=62 long sequence, N1=20 and N2=44 prefix lengths, lenS=17 short prompt). No owner character cards or conversations were inspected.",
+  "summary": {"cases": 10, "fails": 0, "status": "PASS"},
+  "cases": [
+    {"case": "S1_clean_reuse_incumbent", "type": "clean_incremental_reuse", "mode": "incumbent",
+     "reused": 20, "new": 24, "full_replay": false, "eff_batch": 8, "fb": "none",
+     "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S1_seed_state_incumbent", "type": "seed_state_reproducibility", "mode": "incumbent",
+     "logit_diff_bytes_vs_fresh_seed": 0, "status": "PASS"},
+    {"case": "S1_clean_reuse_r002_gemm", "type": "clean_incremental_reuse", "mode": "r002-gemm",
+     "reused": 20, "new": 24, "full_replay": false, "eff_batch": 8, "fb": "none",
+     "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S1_seed_state_r002_gemm", "type": "seed_state_reproducibility", "mode": "r002-gemm",
+     "logit_diff_bytes_vs_fresh_seed": 0, "status": "PASS"},
+    {"case": "S2_inc_to_r002", "type": "implementation_change_invalidation",
+     "sig_match": false, "cache_valid": false, "pending_continuation_err": -2081,
+     "reused": 0, "new": 44, "full_replay": true, "replay_reason": "state-invalidated",
+     "eff_batch": 8, "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S2_r002_to_inc", "type": "implementation_change_invalidation",
+     "sig_match": false, "cache_valid": false, "pending_continuation_err": -2082,
+     "reused": 0, "new": 44, "full_replay": true, "replay_reason": "state-invalidated",
+     "eff_batch": 8, "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S3_b8_to_b4", "type": "batch_size_change", "reused": 20, "new": 24,
+     "eff_batch": 4, "fb": "none", "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S3_b8_to_b2", "type": "batch_size_change", "reused": 20, "new": 24,
+     "eff_batch": 2, "fb": "none", "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S4_partial_final_batch_incumbent", "type": "partial_final_batch", "mode": "incumbent",
+     "prompt_tokens": 44, "eff_batch": 8, "fb": "none",
+     "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS",
+     "note": "44 tokens at B=8 = 5 full chunks + a 4-token partial final chunk"},
+    {"case": "S4_partial_final_batch_r002_gemm", "type": "partial_final_batch", "mode": "r002-gemm",
+     "prompt_tokens": 44, "eff_batch": 8, "fb": "none",
+     "logit_diff_bytes_vs_fresh_full_prefill": 0, "status": "PASS"},
+    {"case": "S5_long_to_short_reset_incumbent", "type": "long_to_short_conversation_reset",
+     "mode": "incumbent", "long_tokens": 44, "short_tokens": 17, "reused": 0,
+     "replay_reason": "forced", "eff_batch": 8,
+     "logit_diff_bytes_vs_fresh_short_prefill": 0, "status": "PASS"},
+    {"case": "S5_long_to_short_reset_r002_gemm", "type": "long_to_short_conversation_reset",
+     "mode": "r002-gemm", "long_tokens": 44, "short_tokens": 17, "reused": 0,
+     "replay_reason": "forced", "eff_batch": 8,
+     "logit_diff_bytes_vs_fresh_short_prefill": 0, "status": "PASS"}
+  ],
+  "cases_not_independently_reproduced": [
+    {
+      "case": "dirty-slot boundary preservation (0xA5 poison after a partial batch)",
+      "reason": "Reproducing this requires the archived dynamic-context probe's poison/reset instrumentation. It is covered by the durable tests/test_dynamic_context_010c2.py suite, which this assignment re-ran (see focused-regression-results.json).",
+      "archived_evidence": "experiments/009i5c-batched-gemm-integration/dynamic-context-validation.json"
+    },
+    {
+      "case": "recovery following interrupted execution (cancel at 8 tokens)",
+      "reason": "Same as above; covered by the durable dynamic-context suite re-run in this assignment.",
+      "archived_evidence": "experiments/009i5c-batched-gemm-integration/dynamic-context-validation.json"
+    },
+    {
+      "case": "actual long-position execution beyond 4096 tokens (4100 prompt + 3 decode, cap=8192)",
+      "reason": "Not re-run. The archived evidence records ctx_used=4102, dirty=4102, a compatible 4120-token continuation with reused=4102/new=18/replay=false, and an fb-reset clearing exactly 101,286,080 bytes = 4120 * 24584. Re-running this on the 0.8B model takes ~10 minutes and adds little beyond the durable dynamic-context suite. Per the assignment, the previously verified dynamic-context architecture was not reopened absent a concrete material finding; none was found.",
+      "archived_evidence": "experiments/009i5c-batched-gemm-integration/dynamic-context-validation.json"
+    }
+  ],
+  "custom_op_fallback": {
+    "independently_reproduced": false,
+    "reason": "Covered by the durable tests/r002-gemm-state-009i5c.fs and tests/test_009i5c_batched_gemm.py re-run in this assignment, and by the 009I.5C archive (unqualified_custom_op_fail_closed, fb=custom-op, pre_diff=0).",
+    "archived_evidence": "experiments/009i5c-batched-gemm-integration/production-dispatch-validation.json"
+  },
+  "overall_status": "PASS"
+}
