@@ -1,0 +1,44 @@
+{
+  "assignment": "009I.6",
+  "milestone": "gemm-validation-correction",
+  "historical_archives_modified": false,
+  "probe": "experiments/009i6-native-elementwise/probes/009i6-gemm-validation-probe.fs",
+  "durable_test_updated": "tests/r002-gemm-contract-009i5c.fs",
+  "main_sweep": {
+    "command": "PATH=/Users/<user>/local/gforth-1.0.2/bin:$PATH FORTHBRAIN_LIBDIR=$PWD/build XDG_CACHE_HOME=$PWD/build/tmp/009i6/gforth-cache gforth-fast experiments/009i6-native-elementwise/probes/009i6-gemm-validation-probe.fs",
+    "log": "experiments/009i6-native-elementwise/logs/gemm-validation-main.log",
+    "rc": 0,
+    "cases": 7628,
+    "fails": 0,
+    "w_pre_bad": 0,
+    "w_post_bad": 0,
+    "x_pre_bad": 0,
+    "x_post_bad": 0,
+    "y_pre_bad": 0,
+    "y_post_bad": 0,
+    "guards_total_bad": 0,
+    "bytes_differ": 0,
+    "stack_fail": 0,
+    "status": "PASS"
+  },
+  "negative_self_tests": [
+    {"mode": 1, "target": "W_pre", "rc": 1, "w_pre_bad": 1, "guards_total_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-1.log"},
+    {"mode": 2, "target": "W_post", "rc": 1, "w_post_bad": 1, "guards_total_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-2.log"},
+    {"mode": 3, "target": "X_pre", "rc": 1, "x_pre_bad": 1, "guards_total_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-3.log"},
+    {"mode": 4, "target": "X_post", "rc": 1, "x_post_bad": 1, "guards_total_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-4.log"},
+    {"mode": 5, "target": "Y_pre", "rc": 1, "y_pre_bad": 1, "guards_total_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-5.log"},
+    {"mode": 6, "target": "Y_post", "rc": 1, "y_post_bad": 1, "guards_total_bad": 1, "bytes_differ": 0, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-6.log"},
+    {"mode": 7, "target": "Y_1ulp", "rc": 1, "guards_total_bad": 0, "bytes_differ": 1, "stack_fail": 0, "log": "experiments/009i6-native-elementwise/logs/gemm-validation-inject-7.log"}
+  ],
+  "durable_suite": {
+    "command": "PATH=/Users/<user>/local/gforth-1.0.2/bin:$PATH FORTHBRAIN_LIBDIR=$PWD/build XDG_CACHE_HOME=$PWD/build/tmp/009i6/gforth-cache OPENBLAS_NUM_THREADS=1 TERM=xterm-256color python3 -m unittest -v tests/test_009i5c_batched_gemm.py",
+    "log": "experiments/009i6-native-elementwise/logs/test_009i5c_batched_gemm.log",
+    "rc": 0,
+    "tests_run": 4,
+    "passed": 4,
+    "failed": 0,
+    "errored": 0,
+    "skipped": 0,
+    "duration_s": 10.231
+  }
+}

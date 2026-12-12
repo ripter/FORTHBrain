@@ -100,36 +100,71 @@ Variable ftmp
   forthbrain-use-native ;
 
 \ ---------------------------------------------------------------------------
-\ 2. Numerical parity + guard-band canaries across boundary shapes & domains
+\ 2. Numerical parity + independent W/X/Y guard-band canaries & self-tests
 \ ---------------------------------------------------------------------------
 128 constant CANARY-B
-: check-canary ( buf bytes -- ok? )
-  { buf bytes }
+: check-canary-pre ( buf -- ok? )
+  { buf }
   CANARY-B 0 ?do buf CANARY-B - i + c@ $5A <> if false unloop exit then loop
+  true ;
+: check-canary-post ( buf bytes -- ok? )
+  { buf bytes }
   CANARY-B 0 ?do buf bytes + i + c@ $5A <> if false unloop exit then loop
   true ;
 
+: check-guard-detection ( -- )
+  depth { d0 } fdepth { fd0 }
+  64 { sz }
+  sz CANARY-B 2 * + allocate throw { raw }
+  raw CANARY-B + { buf }
+  \ Corrupt pre-guard and verify independent pre-guard check catches it (post stays intact)
+  raw sz CANARY-B 2 * + $5A fill
+  raw dup c@ $FF xor swap c!
+  buf check-canary-pre 0= s" detect pre-guard corruption" check
+  buf sz check-canary-post s" pre-guard fault leaves post-guard intact" check
+  \ Corrupt post-guard and verify independent post-guard check catches it (pre stays intact)
+  raw sz CANARY-B 2 * + $5A fill
+  buf sz + dup c@ $FF xor swap c!
+  buf check-canary-pre s" post-guard fault leaves pre-guard intact" check
+  buf sz check-canary-post 0= s" detect post-guard corruption" check
+  raw free throw
+  depth d0 = fdepth fd0 = and s" guard self-test stack balanced" check ;
+
 : check-raw-shape ( bf16? B M K ldy -- )
   { bf16? B M K ldy }
-  M K 2 * * allocate throw { W }
-  B K * 4 * allocate throw { X }
+  depth { c-d0 } fdepth { c-fd0 }
+  M K 2 * * { wbytes }
+  B K * 4 * { xbytes }
   B ldy * 4 * { ybytes }
+  wbytes CANARY-B 2 * + allocate throw { Wraw }
+  xbytes CANARY-B 2 * + allocate throw { Xraw }
   ybytes CANARY-B 2 * + allocate throw { Yraw1 }
   ybytes CANARY-B 2 * + allocate throw { Yraw2 }
+  Wraw CANARY-B + { W }
+  Xraw CANARY-B + { X }
   Yraw1 CANARY-B + { Yref }
   Yraw2 CANARY-B + { Ycand }
-  W M K * bf16? fill-u16-finite
-  X B K * fill-f32-finite
+  Wraw wbytes CANARY-B 2 * + $5A fill
+  Xraw xbytes CANARY-B 2 * + $5A fill
   Yraw1 ybytes CANARY-B 2 * + $5A fill
   Yraw2 ybytes CANARY-B 2 * + $5A fill
+  W M K * bf16? fill-u16-finite
+  X B K * fill-f32-finite
   depth { d0 } fdepth { fd0 }
   W X Yref  B M K ldy bf16? if gemm-bf16-f32-raw else gemm-f16-f32-raw then
   W X Ycand B M K ldy bf16? if r002-gemm-bf16-raw else r002-gemm-f16-raw then
   depth d0 = fdepth fd0 = and s" raw gemm stack balanced" check
-  Yref  ybytes check-canary s" ref canary intact" check
-  Ycand ybytes check-canary s" cand canary intact" check
+  W check-canary-pre          s" W pre-guard intact" check
+  W wbytes check-canary-post  s" W post-guard intact" check
+  X check-canary-pre          s" X pre-guard intact" check
+  X xbytes check-canary-post  s" X post-guard intact" check
+  Yref check-canary-pre       s" Yref pre-guard intact" check
+  Yref ybytes check-canary-post s" Yref post-guard intact" check
+  Ycand check-canary-pre      s" Ycand pre-guard intact" check
+  Ycand ybytes check-canary-post s" Ycand post-guard intact" check
   Yref Ycand ybytes bytes-diff 0= s" raw gemm 0-byte parity" check
-  W free throw X free throw Yraw1 free throw Yraw2 free throw ;
+  Wraw free throw Xraw free throw Yraw1 free throw Yraw2 free throw
+  depth c-d0 = fdepth c-fd0 = and s" check-raw-shape stack balanced" check ;
 
 : check-adversarial-u16 ( bf16? -- )
   { bf16? }
@@ -188,6 +223,7 @@ Variable ftmp
   \ Verify pool-gemm-dispatch rejects B > pool max batch
   forthbrain-use-native ;
 
+check-guard-detection
 check-contracts-and-bindings
 true  check-adversarial-u16
 false check-adversarial-u16

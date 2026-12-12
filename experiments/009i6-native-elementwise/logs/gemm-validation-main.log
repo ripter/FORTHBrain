@@ -1,0 +1,40 @@
+009I6_GEMM_VAL_START inject=0 
+009I6_ADV_CTRL kernel=wrong.bf16.f32acc K=264  mismatches=8 
+009I6_ADV_CTRL kernel=wrong.bf16.f32acc K=520  mismatches=8 
+009I6_ADV_GEMM kernel=bf16.portable B=1  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.portable B=1  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.gemm.raw B=4  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.gemm.raw B=4  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.r002.gemm_b4_pw B=4  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.r002.gemm_b4_pw B=4  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.r002.gemm_l1tile B=4  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.r002.gemm_l1tile B=4  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.r002.gemm_raw B=8  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.r002.gemm_raw B=8  K=264  expected_u32=$40780000  got_r0_u32=$40780000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.gemm.raw B=4  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.gemm.raw B=4  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.r002.gemm_b4_pw B=4  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.r002.gemm_b4_pw B=4  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.r002.gemm_l1tile B=4  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.r002.gemm_l1tile B=4  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=bf16.r002.gemm_raw B=8  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_ADV_GEMM kernel=f16.r002.gemm_raw B=8  K=520  expected_u32=$40FC0000  got_r0_u32=$40FC0000  mismatches=0 
+009I6_SWEEP kernel=bf16.r002.gemm_b4_pw cases=1265 cum_fails=0 
+009I6_SWEEP kernel=bf16.r002.gemm_l1tile cases=1265 cum_fails=0 
+009I6_SWEEP kernel=bf16.r002.gemm_raw cases=1265 cum_fails=0 
+009I6_SWEEP kernel=f16.r002.gemm_b4_pw cases=1265 cum_fails=0 
+009I6_SWEEP kernel=f16.r002.gemm_l1tile cases=1265 cum_fails=0 
+009I6_SWEEP kernel=f16.r002.gemm_raw cases=1265 cum_fails=0 
+009I6_BOUNDS kernel=bf16.r002.gemm_raw cases=4 cum_fails=0 
+009I6_BOUNDS kernel=f16.r002.gemm_raw cases=4 cum_fails=0 
+009I6_B1_GEMV kernel=bf16.r002.gemm_raw M=65 K=1033 dbad=0 
+009I6_B1_GEMV kernel=f16.r002.gemm_raw M=65 K=1033 dbad=0 
+009I6_B1_GEMV kernel=bf16.r002.gemm_raw M=65 K=5121 dbad=0 
+009I6_B1_GEMV kernel=f16.r002.gemm_raw M=65 K=5121 dbad=0 
+009I6_EXC kernel=bf16.r002.gemm_raw B=2 M=7 K=16 dbad=0 
+009I6_EXC kernel=bf16.r002.gemm_raw B=5 M=33 K=1033 dbad=0 
+009I6_EXC kernel=bf16.r002.gemm_raw B=8 M=33 K=2055 dbad=0 
+009I6_EXC kernel=f16.r002.gemm_raw B=2 M=7 K=16 dbad=0 
+009I6_EXC kernel=f16.r002.gemm_raw B=5 M=33 K=1033 dbad=0 
+009I6_EXC kernel=f16.r002.gemm_raw B=8 M=33 K=2055 dbad=0 
+009I6_GEMM_VAL_SUMMARY cases=7628 fails=0  w_pre_bad=0 w_post_bad=0  x_pre_bad=0 x_post_bad=0  y_pre_bad=0 y_post_bad=0  guards_total_bad=0  bytes_differ=0  stack_fail=0  status=PASS

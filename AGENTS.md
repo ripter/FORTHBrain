@@ -121,6 +121,12 @@ appropriate experiment archive (`experiments/<assignment-id>/`) before
 completing an assignment. Do not leave the only copy of important research
 evidence in an ignored directory.
 
+Raw benchmark timing logs, host-resource snapshots (active inference services,
+CPU load, memory pressure, swap, power/thermal state), test outputs, and exact
+reproduction commands supporting published validation or performance claims must
+be preserved in `experiments/<assignment-id>/` and must not reside solely in
+gitignored `build/tmp/`.
+
 ## Assignment completion
 
 Before completing an assignment, agents must:
