@@ -1,0 +1,1169 @@
+{
+  "assignment": "009I.6",
+  "probe": "experiments/009i6-native-elementwise/probes/009i6-prefill-profile.fs",
+  "raw_log": "experiments/009i6-native-elementwise/logs/prefill-residual-profile.log",
+  "host_limitation": "Qwen3.8-27B weights (31.46 GB) were not loaded because owner llama-server PID 2062 held ~54 GB resident; 0.8B real execution + exact 27B-shape synthetic residual buffers were measured instead.",
+  "parity_checks": [
+    {
+      "label": "08b_card_incumbent",
+      "rep": 0,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_card_incumbent",
+      "rep": 1,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_card_incumbent",
+      "rep": 2,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_long_incumbent",
+      "rep": 0,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_long_incumbent",
+      "rep": 1,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_long_incumbent",
+      "rep": 2,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_card_r002",
+      "rep": 0,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_card_r002",
+      "rep": 1,
+      "bytes_differ": 0
+    },
+    {
+      "label": "08b_card_r002",
+      "rep": 2,
+      "bytes_differ": 0
+    }
+  ],
+  "qwen35_0_8b_real_prefill": {
+    "08b_card_incumbent": {
+      "tokens": 184,
+      "uninstrumented_runs_us": [
+        1052191,
+        1045030,
+        1047718
+      ],
+      "uninstrumented_median_us": 1047718,
+      "instrumented_runs_us": [
+        1046652,
+        1046405,
+        1040447
+      ],
+      "instrumented_median_us": 1046405,
+      "instrumentation_overhead_pct": -0.125,
+      "pool_dispatches": 10074,
+      "unaccounted_median_us": 1225,
+      "unaccounted_share_pct": 0.117,
+      "categories": {
+        "embed": {
+          "median_us": 83,
+          "runs_us": [
+            84,
+            73,
+            83
+          ],
+          "calls": 23,
+          "share_pct": 0.008
+        },
+        "q8_quant": {
+          "median_us": 6253,
+          "runs_us": [
+            6253,
+            6375,
+            5935
+          ],
+          "calls": 1564,
+          "share_pct": 0.598
+        },
+        "q8_gemm": {
+          "median_us": 145727,
+          "runs_us": [
+            145727,
+            144623,
+            148926
+          ],
+          "calls": 2139,
+          "share_pct": 13.926
+        },
+        "bf16_prep": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "bf16_gemm": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "f16_gemm": {
+          "median_us": 299749,
+          "runs_us": [
+            299749,
+            299533,
+            300975
+          ],
+          "calls": 2139,
+          "share_pct": 28.646
+        },
+        "f32_gemm": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "norm_dm": {
+          "median_us": 52953,
+          "runs_us": [
+            53618,
+            52953,
+            52057
+          ],
+          "calls": 4968,
+          "share_pct": 5.06
+        },
+        "norm_qk": {
+          "median_us": 17227,
+          "runs_us": [
+            17227,
+            17314,
+            17198
+          ],
+          "calls": 1104,
+          "share_pct": 1.646
+        },
+        "norm_ssm": {
+          "median_us": 39038,
+          "runs_us": [
+            39105,
+            39038,
+            38713
+          ],
+          "calls": 3312,
+          "share_pct": 3.731
+        },
+        "norm_fin": {
+          "median_us": 6,
+          "runs_us": [
+            8,
+            6,
+            6
+          ],
+          "calls": 1,
+          "share_pct": 0.001
+        },
+        "silu_ffn": {
+          "median_us": 131046,
+          "runs_us": [
+            131955,
+            131046,
+            130626
+          ],
+          "calls": 552,
+          "share_pct": 12.523
+        },
+        "silu_gdn": {
+          "median_us": 58709,
+          "runs_us": [
+            58799,
+            58709,
+            57930
+          ],
+          "calls": 3312,
+          "share_pct": 5.611
+        },
+        "sigmul": {
+          "median_us": 14988,
+          "runs_us": [
+            14988,
+            15017,
+            14941
+          ],
+          "calls": 1104,
+          "share_pct": 1.432
+        },
+        "vecadd": {
+          "median_us": 31745,
+          "runs_us": [
+            31866,
+            31745,
+            30981
+          ],
+          "calls": 4968,
+          "share_pct": 3.034
+        },
+        "ssm_gate": {
+          "median_us": 1563,
+          "runs_us": [
+            1562,
+            1593,
+            1563
+          ],
+          "calls": 3312,
+          "share_pct": 0.149
+        },
+        "ssm_conv": {
+          "median_us": 46054,
+          "runs_us": [
+            46054,
+            47754,
+            43038
+          ],
+          "calls": 3312,
+          "share_pct": 4.401
+        },
+        "ssm_split": {
+          "median_us": 69039,
+          "runs_us": [
+            69336,
+            69039,
+            68486
+          ],
+          "calls": 3312,
+          "share_pct": 6.598
+        },
+        "ssm_exp": {
+          "median_us": 298,
+          "runs_us": [
+            298,
+            306,
+            254
+          ],
+          "calls": 3312,
+          "share_pct": 0.028
+        },
+        "ssm_delta": {
+          "median_us": 64636,
+          "runs_us": [
+            64636,
+            65801,
+            63594
+          ],
+          "calls": 3312,
+          "share_pct": 6.177
+        },
+        "attn": {
+          "median_us": 51383,
+          "runs_us": [
+            51376,
+            51483,
+            51383
+          ],
+          "calls": 1104,
+          "share_pct": 4.91
+        },
+        "rope": {
+          "median_us": 4857,
+          "runs_us": [
+            4857,
+            4875,
+            4827
+          ],
+          "calls": 1104,
+          "share_pct": 0.464
+        },
+        "copy": {
+          "median_us": 3087,
+          "runs_us": [
+            3117,
+            3087,
+            2992
+          ],
+          "calls": 1105,
+          "share_pct": 0.295
+        },
+        "kvwrite": {
+          "median_us": 420,
+          "runs_us": [
+            420,
+            422,
+            416
+          ],
+          "calls": 1104,
+          "share_pct": 0.04
+        },
+        "lmhead": {
+          "median_us": 4335,
+          "runs_us": [
+            4300,
+            4388,
+            4335
+          ],
+          "calls": 1,
+          "share_pct": 0.414
+        }
+      }
+    },
+    "08b_long_incumbent": {
+      "tokens": 328,
+      "uninstrumented_runs_us": [
+        1917960,
+        1915755,
+        1920458
+      ],
+      "uninstrumented_median_us": 1917960,
+      "instrumented_runs_us": [
+        1926612,
+        1913282,
+        1927389
+      ],
+      "instrumented_median_us": 1926612,
+      "instrumentation_overhead_pct": 0.451,
+      "pool_dispatches": 17958,
+      "unaccounted_median_us": 2156,
+      "unaccounted_share_pct": 0.112,
+      "categories": {
+        "embed": {
+          "median_us": 152,
+          "runs_us": [
+            152,
+            155,
+            143
+          ],
+          "calls": 41,
+          "share_pct": 0.008
+        },
+        "q8_quant": {
+          "median_us": 11227,
+          "runs_us": [
+            11227,
+            10784,
+            11386
+          ],
+          "calls": 2788,
+          "share_pct": 0.583
+        },
+        "q8_gemm": {
+          "median_us": 261794,
+          "runs_us": [
+            261794,
+            263195,
+            260737
+          ],
+          "calls": 3813,
+          "share_pct": 13.588
+        },
+        "bf16_prep": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "bf16_gemm": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "f16_gemm": {
+          "median_us": 534521,
+          "runs_us": [
+            535082,
+            534521,
+            534225
+          ],
+          "calls": 3813,
+          "share_pct": 27.744
+        },
+        "f32_gemm": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "norm_dm": {
+          "median_us": 95104,
+          "runs_us": [
+            95104,
+            94050,
+            95551
+          ],
+          "calls": 8856,
+          "share_pct": 4.936
+        },
+        "norm_qk": {
+          "median_us": 30706,
+          "runs_us": [
+            30608,
+            30729,
+            30706
+          ],
+          "calls": 1968,
+          "share_pct": 1.594
+        },
+        "norm_ssm": {
+          "median_us": 69537,
+          "runs_us": [
+            69550,
+            69129,
+            69537
+          ],
+          "calls": 5904,
+          "share_pct": 3.609
+        },
+        "norm_fin": {
+          "median_us": 6,
+          "runs_us": [
+            6,
+            7,
+            6
+          ],
+          "calls": 1,
+          "share_pct": 0.0
+        },
+        "silu_ffn": {
+          "median_us": 232094,
+          "runs_us": [
+            232094,
+            230973,
+            232404
+          ],
+          "calls": 984,
+          "share_pct": 12.047
+        },
+        "silu_gdn": {
+          "median_us": 104019,
+          "runs_us": [
+            104019,
+            103224,
+            104193
+          ],
+          "calls": 5904,
+          "share_pct": 5.399
+        },
+        "sigmul": {
+          "median_us": 26867,
+          "runs_us": [
+            26867,
+            26811,
+            26933
+          ],
+          "calls": 1968,
+          "share_pct": 1.395
+        },
+        "vecadd": {
+          "median_us": 56556,
+          "runs_us": [
+            56556,
+            55730,
+            56761
+          ],
+          "calls": 8856,
+          "share_pct": 2.936
+        },
+        "ssm_gate": {
+          "median_us": 2821,
+          "runs_us": [
+            2877,
+            2760,
+            2821
+          ],
+          "calls": 5904,
+          "share_pct": 0.146
+        },
+        "ssm_conv": {
+          "median_us": 81406,
+          "runs_us": [
+            81406,
+            75423,
+            81895
+          ],
+          "calls": 5904,
+          "share_pct": 4.225
+        },
+        "ssm_split": {
+          "median_us": 122852,
+          "runs_us": [
+            122852,
+            122202,
+            123129
+          ],
+          "calls": 5904,
+          "share_pct": 6.377
+        },
+        "ssm_exp": {
+          "median_us": 511,
+          "runs_us": [
+            511,
+            499,
+            512
+          ],
+          "calls": 5904,
+          "share_pct": 0.027
+        },
+        "ssm_delta": {
+          "median_us": 115293,
+          "runs_us": [
+            115293,
+            112183,
+            115715
+          ],
+          "calls": 5904,
+          "share_pct": 5.984
+        },
+        "attn": {
+          "median_us": 159479,
+          "runs_us": [
+            159479,
+            159580,
+            159242
+          ],
+          "calls": 1968,
+          "share_pct": 8.278
+        },
+        "rope": {
+          "median_us": 8712,
+          "runs_us": [
+            8712,
+            8712,
+            8689
+          ],
+          "calls": 1968,
+          "share_pct": 0.452
+        },
+        "copy": {
+          "median_us": 5372,
+          "runs_us": [
+            5212,
+            5472,
+            5372
+          ],
+          "calls": 1969,
+          "share_pct": 0.279
+        },
+        "kvwrite": {
+          "median_us": 761,
+          "runs_us": [
+            761,
+            703,
+            776
+          ],
+          "calls": 1968,
+          "share_pct": 0.039
+        },
+        "lmhead": {
+          "median_us": 4305,
+          "runs_us": [
+            4294,
+            4305,
+            4346
+          ],
+          "calls": 1,
+          "share_pct": 0.223
+        }
+      }
+    },
+    "08b_card_r002": {
+      "tokens": 184,
+      "uninstrumented_runs_us": [
+        1037780,
+        1036120,
+        1039164
+      ],
+      "uninstrumented_median_us": 1037780,
+      "instrumented_runs_us": [
+        1039190,
+        1036374,
+        1032618
+      ],
+      "instrumented_median_us": 1036374,
+      "instrumentation_overhead_pct": -0.135,
+      "pool_dispatches": 10074,
+      "unaccounted_median_us": 1452,
+      "unaccounted_share_pct": 0.14,
+      "categories": {
+        "embed": {
+          "median_us": 87,
+          "runs_us": [
+            96,
+            86,
+            87
+          ],
+          "calls": 23,
+          "share_pct": 0.008
+        },
+        "q8_quant": {
+          "median_us": 6651,
+          "runs_us": [
+            6676,
+            6651,
+            6633
+          ],
+          "calls": 1564,
+          "share_pct": 0.642
+        },
+        "q8_gemm": {
+          "median_us": 143127,
+          "runs_us": [
+            143290,
+            143094,
+            143127
+          ],
+          "calls": 2139,
+          "share_pct": 13.81
+        },
+        "bf16_prep": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "bf16_gemm": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "f16_gemm": {
+          "median_us": 256100,
+          "runs_us": [
+            256100,
+            254048,
+            256789
+          ],
+          "calls": 2139,
+          "share_pct": 24.711
+        },
+        "f32_gemm": {
+          "median_us": 0,
+          "runs_us": [
+            0,
+            0,
+            0
+          ],
+          "calls": 0,
+          "share_pct": 0.0
+        },
+        "norm_dm": {
+          "median_us": 53853,
+          "runs_us": [
+            53764,
+            54031,
+            53853
+          ],
+          "calls": 4968,
+          "share_pct": 5.196
+        },
+        "norm_qk": {
+          "median_us": 17265,
+          "runs_us": [
+            17265,
+            17338,
+            17228
+          ],
+          "calls": 1104,
+          "share_pct": 1.666
+        },
+        "norm_ssm": {
+          "median_us": 39413,
+          "runs_us": [
+            39413,
+            39360,
+            39446
+          ],
+          "calls": 3312,
+          "share_pct": 3.803
+        },
+        "norm_fin": {
+          "median_us": 6,
+          "runs_us": [
+            6,
+            6,
+            6
+          ],
+          "calls": 1,
+          "share_pct": 0.001
+        },
+        "silu_ffn": {
+          "median_us": 126325,
+          "runs_us": [
+            126325,
+            126876,
+            126210
+          ],
+          "calls": 552,
+          "share_pct": 12.189
+        },
+        "silu_gdn": {
+          "median_us": 59219,
+          "runs_us": [
+            59218,
+            59265,
+            59219
+          ],
+          "calls": 3312,
+          "share_pct": 5.714
+        },
+        "sigmul": {
+          "median_us": 15156,
+          "runs_us": [
+            15156,
+            15167,
+            15126
+          ],
+          "calls": 1104,
+          "share_pct": 1.462
+        },
+        "vecadd": {
+          "median_us": 31328,
+          "runs_us": [
+            31303,
+            31328,
+            31510
+          ],
+          "calls": 4968,
+          "share_pct": 3.023
+        },
+        "ssm_gate": {
+          "median_us": 1597,
+          "runs_us": [
+            1669,
+            1595,
+            1597
+          ],
+          "calls": 3312,
+          "share_pct": 0.154
+        },
+        "ssm_conv": {
+          "median_us": 73030,
+          "runs_us": [
+            74260,
+            73030,
+            69802
+          ],
+          "calls": 3312,
+          "share_pct": 7.047
+        },
+        "ssm_split": {
+          "median_us": 69625,
+          "runs_us": [
+            69591,
+            69636,
+            69625
+          ],
+          "calls": 3312,
+          "share_pct": 6.718
+        },
+        "ssm_exp": {
+          "median_us": 282,
+          "runs_us": [
+            281,
+            282,
+            292
+          ],
+          "calls": 3312,
+          "share_pct": 0.027
+        },
+        "ssm_delta": {
+          "median_us": 78545,
+          "runs_us": [
+            78866,
+            78545,
+            76245
+          ],
+          "calls": 3312,
+          "share_pct": 7.579
+        },
+        "attn": {
+          "median_us": 51775,
+          "runs_us": [
+            51775,
+            51907,
+            51755
+          ],
+          "calls": 1104,
+          "share_pct": 4.996
+        },
+        "rope": {
+          "median_us": 4922,
+          "runs_us": [
+            4913,
+            4929,
+            4922
+          ],
+          "calls": 1104,
+          "share_pct": 0.475
+        },
+        "copy": {
+          "median_us": 2951,
+          "runs_us": [
+            2837,
+            2951,
+            3001
+          ],
+          "calls": 1105,
+          "share_pct": 0.285
+        },
+        "kvwrite": {
+          "median_us": 486,
+          "runs_us": [
+            513,
+            486,
+            435
+          ],
+          "calls": 1104,
+          "share_pct": 0.047
+        },
+        "lmhead": {
+          "median_us": 4311,
+          "runs_us": [
+            4324,
+            4311,
+            4276
+          ],
+          "calls": 1,
+          "share_pct": 0.416
+        }
+      }
+    }
+  },
+  "pool_sync_overhead": {
+    "nw_8": {
+      "calls_per_rep": 200,
+      "runs_total_us": [
+        167,
+        139,
+        137,
+        138,
+        141
+      ],
+      "median_us_per_dispatch": 0.695
+    },
+    "nw_10": {
+      "calls_per_rep": 200,
+      "runs_total_us": [
+        173,
+        170,
+        171,
+        171,
+        169
+      ],
+      "median_us_per_dispatch": 0.855
+    }
+  },
+  "qwen38_27b_synthetic_per_layer_b8_us": {
+    "ssm_conv_b8": {
+      "runs_us": [
+        116,
+        99,
+        96,
+        97,
+        97
+      ],
+      "median_us": 97
+    },
+    "ssm_delta_b8": {
+      "runs_us": [
+        328,
+        338,
+        327,
+        327,
+        331
+      ],
+      "median_us": 328
+    },
+    "ssm_gate_exp_b8": {
+      "runs_us": [
+        9,
+        8,
+        8,
+        8,
+        9
+      ],
+      "median_us": 8
+    },
+    "ssm_split_l2_b8": {
+      "runs_us": [
+        160,
+        163,
+        150,
+        150,
+        150
+      ],
+      "median_us": 150
+    },
+    "silu_gdn_b8": {
+      "runs_us": [
+        282,
+        273,
+        275,
+        272,
+        272
+      ],
+      "median_us": 273
+    },
+    "sigmoid_mul_b8": {
+      "runs_us": [
+        315,
+        298,
+        292,
+        295,
+        292
+      ],
+      "median_us": 295
+    },
+    "rope_b8": {
+      "runs_us": [
+        67,
+        61,
+        61,
+        61,
+        61
+      ],
+      "median_us": 61
+    },
+    "attn_cached_b8_L100": {
+      "runs_us": [
+        1236,
+        1219,
+        1232,
+        1218,
+        1225
+      ],
+      "median_us": 1225
+    },
+    "attn_cached_b8_L256": {
+      "runs_us": [
+        3070,
+        3088,
+        3087,
+        3076,
+        3081
+      ],
+      "median_us": 3081
+    },
+    "attn_cached_b8_L500": {
+      "runs_us": [
+        5974,
+        5988,
+        5960,
+        5991,
+        5970
+      ],
+      "median_us": 5974
+    },
+    "rmsnorm_d5120_b8": {
+      "runs_us": [
+        219,
+        214,
+        215,
+        215,
+        217
+      ],
+      "median_us": 215
+    },
+    "rmsnorm_qk_b8": {
+      "runs_us": [
+        307,
+        306,
+        305,
+        317,
+        321
+      ],
+      "median_us": 307
+    },
+    "rmsnorm_ssm_b8": {
+      "runs_us": [
+        287,
+        269,
+        265,
+        266,
+        266
+      ],
+      "median_us": 266
+    },
+    "silu_ffn_b8": {
+      "runs_us": [
+        787,
+        792,
+        785,
+        783,
+        784
+      ],
+      "median_us": 785
+    },
+    "vecadd_d5120_b8": {
+      "runs_us": [
+        131,
+        130,
+        131,
+        130,
+        130
+      ],
+      "median_us": 130
+    }
+  },
+  "qwen38_27b_reconciled_batch_model": {
+    "L100": {
+      "modeled_batch_total_us": 510048,
+      "elementwise_plus_norm_us": 129904,
+      "elementwise_plus_norm_share_pct": 25.47,
+      "components_us": {
+        "q8_gemm_us": 247376,
+        "bf16_gemm_incumbent_us": 82032,
+        "silu_mul_ffn_us": 50240,
+        "silu_mul_gdn_us": 13104,
+        "rmsnorm_dmodel_us": 27520,
+        "rmsnorm_qk_us": 4912,
+        "rmsnorm_ssm_us": 12768,
+        "sigmoid_mul_us": 4720,
+        "vec_add_us": 16640,
+        "ssm_conv_us": 4656,
+        "ssm_delta_us": 15744,
+        "ssm_split_l2_us": 7200,
+        "ssm_gate_exp_us": 384,
+        "attn_cached_us": 19600,
+        "rope_us": 976,
+        "q8_quant_us": 2176
+      },
+      "shares_pct": {
+        "q8_gemm": 48.5,
+        "bf16_gemm_incumbent": 16.08,
+        "silu_mul_ffn": 9.85,
+        "silu_mul_gdn": 2.57,
+        "rmsnorm_dmodel": 5.4,
+        "rmsnorm_qk": 0.96,
+        "rmsnorm_ssm": 2.5,
+        "sigmoid_mul": 0.93,
+        "vec_add": 3.26,
+        "ssm_conv": 0.91,
+        "ssm_delta": 3.09,
+        "ssm_split_l2": 1.41,
+        "ssm_gate_exp": 0.08,
+        "attn_cached": 3.84,
+        "rope": 0.19,
+        "q8_quant": 0.43
+      }
+    },
+    "L256": {
+      "modeled_batch_total_us": 539744,
+      "elementwise_plus_norm_us": 129904,
+      "elementwise_plus_norm_share_pct": 24.07,
+      "components_us": {
+        "q8_gemm_us": 247376,
+        "bf16_gemm_incumbent_us": 82032,
+        "silu_mul_ffn_us": 50240,
+        "silu_mul_gdn_us": 13104,
+        "rmsnorm_dmodel_us": 27520,
+        "rmsnorm_qk_us": 4912,
+        "rmsnorm_ssm_us": 12768,
+        "sigmoid_mul_us": 4720,
+        "vec_add_us": 16640,
+        "ssm_conv_us": 4656,
+        "ssm_delta_us": 15744,
+        "ssm_split_l2_us": 7200,
+        "ssm_gate_exp_us": 384,
+        "attn_cached_us": 49296,
+        "rope_us": 976,
+        "q8_quant_us": 2176
+      },
+      "shares_pct": {
+        "q8_gemm": 45.83,
+        "bf16_gemm_incumbent": 15.2,
+        "silu_mul_ffn": 9.31,
+        "silu_mul_gdn": 2.43,
+        "rmsnorm_dmodel": 5.1,
+        "rmsnorm_qk": 0.91,
+        "rmsnorm_ssm": 2.37,
+        "sigmoid_mul": 0.87,
+        "vec_add": 3.08,
+        "ssm_conv": 0.86,
+        "ssm_delta": 2.92,
+        "ssm_split_l2": 1.33,
+        "ssm_gate_exp": 0.07,
+        "attn_cached": 9.13,
+        "rope": 0.18,
+        "q8_quant": 0.4
+      }
+    },
+    "L500": {
+      "modeled_batch_total_us": 586032,
+      "elementwise_plus_norm_us": 129904,
+      "elementwise_plus_norm_share_pct": 22.17,
+      "components_us": {
+        "q8_gemm_us": 247376,
+        "bf16_gemm_incumbent_us": 82032,
+        "silu_mul_ffn_us": 50240,
+        "silu_mul_gdn_us": 13104,
+        "rmsnorm_dmodel_us": 27520,
+        "rmsnorm_qk_us": 4912,
+        "rmsnorm_ssm_us": 12768,
+        "sigmoid_mul_us": 4720,
+        "vec_add_us": 16640,
+        "ssm_conv_us": 4656,
+        "ssm_delta_us": 15744,
+        "ssm_split_l2_us": 7200,
+        "ssm_gate_exp_us": 384,
+        "attn_cached_us": 95584,
+        "rope_us": 976,
+        "q8_quant_us": 2176
+      },
+      "shares_pct": {
+        "q8_gemm": 42.21,
+        "bf16_gemm_incumbent": 14.0,
+        "silu_mul_ffn": 8.57,
+        "silu_mul_gdn": 2.24,
+        "rmsnorm_dmodel": 4.7,
+        "rmsnorm_qk": 0.84,
+        "rmsnorm_ssm": 2.18,
+        "sigmoid_mul": 0.81,
+        "vec_add": 2.84,
+        "ssm_conv": 0.79,
+        "ssm_delta": 2.69,
+        "ssm_split_l2": 1.23,
+        "ssm_gate_exp": 0.07,
+        "attn_cached": 16.31,
+        "rope": 0.17,
+        "q8_quant": 0.37
+      }
+    }
+  }
+}
