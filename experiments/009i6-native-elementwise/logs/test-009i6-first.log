@@ -1,0 +1,79 @@
+test_01_gemm_validation_guard_negative_self_tests (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_01_gemm_validation_guard_negative_self_tests) ... ok
+test_02_elem_contract_and_negative_guard_self_tests (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_02_elem_contract_and_negative_guard_self_tests) ... FAIL
+test_03_qwen35_production_dispatch_state_and_dynamic_context (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_03_qwen35_production_dispatch_state_and_dynamic_context) ... FAIL
+test_04_smollm2_parity_and_state_invalidation (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_04_smollm2_parity_and_state_invalidation) ... ok
+test_05_cli_elem_selection_and_domain_guards (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_05_cli_elem_selection_and_domain_guards) ... ERROR
+test_06_server_elem_cli_rejection_health_and_completion (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_06_server_elem_cli_rejection_health_and_completion) ... FAIL
+
+======================================================================
+ERROR: test_05_cli_elem_selection_and_domain_guards (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_05_cli_elem_selection_and_domain_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_009i6_native_elementwise.py", line 159, in test_05_cli_elem_selection_and_domain_guards
+    res = subprocess.run(
+        [CLI_SH, "--no-banner"],
+    ...<5 lines>...
+        timeout=120,
+    )
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/<user>/dev/FORTHBrain/tools/cli/run-cli.sh'
+
+======================================================================
+FAIL: test_02_elem_contract_and_negative_guard_self_tests (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_02_elem_contract_and_negative_guard_self_tests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_009i6_native_elementwise.py", line 99, in test_02_elem_contract_and_negative_guard_self_tests
+    self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : 
+
+in file included from *args*:1:1: 
+/Users/<user>/dev/FORTHBrain/tests/elem-contract-009i6.fs:48:3: error: Undefined word
+  >>>elem-kernels-ready?<<< s" elem-kernels-ready?" check
+Backtrace:
+/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:124:35:  0 $10552D600 throw 
+
+======================================================================
+FAIL: test_03_qwen35_production_dispatch_state_and_dynamic_context (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_03_qwen35_production_dispatch_state_and_dynamic_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_009i6_native_elementwise.py", line 125, in test_03_qwen35_production_dispatch_state_and_dynamic_context
+    self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 139 != 0 : 
+
+/Users/<user>/dev/FORTHBrain/tests/elem-state-009i6.fs:37:6: warning: ?DO is compile-only
+/Users/<user>/dev/FORTHBrain/tests/elem-state-009i6.fs:37:6: warning: Compiling outside a definition
+/Users/<user>/dev/FORTHBrain/tests/elem-state-009i6.fs:37:17: warning: IF is compile-only
+/Users/<user>/dev/FORTHBrain/tests/elem-state-009i6.fs:37:17: warning: Compiling outside a definition
+in file included from *args*:1:1: 
+/Users/<user>/dev/FORTHBrain/tests/elem-state-009i6.fs:37:34: error: Invalid memory address
+19 0 ?do i 16 < if p16 i cells + >>>@<<< else 100 i + then p19 i cells + ! loop
+
+======================================================================
+FAIL: test_06_server_elem_cli_rejection_health_and_completion (tests.test_009i6_native_elementwise.TestNativeElementwise009i6.test_06_server_elem_cli_rejection_health_and_completion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/<user>/dev/FORTHBrain/tests/test_009i6_native_elementwise.py", line 192, in test_06_server_elem_cli_rejection_health_and_completion
+    self.assertIn("server: native elementwise kernels require native execution", bad.stdout + bad.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'server: native elementwise kernels require native execution' not found in 'model loading: file not found or unreadable: smollm2-135m\nmodel loading: file not found or unreadable\n'
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.653s
+
+FAILED (failures=3, errors=1)

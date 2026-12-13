@@ -232,6 +232,12 @@ Variable cfg-start-us           \ utime at startup (uptime base)
     then
     s" server: native elementwise kernels require native execution" exception throw
   then
+  \ Ensure the native backend is loaded even if --backend auto left SmolLM2 unbound.
+  s" forthbrain-elem-on" find-name 0= if
+    fb-use-native
+  else
+    drop
+  then
   cfg-strict @ 0<> cfg-gemm @ 0<> or if
     cfg-strict @ ?dup 0= if fb-worker-count then { nw }
     cfg-strict @ 0<> cfg-gemm @ 0<> and if

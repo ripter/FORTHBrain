@@ -1,0 +1,620 @@
+{
+  "experiment": "009i6-native-elementwise",
+  "clean_host_status": "CLEAN_HOST_VERIFIED",
+  "model": "qwen35-0.8b",
+  "workers": 8,
+  "batch_size": 8,
+  "context_capacity": 1024,
+  "chat_serializer": "qwen38-27b",
+  "identical_turn1_output": true,
+  "identical_turn2_output": true,
+  "host_gates": {
+    "pre_pool_sync_nw8_us": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "pre_pool_sync_nw10_us": [
+      3,
+      1,
+      1,
+      1,
+      1
+    ],
+    "post_pool_sync_nw8_us": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "post_pool_sync_nw10_us": [
+      3,
+      1,
+      1,
+      1,
+      1
+    ],
+    "swap_used_mb": 0.0,
+    "power_source": "AC Power",
+    "thermal_warning": null,
+    "pre_log": "experiments/009i6-native-elementwise/logs/host-gate-clean-pre.txt",
+    "post_log": "experiments/009i6-native-elementwise/logs/host-gate-clean-post.txt"
+  },
+  "raw_log": "experiments/009i6-native-elementwise/logs/server-bench-clean.log",
+  "qwen38_27b_server_status": "SKIPPED_HOST_MEMORY_GUARD (resident owner llama-server PID 2062 holds 54.26 GB RSS on 128 GB host)",
+  "configs": [
+    {
+      "config": "incumbent",
+      "args": [
+        "--gemm",
+        "incumbent",
+        "--elem",
+        "incumbent"
+      ],
+      "health_model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 1024,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "incumbent",
+        "elem": "incumbent",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 45395968
+      },
+      "turn1_initial_card": {
+        "new_prompt_tokens": 176,
+        "reused_tokens": 0,
+        "replayed": true,
+        "batch_effective": 8,
+        "prefill_ms": {
+          "n": 3,
+          "values": [
+            985.51,
+            985.176,
+            981.865
+          ],
+          "min": 981.865,
+          "max": 985.51,
+          "median": 985.176,
+          "mean": 984.184,
+          "stdev": 2.015,
+          "cv_pct": 0.2
+        },
+        "prefill_new_tok_s": {
+          "n": 3,
+          "values": [
+            178.59,
+            178.65,
+            179.25
+          ],
+          "min": 178.59,
+          "max": 179.25,
+          "median": 178.65,
+          "mean": 178.83,
+          "stdev": 0.365,
+          "cv_pct": 0.2
+        },
+        "ttft_ms": {
+          "n": 3,
+          "values": [
+            986.399,
+            986.085,
+            982.761
+          ],
+          "min": 982.761,
+          "max": 986.399,
+          "median": 986.085,
+          "mean": 985.082,
+          "stdev": 2.016,
+          "cv_pct": 0.2
+        },
+        "decode_ms": {
+          "n": 3,
+          "values": [
+            255.555,
+            255.118,
+            252.622
+          ],
+          "min": 252.622,
+          "max": 255.555,
+          "median": 255.118,
+          "mean": 254.432,
+          "stdev": 1.582,
+          "cv_pct": 0.62
+        },
+        "client_wall_ms": {
+          "n": 3,
+          "values": [
+            1242.691,
+            1241.875,
+            1236.023
+          ],
+          "min": 1236.023,
+          "max": 1242.691,
+          "median": 1241.875,
+          "mean": 1240.196,
+          "stdev": 3.637,
+          "cv_pct": 0.29
+        }
+      },
+      "turn2_incremental_continuation": {
+        "new_prompt_tokens": 31,
+        "reused_tokens": 193,
+        "replayed": false,
+        "batch_effective": 8,
+        "prefill_ms": {
+          "n": 3,
+          "values": [
+            190.931,
+            192.097,
+            190.211
+          ],
+          "min": 190.211,
+          "max": 192.097,
+          "median": 190.931,
+          "mean": 191.08,
+          "stdev": 0.952,
+          "cv_pct": 0.5
+        },
+        "prefill_new_tok_s": {
+          "n": 3,
+          "values": [
+            162.36,
+            161.38,
+            162.98
+          ],
+          "min": 161.38,
+          "max": 162.98,
+          "median": 162.36,
+          "mean": 162.24,
+          "stdev": 0.807,
+          "cv_pct": 0.5
+        },
+        "ttft_ms": {
+          "n": 3,
+          "values": [
+            191.832,
+            192.984,
+            191.212
+          ],
+          "min": 191.212,
+          "max": 192.984,
+          "median": 191.832,
+          "mean": 192.009,
+          "stdev": 0.899,
+          "cv_pct": 0.47
+        },
+        "decode_ms": {
+          "n": 3,
+          "values": [
+            364.596,
+            362.55,
+            365.125
+          ],
+          "min": 362.55,
+          "max": 365.125,
+          "median": 364.596,
+          "mean": 364.09,
+          "stdev": 1.36,
+          "cv_pct": 0.37
+        },
+        "client_wall_ms": {
+          "n": 3,
+          "values": [
+            557.211,
+            556.325,
+            556.929
+          ],
+          "min": 556.325,
+          "max": 557.211,
+          "median": 556.929,
+          "mean": 556.822,
+          "stdev": 0.453,
+          "cv_pct": 0.08
+        }
+      },
+      "turn1_prefill_speedup": 1.0,
+      "turn1_ttft_speedup": 1.0,
+      "turn2_prefill_speedup": 1.0,
+      "turn2_ttft_speedup": 1.0
+    },
+    {
+      "config": "elem_native",
+      "args": [
+        "--gemm",
+        "incumbent",
+        "--elem",
+        "native"
+      ],
+      "health_model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 1024,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "incumbent",
+        "elem": "native",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 45395968
+      },
+      "turn1_initial_card": {
+        "new_prompt_tokens": 176,
+        "reused_tokens": 0,
+        "replayed": true,
+        "batch_effective": 8,
+        "prefill_ms": {
+          "n": 3,
+          "values": [
+            664.327,
+            662.493,
+            664.431
+          ],
+          "min": 662.493,
+          "max": 664.431,
+          "median": 664.327,
+          "mean": 663.75,
+          "stdev": 1.09,
+          "cv_pct": 0.16
+        },
+        "prefill_new_tok_s": {
+          "n": 3,
+          "values": [
+            264.93,
+            265.66,
+            264.89
+          ],
+          "min": 264.89,
+          "max": 265.66,
+          "median": 264.93,
+          "mean": 265.16,
+          "stdev": 0.433,
+          "cv_pct": 0.16
+        },
+        "ttft_ms": {
+          "n": 3,
+          "values": [
+            665.353,
+            663.484,
+            665.363
+          ],
+          "min": 663.484,
+          "max": 665.363,
+          "median": 665.353,
+          "mean": 664.733,
+          "stdev": 1.082,
+          "cv_pct": 0.16
+        },
+        "decode_ms": {
+          "n": 3,
+          "values": [
+            228.717,
+            225.043,
+            227.779
+          ],
+          "min": 225.043,
+          "max": 228.717,
+          "median": 227.779,
+          "mean": 227.18,
+          "stdev": 1.909,
+          "cv_pct": 0.84
+        },
+        "client_wall_ms": {
+          "n": 3,
+          "values": [
+            894.636,
+            889.057,
+            893.747
+          ],
+          "min": 889.057,
+          "max": 894.636,
+          "median": 893.747,
+          "mean": 892.48,
+          "stdev": 2.998,
+          "cv_pct": 0.34
+        }
+      },
+      "turn2_incremental_continuation": {
+        "new_prompt_tokens": 31,
+        "reused_tokens": 193,
+        "replayed": false,
+        "batch_effective": 8,
+        "prefill_ms": {
+          "n": 3,
+          "values": [
+            135.839,
+            140.527,
+            135.691
+          ],
+          "min": 135.691,
+          "max": 140.527,
+          "median": 135.839,
+          "mean": 137.352,
+          "stdev": 2.75,
+          "cv_pct": 2.0
+        },
+        "prefill_new_tok_s": {
+          "n": 3,
+          "values": [
+            228.21,
+            220.6,
+            228.46
+          ],
+          "min": 220.6,
+          "max": 228.46,
+          "median": 228.21,
+          "mean": 225.757,
+          "stdev": 4.468,
+          "cv_pct": 1.98
+        },
+        "ttft_ms": {
+          "n": 3,
+          "values": [
+            136.842,
+            141.441,
+            136.588
+          ],
+          "min": 136.588,
+          "max": 141.441,
+          "median": 136.842,
+          "mean": 138.29,
+          "stdev": 2.732,
+          "cv_pct": 1.98
+        },
+        "decode_ms": {
+          "n": 3,
+          "values": [
+            324.807,
+            332.72,
+            321.209
+          ],
+          "min": 321.209,
+          "max": 332.72,
+          "median": 324.807,
+          "mean": 326.245,
+          "stdev": 5.889,
+          "cv_pct": 1.81
+        },
+        "client_wall_ms": {
+          "n": 3,
+          "values": [
+            462.234,
+            474.894,
+            458.49
+          ],
+          "min": 458.49,
+          "max": 474.894,
+          "median": 462.234,
+          "mean": 465.206,
+          "stdev": 8.596,
+          "cv_pct": 1.85
+        }
+      },
+      "turn1_prefill_speedup": 1.483,
+      "turn1_ttft_speedup": 1.482,
+      "turn2_prefill_speedup": 1.406,
+      "turn2_ttft_speedup": 1.402
+    },
+    {
+      "config": "r002_elem_native",
+      "args": [
+        "--gemm",
+        "r002",
+        "--elem",
+        "native"
+      ],
+      "health_model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 1024,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "native",
+        "strict": 0,
+        "gemm": "r002",
+        "elem": "native",
+        "chat_serializer": "qwen38-27b",
+        "engine_bytes": 45395968
+      },
+      "turn1_initial_card": {
+        "new_prompt_tokens": 176,
+        "reused_tokens": 0,
+        "replayed": true,
+        "batch_effective": 8,
+        "prefill_ms": {
+          "n": 3,
+          "values": [
+            629.978,
+            625.373,
+            634.866
+          ],
+          "min": 625.373,
+          "max": 634.866,
+          "median": 629.978,
+          "mean": 630.072,
+          "stdev": 4.747,
+          "cv_pct": 0.75
+        },
+        "prefill_new_tok_s": {
+          "n": 3,
+          "values": [
+            279.37,
+            281.43,
+            277.22
+          ],
+          "min": 277.22,
+          "max": 281.43,
+          "median": 279.37,
+          "mean": 279.34,
+          "stdev": 2.105,
+          "cv_pct": 0.75
+        },
+        "ttft_ms": {
+          "n": 3,
+          "values": [
+            630.885,
+            626.281,
+            635.759
+          ],
+          "min": 626.281,
+          "max": 635.759,
+          "median": 630.885,
+          "mean": 630.975,
+          "stdev": 4.74,
+          "cv_pct": 0.75
+        },
+        "decode_ms": {
+          "n": 3,
+          "values": [
+            226.026,
+            228.095,
+            225.579
+          ],
+          "min": 225.579,
+          "max": 228.095,
+          "median": 226.026,
+          "mean": 226.567,
+          "stdev": 1.342,
+          "cv_pct": 0.59
+        },
+        "client_wall_ms": {
+          "n": 3,
+          "values": [
+            857.559,
+            854.969,
+            861.933
+          ],
+          "min": 854.969,
+          "max": 861.933,
+          "median": 857.559,
+          "mean": 858.154,
+          "stdev": 3.52,
+          "cv_pct": 0.41
+        }
+      },
+      "turn2_incremental_continuation": {
+        "new_prompt_tokens": 31,
+        "reused_tokens": 193,
+        "replayed": false,
+        "batch_effective": 8,
+        "prefill_ms": {
+          "n": 3,
+          "values": [
+            130.186,
+            129.241,
+            129.397
+          ],
+          "min": 129.241,
+          "max": 130.186,
+          "median": 129.397,
+          "mean": 129.608,
+          "stdev": 0.507,
+          "cv_pct": 0.39
+        },
+        "prefill_new_tok_s": {
+          "n": 3,
+          "values": [
+            238.12,
+            239.86,
+            239.57
+          ],
+          "min": 238.12,
+          "max": 239.86,
+          "median": 239.57,
+          "mean": 239.183,
+          "stdev": 0.932,
+          "cv_pct": 0.39
+        },
+        "ttft_ms": {
+          "n": 3,
+          "values": [
+            131.074,
+            130.151,
+            130.321
+          ],
+          "min": 130.151,
+          "max": 131.074,
+          "median": 130.321,
+          "mean": 130.515,
+          "stdev": 0.491,
+          "cv_pct": 0.38
+        },
+        "decode_ms": {
+          "n": 3,
+          "values": [
+            324.416,
+            321.742,
+            324.816
+          ],
+          "min": 321.742,
+          "max": 324.816,
+          "median": 324.416,
+          "mean": 323.658,
+          "stdev": 1.671,
+          "cv_pct": 0.52
+        },
+        "client_wall_ms": {
+          "n": 3,
+          "values": [
+            456.196,
+            452.58,
+            455.822
+          ],
+          "min": 452.58,
+          "max": 456.196,
+          "median": 455.822,
+          "mean": 454.866,
+          "stdev": 1.989,
+          "cv_pct": 0.44
+        }
+      },
+      "turn1_prefill_speedup": 1.564,
+      "turn1_ttft_speedup": 1.563,
+      "turn2_prefill_speedup": 1.476,
+      "turn2_ttft_speedup": 1.472
+    }
+  ]
+}
