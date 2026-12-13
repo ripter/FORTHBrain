@@ -1,0 +1,74 @@
+{
+ "assignment": "009I.6.R",
+ "clone_head": "b986f5661a6c65921f27caec1127ef951031f41b",
+ "model_used": "MiniMax-M4 (openrouter/minimax/minimax-m4); no Claude/Anthropic model or subagent",
+ "build_scripts": [
+  {
+   "script": "bench/build-q4_0-q8_0.sh",
+   "rc": 0
+  },
+  {
+   "script": "bench/build-gemv-q4_0-q8_0.sh",
+   "rc": 0
+  },
+  {
+   "script": "bench/build-parallel-gemv.sh",
+   "rc": 0
+  },
+  {
+   "script": "bench/build-opt-007a.sh",
+   "rc": 1
+  },
+  {
+   "script": "bench/build-attn-007d.sh",
+   "rc": 0
+  },
+  {
+   "script": "backends/apple-arm64/build.sh",
+   "rc": 0
+  }
+ ],
+ "bench_build_sh_completed": true,
+ "results": {
+  "portable_cli_no_build": {
+   "log": "logs/fresh-clone-cli-portable.log",
+   "ok": true
+  },
+  "cli_auto_no_build_cold_cache": {
+   "log": "logs/fresh-clone-cli-auto-coldcache.log",
+   "ok": false,
+   "tail": "fb> Hello load a Brain first: /load\nfb> /quit unloaded"
+  },
+  "server_portable_no_build_cold_cache": {
+   "log": "logs/fresh-clone-server-portable-coldcache.log",
+   "ok": false,
+   "tail": "clang: error: linker command failed with exit code 1 (use -v to see invocation)\nlibtool link failed"
+  },
+  "native_cli_complete_build": {
+   "log": "logs/fresh-clone-cli-native.log",
+   "ok": true
+  },
+  "server_portable_complete_build": {
+   "log": "logs/fresh-clone-server-portable-fullbuild.log",
+   "ok": true,
+   "health_json": "logs/server-portable-smoke-health.json",
+   "chat_json": "logs/server-portable-smoke-chat.json",
+   "note": "The server log is from the clean clone; the /health and chat-completion responses were captured from the main checkout with the same complete build after the clone was removed."
+  },
+  "durable_contract_test": {
+   "log": "logs/fresh-clone-elem-contract.log",
+   "ok": true
+  },
+  "activation_example": {
+   "log": "logs/fresh-clone-activation-demo.log",
+   "ok": false,
+   "tail": "Backtrace:\n/Users/<user>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/recognizer.fs:124:35:  0 $107441600 throw "
+  },
+  "activation_feasibility_current_api": {
+   "log": "logs/activation-feasibility.log",
+   "ok": true
+  }
+ },
+ "not_run": "bench/build-all.sh (fetches and builds the pinned llama.cpp reference; needs network and CMake)",
+ "script_location_note": "Scripts were executed from build/tmp/009i6r/scripts/ during the review; the archived copies are identical except that the repository-root detection in make_json.py and run_bench_sequence.py was made location-independent afterwards."
+}

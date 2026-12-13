@@ -1,0 +1,478 @@
+{
+  "configs": [
+    {
+      "config": "incumbent",
+      "args": [
+        "--gemm",
+        "incumbent",
+        "--elem",
+        "incumbent"
+      ],
+      "banner_excerpt": "FORTHBrain OpenAI-compatible inference server\n  model: Qwen3.5-0.8B (qwen35-0.8b)\n  support: supported\n  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:63279 \n  backend: native  profile: precision  workers: 8   batch: 8 \n  request stats: on\n  context capacity: 1024  (max supported: 32768 , model metadata: 262144 )\n  engine working set: 45395968 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM",
+      "health": {
+        "status": "ok",
+        "ready": true,
+        "model": {
+          "id": "qwen35-0.8b",
+          "config": "qwen35-0.8b",
+          "architecture": "qwen35",
+          "name": "Qwen3.5-0.8B",
+          "support_class": "supported",
+          "quant": "f32=133 f16=94 q8_0=93 ",
+          "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+          "params": 0,
+          "workers": 8,
+          "batch_size": 8,
+          "context": {
+            "model_metadata": 262144,
+            "allocated_capacity": 1024,
+            "max_supported": 32768,
+            "used": 0
+          },
+          "backend": "precision",
+          "execution": "native",
+          "strict": 0,
+          "gemm": "incumbent",
+          "elem": "incumbent",
+          "chat_serializer": "qwen38-27b",
+          "engine_bytes": 45395968
+        },
+        "server": {
+          "uptime_s": 0,
+          "address": "127.0.0.1",
+          "port": 63279
+        }
+      },
+      "turn1_text": "I will confirm the shelter check and update the plan for the frosty ridge tonight.",
+      "turn2_text": "The north hut's reserve kerosene drum is at 120 gallons, sufficient for the next three days.",
+      "turn1_runs": [
+        {
+          "rep": 0,
+          "wall_ms": 1238.781,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 985054,
+            "decode_us": 252410,
+            "ttft_us": 985952,
+            "total_us": 1237464,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 1,
+          "wall_ms": 1241.108,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 989104,
+            "decode_us": 250649,
+            "ttft_us": 990007,
+            "total_us": 1239753,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 2,
+          "wall_ms": 1243.513,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 990985,
+            "decode_us": 251233,
+            "ttft_us": 991881,
+            "total_us": 1242218,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        }
+      ],
+      "turn2_runs": [
+        {
+          "rep": 0,
+          "wall_ms": 553.691,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 191937,
+            "decode_us": 360316,
+            "ttft_us": 192838,
+            "total_us": 552253,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 1,
+          "wall_ms": 553.356,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 190937,
+            "decode_us": 361011,
+            "ttft_us": 191836,
+            "total_us": 551948,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 2,
+          "wall_ms": 552.116,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 191538,
+            "decode_us": 359171,
+            "ttft_us": 192425,
+            "total_us": 550709,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        }
+      ]
+    },
+    {
+      "config": "elem_native",
+      "args": [
+        "--gemm",
+        "incumbent",
+        "--elem",
+        "native"
+      ],
+      "banner_excerpt": "FORTHBrain OpenAI-compatible inference server\n  model: Qwen3.5-0.8B (qwen35-0.8b)\n  support: supported\n  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:63292 \n  backend: native  profile: precision  workers: 8   batch: 8   elem: native\n  request stats: on\n  context capacity: 1024  (max supported: 32768 , model metadata: 262144 )\n  engine working set: 45395968 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM",
+      "health": {
+        "status": "ok",
+        "ready": true,
+        "model": {
+          "id": "qwen35-0.8b",
+          "config": "qwen35-0.8b",
+          "architecture": "qwen35",
+          "name": "Qwen3.5-0.8B",
+          "support_class": "supported",
+          "quant": "f32=133 f16=94 q8_0=93 ",
+          "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+          "params": 0,
+          "workers": 8,
+          "batch_size": 8,
+          "context": {
+            "model_metadata": 262144,
+            "allocated_capacity": 1024,
+            "max_supported": 32768,
+            "used": 0
+          },
+          "backend": "precision",
+          "execution": "native",
+          "strict": 0,
+          "gemm": "incumbent",
+          "elem": "native",
+          "chat_serializer": "qwen38-27b",
+          "engine_bytes": 45395968
+        },
+        "server": {
+          "uptime_s": 0,
+          "address": "127.0.0.1",
+          "port": 63292
+        }
+      },
+      "turn1_text": "I will confirm the shelter check and update the plan for the frosty ridge tonight.",
+      "turn2_text": "The north hut's reserve kerosene drum is at 120 gallons, sufficient for the next three days.",
+      "turn1_runs": [
+        {
+          "rep": 0,
+          "wall_ms": 892.884,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 666180,
+            "decode_us": 225430,
+            "ttft_us": 667066,
+            "total_us": 891610,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 1,
+          "wall_ms": 889.089,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 663543,
+            "decode_us": 224217,
+            "ttft_us": 664438,
+            "total_us": 887760,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 2,
+          "wall_ms": 887.947,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 660572,
+            "decode_us": 226053,
+            "ttft_us": 661466,
+            "total_us": 886625,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        }
+      ],
+      "turn2_runs": [
+        {
+          "rep": 0,
+          "wall_ms": 458.636,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 135305,
+            "decode_us": 321907,
+            "ttft_us": 136307,
+            "total_us": 457212,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 1,
+          "wall_ms": 457.24,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 135773,
+            "decode_us": 320066,
+            "ttft_us": 136673,
+            "total_us": 455839,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 2,
+          "wall_ms": 457.823,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 135724,
+            "decode_us": 320674,
+            "ttft_us": 136624,
+            "total_us": 456398,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        }
+      ]
+    },
+    {
+      "config": "r002_elem_native",
+      "args": [
+        "--gemm",
+        "r002",
+        "--elem",
+        "native"
+      ],
+      "banner_excerpt": "FORTHBrain OpenAI-compatible inference server\n  model: Qwen3.5-0.8B (qwen35-0.8b)\n  support: supported\n  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers\n  model id: qwen35-0.8b\n  listening: http://127.0.0.1:63305 \n  backend: native  profile: precision  workers: 8   batch: 8   gemm: r002  elem: native\n  request stats: on\n  context capacity: 1024  (max supported: 32768 , model metadata: 262144 )\n  engine working set: 45395968 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM",
+      "health": {
+        "status": "ok",
+        "ready": true,
+        "model": {
+          "id": "qwen35-0.8b",
+          "config": "qwen35-0.8b",
+          "architecture": "qwen35",
+          "name": "Qwen3.5-0.8B",
+          "support_class": "supported",
+          "quant": "f32=133 f16=94 q8_0=93 ",
+          "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+          "params": 0,
+          "workers": 8,
+          "batch_size": 8,
+          "context": {
+            "model_metadata": 262144,
+            "allocated_capacity": 1024,
+            "max_supported": 32768,
+            "used": 0
+          },
+          "backend": "precision",
+          "execution": "native",
+          "strict": 0,
+          "gemm": "r002",
+          "elem": "native",
+          "chat_serializer": "qwen38-27b",
+          "engine_bytes": 45395968
+        },
+        "server": {
+          "uptime_s": 0,
+          "address": "127.0.0.1",
+          "port": 63305
+        }
+      },
+      "turn1_text": "I will confirm the shelter check and update the plan for the frosty ridge tonight.",
+      "turn2_text": "The north hut's reserve kerosene drum is at 120 gallons, sufficient for the next three days.",
+      "turn1_runs": [
+        {
+          "rep": 0,
+          "wall_ms": 864.904,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 637030,
+            "decode_us": 226522,
+            "ttft_us": 637939,
+            "total_us": 863552,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 1,
+          "wall_ms": 880.802,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 654833,
+            "decode_us": 224610,
+            "ttft_us": 655734,
+            "total_us": 879443,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 2,
+          "wall_ms": 866.71,
+          "x_fb": {
+            "replayed": true,
+            "replay_reason": "prefix-mismatch",
+            "reused_tokens": 0,
+            "new_prompt_tokens": 176,
+            "context_used": 193,
+            "prefill_us": 641489,
+            "decode_us": 223942,
+            "ttft_us": 642379,
+            "total_us": 865431,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        }
+      ],
+      "turn2_runs": [
+        {
+          "rep": 0,
+          "wall_ms": 452.752,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 129961,
+            "decode_us": 321346,
+            "ttft_us": 130863,
+            "total_us": 451307,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 1,
+          "wall_ms": 455.191,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 130563,
+            "decode_us": 323218,
+            "ttft_us": 131461,
+            "total_us": 453781,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        },
+        {
+          "rep": 2,
+          "wall_ms": 453.245,
+          "x_fb": {
+            "replayed": false,
+            "replay_reason": "none",
+            "reused_tokens": 193,
+            "new_prompt_tokens": 31,
+            "context_used": 248,
+            "prefill_us": 132050,
+            "decode_us": 319788,
+            "ttft_us": 132936,
+            "total_us": 451841,
+            "exec": "native",
+            "workers": 8,
+            "batch_effective": 8
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+=== HOST_STATE label=llama-pinned-repack1-009i6r-pre ===
+2026-12-13T21:25:20Z
+16:25  up 2 days,  8:32, 4 users, load averages: 3.19 3.94 4.43
+--- hw ---
+Mac15,9
+Apple M3 Max
+16
+137438953472
+12
+4
+--- swap ---
+vm.swapusage: total = 1024.00M  used = 20.44M  free = 1003.56M  (encrypted)
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   379555.
+Pages active:                                1864611.
+Pages inactive:                              5577523.
+Pages speculative:                             21067.
+Pages throttled:                                   0.
+Pages wired down:                             221318.
+Pages purgeable:                               57098.
+"Translation faults":                      735561137.
+Pages copy-on-write:                         6299074.
+Pages zero filled:                         782304487.
+Pages reactivated:                           3301249.
+Pages purged:                                2530882.
+File-backed pages:                           5986656.
+Anonymous pages:                             1476545.
+Pages stored in compressor:                   393367.
+Pages occupied by compressor:                 248268.
+Decompressions:                              2254033.
+Compressions:                                2844904.
+Pageins:                                    25325774.
+Pageouts:                                        328.
+Swapins:                                          64.
+Swapouts:                                       1308.
+--- memory_pressure ---
+Pageins: 25325775 
+Pageouts: 328 
+
+System-wide memory free percentage: 94%
+--- power ---
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=24707171)	100%; charged; 0:00 remaining present: true
+--- thermal ---
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+--- inference / benchmark processes ---
+59845 58999  14.1  0.0  17296       00:00 /opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python build/tmp/009i6r/scripts/run_bench_sequence.py llama-repack1
+59848 59845   1.9  0.0   2448       00:00 sh /Users/<user>/dev/FORTHBrain/build/tmp/009i6r/scripts/host_state.sh llama-pinned-repack1-009i6r-pre
+ 2061  2017   0.0  0.0   1232 02-06:37:23 sh -c '/Users/<user>/dev/llama.cpp/build/bin/llama-server' '-m' '/Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf' '-ngl' '999' '-t' '12' '-tb' '12' '--flash-attn' 'on' '--mmp
+ 2062  2061   0.4 34.5 46266960 02-06:37:23 /Users/<user>/dev/llama.cpp/build/bin/llama-server -m /Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf -ngl 999 -t 12 -tb 12 --flash-attn on --mmproj /Users/<user>/de
+--- top cpu ---
+Processes: 877 total, 3 running, 874 sleeping, 4227 threads 
+2026/12/13 16:25:20
+Load Avg: 3.19, 3.94, 4.43 
+CPU usage: 8.63% user, 6.54% sys, 84.81% idle 
+SharedLibs: 1192M resident, 240M data, 799M linkedit.
+MemRegions: 277166 total, 7916M resident, 557M private, 51G shared.
+PhysMem: 121G used (3459M wired, 3879M compressor), 6239M unused.
+VM: 414T vsize, 57G framework vsize, 64(0) swapins, 1308(0) swapouts.
+Networks: packets: 25600999/32G in, 8017476/2810M out.
+Disks: 3464134/127G read, 4814377/132G written.
+
+PID    COMMAND          %CPU TIME     #TH #WQ #PORTS MEM   PURG CMPRS PGRP  PPID  STATE    BOOSTS %CPU_ME %CPU_OTHRS UID FAULTS COW MSGSENT MSGRECV SYSBSD SYSMACH CSW PAGEINS IDLEW POWER INSTRS CYCLES JETPRI USER          #MREGS RPRVT VPRVT VSIZE KPRVT KSHRD
+=== END_HOST_STATE label=llama-pinned-repack1-009i6r-pre ===

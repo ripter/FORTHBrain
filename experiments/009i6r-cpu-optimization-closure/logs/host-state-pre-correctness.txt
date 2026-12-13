@@ -1,0 +1,65 @@
+=== HOST_STATE label=pre-correctness ===
+2026-12-13T20:36:31Z
+15:36  up 2 days,  7:43, 4 users, load averages: 1.70 1.87 2.29
+--- hw ---
+Mac15,9
+Apple M3 Max
+16
+137438953472
+12
+4
+--- swap ---
+vm.swapusage: total = 1024.00M  used = 20.44M  free = 1003.56M  (encrypted)
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   420837.
+Pages active:                                1789999.
+Pages inactive:                              5578665.
+Pages speculative:                             18889.
+Pages throttled:                                   0.
+Pages wired down:                             254937.
+Pages purgeable:                               50296.
+"Translation faults":                      717667314.
+Pages copy-on-write:                         5725733.
+Pages zero filled:                         774718586.
+Pages reactivated:                           3283149.
+Pages purged:                                2478897.
+File-backed pages:                           5960787.
+Anonymous pages:                             1426766.
+Pages stored in compressor:                   395024.
+Pages occupied by compressor:                 249016.
+Decompressions:                              2252646.
+Compressions:                                2844904.
+Pageins:                                    24915195.
+Pageouts:                                        328.
+Swapins:                                          60.
+Swapouts:                                       1308.
+--- memory_pressure ---
+Pageins: 24915196 
+Pageouts: 328 
+
+System-wide memory free percentage: 93%
+--- power ---
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=24707171)	100%; charged; 0:00 remaining present: true
+--- thermal ---
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+--- inference / benchmark processes ---
+ 2061  2017   0.0  0.0   1232 02-05:48:34 sh -c '/Users/<user>/dev/llama.cpp/build/bin/llama-server' '-m' '/Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf' '-ngl' '999' '-t' '12' '-tb' '12' '--flash-attn' 'on' '--mmp
+ 2062  2061   0.1 34.5 46266960 02-05:48:34 /Users/<user>/dev/llama.cpp/build/bin/llama-server -m /Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf -ngl 999 -t 12 -tb 12 --flash-attn on --mmproj /Users/<user>/de
+--- top cpu ---
+Processes: 869 total, 2 running, 867 sleeping, 4200 threads 
+2026/12/13 15:36:32
+Load Avg: 1.70, 1.87, 2.29 
+CPU usage: 5.24% user, 7.45% sys, 87.29% idle 
+SharedLibs: 1190M resident, 240M data, 799M linkedit.
+MemRegions: 264794 total, 7730M resident, 548M private, 51G shared.
+PhysMem: 120G used (3984M wired, 3891M compressor), 6889M unused.
+VM: 409T vsize, 57G framework vsize, 60(0) swapins, 1308(0) swapouts.
+Networks: packets: 25484881/32G in, 7743285/2478M out.
+Disks: 3442542/126G read, 4629825/128G written.
+
+PID    COMMAND          %CPU TIME     #TH #WQ #PORTS MEM   PURG CMPRS PGRP  PPID  STATE    BOOSTS %CPU_ME %CPU_OTHRS UID FAULTS COW MSGSENT MSGRECV SYSBSD SYSMACH CSW  PAGEINS IDLEW POWER INSTRS CYCLES JETPRI USER          #MREGS RPRVT VPRVT VSIZE KPRVT KSHRD
+=== END_HOST_STATE label=pre-correctness ===

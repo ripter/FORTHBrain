@@ -1,0 +1,129 @@
+{
+ "assignment": "009I.6.R",
+ "starting_commit": "b986f5661a6c65921f27caec1127ef951031f41b",
+ "model_used": "MiniMax-M4 (openrouter/minimax/minimax-m4); no Claude/Anthropic model or subagent",
+ "signature_extensions_reviewed": {
+  "q35_sig_cells": "10 -> 11 (action-of op-vec-add)",
+  "q35r_sig_cells": "15 -> 16",
+  "q35m_sig_pairs": "34 -> 35",
+  "kv_sig_cells": "13 -> 14"
+ },
+ "qwen35_08b": {
+  "state_cases": [
+   {
+    "case": "portable.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "incr.p16",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "incr.r002_elem",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "cont.step1",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "edited.replay.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "sw.inc2elem",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "sw.elem2inc",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "custom.op.fallback",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "dyn4096.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "dyn.short_after_long",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   }
+  ],
+  "zero_diff_cases": 10,
+  "internal_assertions": "The probe asserts, and exits non-zero on failure: reused=8/new=8 with full_replay=false (r002+elem and strict+r002+elem), committed continuation step, edited-history full replay, incumbent<->elem-native signature and cache invalidation with replay reason state-invalidated, rejection of an unqualified custom op-matmul-f16 with ARCH-BATCH-FB-CUSTOM-OP sequential fallback, dynamic-context dirty slots (15 and 250) with exact reset byte counts and intact tails, and portable fallback parity. The run exited 0 with 009I6_MODEL_VALIDATION_PASS.",
+  "raw_log": "logs/model-validation-08b.log"
+ },
+ "smollm2_135m": {
+  "state_cases": [
+   {
+    "case": "smollm2.nw4.incr",
+    "bytes_differ": 0
+   },
+   {
+    "case": "smollm2.portable",
+    "bytes_differ": 0
+   }
+  ],
+  "zero_diff_cases": 2,
+  "internal_assertions": "elem-on/elem-off invalidate the KV signature and cache; incremental reuse (reused=8) and portable fallback asserted by the probe (exit 0).",
+  "raw_log": "logs/smollm2-validation.log"
+ },
+ "qwen38_27b": {
+  "status": "MEASURED (bounded real-model run)",
+  "state_cases": [
+   {
+    "case": "incr.card.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "edited.replay.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "cont.w3.step2",
+    "bytes_differ": 0
+   },
+   {
+    "case": "sw.inc2elem.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "dyn.w3.pre",
+    "bytes_differ": 0
+   }
+  ],
+  "zero_diff_cases": 5,
+  "dynamic_context": {
+   "dirty_w3": 55,
+   "reset_bytes_w3": 7209400,
+   "dirty_card": 185,
+   "reset_bytes_card": 24249800,
+   "slot_bytes": 131080
+  },
+  "internal_assertions": "Asserted by the probe (exit 0): incremental reuse reused=32 with full_replay=false; edited history forces replay; committed continuation step; incumbent->elem-native invalidates signature and cache and forces replay; elem-native->incumbent invalidates; unqualified custom op-matmul-f16 rejected; dirty-slot reset bytes proportional to dirty slots with intact tails.",
+  "not_verified_on_27b": "portable fallback (fb-use-portable) was not run on the 27B because portable 27B prefill is impractical; it is verified on 0.8B and SmolLM2.",
+  "raw_log": "logs/qwen27b-qualification-009i6r.log"
+ }
+}

@@ -1,0 +1,131 @@
+[
+ {
+  "step": "small-model-bench-009i6r",
+  "cmd": [
+   "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast",
+   "/Users/<user>/dev/FORTHBrain/experiments/009i6-native-elementwise/probes/009i6-model-bench.fs"
+  ],
+  "timeout_s": 1200,
+  "status": "OK",
+  "seconds": 87.5,
+  "log": "build/tmp/009i6r/logs/small-model-bench-009i6r.log",
+  "owned_none_running": true
+ },
+ {
+  "step": "server-bench-009i6r",
+  "cmd": [
+   "/opt/homebrew/opt/python@3.14/bin/python3.14",
+   "/Users/<user>/dev/FORTHBrain/experiments/009i6r-cpu-optimization-closure/probes/009i6r_server_bench.py"
+  ],
+  "timeout_s": 1200,
+  "status": "OK",
+  "seconds": 19.9,
+  "log": "build/tmp/009i6r/logs/server-bench-009i6r.log",
+  "owned_none_running": true
+ },
+ {
+  "step": "qwen27b-qualification-009i6r",
+  "cmd": [
+   "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast",
+   "/Users/<user>/dev/FORTHBrain/experiments/009i6r-cpu-optimization-closure/probes/009i6r-qwen27b-qualification.fs"
+  ],
+  "timeout_s": 2700,
+  "memory_gate": {
+   "free_pct": 94,
+   "owner_cpu": 0.0,
+   "owner_rss_gb": 0.05,
+   "ok": true
+  },
+  "status": "OK",
+  "seconds": 347.1,
+  "log": "build/tmp/009i6r/logs/qwen27b-qualification-009i6r.log",
+  "owned_none_running": true
+ },
+ {
+  "step": "llama-pinned-repack0-009i6r",
+  "cmd": [
+   "/usr/bin/time",
+   "-l",
+   "/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/bin/llama-bench-all",
+   "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+   "256",
+   "0",
+   "1",
+   "10"
+  ],
+  "timeout_s": 1800,
+  "memory_gate": {
+   "free_pct": 94,
+   "owner_cpu": 0.0,
+   "owner_rss_gb": 0.05,
+   "ok": true
+  },
+  "status": "OK",
+  "seconds": 103.9,
+  "log": "build/tmp/009i6r/logs/llama-pinned-repack0-009i6r.log",
+  "owned_none_running": true
+ },
+ {
+  "step": "focused-regression-009i6r",
+  "cmd": [
+   "/opt/homebrew/opt/python@3.14/bin/python3.14",
+   "-m",
+   "unittest",
+   "-v",
+   "tests.test_009i6_native_elementwise",
+   "tests.test_009i5c_batched_gemm",
+   "tests.test_009i5b_acceptance",
+   "tests.test_009i5a_acceptance",
+   "tests.test_server_compat_010c1",
+   "tests.test_dynamic_context_010c2",
+   "tests.test_terminal_rendering_009i3a1"
+  ],
+  "timeout_s": 2700,
+  "status": "OK",
+  "seconds": 655.8,
+  "log": "build/tmp/009i6r/logs/focused-regression-009i6r.log",
+  "owned_none_running": true
+ },
+ {
+  "step": "llama-pinned-repack1-009i6r",
+  "cmd": [
+   "/usr/bin/time",
+   "-l",
+   "/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/bin/llama-bench-all",
+   "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+   "256",
+   "1",
+   "1",
+   "10"
+  ],
+  "timeout_s": 1800,
+  "memory_gate": {
+   "free_pct": 94,
+   "owner_cpu": 0.5,
+   "owner_rss_gb": 0.05,
+   "ok": true
+  },
+  "status": "OK",
+  "seconds": 114.3,
+  "log": "build/tmp/009i6r/logs/llama-pinned-repack1-009i6r.log",
+  "owned_none_running": true
+ },
+ {
+  "step": "qwen27b-qualification-reps5-009i6r",
+  "cmd": [
+   "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast",
+   "/Users/<user>/dev/FORTHBrain/experiments/009i6r-cpu-optimization-closure/probes/009i6r-qwen27b-qualification.fs"
+  ],
+  "timeout_s": 3600,
+  "memory_gate": {
+   "free_pct": 91,
+   "owner_cpu": 0.0,
+   "owner_rss_gb": 0.05,
+   "ok": true
+  },
+  "status": "OK",
+  "seconds": 469.4,
+  "log": "build/tmp/009i6r/logs/qwen27b-qualification-reps5-009i6r.log",
+  "owned_none_running": true
+ }
+]

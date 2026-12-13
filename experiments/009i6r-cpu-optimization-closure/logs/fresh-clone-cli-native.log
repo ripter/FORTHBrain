@@ -1,0 +1,37 @@
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so' (no such file)
+/load smollm2 ld: warning: building for macOS-11.0, but linking with dylib 'build/libforthneon.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/009i6r/fresh-clone/build/gforth-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_attn_cached.dylib' which was built for newer version 27.2
+model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=188802084 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: NATIVE / NEON  workers: 1   batch: 1 
+ready. type a message, or /help for commands
+fb> /elem native elementwise/norm kernels selected: native (1 workers)
+fb> /ops   matvec-q4-q8   -> gemv-q4-q8-forth-fused4
+  op-matvec-q4_1 -> gemv-q4_1-q8_1-forth-fused2
+  op-matvec-q8_0 -> gemv-q8_0-q8_0-forth-fused2
+  op-quant-q8_0  -> quantize-f32>q8_0-forth-neon
+  op-quant-q8_1  -> quantize-f32>q8_1-forth-neon
+  op-attn-cached -> causal-gqa-attn-cached-neon-stages
+  op-attn        -> causal-gqa-attn-f32
+  op-rmsnorm     -> rms-norm-f32-forth-neon
+  op-rope        -> rope-norm-f32
+  op-silu-mul    -> silu-mul-f32-forth-neon
+  op-vec-add     -> vec-add-f32-forth-neon
+  op-block       -> transformer-block-forward
+  op-block-kv    -> transformer-block-cached
+  op-lm-head     -> model-lm-head-one
+fb> /max-tokens 8 temperature=0.8  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> Hello 
+Hello. I'm a helpful AI assistant
+fb> /quit unloaded

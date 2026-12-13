@@ -1,0 +1,414 @@
+{
+ "assignment": "009I.6.R",
+ "starting_commit": "b986f5661a6c65921f27caec1127ef951031f41b",
+ "model_used": "MiniMax-M4 (openrouter/minimax/minimax-m4); no Claude/Anthropic model or subagent",
+ "environment": {
+  "gforth": "1.0.2 (/Users/<user>/local/gforth-1.0.2/bin/gforth-fast)",
+  "FORTHBRAIN_LIBDIR": "build",
+  "XDG_CACHE_HOME": "build/tmp/009i6r/gforth-cache",
+  "OPENBLAS_NUM_THREADS": "1",
+  "TERM": "xterm-256color"
+ },
+ "binding_identity": {
+  "source": "tests/elem-contract-009i6.fs (check-contract-reg)",
+  "result": "PASS",
+  "checks": [
+   "incumbent rmsnorm default after forthbrain-use-native",
+   "native rmsnorm/silu/sigmoid/vecadd bound after forthbrain-elem-on (single worker)",
+   "pool-silu-mul / pool-sigmoid-mul bound with 4 workers",
+   "portable words restored by forthbrain-elem-off"
+  ]
+ },
+ "qwen35_08b": {
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "vocab_size": 248320,
+  "logit_bytes": 993280,
+  "workload": "p16 (16 tokens) + 2 decode steps, nw=8, B=8",
+  "production_dispatch_counts": {
+   "rmsnorm": 6734,
+   "silu_mul": 378,
+   "sigmoid_mul": 102,
+   "vec_add": 144
+  },
+  "archived_counts_match": true,
+  "complete_logit_cases": 33,
+  "zero_diff_cases": 33,
+  "max_bytes_differ": 0,
+  "cases": [
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "0",
+    "nw": "1"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "0",
+    "nw": "1"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "0",
+    "nw": "8"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "0",
+    "nw": "8"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "0",
+    "nw": "10"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "0",
+    "nw": "10"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "1",
+    "nw": "1"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "1",
+    "nw": "1"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "1",
+    "nw": "8"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "1",
+    "nw": "8"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "1",
+    "nw": "10"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "1",
+    "nw": "10"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "1"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "1"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "8"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "8"
+   },
+   {
+    "case": "p15.B8",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "p15.dec4",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "B1.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "B2.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "B4.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "B8.partial44",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "B16.p16.dec4",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "portable.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "incr.p16",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "incr.r002_elem",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "cont.step1",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "edited.replay.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "sw.inc2elem",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "sw.elem2inc",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "custom.op.fallback",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "dyn4096.p15",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   },
+   {
+    "case": "dyn.short_after_long",
+    "bytes_differ": 0,
+    "cfg": "2",
+    "nw": "10"
+   }
+  ],
+  "durable_state_test": {
+   "result": "PASS",
+   "production_dispatch_counts": {
+    "rms": 6337,
+    "silu": 336,
+    "sig": 96,
+    "add": 96
+   }
+  },
+  "raw_logs": [
+   "logs/model-validation-08b.log",
+   "logs/elem-state-08b.log"
+  ]
+ },
+ "smollm2_135m": {
+  "model": "build/models/SmolLM2-135M-Instruct-Q4_0.gguf",
+  "production_dispatch_counts": {
+   "rmsnorm": 782,
+   "silu_mul": 390,
+   "vec_add": 780
+  },
+  "complete_logit_cases": 5,
+  "zero_diff_cases": 5,
+  "cases": [
+   {
+    "case": "smollm2.nw4.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "smollm2.nw4.dec4",
+    "bytes_differ": 0
+   },
+   {
+    "case": "smollm2.nw4.incr",
+    "bytes_differ": 0
+   },
+   {
+    "case": "smollm2.nw1.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "smollm2.portable",
+    "bytes_differ": 0
+   }
+  ],
+  "raw_log": "logs/smollm2-validation.log"
+ },
+ "qwen38_27b": {
+  "model": "/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+  "status": "MEASURED (bounded real-model run; see qwen27b-qualification.md)",
+  "workload": "W3 (55 prompt tokens) + 1 sampled token (no decode forward), nw=10, B=8, cap=4096",
+  "production_dispatch_counts": {
+   "rmsnorm": 158401,
+   "silu_mul": 3088,
+   "sigmoid_mul": 880,
+   "vec_add": 896
+  },
+  "complete_logit_cases": 14,
+  "zero_diff_cases": 14,
+  "max_bytes_differ": 0,
+  "cases": [
+   {
+    "case": "elem.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "elem.w3.dec2",
+    "bytes_differ": 0
+   },
+   {
+    "case": "elem.card.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "r002elem.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "r002elem.w3.dec2",
+    "bytes_differ": 0
+   },
+   {
+    "case": "r002elem.card.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "strictr002elem.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "incumbent.B1.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "r002elem.B16.partial.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "incr.card.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "edited.replay.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "cont.w3.step2",
+    "bytes_differ": 0
+   },
+   {
+    "case": "sw.inc2elem.w3.pre",
+    "bytes_differ": 0
+   },
+   {
+    "case": "dyn.w3.pre",
+    "bytes_differ": 0
+   }
+  ],
+  "raw_log": "logs/qwen27b-qualification-009i6r.log",
+  "second_run": {
+   "complete_logit_cases": 14,
+   "zero_diff_cases": 14,
+   "production_dispatch_counts": {
+    "rmsnorm": 158401,
+    "silu_mul": 3088,
+    "sigmoid_mul": 880,
+    "vec_add": 896
+   },
+   "raw_log": "logs/qwen27b-qualification-reps5-009i6r.log"
+  }
+ },
+ "server_selection": [
+  {
+   "config": "incumbent",
+   "args": [
+    "--gemm",
+    "incumbent",
+    "--elem",
+    "incumbent"
+   ],
+   "health_elem": "incumbent",
+   "health_gemm": "incumbent",
+   "health_execution": "native",
+   "turn1_text": "I will confirm the shelter check and update the plan for the frosty ridge tonight.",
+   "turn2_text": "The north hut's reserve kerosene drum is at 120 gallons, sufficient for the next three days."
+  },
+  {
+   "config": "elem_native",
+   "args": [
+    "--gemm",
+    "incumbent",
+    "--elem",
+    "native"
+   ],
+   "health_elem": "native",
+   "health_gemm": "incumbent",
+   "health_execution": "native",
+   "turn1_text": "I will confirm the shelter check and update the plan for the frosty ridge tonight.",
+   "turn2_text": "The north hut's reserve kerosene drum is at 120 gallons, sufficient for the next three days."
+  },
+  {
+   "config": "r002_elem_native",
+   "args": [
+    "--gemm",
+    "r002",
+    "--elem",
+    "native"
+   ],
+   "health_elem": "native",
+   "health_gemm": "r002",
+   "health_execution": "native",
+   "turn1_text": "I will confirm the shelter check and update the plan for the frosty ridge tonight.",
+   "turn2_text": "The north hut's reserve kerosene drum is at 120 gallons, sufficient for the next three days."
+  }
+ ],
+ "server_outputs_identical": true,
+ "cli_selection": "tests.test_009i6_native_elementwise.test_05_cli_elem_selection_and_domain_guards (focused regression)"
+}

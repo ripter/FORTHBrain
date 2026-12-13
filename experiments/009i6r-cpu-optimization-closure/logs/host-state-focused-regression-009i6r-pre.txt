@@ -1,0 +1,67 @@
+=== HOST_STATE label=focused-regression-009i6r-pre ===
+2026-12-13T21:14:23Z
+16:14  up 2 days,  8:21, 4 users, load averages: 10.20 8.10 5.54
+--- hw ---
+Mac15,9
+Apple M3 Max
+16
+137438953472
+12
+4
+--- swap ---
+vm.swapusage: total = 1024.00M  used = 20.44M  free = 1003.56M  (encrypted)
+--- vm_stat ---
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                   379652.
+Pages active:                                1868702.
+Pages inactive:                              5573088.
+Pages speculative:                             21238.
+Pages throttled:                                   0.
+Pages wired down:                             221385.
+Pages purgeable:                               62063.
+"Translation faults":                      729355525.
+Pages copy-on-write:                         6120030.
+Pages zero filled:                         780792750.
+Pages reactivated:                           3299057.
+Pages purged:                                2519765.
+File-backed pages:                           5988150.
+Anonymous pages:                             1474878.
+Pages stored in compressor:                   393392.
+Pages occupied by compressor:                 248278.
+Decompressions:                              2254007.
+Compressions:                                2844904.
+Pageins:                                    25312978.
+Pageouts:                                        328.
+Swapins:                                          64.
+Swapouts:                                       1308.
+--- memory_pressure ---
+Pageins: 25312979 
+Pageouts: 328 
+
+System-wide memory free percentage: 94%
+--- power ---
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=24707171)	100%; charged; 0:00 remaining present: true
+--- thermal ---
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+--- inference / benchmark processes ---
+57103  2115   0.2  0.0  17504       09:21 /opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python build/tmp/009i6r/scripts/run_bench_sequence.py
+58080 57103   0.0  0.0   2448       00:00 sh /Users/<user>/dev/FORTHBrain/build/tmp/009i6r/scripts/host_state.sh focused-regression-009i6r-pre
+ 2061  2017   0.0  0.0   1232 02-06:26:26 sh -c '/Users/<user>/dev/llama.cpp/build/bin/llama-server' '-m' '/Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf' '-ngl' '999' '-t' '12' '-tb' '12' '--flash-attn' 'on' '--mmp
+ 2062  2061   0.0 34.5 46266960 02-06:26:26 /Users/<user>/dev/llama.cpp/build/bin/llama-server -m /Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf -ngl 999 -t 12 -tb 12 --flash-attn on --mmproj /Users/<user>/de
+--- top cpu ---
+Processes: 872 total, 2 running, 870 sleeping, 4180 threads 
+2026/12/13 16:14:23
+Load Avg: 10.20, 8.10, 5.54 
+CPU usage: 2.43% user, 5.83% sys, 91.72% idle 
+SharedLibs: 1192M resident, 240M data, 799M linkedit.
+MemRegions: 276732 total, 7859M resident, 555M private, 51G shared.
+PhysMem: 121G used (3459M wired, 3879M compressor), 6258M unused.
+VM: 412T vsize, 57G framework vsize, 64(0) swapins, 1308(0) swapouts.
+Networks: packets: 25574293/32G in, 7947017/2722M out.
+Disks: 3463732/127G read, 4803858/131G written.
+
+PID    COMMAND          %CPU TIME     #TH #WQ #PORTS MEM   PURG CMPRS PGRP  PPID  STATE    BOOSTS %CPU_ME %CPU_OTHRS UID FAULTS COW  MSGSENT MSGRECV SYSBSD SYSMACH CSW   PAGEINS IDLEW POWER INSTRS CYCLES JETPRI USER          #MREGS RPRVT VPRVT VSIZE KPRVT KSHRD
+=== END_HOST_STATE label=focused-regression-009i6r-pre ===
