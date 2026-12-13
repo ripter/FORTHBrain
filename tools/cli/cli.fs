@@ -182,6 +182,9 @@ Variable cli-prog-total 0 cli-prog-total !
   fb-execution-kind 0= if
     cli-style-warn ." note: " cli-style-reset
     cli-style-muted ." portable execution is active; generation is much slower." cli-style-reset cr
+    fb-config @ 0= if
+      cli-style-muted ."       optional native libraries are unavailable (build on Apple ARM64 with: sh bench/build-engine.sh)." cli-style-reset cr
+    then
     cli-qwen-loaded? if
       cli-style-muted ."       Qwen portable generation costs seconds per token; keep /max-tokens small (4-8) or use /native." cli-style-reset cr
     else

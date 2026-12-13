@@ -1,0 +1,62 @@
+{
+ "assignment": "011A",
+ "blocker": "RB-1",
+ "summary": "Portable CLI and standalone server startup, model loading, inference, streaming, and clean shutdown verified in an isolated tree with zero native .dylib artifacts and a cold XDG_CACHE_HOME.",
+ "test_suite": "tests.test_portable_startup_011a",
+ "raw_log": "logs/portable-startup-011a.log",
+ "command": "python3 -m unittest -v tests.test_portable_startup_011a",
+ "results": {
+  "discovered": 6,
+  "executed": 6,
+  "passed": 6,
+  "failed": 0,
+  "errored": 0,
+  "skipped": 0
+ },
+ "cases": [
+  {
+   "name": "test_01_cli_auto_startup_without_native_libs",
+   "condition": "No build/*.dylib, FORTHBRAIN_LIBDIR set to empty build/, cold XDG_CACHE_HOME",
+   "expected": "CLI falls back to PORTABLE / CPU with actionable diagnostic, loads smollm2, generates reply, exits 0",
+   "status": "PASS"
+  },
+  {
+   "name": "test_02_cli_explicit_portable_without_native_libs",
+   "condition": "No build/*.dylib, FORTHBRAIN_PORTABLE_CORE=1 and /portable, cold XDG_CACHE_HOME",
+   "expected": "CLI loads smollm2 on PORTABLE / CPU, generates reply, exits 0",
+   "status": "PASS"
+  },
+  {
+   "name": "test_03_cli_explicit_native_without_native_libs_gives_clear_diagnostic",
+   "condition": "No build/*.dylib, /native requested",
+   "expected": "Reports 'native backend unavailable' (no libtool link failed), exits 0",
+   "status": "PASS"
+  },
+  {
+   "name": "test_04_server_portable_and_auto_without_native_libs",
+   "condition": "No build/*.dylib, cold XDG_CACHE_HOME, run-server.sh --model smollm2 --backend portable and --backend auto",
+   "expected": "/health ok (execution=portable), /v1/chat/completions non-streaming & SSE streaming succeed, SIGTERM prints 'server shutdown complete', rc=0",
+   "status": "PASS"
+  },
+  {
+   "name": "test_05_server_native_without_native_libs_fails_cleanly",
+   "condition": "No build/*.dylib, run-server.sh --model smollm2 --backend native",
+   "expected": "Exits non-zero with 'native backend unavailable' diagnostic (no libtool link failed)",
+   "status": "PASS"
+  },
+  {
+   "name": "test_06_build_opt_007a_skips_missing_pinned_ggml",
+   "condition": "Check skip guard in bench/build-opt-007a.sh",
+   "expected": "Guard present for missing ggml.h",
+   "status": "PASS"
+  }
+ ],
+ "native_regression_after_fix": {
+  "command": "python3 -m unittest -v tests.test_backend_modularity tests.test_backend_independent_009a1 tests.test_009i6_native_elementwise tests.test_server_compat_010c1",
+  "discovered": 20,
+  "passed": 20,
+  "failed": 0,
+  "errored": 0,
+  "skipped": 0
+ }
+}

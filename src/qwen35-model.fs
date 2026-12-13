@@ -1016,6 +1016,9 @@ s" forthbrain-ops-info" find-name 0= [IF]
   s" FORTHBRAIN_PORTABLE_CORE" getenv dup 0= if 2drop false exit then
   s" 1" str= ;
 
+: q35m-explicit-portable? ( -- flag )
+  s" fb-config" find-name ?dup if name>interpret execute @ 1 = else false then ;
+
 : q35m-libdir-set? ( -- flag )
   s" FORTHBRAIN_LIBDIR" getenv dup 0= if 2drop false exit then
   2drop true ;
@@ -1023,7 +1026,7 @@ s" forthbrain-ops-info" find-name 0= [IF]
 : q35m-catalog-present? ( -- flag )
   s" backends/catalog.txt" file-status nip 0= ;
 
-q35m-portable-forced? 0= q35m-libdir-set? and q35m-catalog-present? and [IF]
+q35m-portable-forced? 0= q35m-explicit-portable? 0= and q35m-libdir-set? and q35m-catalog-present? and [IF]
 backend-load-first-compatible [IF]
   s" forthbrain-use-native" find-name ?dup [IF] name>interpret execute [THEN]
 [THEN]

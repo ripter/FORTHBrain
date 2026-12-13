@@ -294,14 +294,39 @@ Create topk-ids 16 cells allot
 
 \ Default native policy for the tested Apple target, expressed only as an
 \ optional load of the existing native module. Portable core is the default when
-\ FORTHBRAIN_PORTABLE_CORE=1 or FORTHBRAIN_LIBDIR is unset.
+\ FORTHBRAIN_PORTABLE_CORE=1, fb-config=1 (explicit portable), FORTHBRAIN_LIBDIR
+\ is unset, or any required native dylib is absent under FORTHBRAIN_LIBDIR.
+Create mf-libpath-buf 1024 allot
 : model-portable-forced? ( -- flag )
   s" FORTHBRAIN_PORTABLE_CORE" getenv dup 0= if 2drop false exit then
   s" 1" str= ;
+: model-explicit-portable? ( -- flag )
+  s" fb-config" find-name ?dup if name>interpret execute @ 1 = else false then ;
 : model-libdir-set? ( -- flag )
   s" FORTHBRAIN_LIBDIR" getenv dup 0= if 2drop false exit then
   2drop true ;
-model-portable-forced? 0= model-libdir-set? and [IF]
+\ Check whether <FORTHBRAIN_LIBDIR>/<name> exists on disk.
+\   Data stack:  ( name-a name-u -- flag )
+\   FP stack:    ( -- )
+: model-lib-present? ( name-a name-u -- flag )
+  { na nu | la lu }
+  s" FORTHBRAIN_LIBDIR" getenv to lu to la
+  lu 0= if false exit then
+  lu nu + 2 + 1024 > if false exit then
+  la mf-libpath-buf lu move
+  [char] / mf-libpath-buf lu + c!
+  na mf-libpath-buf lu 1+ + nu move
+  mf-libpath-buf lu 1+ nu + file-status nip 0= ;
+: model-native-libs-present? ( -- flag )
+  model-libdir-set? 0= if false exit then
+  s" libforthneon.dylib"        model-lib-present? 0= if false exit then
+  s" libforth_q4q8.dylib"       model-lib-present? 0= if false exit then
+  s" libforth_gemv_q4q8.dylib"  model-lib-present? 0= if false exit then
+  s" libforth_q8_0.dylib"       model-lib-present? 0= if false exit then
+  s" libforth_q4_1.dylib"       model-lib-present? 0= if false exit then
+  s" libforth_quantize.dylib"   model-lib-present? 0= if false exit then
+  s" libforth_attn_cached.dylib" model-lib-present? ;
+model-portable-forced? 0= model-explicit-portable? 0= and model-native-libs-present? and [IF]
 require model-native.fs
 1 native-backend-active !
 model-use-native

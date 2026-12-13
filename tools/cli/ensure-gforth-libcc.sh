@@ -5,7 +5,7 @@
 # preflight for the CLI, not part of the neural engine.
 set -u
 
-gforth_bin=$(command -v gforth 2>/dev/null || true)
+gforth_bin="${FORTHBRAIN_GFORTH:-$(command -v gforth 2>/dev/null || command -v gforth-fast 2>/dev/null || true)}"
 [ -n "$gforth_bin" ] || exit 0
 prefix=$(cd "$(dirname "$gforth_bin")/.." 2>/dev/null && pwd) || exit 0
 arch=$(uname -m)

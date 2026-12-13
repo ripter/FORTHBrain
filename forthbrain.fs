@@ -229,11 +229,20 @@ fb-init-batch-env
     2 of
       backend-ensure-default
       (fb-apply-native-workers) 0= if
+        bk-last-missing-lib$ dup 0> if
+          ." native backend unavailable (missing " type
+          ."  under FORTHBRAIN_LIBDIR; run: sh bench/build-engine.sh)" cr
+        else
+          2drop
+        then
         s" native backend unavailable; use fb-use-portable" exception throw
       then
     endof
     (fb-apply-native-workers) 0= if
-      s" forthbrain-use-portable" fb-run-word? drop
+      s" apple-arm64" backend-load drop
+      (fb-apply-native-workers) 0= if
+        s" forthbrain-use-portable" fb-run-word? drop
+      then
     then
   endcase ;
 : fb-select-backend ( config -- )

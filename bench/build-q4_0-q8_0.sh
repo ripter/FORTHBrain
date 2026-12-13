@@ -10,8 +10,14 @@ clang -O2 -fno-vectorize -fno-slp-vectorize -ffp-contract=off \
 clang -O3 -mcpu=native+dotprod -ffp-contract=fast \
     -arch arm64 -dynamiclib reference/q4_0-q8_0.c -o build/libq4q8_neon.dylib
 
+GFORTH_BIN="${FORTHBRAIN_GFORTH:-${GFORTH:-$(command -v gforth 2>/dev/null || true)}}"
+if [ -z "$GFORTH_BIN" ]; then
+    echo "error: gforth not found; set FORTHBRAIN_GFORTH or add Gforth 1.0.2 to PATH" >&2
+    exit 1
+fi
+
 # Forth-authored ARM64 NEON+SDOT assembly -> object -> dylib
-gforth src/arm64/generate-q4_0-q8_0.fs > build/dot-q4_0-q8_0-forth-neon.s
+"$GFORTH_BIN" src/arm64/generate-q4_0-q8_0.fs > build/dot-q4_0-q8_0-forth-neon.s
 clang -c -arch arm64 -mcpu=native+dotprod build/dot-q4_0-q8_0-forth-neon.s -o build/dot-q4_0-q8_0-forth-neon.o
 clang -arch arm64 -dynamiclib build/dot-q4_0-q8_0-forth-neon.o -o build/libforth_q4q8.dylib
 

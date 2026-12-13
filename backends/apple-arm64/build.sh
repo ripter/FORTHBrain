@@ -4,7 +4,18 @@
 # Outputs strictly to build/ unless FORTHBRAIN_UPDATE_ARCHIVES=1 is explicitly set.
 set -eu
 mkdir -p build
-GFORTH_BIN="${GFORTH:-$(command -v gforth 2>/dev/null || echo /Users/<user>/local/gforth-1.0.2/bin/gforth)}"
+if [ -n "${FORTHBRAIN_GFORTH:-}" ]; then
+    GFORTH_BIN="$FORTHBRAIN_GFORTH"
+elif [ -n "${GFORTH:-}" ]; then
+    GFORTH_BIN="$GFORTH"
+elif command -v gforth >/dev/null 2>&1; then
+    GFORTH_BIN="$(command -v gforth)"
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/local/gforth-1.0.2/bin/gforth" ]; then
+    GFORTH_BIN="$HOME/local/gforth-1.0.2/bin/gforth"
+else
+    echo "error: gforth 1.0.2 not found; set FORTHBRAIN_GFORTH or add gforth to PATH" >&2
+    exit 1
+fi
 
 # 1. Forth-authored ARM64 NEON FP16 kernels
 "$GFORTH_BIN" src/arm64/generate-f16.fs > build/f16-forth-neon.s

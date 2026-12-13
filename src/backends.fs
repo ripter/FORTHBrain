@@ -18,6 +18,7 @@ s" backend-register" find-name 0= [IF]
 \   backend-load                   ( c-addr u -- flag )   explicit by id
 \   backend-load-first-compatible  ( -- flag )
 \   backend-ensure-default         ( -- )                 one compatible built-in
+\   bk-last-missing-lib$           ( -- c-addr u )        diagnostic for missing native dylib
 \   backend-count                  ( -- n )
 \   backend-candidate-id           ( i -- c-addr u )
 \   backend-candidate-op           ( i -- c-addr u )
@@ -167,6 +168,71 @@ Variable bk-meta-found
   bk-meta-val-a @ bk-meta-key-len @ + 1+ bk-meta-val-a !
   bk-meta-val-a @ bk-value-len
   bk-meta-val-a @ swap ;
+\ Non-throwing optional metadata lookup against the currently loaded bk-meta-buf.
+\   Data stack:  ( key-a key-u -- va vu true | false )
+\   FP stack:    ( -- )
+: bk-meta-value? ( key-a key-u -- va vu true | false )
+  { ka ku | ma mr va maxn vlen }
+  bk-meta-buf bk-meta-len @ ka ku search 0= if 2drop false exit then
+  to mr to ma
+  ma bk-meta-buf > if
+    ma 1- c@ 10 <> if false exit then
+  then
+  mr ku 1+ < if false exit then
+  ma ku + c@ [char] = <> if false exit then
+  ma ku + 1+ to va
+  mr ku - 1- to maxn
+  0 to vlen
+  begin vlen maxn < while
+    va vlen + c@ 10 = va vlen + c@ 13 = or if va vlen true exit then
+    vlen 1+ to vlen
+  repeat
+  va vlen true ;
+Create bk-missing-buf 256 allot
+Variable bk-missing-len 0 bk-missing-len !
+Create bk-libpath-buf 1024 allot
+\ Return the filename of the last missing native library observed by bk-check-native-libs.
+\   Data stack:  ( -- c-addr u )
+\   FP stack:    ( -- )
+: bk-last-missing-lib$ ( -- c-addr u ) bk-missing-buf bk-missing-len @ ;
+: bk-record-missing ( a u -- )
+  256 min dup bk-missing-len !
+  bk-missing-buf swap move ;
+\ Check whether FORTHBRAIN_LIBDIR is set and <FORTHBRAIN_LIBDIR>/<name> exists.
+\   Data stack:  ( name-a name-u -- flag )
+\   FP stack:    ( -- )
+: bk-libdir-file-ok? ( name-a name-u -- flag )
+  { na nu | la lu }
+  s" FORTHBRAIN_LIBDIR" getenv to lu to la
+  lu 0= if na nu bk-record-missing false exit then
+  lu nu + 2 + 1024 > if na nu bk-record-missing false exit then
+  la bk-libpath-buf lu move
+  [char] / bk-libpath-buf lu + c!
+  na bk-libpath-buf lu 1+ + nu move
+  bk-libpath-buf lu 1+ nu + file-status nip 0= dup 0= if
+    na nu bk-record-missing
+  then ;
+\ Verify all comma-separated native library filenames exist under FORTHBRAIN_LIBDIR.
+\   Data stack:  ( a n -- flag )
+\   FP stack:    ( -- )
+: bk-check-native-libs ( a n -- flag )
+  { a n | start seg-a seg-n }
+  0 bk-missing-len !
+  0 to start
+  n 0 ?do
+    a i + c@ [char] , = if
+      a start +  i start -  bk-trim to seg-n to seg-a
+      seg-n 0> if
+        seg-a seg-n bk-libdir-file-ok? 0= if false unloop exit then
+      then
+      i 1+ to start
+    then
+  loop
+  a start +  n start -  bk-trim to seg-n to seg-a
+  seg-n 0> if
+    seg-a seg-n bk-libdir-file-ok? 0= if false exit then
+  then
+  true ;
 : bk-meta-load ( dir-a dir-u -- )
   s" backend.meta" bk-path bk-slurp { a n }
   n 4096 > if s" backends: metadata too large" exception throw then
@@ -335,6 +401,9 @@ Variable bk-req-start
 : bk-load-dir ( dir-a dir-u -- flag )
   { da du }
   da du bk-meta-load
+  s" native_libs" bk-meta-value? if
+    bk-check-native-libs 0= if false exit then
+  then
   s" package_id" bk-meta-value bk-cur-pkg-n ! bk-cur-pkg-a !
   s" marker" bk-meta-value bk-word? if
     \ Dependency already present under its canonical name; avoid re-initializing it.
@@ -353,12 +422,14 @@ Variable bk-req-start
   then ;
 : backend-load-first-compatible ( -- flag )
   bk-catalog-load
-  -1 bk-load-idx !
-  bk-catalog-count 0 do
-    i bk-package-compatible? if i bk-load-idx ! leave then
+  bk-catalog-count 0 ?do
+    i bk-package-compatible? if
+      i bk-catalog-dir bk-load-dir if
+        true unloop exit
+      then
+    then
   loop
-  bk-load-idx @ dup 0< if drop false exit then
-  bk-catalog-dir bk-load-dir ;
+  false ;
 Variable bk-has-res
 Variable bk-ho-opa
 Variable bk-ho-opn

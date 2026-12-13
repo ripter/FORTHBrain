@@ -1,0 +1,205 @@
+GFORTH.FI
+
+warning: span is obsolete
+warning: some-waddr is compile-only
+varues.fs:107:9: warning: WA: is obsoletedlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgfpthread.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgfpthread.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgfpthread.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-build-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgflibc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgflibc.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgflibc.so' (no such file)
+
+warning: span is obsolete
+warning: some-waddr is compile-only
+varues.fs:107:9: warning: WA: is obsolete
+warning: span is obsolete
+warning: some-waddr is compile-only
+varues.fs:107:9: warning: WA: is obsolete code offset=29360128208 
+   xt offset=29368680624 
+label offset=29368680592 
+section      start      size        dp
+0       $109B34038   $800000   $1FA5C8
+1       $1051C4000     $8000      $318
+2       $104FC0000   $200000     $8F40
+3       $10A33C000    $80000      $A10
+4       $1051D0000    $20000       $D0
+5       $1051F4000     $8000       $60
+section      start      size        dp
+0       $1053E81F8   $800000   $1FA5C8
+1       $1009841C0     $8000      $318
+2       $105BEC1C0   $200000     $8F40
+3       $1009941C0    $80000      $A10
+4       $100A1C1C0    $20000       $D0
+5       $100A441C0     $8000       $60
+compare warnings (add section start to offset):
+Compare section 0 
+stats: addr=11A9F code=7ABE xts=F88 labels=24E errs=0 
+Compare section 1 
+stats: addr=3C code=0 xts=7 labels=0 errs=0 
+Compare section 2 
+stats: addr=3CB code=6CD xts=BC labels=0 errs=0 
+Compare section 3 
+stats: addr=31 code=5C xts=5 labels=0 errs=0 
+Compare section 4 
+stats: addr=9 code=7 xts=1 labels=0 errs=0 
+Compare section 5 
+stats: addr=5 code=0 xts=0 labels=0 errs=0 
+end warnings
+CC -o libio.lo io.c
+CC -o libsignals.lo signals.c
+CC -o libarm64-cacheflush.lo arm64-cacheflush.c
+CC -o libexp10.lo exp10.c
+CC -o libsincos.lo sincos.c
+CC -DFORCE_LL -o libsupport-ll.lo support.c
+CC -o libsupport-noll.lo support.c
+CC -DFORCE_LL -DFORCE_REG -o libsupport-ll-reg.lo support.c
+CC -DFORCE_REG -o libsupport-noll-reg.lo support.c
+CC -o libdblsub.lo dblsub.c
+CC -o liblibmain.lo libmain.c
+LIBGFORTH
+LIBGFORTH-ll-reg
+AS-LIBENGINE -o libengine-ll-reg.lo -c libengine2-ll-reg.S
+AS-LIBENGINE2 -o libengine2-ll-reg.lo -c libengine2-ll-reg.S
+CC-MAIN -o libmain-ll-reg.lo main.c
+LD -o libgforth-ll-reg.la
+LD -o libgforth-ll-reg
+glibtool: warning: '-version-info' is ignored for programs
+ld: warning: building for macOS-27.0, but linking with dylib '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/../../gforth-iso/lib/libgforth-ll-reg.0.dylib' which was built for newer version 27.2
+TEST ./engine/libgforth-ll-reg coretests
+TEST ./engine/libgforth-ll-reg others
+
+test/other.fs:111:20: warning: convert is obsolete
+test/other.fs:234:1: warning: ')' missingexpect ``test/other.fs:234:1: warning: ')' missing''
+
+TEST ./engine/libgforth-ll-reg signals
+TEST ./engine/libgforth-ll-reg coremore
+TEST ./engine/libgforth-ll-reg utf8
+TEST ./engine/libgforth-ll-reg checkans
+TEST ./engine/libgforth-ll-reg prims2x
+TEST ./engine/libgforth-ll-reg fptests
+TEST ./engine/libgforth-ll-reg read-line
+TEST ./engine/libgforth-ll-reg regexp
+TEST ./engine/libgforth-ll-reg nofast
+LD -o libgforth.la
+LD -o libgforth
+glibtool: warning: '-version-info' is ignored for programs
+ld: warning: building for macOS-27.0, but linking with dylib '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/../../gforth-iso/lib/libgforth.0.dylib' which was built for newer version 27.2
+CPP-LIBENGINE-DITC -o libengine-ditc-noll.i -E engine.c
+CC-MAIN -o libmain-ditc-noll.lo main.c
+CC-LIBENGINE-DITC -o libengine-ditc-noll.S -S libengine-ditc-noll.i
+AS-LIBENGINE-DITC -o libengine-ditc-noll.lo libengine-ditc-noll.S
+LD -o libgforth-ditc.la
+LD -o libgforth-ditc
+glibtool: warning: '-version-info' is ignored for programs
+ld: warning: building for macOS-27.0, but linking with dylib '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/../../gforth-iso/lib/libgforth-ditc.0.dylib' which was built for newer version 27.2
+CPP-LIBENGINE-ITC -o libengine-itc-noll.i -E engine.c
+CC-MAIN -o libmain-itc-noll.lo main.c
+CC-LIBENGINE-ITC -o libengine-itc-noll.S -S libengine-itc-noll.i
+AS-LIBENGINE-ITC -o libengine-itc-noll.lo -c libengine-itc-noll.S
+LD -o libgforth-itc.la
+LD -o libgforth-itc
+glibtool: warning: '-version-info' is ignored for programs
+ld: warning: building for macOS-27.0, but linking with dylib '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/../../gforth-iso/lib/libgforth-itc.0.dylib' which was built for newer version 27.2
+LIBGFORTH-FAST
+LIBGFORTH-FAST-ll-reg
+AS-LIBENGINE-FAST -o libengine-fast-ll-reg.lo libengine-fast2-ll-reg.S
+AS-LIBENGINE-FAST2 -o libengine-fast2-ll-reg.lo libengine-fast2-ll-reg.S
+CC-MAIN -o libmain-fast-ll-reg.lo main.c
+LD -o libgforth-fast-ll-reg.la
+LD -o libgforth-fast-ll-reg
+glibtool: warning: '-version-info' is ignored for programs
+ld: warning: building for macOS-27.0, but linking with dylib '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/../../gforth-iso/lib/libgforth-fast-ll-reg.0.dylib' which was built for newer version 27.2
+TEST ./engine/libgforth-fast-ll-reg coretests
+TEST ./engine/libgforth-fast-ll-reg others
+
+test/other.fs:111:20: warning: convert is obsolete
+test/other.fs:234:1: warning: ')' missingexpect ``test/other.fs:234:1: warning: ')' missing''
+
+TEST ./engine/libgforth-fast-ll-reg signals
+TEST ./engine/libgforth-fast-ll-reg coremore
+TEST ./engine/libgforth-fast-ll-reg utf8
+TEST ./engine/libgforth-fast-ll-reg checkans
+TEST ./engine/libgforth-fast-ll-reg prims2x
+TEST ./engine/libgforth-fast-ll-reg fptests
+TEST ./engine/libgforth-fast-ll-reg read-line
+TEST ./engine/libgforth-fast-ll-reg regexp
+LD -o libgforth-fast.la
+LD -o libgforth-fast
+glibtool: warning: '-version-info' is ignored for programs
+ld: warning: building for macOS-27.0, but linking with dylib '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/../../gforth-iso/lib/libgforth-fast.0.dylib' which was built for newer version 27.2
+STAT
+LIBFORTH unix/cstr.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfcstr.so' (no such file)
+LIBFORTH unix/socket.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfsocket.so' (no such file)
+LIBFORTH unix/mmap.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfmmap.so' (no such file)
+LIBFORTH unix/serial.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgfserial.so' (no such file)
+LIBFORTH unix/filestat.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgffilestat.so' (no such file)
+LIBFORTH unix/time.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgftime.so' (no such file)
+LIBFORTH test/libcc.fs
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so' (no such file), '/Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/.libs/libgflibcc.so' (no such file)
+CROSSDOC.FD
+
+warning: span is obsolete
+warning: some-waddr is compile-only
+varues.fs:107:9: warning: WA: is obsolete
+Compiling wheres
+undefined UADDR
+undefined prelude-mask
+undefined [compile]
+undefined prelude-mask
+undefined [compile]
+undefined UTO
+undefined UTO
+undefined UTO
+set image entry point
+
+Unresolved: Nothing!
+DOC.FD
+
+warning: span is obsolete
+warning: some-waddr is compile-only
+varues.fs:107:9: warning: WA: is obsoleteEXTRADOC.FD
+DOC_GEN
+
+gray.fs:70:6: warning: defined literal ', as wordMAKEDOC info
+make[1]: warning: -jN forced in submake: disabling jobserver mode.
+makeinfo needed -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc gforth.texi
+makeinfo needed -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc vmgen.texi
+MAKEDOC html
+make[1]: warning: -jN forced in submake: disabling jobserver mode.
+makeinfo needed -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc -o gforth_html --html gforth.texi
+cp: gforth_html: No such file or directory
+make[1]: *** [gforth] Error 1
+MAKEDOC ps
+make[1]: warning: -jN forced in submake: disabling jobserver mode.
+texi2dvi needed --expand -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc gforth.texi
+make[1]: dvips: No such file or directory
+make[1]: *** [gforth.ps] Error 1
+MAKEDOC pdf
+make[1]: warning: -jN forced in submake: disabling jobserver mode.
+texi2dvi needed --expand -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc --pdf gforth.texi
+texi2dvi needed --expand -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc vmgen.texi
+texi2dvi needed --expand -I /Users/<user>/dev/FORTHBrain/build/tmp/011a/gforth-src/gforth-1.0.2/doc --pdf vmgen.texi
+MAKEDOC txt
+make[1]: warning: -jN forced in submake: disabling jobserver mode.
+EMACS start-gforth.el
+/bin/sh: no: command not found
+*** Check successful ***
+*** no performance problems ***
+    in gforth-fast
+*** no performance problems ***
+    in gforth
+*** no performance problems ***
+    in libgforth-fast
+*** no performance problems ***
+    in libgforth

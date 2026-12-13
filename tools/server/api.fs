@@ -1933,6 +1933,9 @@ Variable api-lfd
   cfg-strict @ ?dup if ."   strict: " . then
   cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then
   cfg-elem @ 0<> if ."   elem: " api-elem-name$ type then cr
+  cfg-backend @ 0= fb-execution-kind 0= and if
+    ."   note: native backend libraries unavailable; running in portable mode (build with: sh bench/build-engine.sh)" cr
+  then
   cfg-log-stats @ 0<> if ."   request stats: on" cr then
   ."   context capacity: " fb-context-capacity .
   ."  (max supported: " fb-max-context . ." , model metadata: " fb-model-context . ." )" cr

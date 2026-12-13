@@ -2,15 +2,21 @@
 set -eu
 mkdir -p build
 
+GFORTH_BIN="${FORTHBRAIN_GFORTH:-${GFORTH:-$(command -v gforth 2>/dev/null || true)}}"
+if [ -z "$GFORTH_BIN" ]; then
+    echo "error: gforth not found; set FORTHBRAIN_GFORTH or add Gforth 1.0.2 to PATH" >&2
+    exit 1
+fi
+
 # Ensure Experiment 002 Forth-authored dot-product dylib exists (unmodified)
 if [ ! -f build/libforth_q4q8.dylib ]; then
-    gforth src/arm64/generate-q4_0-q8_0.fs > build/dot-q4_0-q8_0-forth-neon.s
+    "$GFORTH_BIN" src/arm64/generate-q4_0-q8_0.fs > build/dot-q4_0-q8_0-forth-neon.s
     clang -c -arch arm64 -mcpu=native+dotprod build/dot-q4_0-q8_0-forth-neon.s -o build/dot-q4_0-q8_0-forth-neon.o
     clang -arch arm64 -dynamiclib build/dot-q4_0-q8_0-forth-neon.o -o build/libforth_q4q8.dylib
 fi
 
 # Forth-authored ARM64 NEON+SDOT GEMV kernels (Candidates B and C)
-gforth src/arm64/generate-gemv-q4_0-q8_0.fs > build/gemv-q4_0-q8_0-forth-neon.s
+"$GFORTH_BIN" src/arm64/generate-gemv-q4_0-q8_0.fs > build/gemv-q4_0-q8_0-forth-neon.s
 clang -c -arch arm64 -mcpu=native+dotprod build/gemv-q4_0-q8_0-forth-neon.s -o build/gemv-q4_0-q8_0-forth-neon.o
 clang -arch arm64 -dynamiclib build/gemv-q4_0-q8_0-forth-neon.o -o build/libforth_gemv_q4q8.dylib
 

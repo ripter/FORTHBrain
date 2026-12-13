@@ -2,8 +2,14 @@
 set -eu
 mkdir -p build
 
+GFORTH_BIN="${FORTHBRAIN_GFORTH:-${GFORTH:-$(command -v gforth 2>/dev/null || true)}}"
+if [ -z "$GFORTH_BIN" ]; then
+    echo "error: gforth not found; set FORTHBRAIN_GFORTH or add Gforth 1.0.2 to PATH" >&2
+    exit 1
+fi
+
 # 1. Forth-authored ARM64 NEON cached attention kernels
-gforth src/arm64/generate-attn-cached.fs > build/attn-cached-forth-neon.s
+"$GFORTH_BIN" src/arm64/generate-attn-cached.fs > build/attn-cached-forth-neon.s
 clang -c -arch arm64 -mcpu=native build/attn-cached-forth-neon.s -o build/attn-cached-forth-neon.o
 clang -arch arm64 -dynamiclib build/attn-cached-forth-neon.o -o build/libforth_attn_cached.dylib
 

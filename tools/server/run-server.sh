@@ -12,20 +12,25 @@ if [ -n "${FORTHBRAIN_GFORTH:-}" ]; then
   GFORTH_BIN=$FORTHBRAIN_GFORTH
 elif command -v gforth-fast >/dev/null 2>&1; then
   GFORTH_BIN=$(command -v gforth-fast)
-elif [ -x "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast" ]; then
-  GFORTH_BIN="/Users/<user>/local/gforth-1.0.2/bin/gforth-fast"
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/local/gforth-1.0.2/bin/gforth-fast" ]; then
+  GFORTH_BIN="$HOME/local/gforth-1.0.2/bin/gforth-fast"
 elif command -v gforth >/dev/null 2>&1; then
   GFORTH_BIN=$(command -v gforth)
-elif [ -x "/Users/<user>/local/gforth-1.0.2/bin/gforth" ]; then
-  GFORTH_BIN="/Users/<user>/local/gforth-1.0.2/bin/gforth"
+elif [ -n "${HOME:-}" ] && [ -x "$HOME/local/gforth-1.0.2/bin/gforth" ]; then
+  GFORTH_BIN="$HOME/local/gforth-1.0.2/bin/gforth"
 else
-  echo "error: Gforth 1.0.2 (gforth-fast or gforth) not found; set FORTHBRAIN_GFORTH" >&2
+  echo "error: Gforth 1.0.2 (gforth-fast or gforth) not found on PATH; set FORTHBRAIN_GFORTH (see docs/installation.md)" >&2
   exit 1
 fi
 
-: "${FORTHBRAIN_LIBDIR:=$REPO_ROOT/build}"
+if [ -z "${FORTHBRAIN_LIBDIR:-}" ] && [ -f "$REPO_ROOT/build/libforth_q4q8.dylib" ]; then
+  FORTHBRAIN_LIBDIR="$REPO_ROOT/build"
+fi
 : "${XDG_CACHE_HOME:=$REPO_ROOT/build/gforth-cache-010b}"
 : "${OPENBLAS_NUM_THREADS:=1}"
-export FORTHBRAIN_LIBDIR XDG_CACHE_HOME OPENBLAS_NUM_THREADS
+if [ -n "${FORTHBRAIN_LIBDIR:-}" ]; then
+  export FORTHBRAIN_LIBDIR
+fi
+export XDG_CACHE_HOME OPENBLAS_NUM_THREADS
 
 exec "$GFORTH_BIN" server.fs "$@"
