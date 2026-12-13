@@ -1,0 +1,53 @@
+{
+  "assignment": "009I.6.R2 — independent skeptical release claims audit",
+  "starting_commit": "4dc2180b047c4ff56a549663849e4a729974c257",
+  "previous_independently_verified_commit": "ebe086460fedbf6401bc7d0d5b8c637214652c99",
+  "model_used": "Qwen4-35B-A3B (local llama-server, /Users/<user>/dev/localGGUF/Qwen4-35B-A3B-UD-Q8_K_XL.gguf, PID 68188, port 8080); runtime-verified via process command line, /v1/models and OpenCode provider config. No Claude/Anthropic model or subagent used.",
+  "verification_date_utc": "2026-12-13",
+  "historical_experiments_integrity": {
+    "method": "git diff --name-only ebe0864 HEAD -- experiments/ plus tracked-file listing at ebe0864",
+    "files_at_previous_verified_commit_excluding_009i6": 2355,
+    "changes_since_previous_verified_commit": [
+      {"directory": "experiments/009i6-native-elementwise/", "files_added": 63, "modifications_to_preexisting": 0},
+      {"directory": "experiments/009i6r-cpu-optimization-closure/", "files_added": 126, "modifications_to_preexisting": 0}
+    ],
+    "byte_identical_outside_new_archives": true,
+    "note": "All changes under experiments/ since ebe0864 are pure additions in the two 009I.6 archive directories. No historical tracked experiment file was modified or removed by any commit in this range."
+  },
+  "protected_recovery_drafts": {
+    "tests/qwen27b-exec-009i2b.fs": {
+      "sha256_recomputed": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
+      "matches_recorded": true,
+      "untracked": true
+    },
+    "tests/qwen27b-generate-009i2b.fs": {
+      "sha256_recomputed": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",
+      "matches_recorded": true,
+      "untracked": true
+    }
+  },
+  "r002_worktree": {
+    "path": "/Users/<user>/dev/.worktrees/FORTHBrain/r002",
+    "expected_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "actual_head": "0fc033800f7dcf74cbbf6a8e943dd3211779e384",
+    "matches": true,
+    "status_clean": true,
+    "modified_by_this_review": false
+  },
+  "model_digest_checks": {
+    "SmolLM2-135M-Instruct-Q4_0.gguf": {
+      "sha256_recomputed": "bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03",
+      "matches_readme": true
+    },
+    "Qwen3.5-0.8B-UD-Q8_K_XL.gguf": {"recomputed_by_this_review": false, "reason": "not required; digest chain recorded in README/009I.4A/009I.6 archives"},
+    "Qwen3.8-27B-UD-Q8_K_XL.gguf": {"recomputed_by_this_review": false, "reason": "31 GB hash not re-run under host-load constraints; MiniMax recomputed it during 009I.6.R and it matched all records"}
+  },
+  "pinned_llama_cpp": {
+    "commit": "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3",
+    "commit_date": "2026-11-13",
+    "confirmed_real_in_host_checkout": true,
+    "host_checkout_head": "c0bdc415ba4e845d6d26dc952148a2be50bd4201"
+  },
+  "owned_process_records_remaining": [],
+  "note_on_processes": "This review started no benchmark, server or background process. The only resident heavy process is the owner-operated llama-server (PID 68188) that serves this audit session; it was never signalled and its port was never bound by this review."
+}

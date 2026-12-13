@@ -1,0 +1,63 @@
+# 009I.6.R2 independent lightweight checks — raw outputs
+# Reviewer model: Qwen4-35B-A3B (local llama-server, runtime-verified)
+# Date: 2026-12-13T22:26Z
+
+## 1. Repository state
+4dc2180b047c4ff56a549663849e4a729974c257
+4dc2180 009I.6.R: independent CPU verification and pre-release assessment evidence
+?? experiments/009i6r2-local-release-claims-audit/
+?? tests/qwen27b-exec-009i2b.fs
+?? tests/qwen27b-generate-009i2b.fs
+
+## 2. Protected recovery drafts (expected 14538532... / 4f91d6a6...)
+14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005  tests/qwen27b-exec-009i2b.fs
+4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1  tests/qwen27b-generate-009i2b.fs
+
+## 3. SmolLM2 GGUF digest (expected bcc3af28...)
+bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03  build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+
+## 4. R002 worktree state
+0fc033800f7dcf74cbbf6a8e943dd3211779e384
+       0
+
+## 5. Pinned llama.cpp commit in host checkout
+fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3 2026-11-13 CUDA: add SM103 SASS to non-native builds (#30099)
+c0bdc415ba4e845d6d26dc952148a2be50bd4201
+
+## 6. Archive integrity: experiments/ changes since ebe0864 (last independently verified)
+  63 009i6-native-elementwise
+ 126 009i6r-cpu-optimization-closure
+files at ebe0864 excluding 009i6*:
+    2355
+
+## 7. Developer-path counts (tracked files)
+tests/test_*.py total:       66
+tests/test_*.py with dev paths:       32
+tracked tests/ files with dev paths:       63
+tracked repo-wide files with dev paths at HEAD:      726
+same at b986f56:      651
+
+## 8. Benchmark arithmetic recomputation (from raw logs)
+llama repack1 W3: prefill median 6701.5 ms -> 8.21 tok/s; decode median 2810.0 ms -> 2.49 tok/s
+llama repack0 W3: prefill median 7821.9 ms -> 7.03 tok/s; decode median 2793.7 ms -> 2.51 tok/s
+FB runA r002elem W3: prefill median 2917.3 ms -> 18.85 tok/s; decode median 1708.9 ms -> 4.10 tok/s
+ratios: prefill 2.30x (vs 8.21), decode 1.64x (vs 2.49)
+
+## 9. W3 token identity check
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+ValueError: substring not found
+
+## 10. Numerical evidence counts
+bytes_differ=0 occurrences: 52
+ADV_CHECK nw=1 cases=106 elements=225218 serial_mismatches=0 pooled_mismatches=0 guard_bad=0
+ADV_CHECK nw=4 cases=106 elements=225218 serial_mismatches=0 pooled_mismatches=0 guard_bad=0
+ADV_CHECK nw=8 cases=106 elements=225218 serial_mismatches=0 pooled_mismatches=0 guard_bad=0
+ADV_CHECK nw=10 cases=106 elements=225218 serial_mismatches=0 pooled_mismatches=0 guard_bad=0
+ADV_SUMMARY total_failures=0 status=PASS
+
+OK
+Traceback (most recent call last):
+  File "<stdin>", line 6, in <module>
+ValueError: substring not found
+W3 identity: C tokens=55, Forth tokens=55, identical=True
