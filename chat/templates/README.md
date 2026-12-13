@@ -14,8 +14,8 @@ comparison to establish template identity.
 Sources:
 
 - `build/models/SmolLM2-135M-Instruct-Q4_0.gguf` (SmolLM2, Apache-2.0)
-- `/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (Qwen3.5-0.8B, Apache-2.0)
-- `/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf` (Qwen3.8-27B)
+- `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (Qwen3.5-0.8B, Apache-2.0; resolved via `FORTHBRAIN_QWEN35_08B` or `FORTHBRAIN_MODELS_DIR`)
+- `Qwen3.8-27B-UD-Q8_K_XL.gguf` (Qwen3.8-27B; resolved via `FORTHBRAIN_QWEN38_27B` or `FORTHBRAIN_MODELS_DIR`)
 
 The template text remains under the license of its source model. It is included
 here only as the minimal identity/verification data required to select a

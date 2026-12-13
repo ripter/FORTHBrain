@@ -150,6 +150,25 @@ def require_llama_lib(name: str = "libggml-cpu.dylib") -> Path:
     return p
 
 
+def apply_model_env(env: dict[str, str]) -> dict[str, str]:
+    """Propagate resolved model/Gforth paths to subprocess environments when available."""
+    m_dir = _cfg("FORTHBRAIN_MODELS_DIR", "models_dir")
+    if m_dir:
+        env.setdefault("FORTHBRAIN_MODELS_DIR", str(Path(m_dir).expanduser()))
+    for env_key, path_fn in (
+        ("FORTHBRAIN_SMOLLM2", smollm2_model),
+        ("FORTHBRAIN_QWEN35_08B", qwen08b_model),
+        ("FORTHBRAIN_QWEN38_27B", qwen27b_model),
+    ):
+        p = path_fn()
+        if p.exists():
+            env.setdefault(env_key, str(p))
+    gf = resolve_gforth(fast=True)
+    if Path(gf).is_file():
+        env.setdefault("FORTHBRAIN_GFORTH", gf)
+    return env
+
+
 def default_env(*, libdir: Path | str | None = None, cache_dir: Path | str | None = None,
                 portable_core: bool = False) -> dict[str, str]:
     env = dict(os.environ)
@@ -166,7 +185,7 @@ def default_env(*, libdir: Path | str | None = None, cache_dir: Path | str | Non
         env["FORTHBRAIN_LIBDIR"] = str(libdir)
     else:
         env.setdefault("FORTHBRAIN_LIBDIR", str(BUILD))
-    return env
+    return apply_model_env(env)
 
 
 # Convenience constants for tests that import module-level attributes.

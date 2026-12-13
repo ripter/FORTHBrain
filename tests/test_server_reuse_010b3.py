@@ -19,13 +19,15 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 ROOT = Path(__file__).resolve().parent.parent
-GFORTH = os.environ.get("FORTHBRAIN_GFORTH", "/Users/<user>/local/gforth-1.0.2/bin/gforth")
-QWEN08B_PATH = os.environ.get(
-    "FORTHBRAIN_QWEN35_08B",
-    "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
-)
+GFORTH = fb_config.resolve_gforth(fast=False)
+QWEN08B_PATH = str(fb_config.qwen08b_model())
 
 _bp_spec = importlib.util.spec_from_file_location("bench_pids", ROOT / "tools" / "bench-pids.py")
 bench_pids = importlib.util.module_from_spec(_bp_spec)
@@ -53,7 +55,7 @@ def _server_env(
         env["FORTHBRAIN_CHAT_SERIALIZER"] = chat_serializer
     else:
         env.pop("FORTHBRAIN_CHAT_SERIALIZER", None)
-    return env
+    return fb_config.apply_model_env(env)
 
 
 def _wait_banner(proc: subprocess.Popen, timeout_s: float = 45.0) -> str:
@@ -420,6 +422,7 @@ class TestServerReuse010B3(unittest.TestCase):
             _close_proc(proc)
 
     def test_qwen08b_native_template_reuse_and_mismatch_semantics(self):
+        fb_config.require_qwen08b()
         proc, port, _ = self._start_server("qwen35-0.8b", context=512, workers=8, batch=8, max_tokens=12)
         try:
             st, _, h = _http_json(port, "GET", "/health")
@@ -491,6 +494,7 @@ class TestServerReuse010B3(unittest.TestCase):
             _close_proc(proc)
 
     def test_qwen08b_full_reuse_and_isolation_matrix(self):
+        fb_config.require_qwen08b()
         proc, port, _ = self._start_server(
             "qwen35-0.8b",
             context=512,
@@ -809,6 +813,7 @@ class TestServerReuse010B3(unittest.TestCase):
             _close_proc(proc)
 
     def test_qwen08b_sampling_and_strict_isolation(self):
+        fb_config.require_qwen08b()
         # 1) Ordinary native: request-local probabilistic parameters must not leak AND must preserve compatible neural state
         proc, port, _ = self._start_server(
             "qwen35-0.8b",
@@ -916,6 +921,7 @@ class TestServerReuse010B3(unittest.TestCase):
         }
 
     def test_qwen08b_context_capacity_and_overflow(self):
+        fb_config.require_qwen08b()
         proc, port, _ = self._start_server(
             "qwen35-0.8b",
             context=96,
@@ -1004,6 +1010,7 @@ class TestServerReuse010B3(unittest.TestCase):
 
     def test_qwen08b_complete_logit_numerical_equivalence(self):
         """Compare complete 248,320-float FP32 logits across 8 API-driven scenarios vs fresh direct-engine execution."""
+        fb_config.require_qwen08b()
         tmp_dir = ROOT / "build" / "tmp" / "010b3" / "logit-parity"
         tmp_dir.mkdir(parents=True, exist_ok=True)
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

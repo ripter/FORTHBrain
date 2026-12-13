@@ -12,14 +12,19 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-GFORTH = os.environ.get("FORTHBRAIN_GFORTH", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
+GFORTH = fb_config.resolve_gforth(fast=True)
 LAUNCHER = str(ROOT / "tools" / "server" / "run-server.sh")
 CLI_SH = str(ROOT / "tools" / "cli" / "run-cli.sh")
-QWEN08B = "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+QWEN08B = str(fb_config.qwen08b_model())
 
 _bp_spec = importlib.util.spec_from_file_location("bench_pids", ROOT / "tools" / "bench-pids.py")
 bench_pids = importlib.util.module_from_spec(_bp_spec)
@@ -34,7 +39,7 @@ def _env(extra: dict[str, str] | None = None) -> dict[str, str]:
     env["OPENBLAS_NUM_THREADS"] = "1"
     if extra:
         env.update(extra)
-    return env
+    return fb_config.apply_model_env(env)
 
 
 def _pick_port() -> int:
@@ -141,6 +146,7 @@ class TestNativeElementwise009i6(unittest.TestCase):
         self.assertIn("009I6_SMOLLM2_VALIDATION_PASS", res.stdout)
 
     def test_05_cli_elem_selection_and_domain_guards(self):
+        fb_config.require_qwen08b()
         cmds = "\n".join([
             "/load qwen35-0.8b",
             "/elem",
@@ -173,6 +179,7 @@ class TestNativeElementwise009i6(unittest.TestCase):
         self.assertIn("/elem native is a native configuration; /profile reference requires portable execution", res.stdout)
 
     def test_06_server_elem_cli_rejection_health_and_completion(self):
+        fb_config.require_smollm2()
         # Unsupported domain: --backend portable --elem native must exit nonzero cleanly
         port_bad = _pick_port()
         bad = subprocess.run(

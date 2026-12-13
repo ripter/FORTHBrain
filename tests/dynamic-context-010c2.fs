@@ -2,13 +2,14 @@
 \ context-capacity contract regression tests.
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/qwen35-model.fs
 
 : check ( flag a u -- ) rot if 2drop else exception throw then ;
 : env-path ( a u -- a u ) getenv dup 0= if 2drop s" " then ;
 : m-qwen08 ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" env-path dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 Create dc-text 70000 allot

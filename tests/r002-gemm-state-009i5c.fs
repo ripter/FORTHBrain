@@ -2,10 +2,11 @@
 \ persistent-state, and dynamic-context compatibility test suite.
 
 require ../forthbrain.fs
+require test-paths.fs
 
 : check ( flag a u -- ) rot 0= if exception throw else 2drop then ;
 
-s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf" 2constant M08B
+fb-test-qwen08b$ 2constant M08B
 
 fb-use-native 8 fb-set-workers 8 fb-set-batch-size
 M08B 512 fb-open

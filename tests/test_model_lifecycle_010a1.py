@@ -18,6 +18,11 @@ import os
 import struct
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 ROOT = Path(__file__).resolve().parents[1]
 import importlib.util  # noqa: E402
@@ -27,11 +32,10 @@ bench_pids = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bench_pids)
 PID_DIR = ROOT / "build/tmp/010a1/pids"
 
-GFORTH = os.environ.get(
-    "GFORTH_FAST", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
+GFORTH = fb_config.resolve_gforth(fast=True)
 SMALL = ROOT / "build/models/SmolLM2-135M-Instruct-Q4_0.gguf"
-QWEN08 = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
-QWEN27 = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+QWEN08 = fb_config.qwen08b_model()
+QWEN27 = fb_config.qwen27b_model()
 TMP = ROOT / "build/tmp/010a1/tests"
 FIX = TMP / "fix"
 OUT = TMP / "out"

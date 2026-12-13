@@ -17,6 +17,11 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import re
 import subprocess
 import sys
@@ -28,8 +33,8 @@ sys.path.insert(0, str(ROOT))
 from tests.gguf_ref import parse_gguf_independent  # noqa: E402
 
 SMOL = ROOT / "build/models/SmolLM2-135M-Instruct-Q4_0.gguf"
-Q08 = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
-Q27 = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+Q08 = fb_config.qwen08b_model()
+Q27 = fb_config.qwen27b_model()
 START = "352da5cf16bbedb0fe2825dc9d7e5b9084e80de9"
 
 EXPECTED = {

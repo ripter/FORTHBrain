@@ -22,6 +22,11 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import numpy as np
 
@@ -39,8 +44,8 @@ from tests.gguf_ref import (  # noqa: E402
     parse_gguf_independent,
 )
 
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+TARGET = fb_config.qwen27b_model()
+SMALL = fb_config.qwen08b_model()
 PROFILE_JSON = ROOT / "experiments/009i1-qwen27b-compatibility/target-model-profile.json"
 BUILD = ROOT / "build/009i1"
 GFORTH = shutil.which("gforth-fast") or shutil.which("gforth")

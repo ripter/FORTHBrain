@@ -14,10 +14,15 @@ import time
 import unittest
 import urllib.request
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 ROOT = Path(__file__).resolve().parent.parent
-GFORTH = "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast"
-M08B = "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+GFORTH = fb_config.resolve_gforth(fast=True)
+M08B = str(fb_config.qwen08b_model())
 PID_DIR = ROOT / "build/tmp/009i5c/pids"
 
 spec = importlib.util.spec_from_file_location("bench_pids", str(ROOT / "tools/bench-pids.py"))
@@ -27,13 +32,13 @@ spec.loader.exec_module(bp)
 
 def _env() -> dict[str, str]:
     env = os.environ.copy()
-    env["PATH"] = "/Users/<user>/local/gforth-1.0.2/bin:" + env.get("PATH", "")
+    env["PATH"] = str(Path(fb_config.resolve_gforth(fast=True)).parent) + ":" + env.get("PATH", "")
     env.setdefault("FORTHBRAIN_LIBDIR", str(ROOT / "build"))
     env.setdefault("XDG_CACHE_HOME", str(ROOT / "build/tmp/009i5c/gforth-cache"))
     Path(env["XDG_CACHE_HOME"]).mkdir(parents=True, exist_ok=True)
     env["OPENBLAS_NUM_THREADS"] = "1"
     env["TERM"] = "xterm-256color"
-    return env
+    return fb_config.apply_model_env(env)
 
 
 def _free_port() -> int:
@@ -57,6 +62,7 @@ class BatchedGemm009I5CTests(unittest.TestCase):
         self.assertIn("009I5C_CONTRACT_TEST_PASS", out)
 
     def test_02_model_dispatch_batch_state_and_dynamic_context(self) -> None:
+        fb_config.require_qwen08b()
         with tempfile.TemporaryDirectory(prefix="fb_009i5c_") as td:
             rc, out = bp.run_recorded(
                 [GFORTH, "tests/r002-gemm-state-009i5c.fs"],
@@ -70,8 +76,9 @@ class BatchedGemm009I5CTests(unittest.TestCase):
         self.assertIn("009I5C_STATE_TEST_PASS", out)
 
     def test_03_cli_gemm_selection(self) -> None:
+        m08b = fb_config.require_qwen08b()
         cmds = (
-            f"/load {M08B}\n"
+            f"/load {m08b}\n"
             "/gemm\n"
             "/workers 8\n"
             "/gemm r002\n"
@@ -101,10 +108,11 @@ class BatchedGemm009I5CTests(unittest.TestCase):
         self.assertIn("/gemm r002 requires native execution (/native)", out)
 
     def test_04_server_gemm_selection_and_nonregression(self) -> None:
+        m08b = fb_config.require_qwen08b()
         rej = subprocess.run(
             [
                 str(ROOT / "tools/server/run-server.sh"),
-                "--model", M08B,
+                "--model", str(m08b),
                 "--backend", "portable",
                 "--gemm", "r002",
                 "--port", str(_free_port()),

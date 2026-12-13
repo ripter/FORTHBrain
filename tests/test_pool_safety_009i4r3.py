@@ -10,13 +10,18 @@ import os
 import subprocess
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 
 ENV = dict(
     os.environ,
-    PATH=f"{Path('/Users/<user>/local/gforth-1.0.2/bin')}:{os.environ.get('PATH', '')}",
+    PATH=f"{Path(fb_config.resolve_gforth(fast=True)).parent}:{os.environ.get('PATH', '')}",
     TERM="xterm-256color",
     FORTHBRAIN_LIBDIR=str(BUILD),
     XDG_CACHE_HOME=str(BUILD / "gforth-cache-009"),

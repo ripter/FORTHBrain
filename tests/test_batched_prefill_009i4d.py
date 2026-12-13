@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import re
 import shutil
 import subprocess
@@ -12,18 +17,18 @@ from tests.test_terminal_rendering_009i3a1 import VisualPtyCli
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
-BIG27 = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
+BIG27 = fb_config.qwen27b_model()
 SMOLLM = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 GFORTH = (
     shutil.which("gforth-fast")
-    or "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast"
+    or fb_config.resolve_gforth(fast=True)
 )
 
 
 def make_env(extra_env: dict[str, str] | None = None) -> dict[str, str]:
     env = dict(os.environ)
-    env["PATH"] = f"/Users/<user>/local/gforth-1.0.2/bin:{env.get('PATH', '')}"
+    env["PATH"] = f"{Path(fb_config.resolve_gforth(fast=True)).parent}:{env.get('PATH', '')}"
     env["XDG_CACHE_HOME"] = str(BUILD / "gforth-cache-009")
     env["FORTHBRAIN_LIBDIR"] = str(BUILD)
     env["OPENBLAS_NUM_THREADS"] = "1"
@@ -124,7 +129,7 @@ class TestBatchedPrefill009I4D(unittest.TestCase):
             cols=80,
             extra_env={
                 "TERM": "xterm-256color",
-                "PATH": f"/Users/<user>/local/gforth-1.0.2/bin:{os.environ.get('PATH', '')}",
+                "PATH": f"{Path(fb_config.resolve_gforth(fast=True)).parent}:{os.environ.get('PATH', '')}",
             },
         )
         try:

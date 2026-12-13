@@ -23,6 +23,11 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import numpy as np
 
@@ -31,8 +36,8 @@ sys.path.insert(0, str(ROOT))
 
 from tests.gguf_ref import parse_gguf_independent  # noqa: E402
 
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
+TARGET = fb_config.qwen27b_model()
 TARGET_JSON = (ROOT / "experiments/009hr-independent-engineering-review/target.json")
 BUILD = ROOT / "build" / "009hr1-remediation"
 GFORTH = shutil.which("gforth-fast") or shutil.which("gforth")

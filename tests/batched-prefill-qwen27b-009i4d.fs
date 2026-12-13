@@ -4,13 +4,14 @@
 \ token generation for B=8 vs B=1 on uneven prompt (9 tokens) + incremental suffix (+4 tokens).
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/qwen35-model.fs
 
 : check ( flag a u -- ) rot if 2drop else exception throw then ;
 : bytes-eq? ( a b n -- flag ) { a b n } a n b n compare 0= ;
 : big$ ( -- a u )
   s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen27b$
   then ;
 
 0 Value b27-hidden

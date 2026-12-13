@@ -11,6 +11,7 @@
 \   5. Modular backend registration / explicit activation / user preservation
 
 require ../src/qwen35-recurrent.fs
+require test-paths.fs
 require ../src/ssm-native.fs
 require ../src/backends.fs
 
@@ -53,7 +54,7 @@ require ../src/backends.fs
 
   : model-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 model-path brain-open
 q35-init q35r-init 8 q35r-alloc

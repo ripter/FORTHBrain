@@ -6,6 +6,7 @@
 \ hooks, and restores scalar output bit-for-bit.
 
 require ../src/qwen35-model.fs
+require test-paths.fs
 
 Variable q8s-hook-count 0 q8s-hook-count !
 : q8s-count-hook ( addr n -- ) 2drop 1 q8s-hook-count +! ;
@@ -18,7 +19,7 @@ Variable q8s-hook-count 0 q8s-hook-count !
   loop ;
 
 : q8s-run ( -- )
-  s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf" brain-open
+  fb-test-qwen08b$ brain-open
   q35m-init
   8 q35m-alloc
   q35-d-model @ 4 * { dbytes }

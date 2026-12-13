@@ -2,12 +2,13 @@
 \ batched prefill, context clamping, reset, and unload/reload.
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/chat-session.fs
 
 : check ( flag a u -- ) rot if 2drop else exception throw then ;
 : small$ ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 Create cr-msg 65536 allot

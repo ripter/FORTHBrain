@@ -9,6 +9,7 @@
 \ One token (9419 "Hello"), no generation loop.
 
 require ../forthbrain.fs
+require test-paths.fs
 : .flag ( f -- ) if 1 . else 0 . then ;
 : err$ ( n -- ) error$ type ;
 Variable obs
@@ -31,7 +32,7 @@ Variable texp
 
 : run ( -- )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then 16 ['] fb-open catch ?dup if
     drop ." OPEN_FAILED=1" cr fb-close bye
   then

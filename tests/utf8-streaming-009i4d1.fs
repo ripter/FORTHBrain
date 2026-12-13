@@ -1,10 +1,11 @@
 \ Experiment 009I.4D.1 — UTF-8 token-piece streaming and termination behavior.
 
 require ../forthbrain.fs
+require test-paths.fs
 
 : small$ ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 : .hex-byte ( b -- )
   dup 4 rshift dup 9 > if 55 + else 48 + then emit

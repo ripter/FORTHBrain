@@ -3,10 +3,11 @@
 \ Metadata/tensor-directory only until q35m-alloc; no transformer layer runs.
 
 require ../src/qwen35-model.fs
+require test-paths.fs
 
 : target-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen27b$
   then ;
 
 : flag ( f -- n ) if 1 else 0 then ;

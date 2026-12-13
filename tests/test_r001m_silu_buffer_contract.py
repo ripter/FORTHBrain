@@ -3,12 +3,17 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import shutil
 import subprocess
 import unittest
 
 REPO = Path(__file__).resolve().parents[1]
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
 GFORTH = shutil.which("gforth-fast") or shutil.which("gforth")
 
 

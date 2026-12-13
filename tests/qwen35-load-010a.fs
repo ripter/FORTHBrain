@@ -5,6 +5,7 @@
 \ Bounded: 0.8B only; three loads in one process (unified, legacy, unified
 \ reload) with brief generations.
 require ../forthbrain.fs
+require test-paths.fs
 
 \ Ambient-stack hygiene: a cold libcc cache can leave garbage below the
 \ script's own data while its ABI modules compile at require time; purge
@@ -20,7 +21,7 @@ clr-stacks
 : ev-out ( -- a u ) s" FB_ML_OUT" env-path ;
 : m-08 ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" env-path dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 Create ml-ids 512 cells allot

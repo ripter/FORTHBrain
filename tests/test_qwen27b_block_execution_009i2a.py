@@ -28,6 +28,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import numpy as np
 
@@ -36,10 +41,10 @@ sys.path.insert(0, str(ROOT))
 
 from tests.gguf_ref import parse_gguf_independent  # noqa: E402
 
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+TARGET = fb_config.qwen27b_model()
 TARGET_SHA256 = "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
 TARGET_BYTES = 31_457_991_680
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
 SMALL_REF_BLOCK0 = ROOT / "build/scratch-009g3/refstep/t0/l_out-0.bin"
 BUILD = ROOT / "build/009i2a"
 CAPTURE = ROOT / "build/llama-capture-qwen35"

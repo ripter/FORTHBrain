@@ -2,10 +2,11 @@
 \ full-attention block failures.
 
 require ../src/qwen35-model.fs
+require test-paths.fs
 
 : model-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 model-path brain-open

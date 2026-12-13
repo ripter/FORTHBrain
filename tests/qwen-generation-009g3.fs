@@ -9,6 +9,7 @@
 \ the chat-prompt tokenization check, which does not execute the model.
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/chat-session.fs
 
 : .flag ( f -- ) if 1 . else 0 . then ;
@@ -70,7 +71,7 @@ Create cbuf 8192 allot
 
 : run ( -- )
 s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-  2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+  2drop fb-test-qwen08b$
 then 64 ['] fb-open catch ?dup if
   drop ." OPEN_FAILED=1" cr bye
 then

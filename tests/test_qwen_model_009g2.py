@@ -22,6 +22,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import shutil
 import subprocess
 import tempfile
@@ -35,9 +40,9 @@ from tests.qwen35_full_attention_ref import FullAttentionLayer, dims_from_gguf
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
 SMALL_SHA = "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+TARGET = fb_config.qwen27b_model()
 CAPTURE = BUILD / "llama-capture-qwen35"
 GFORTH = shutil.which("gforth-fast") or shutil.which("gforth")
 START = "7f5e4be82312b107bf95f7e73c389be18440ca5f"

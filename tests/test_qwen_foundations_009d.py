@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import re
 import struct
 import subprocess
@@ -13,7 +18,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-QWEN = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+QWEN = fb_config.qwen27b_model()
 SMOL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 REF_TOK = BUILD / "llama-capture-tok-gen"
 TEMPLATE = ROOT / "experiments/009d-qwen-foundations/qwen-chat-template.txt"
@@ -49,9 +54,12 @@ def run_forth(script, e=None):
 class TestQwenFoundations009D(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        assert SMOL.exists()
-        assert QWEN.exists(), "Qwen reference model missing"
-        assert REF_TOK.exists(), "pinned tokenizer reference tool missing"
+        if not SMOL.exists():
+            raise unittest.SkipTest(f"SmolLM2 reference model missing: {SMOL}")
+        if not QWEN.exists():
+            raise unittest.SkipTest(f"Qwen reference model missing: {QWEN}")
+        if not REF_TOK.exists():
+            raise unittest.SkipTest(f"pinned tokenizer reference tool missing: {REF_TOK}")
 
         # Build the independent pinned-GGML BF16 helper if needed.
         cls.bf16_ref = BUILD / "bf16-check"

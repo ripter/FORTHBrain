@@ -5,6 +5,7 @@
 \ counts 1..10, and real Qwen3.5-0.8B weight matrices.
 
 require ../src/brain.fs
+require test-paths.fs
 require ../src/backends.fs
 require ../src/f16-native.fs
 require ../src/bf16-native.fs
@@ -201,7 +202,7 @@ Create ny-guard-hi NGUARD allot
   2 4 7   129 128 check-u16-shape ;
 
 : test-real-08b-weights ( -- )
-  s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+  fb-test-qwen08b$
   2dup file-status nip if 2drop exit then
   brain-open
   8 1024 * 4 * allocate throw { rx }

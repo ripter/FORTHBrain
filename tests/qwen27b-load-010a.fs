@@ -6,6 +6,7 @@
 \ Bounded representative workloads: 10 workers, batch 8, short prompt,
 \ 8 committed tokens, two 27B loads per process (unified + legacy).
 require ../forthbrain.fs
+require test-paths.fs
 
 \ Ambient-stack hygiene: a cold libcc cache can leave garbage below the
 \ script's own data while its ABI modules compile at require time; purge
@@ -21,11 +22,11 @@ clr-stacks
 : ev-out ( -- a u ) s" FB_ML_OUT" env-path ;
 : m-27 ( -- a u )
   s" FB_ML_QWEN38_27B" env-path dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen27b$
   then ;
 : m-08 ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" env-path dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 Create ml-ids 512 cells allot

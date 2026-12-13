@@ -118,20 +118,48 @@ Variable cfg-start-us           \ utime at startup (uptime base)
 \ ---------------------------------------------------------------------------
 
 \ named model shortcuts (mirrors the CLI's cli-resolve-path)
+Create api-model-buf 512 allot
+\ Join dir/file into api-model-buf (bounded to 511 bytes).
+\   Data stack:  ( da du fa fu -- a u )
+\   FP stack:    ( -- )
+: api-join-dir-file ( da du fa fu -- a u )
+  { da du fa fu | len }
+  du fu + 1+ 511 min to len
+  da api-model-buf du 511 min move
+  du 511 < if [char] / api-model-buf du + c! then
+  du 1+ len < if fa api-model-buf du 1+ + len du 1+ - move then
+  api-model-buf len ;
+\ Resolve named model under FORTHBRAIN_MODELS_DIR (if present there) or build/models/.
+\   Data stack:  ( file-a file-u -- a u )
+\   FP stack:    ( -- )
+: api-resolve-dir-model ( file-a file-u -- a u )
+  { fa fu | da du }
+  s" FORTHBRAIN_MODELS_DIR" getenv to du to da
+  du 0> if
+    da du fa fu api-join-dir-file
+    2dup file-status nip 0= if exit then
+    2drop
+  then
+  s" build/models" fa fu api-join-dir-file
+  2dup file-status nip 0= if exit then
+  du 0> if 2drop da du fa fu api-join-dir-file then ;
 : api-model-path$ ( -- a u )
-  cfg-model cfg-model-len @ { ma mu | ea eu ha hu }
+  cfg-model cfg-model-len @ { ma mu }
   ma mu s" smollm2" str= if
-    s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" exit
+    s" FORTHBRAIN_SMOLLM2" getenv dup 0= if
+      2drop s" SmolLM2-135M-Instruct-Q4_0.gguf" api-resolve-dir-model
+    then
+    exit
   then
   ma mu s" qwen35-0.8b" str= if
     s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-      2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+      2drop s" Qwen3.5-0.8B-UD-Q8_K_XL.gguf" api-resolve-dir-model
     then
     exit
   then
   ma mu s" qwen38-27b" str= ma mu s" qwen35-27b" str= or if
     s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
-      2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+      2drop s" Qwen3.8-27B-UD-Q8_K_XL.gguf" api-resolve-dir-model
     then
     exit
   then

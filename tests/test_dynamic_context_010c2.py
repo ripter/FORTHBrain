@@ -16,18 +16,20 @@ import threading
 import time
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import httpx
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-GFORTH = os.environ.get("FORTHBRAIN_GFORTH", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
+GFORTH = fb_config.resolve_gforth(fast=True)
 LAUNCHER = str(ROOT / "tools" / "server" / "run-server.sh")
 SMOLLM2 = str(ROOT / "build" / "models" / "SmolLM2-135M-Instruct-Q4_0.gguf")
-QWEN08 = os.environ.get(
-    "FORTHBRAIN_QWEN35_08B",
-    "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
-)
+QWEN08 = str(fb_config.qwen08b_model())
 CONTINUE_NUDGE = "[Continue your last message without repeating its original content.]"
 
 _bp_spec = importlib.util.spec_from_file_location("bench_pids", ROOT / "tools" / "bench-pids.py")
@@ -48,7 +50,7 @@ def _env() -> dict[str, str]:
     env["XDG_CACHE_HOME"] = str(ROOT / "build" / "gforth-cache-010b")
     env["OPENBLAS_NUM_THREADS"] = "1"
     env.pop("FORTHBRAIN_CHAT_SERIALIZER", None)
-    return env
+    return fb_config.apply_model_env(env)
 
 
 def _wait_banner(proc: subprocess.Popen, timeout_s: float = 60.0) -> str:
@@ -195,6 +197,8 @@ class TestDynamicContext010C2(unittest.TestCase):
         return proc, port, banner
 
     def test_01_forth_dynamic_tokenizer_reset_and_arch_limits(self):
+        fb_config.require_smollm2()
+        fb_config.require_qwen08b()
         proc = subprocess.run(
             [GFORTH, str(ROOT / "tests" / "dynamic-context-010c2.fs")],
             cwd=ROOT,
@@ -245,6 +249,7 @@ bye
             self.assertIn("server: context capacity must be in [1, 32768]", r.stdout + r.stderr)
 
     def test_02_long_context_8k_execution_and_workflows_qwen08b(self):
+        fb_config.require_qwen08b()
         proc, port, banner = self._start_server([
             "--model", "qwen35-0.8b",
             "--workers", "8",
@@ -369,6 +374,7 @@ bye
             _close_proc(proc)
 
     def test_03_long_context_16k_execution_qwen08b(self):
+        fb_config.require_qwen08b()
         proc, port, banner = self._start_server([
             "--model", "qwen35-0.8b",
             "--workers", "8",
@@ -430,10 +436,11 @@ bye
             _close_proc(proc)
 
     def test_04_cli_dynamic_context_configuration(self):
+        q08 = fb_config.require_qwen08b()
         cmds = (
             "/context 32769\n"
             "/context 8192\n"
-            f"/load {QWEN08}\n"
+            f"/load {q08}\n"
             "/context\n"
             "/thinking off\n"
             "/max-tokens 6\n"
@@ -467,6 +474,8 @@ bye
         }
 
     def test_05_capacity_independence_and_long_position_logits(self):
+        fb_config.require_smollm2()
+        fb_config.require_qwen08b()
         tmp_dir = ROOT / "build" / "tmp" / "010c2" / "logit-probe"
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir)

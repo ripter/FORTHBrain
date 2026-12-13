@@ -6,6 +6,7 @@
 \ sequential fallback, progress chunk reporting, and mid-batch failure rollback.
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/qwen35-model.fs
 require ../src/chat-session.fs
 
@@ -13,7 +14,7 @@ require ../src/chat-session.fs
 : bytes-eq? ( a b n -- flag ) { a b n } a n b n compare 0= ;
 : small$ ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 \ Full hybrid state snapshot for 0-byte-diff verification

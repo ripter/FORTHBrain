@@ -9,13 +9,14 @@
 \   4. Dynamic-context dirty-slot reset preservation (010C.2.R) & portable fallback parity.
 
 require ../forthbrain.fs
+require test-paths.fs
 
 : check ( flag a u -- ) rot 0= if exception throw else 2drop then ;
 : flushout ( -- ) outfile-id flush-file drop ;
 : bytes-diff ( a b n -- cnt )
   { a b n } 0 { d } n 0 ?do a i + c@ b i + c@ <> if d 1+ to d then loop d ;
 
-s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf" 2constant M08B
+fb-test-qwen08b$ 2constant M08B
 fb-use-native 8 fb-set-workers 8 fb-set-batch-size
 M08B 512 fb-open
 fb-sampler-greedy 0 fb-set-stream true fb-set-state-reuse

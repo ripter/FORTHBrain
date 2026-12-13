@@ -14,13 +14,15 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 ROOT = Path(__file__).resolve().parent.parent
-GFORTH = os.environ.get("FORTHBRAIN_GFORTH", "/Users/<user>/local/gforth-1.0.2/bin/gforth")
-QWEN08B_PATH = os.environ.get(
-    "FORTHBRAIN_QWEN35_08B",
-    "/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
-)
+GFORTH = fb_config.resolve_gforth(fast=False)
+QWEN08B_PATH = str(fb_config.qwen08b_model())
 SMOLLM2_PATH = str(ROOT / "build" / "models" / "SmolLM2-135M-Instruct-Q4_0.gguf")
 
 _bp_spec = importlib.util.spec_from_file_location("bench_pids", ROOT / "tools" / "bench-pids.py")
@@ -216,6 +218,7 @@ class TestServerInference010B1(unittest.TestCase):
         env.setdefault("FORTHBRAIN_LIBDIR", "build")
         env.setdefault("XDG_CACHE_HOME", str(ROOT / "build" / "gforth-cache-010b"))
         env.setdefault("TERM", "dumb")
+        fb_config.apply_model_env(env)
         cmd = [
             GFORTH, "server.fs",
             "--model", model_arg,
@@ -234,7 +237,7 @@ class TestServerInference010B1(unittest.TestCase):
         return proc, port, banner
 
     def test_smollm2_smoke_and_parity(self):
-        self.assertTrue(Path(SMOLLM2_PATH).exists(), f"Missing {SMOLLM2_PATH}")
+        fb_config.require_smollm2()
         proc, port, _ = self._start_server("smollm2", context=256)
         case = {
             "messages": [{"role": "user", "content": "Reply with one short sentence about Forth."}],
@@ -272,7 +275,7 @@ class TestServerInference010B1(unittest.TestCase):
         self.assertEqual(r["usage"]["completion_tokens"], direct["completion_tokens"])
 
     def test_qwen35_08b_repeated_requests_isolation_and_parity(self):
-        self.assertTrue(Path(QWEN08B_PATH).exists(), f"Missing {QWEN08B_PATH}")
+        fb_config.require_qwen08b()
         proc, port, banner = self._start_server("qwen35-0.8b", context=512)
         evidence = {"model": "qwen35-0.8b", "model_path": QWEN08B_PATH, "banner": banner, "requests": []}
 

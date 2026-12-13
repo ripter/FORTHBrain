@@ -17,12 +17,17 @@ import threading
 import time
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import httpx
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-GFORTH = os.environ.get("FORTHBRAIN_GFORTH", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
+GFORTH = fb_config.resolve_gforth(fast=True)
 LAUNCHER = str(ROOT / "tools" / "server" / "run-server.sh")
 CONTINUE_NUDGE = "[Continue your last message without repeating its original content.]"
 
@@ -43,7 +48,7 @@ def _env() -> dict[str, str]:
     env["FORTHBRAIN_LIBDIR"] = str(ROOT / "build")
     env["XDG_CACHE_HOME"] = str(ROOT / "build" / "gforth-cache-010b")
     env.pop("FORTHBRAIN_CHAT_SERIALIZER", None)
-    return env
+    return fb_config.apply_model_env(env)
 
 
 def _wait_banner(proc: subprocess.Popen, timeout_s: float = 45.0) -> str:
@@ -258,6 +263,7 @@ class TestServerCompat010C1(unittest.TestCase):
         )
 
     def test_02_editing_workflows_and_stats_logging_qwen38_serializer(self):
+        fb_config.require_qwen08b()
         canary = "PRIVATE_CANARY_CARD_998123"
         card_block_1 = (
             f"System persona ({canary}): You are Elena, a concise archivist in a mountain observatory. "
@@ -439,6 +445,7 @@ class TestServerCompat010C1(unittest.TestCase):
             _close_proc(proc)
 
     def test_03_qwen35_08b_native_serializer_diagnostics(self):
+        fb_config.require_qwen08b()
         proc, port, _ = self._start_server([
             "--model", "qwen35-0.8b",
             "--workers", "8",
@@ -514,6 +521,7 @@ class TestServerCompat010C1(unittest.TestCase):
             _close_proc(proc)
 
     def test_04_complete_logit_equivalence_08b(self):
+        fb_config.require_qwen08b()
         tmp_dir = ROOT / "build" / "tmp" / "010c1" / "logit-probe-08b"
         if tmp_dir.exists():
             shutil.rmtree(tmp_dir)

@@ -27,6 +27,11 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 import numpy as np
 
@@ -35,9 +40,9 @@ from tests.qwen35_recurrent_ref import (Qwen35Weights, RecurrentLayer,
                                         dims_from_gguf)
 
 ROOT = Path(__file__).resolve().parents[1]
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
 SMALL_SHA256 = "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+TARGET = fb_config.qwen27b_model()
 TARGET_SHA256 = "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
 BUILD = ROOT / "build"
 CAPTURE = BUILD / "llama-capture-qwen35"

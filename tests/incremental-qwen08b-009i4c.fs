@@ -2,13 +2,14 @@
 \ Validates all 11 Section 9 scenarios against forced full replay with 0-byte diff.
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/chat-session.fs
 
 : check ( flag a u -- ) rot if 2drop else exception throw then ;
 : bytes-eq? ( a b n -- flag ) { a b n } a n b n compare 0= ;
 : small$ ( -- a u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 \ Snapshot of full Qwen3.5 hybrid state for 0-byte-diff comparison

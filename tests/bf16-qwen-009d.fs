@@ -1,5 +1,6 @@
 \ 009D — BF16 conversion and real Qwen tensor execution checks.
 require ../src/bf16.fs
+require test-paths.fs
 require ../src/brain.fs
 
 Create row 5120 4 * allot
@@ -53,7 +54,7 @@ Variable outlen
   0e 0e f/ f>bf16 round 10 2 * + w!
   round 11 2 * s" bf16-round.bin" save ;
 : run ( -- )
-  s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf" brain-open
+  fb-test-qwen27b$ brain-open
   conv-check
   fill-x
   s" output.weight" brain-tensor-find { tid }

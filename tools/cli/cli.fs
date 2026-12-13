@@ -140,20 +140,50 @@ Variable cli-prog-total 0 cli-prog-total !
 : cli-arg-f ( -- ) ( F: -- r )
   cli-arg$ >float 0= if s" invalid floating-point argument" exception throw then ;
 : cli-.path ( -- ) cli-path cli-path-len @ type ;
-\ Named reference Brains. The Qwen path may be overridden for a different host.
+\ Named reference Brains. Overridable via FORTHBRAIN_SMOLLM2, FORTHBRAIN_QWEN35_08B,
+\ FORTHBRAIN_QWEN38_27B, or FORTHBRAIN_MODELS_DIR (default: build/models).
+Create cli-smol-buf 512 allot
+Create cli-qwen08-buf 512 allot
+Create cli-qwen27-buf 512 allot
+\ Join dir/file into dst (bounded to 511 bytes).
+\   Data stack:  ( da du fa fu dst -- c-addr u )
+\   FP stack:    ( -- )
+: cli-join-dir-file ( da du fa fu dst -- c-addr u )
+  { da du fa fu dst | len }
+  du fu + 1+ 511 min to len
+  da dst du 511 min move
+  du 511 < if [char] / dst du + c! then
+  du 1+ len < if fa dst du 1+ + len du 1+ - move then
+  dst len ;
+\ Resolve named model under FORTHBRAIN_MODELS_DIR (if present there) or build/models/.
+\   Data stack:  ( file-a file-u dst -- c-addr u )
+\   FP stack:    ( -- )
+: cli-resolve-dir-model ( file-a file-u dst -- c-addr u )
+  { fa fu dst | da du }
+  s" FORTHBRAIN_MODELS_DIR" getenv to du to da
+  du 0> if
+    da du fa fu dst cli-join-dir-file
+    2dup file-status nip 0= if exit then
+    2drop
+  then
+  s" build/models" fa fu dst cli-join-dir-file
+  2dup file-status nip 0= if exit then
+  du 0> if 2drop da du fa fu dst cli-join-dir-file then ;
+: cli-smollm2-path ( -- c-addr u )
+  s" FORTHBRAIN_SMOLLM2" getenv dup 0= if
+    2drop s" SmolLM2-135M-Instruct-Q4_0.gguf" cli-smol-buf cli-resolve-dir-model
+  then ;
 : cli-qwen-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop s" Qwen3.5-0.8B-UD-Q8_K_XL.gguf" cli-qwen08-buf cli-resolve-dir-model
   then ;
 : cli-qwen27-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN38_27B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf"
+    2drop s" Qwen3.8-27B-UD-Q8_K_XL.gguf" cli-qwen27-buf cli-resolve-dir-model
   then ;
 : cli-resolve-path ( a n -- a n )
   { a n }
-  a n s" smollm2" str= if
-    s" build/models/SmolLM2-135M-Instruct-Q4_0.gguf" exit
-  then
+  a n s" smollm2" str= if cli-smollm2-path exit then
   a n s" qwen35-0.8b" str= if cli-qwen-path exit then
   a n s" qwen35-27b" str= if cli-qwen27-path exit then
   a n ;

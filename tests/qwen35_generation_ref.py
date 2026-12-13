@@ -8,6 +8,11 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import shutil
 import subprocess
 
@@ -15,9 +20,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
 SMALL_SHA = "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+TARGET = fb_config.qwen27b_model()
 PINNED = "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3"
 START = "a6cf578d9bee7a4b5d8b8b47c054c46a0d80ac89"
 CAPTURE = BUILD / "llama-capture-qwen35"

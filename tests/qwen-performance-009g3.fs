@@ -5,6 +5,7 @@
 \ the public engine. Portable execution only; no new kernels.
 
 require ../forthbrain.fs
+require test-paths.fs
 require ../src/chat-session.fs
 : .flag ( f -- ) if 1 . else 0 . then ;
 Variable t0
@@ -20,7 +21,7 @@ Create cbuf 32768 allot
 
 : run ( -- )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then
   utime drop t0 !
   64 ['] fb-open catch ?dup if

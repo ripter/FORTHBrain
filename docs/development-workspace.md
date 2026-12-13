@@ -69,8 +69,8 @@ a permanently checked-out worktree.
 
 ```
 $ git worktree list
-/Users/<user>/dev/FORTHBrain                 <main-tip> [main]
-/Users/<user>/dev/.worktrees/FORTHBrain/r002 0fc0338 [research/m3-max-optimization-r002]
+~/dev/FORTHBrain                 <main-tip> [main]
+~/dev/.worktrees/FORTHBrain/r002 0fc0338 [research/m3-max-optimization-r002]
 ```
 
 - `main` @ canonical repository

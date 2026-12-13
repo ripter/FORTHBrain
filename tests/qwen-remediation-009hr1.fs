@@ -5,12 +5,13 @@
 \ injection hooks are installed only after the architecture package is loaded.
 
 require ../forthbrain.fs
+require test-paths.fs
 
 : .flag ( f -- ) if 1 . else 0 . then ;
 : .hist ( -- ) fb-context-history 0 ?do dup i cells + @ . loop drop cr ;
 : model-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 Create rem-ids 4 cells allot

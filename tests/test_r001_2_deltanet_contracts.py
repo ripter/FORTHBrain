@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import random
 import shutil
 import subprocess
@@ -12,8 +17,8 @@ import unittest
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-SMALL = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
-TARGET = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+SMALL = fb_config.qwen08b_model()
+TARGET = fb_config.qwen27b_model()
 GGML_HARNESS = REPO / "build/r001_1/ggml_ops_harness"
 GFORTH = shutil.which("gforth-fast") or shutil.which("gforth")
 
@@ -130,7 +135,7 @@ go bye
             self.assertEqual(fg_s.read_bytes(), ff_s.read_bytes(), "silu-mul-f32-ggml mismatch")
 
     def test_04_gemv_f16_f32_ggml_matches_08b_capture_bit_exact(self) -> None:
-        cap19 = Path("/Users/<user>/dev/FORTHBrain/build/scratch-009h/discrepancy/llama_cap19")
+        cap19 = fb_config.BUILD / "scratch-009h/discrepancy/llama_cap19"
         if not SMALL.exists() or not (cap19 / "linear_attn_out-0.bin").exists():
             self.skipTest("0.8B model or llama_cap19 unavailable")
         g0 = np.fromfile(cap19 / "final_output-0.bin", dtype=np.float32).reshape(19, -1)[9]

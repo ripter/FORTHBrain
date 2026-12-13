@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 import shutil
 import subprocess
 import tempfile
@@ -11,7 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
-QWEN = Path("/Users/<user>/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf")
+QWEN = fb_config.qwen27b_model()
 START_COMMIT = "4b44c67be17a88db3c4a0fe27fc74774398afa8a"
 
 
@@ -44,7 +49,7 @@ def run(script: Path, e=None):
 class TestModelArchitectures009C(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        assert MODEL.exists()
+        fb_config.require_smollm2()
         cls.selection = run(ROOT / "tests/arch-selection-009c.fs")
         cls.fixture = run(ROOT / "tests/arch-fixture-009c.fs")
         bad = Path(tempfile.mkdtemp(prefix="fb-009c-badarch-")) / "bad.gguf"

@@ -26,12 +26,16 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+import sys as _fb_sys
+if str(Path(__file__).resolve().parents[1]) not in _fb_sys.path:
+    _fb_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tests import fb_config
+
 
 ROOT = Path(__file__).resolve().parents[1]
-GFORTH = os.environ.get(
-    "GFORTH_FAST", "/Users/<user>/local/gforth-1.0.2/bin/gforth-fast")
+GFORTH = fb_config.resolve_gforth(fast=True)
 ARCHIVE = ROOT / "experiments/009i5b-strict-parity-kernel-integration"
-MODEL_08B = Path("/Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf")
+MODEL_08B = fb_config.qwen08b_model()
 
 LOGIBS = 993280  # 248320 vocab x 4 bytes
 

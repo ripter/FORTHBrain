@@ -2,6 +2,7 @@
 \ modular backend switching, user-override preservation, and native interventions.
 
 require ../forthbrain.fs
+require test-paths.fs
 
 : .flag ( f -- ) if 1 else 0 then . ;
 : u32@ ( addr -- u32 ) l@ $ffffffff and ;
@@ -11,7 +12,7 @@ require ../forthbrain.fs
 \ 1. Open Qwen3.5-0.8B in portable mode first (FORTHBRAIN_PORTABLE_CORE=1 in test env)
 : qwen-path ( -- c-addr u )
   s" FORTHBRAIN_QWEN35_08B" getenv dup 0= if
-    2drop s" /Users/<user>/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"
+    2drop fb-test-qwen08b$
   then ;
 
 qwen-path 32 fb-open
