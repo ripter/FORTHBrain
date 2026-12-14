@@ -1,0 +1,110 @@
+{
+  "assignment": "011D",
+  "reviewer_model": "MiniMax-M4 (openrouter/minimax/minimax-m4)",
+  "scope": {
+    "method": "Independent full-history scan of every reachable object, including commit headers, commit messages, tree entry names, text blobs, raw binary blobs and decompressed gzip content.",
+    "commits": 221,
+    "trees": 1197,
+    "blobs": 3736,
+    "blob_kinds": {
+      "text": 3595,
+      "png": 23,
+      "binary-other": 33,
+      "gzip": 85
+    },
+    "blobs_over_500kb": 96
+  },
+  "commit_metadata": {
+    "author_identities": {
+      "Chris Richards <121869+ripter@users.noreply.github.com>": 219,
+      "MiniMax-M4 <noreply@minimax.local>": 2
+    },
+    "private_email_headers": 0,
+    "commit_message_emails": 0,
+    "commit_message_developer_paths": 0,
+    "commit_message_secrets": 0
+  },
+  "denylist_verification": {
+    "method": "Explicit denylist derived from the private archive, applied to every reachable object including decompressed and binary content.",
+    "private_email_address": 0,
+    "masked_private_email_form": 0,
+    "os_account_name": 0,
+    "legacy_codeberg_handle": 0,
+    "private_machine_hostname": 0
+  },
+  "content_findings": {
+    "distinct_email_addresses": 8,
+    "email_addresses_are_public_or_documentation_only": true,
+    "non_anonymized_developer_paths": 0,
+    "documented_users_path_ellipses": 4,
+    "non_anonymized_local_hostnames": 0,
+    "local_hostname_strings_present": [
+      "minimax.local (reviewer identity)",
+      "forthbrain.local (project config)",
+      "convert.local (Forth probe identifier)"
+    ],
+    "non_loopback_ip_addresses": 0,
+    "secrets_or_credentials": 0,
+    "private_prompts_or_conversations": 0,
+    "prompt_like_markers_are_project_chat_feature_strings": true,
+    "phone_pattern_matches_reviewed_as_false_positives": 109
+  },
+  "images_and_media": {
+    "png_files": 23,
+    "png_metadata_chunks": 0,
+    "jpeg_files": 0,
+    "other_media_formats": 0
+  },
+  "archives_and_binaries": {
+    "gzip_blobs": 85,
+    "gzip_member_names_containing_paths": 0,
+    "gzip_comments": 0,
+    "unexpected_archive_or_executable_formats": 0,
+    "binary_blobs_scanned_raw_and_decompressed": 141,
+    "personal_documents_or_credentials_found": 0
+  },
+  "repository_hygiene": {
+    "refs": [
+      "refs/heads/main b1125bee8b68767a780e06926e232ba93b22080f",
+      "refs/heads/release/v0.1.0-alpha.1 b1125bee8b68767a780e06926e232ba93b22080f"
+    ],
+    "tags": [],
+    "backup_replace_or_stash_refs": [],
+    "alternates": false,
+    "unreachable_objects": 0,
+    "hooks_installed": 0,
+    "remotes": [
+      "origin\tgit@github.com:ripter/FORTHBrain.git (fetch)",
+      "origin\tgit@github.com:ripter/FORTHBrain.git (push)"
+    ],
+    "untracked_files": [],
+    "shallow_or_grafts": false,
+    "pack_is_independent_of_private_repository": true
+  },
+  "publication_reference_isolation": {
+    "shared_object_storage": false,
+    "alternate_object_directory": false,
+    "unsanitized_ancestry": false,
+    "original_history_backup_refs": false,
+    "research_branches_present": false,
+    "replacement_refs": false,
+    "protected_recovery_drafts_present": false
+  },
+  "audit_implementation_review": {
+    "reviewed_script": "experiments/011c-final-publication-preparation/scripts/audit-public-privacy.py",
+    "gaps_identified": [
+      "The Downloads detector matches the anonymized placeholder rather than a Downloads path, so its reported '0 hits' is not evidence of absence.",
+      "All binary blobs are skipped by the text scanner (141 blobs), not only the 96 blobs over 500 KB; 4 of those 96 are text and were scanned.",
+      "PNG chunk inspection covers only assets/ and site/ and excludes concepts/; this review inspected all 23 PNGs repository-wide.",
+      "A phone-number pattern is defined but never used.",
+      "The external denylist used for 'extra denylist hits' is not preserved, so that result is not reproducible.",
+      "Tree entry names and file paths are collected but not scanned for personal information."
+    ],
+    "consequence": "None of the gaps concealed a finding: the independent scan covered the skipped material and found no private information."
+  },
+  "residual_uncertainty": [
+    "Pattern matching and structural inspection cannot mathematically prove the absence of every possible encoding of personal information.",
+    "Gzip member timestamps reveal capture times, which are already public in commit timestamps and file names."
+  ],
+  "status": "PASS"
+}
