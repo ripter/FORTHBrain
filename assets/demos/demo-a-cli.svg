@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="demo-a-title">
+  <title id="demo-a-title">Demo A — SmolLM2-135M CLI Portable and Native Execution</title>
+  <rect width="920" height="420" rx="12" fill="#0B1220"/>
+  <rect x="1" y="1" width="918" height="418" rx="11" fill="none" stroke="#334155"/>
+  <rect width="920" height="36" rx="12" fill="#1E293B"/>
+  <circle cx="22" cy="18" r="6" fill="#EF4444"/>
+  <circle cx="42" cy="18" r="6" fill="#F59E0B"/>
+  <circle cx="62" cy="18" r="6" fill="#10B981"/>
+  <text x="460" y="23" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="13" fill="#CBD5E1">Demo A — Run a Neural Network in Forth (SmolLM2-135M, 91.9 MB)</text>
+
+  <g font-family="Menlo, Monaco, monospace" font-size="12.5" fill="#E2E8F0">
+    <text x="24" y="68" fill="#38BDF8">$ FORTHBRAIN_CONFIG=portable gforth-fast cli.fs</text>
+    <text x="24" y="92" fill="#94A3B8">fb&gt; /load smollm2</text>
+    <text x="24" y="114">model loaded: build/models/SmolLM2-135M-Instruct-Q4_0.gguf</text>
+    <text x="24" y="136">profile: default  backend: PORTABLE / CPU  q4=gemv-q4-q8-scalar</text>
+    <text x="24" y="158" fill="#94A3B8">fb&gt; /temperature 0  /max-tokens 12  /stats on</text>
+    <text x="24" y="180" fill="#94A3B8">fb&gt; Hello</text>
+    <text x="24" y="202" fill="#F8FAFC">Hello. I'm a helpful AI assistant named SmolLM</text>
+    <text x="24" y="224" fill="#FCD34D">stats: prefill=6.94s (4.46/s)  decode=2.94s (3.75/s)  stop=max_tokens</text>
+
+    <line x1="24" y1="244" x2="896" y2="244" stroke="#1E293B"/>
+
+    <text x="24" y="270" fill="#38BDF8">$ FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast cli.fs</text>
+    <text x="24" y="294" fill="#94A3B8">fb&gt; /load smollm2</text>
+    <text x="24" y="316">profile: default  backend: NATIVE / NEON  q4=gemv-q4-q8-forth-fused4</text>
+    <text x="24" y="338" fill="#94A3B8">fb&gt; /temperature 0  /max-tokens 24  /stats on  Hello</text>
+    <text x="24" y="360" fill="#F8FAFC">Hello. I'm a helpful AI assistant named SmolLM. I'm here to help you with your questions about the</text>
+    <text x="24" y="382" fill="#10B981">stats: prefill=0.10s (323.16/s)  decode=0.09s (266.75/s)  stop=max_tokens</text>
+    <text x="24" y="402" fill="#64748B">Genuine capture · Apple M3 Max CPU-only · 011B demonstration-validation.md</text>
+  </g>
+</svg>

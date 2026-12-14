@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="demo-b-title">
+  <title id="demo-b-title">Demo B — Standalone OpenAI/SSE Server and Prefix Reuse</title>
+  <rect width="920" height="420" rx="12" fill="#0B1220"/>
+  <rect x="1" y="1" width="918" height="418" rx="11" fill="none" stroke="#334155"/>
+  <rect width="920" height="36" rx="12" fill="#1E293B"/>
+  <circle cx="22" cy="18" r="6" fill="#EF4444"/>
+  <circle cx="42" cy="18" r="6" fill="#F59E0B"/>
+  <circle cx="62" cy="18" r="6" fill="#10B981"/>
+  <text x="460" y="23" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="13" fill="#CBD5E1">Demo B — OpenAI-Compatible Server, SSE Streaming &amp; Prefix Reuse</text>
+
+  <g font-family="Menlo, Monaco, monospace" font-size="12.5" fill="#E2E8F0">
+    <text x="24" y="68" fill="#38BDF8">$ ./tools/server/run-server.sh --model smollm2 --port 18633 --context 512 --log-stats</text>
+    <text x="24" y="90">listening: http://127.0.0.1:18633  (backend: native, chat_serializer: smollm2)</text>
+    <text x="24" y="112">endpoints: GET /health, GET /v1/models, POST /v1/chat/completions</text>
+
+    <line x1="24" y1="130" x2="896" y2="130" stroke="#1E293B"/>
+
+    <text x="24" y="156" fill="#94A3B8"># Turn 1 (SSE streaming, synthetic prompt: "Say hello in one sentence.")</text>
+    <text x="24" y="178" fill="#F8FAFC">data: {"choices":[{"delta":{"content":"H"}}]} ... {"delta":{"content":"."}}  [DONE]</text>
+    <text x="24" y="200" fill="#FCD34D">[stats] stream=1 finish=stop prompt=46 reused=0 new=46 prefill_ms=141.0 gen=3 replay=empty-state</text>
+
+    <text x="24" y="232" fill="#94A3B8"># Turn 2 (appended turn: "What color is the sky?" -&gt; "The sky is blue.")</text>
+    <text x="24" y="254" fill="#F8FAFC">"usage": {"prompt_tokens": 65, "completion_tokens": 6, "prompt_tokens_details": {"cached_tokens": 48}}</text>
+    <text x="24" y="276" fill="#10B981">"x_fb": {"replayed": false, "replay_reason": "none", "reused_tokens": 48, "new_prompt_tokens": 17}</text>
+    <text x="24" y="298" fill="#10B981">[stats] stream=0 finish=stop prompt=65 reused=48 new=17 prefill_ms=52.8 gen=6 replay=none ctx=70/512</text>
+
+    <line x1="24" y1="320" x2="896" y2="320" stroke="#1E293B"/>
+    <text x="24" y="346" fill="#CBD5E1">SillyTavern Custom (OpenAI-compatible) Endpoint: http://127.0.0.1:18633/v1</text>
+    <text x="24" y="368" fill="#94A3B8">Unsupported non-neutral penalties return HTTP 400 feature_not_supported (see docs/sillytavern.md)</text>
+    <text x="24" y="396" fill="#64748B">Genuine capture · Ctrl-C -> server shutdown complete · 011B demonstration-validation.md</text>
+  </g>
+</svg>

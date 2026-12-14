@@ -1,0 +1,32 @@
+# FORTHBrain Launch Thread — Bluesky Drafts
+
+> **Format note:** Each post below is kept `<= 270` characters so there is clean headroom for a repository or website URL within Bluesky's 300-grapheme post limit. Voice: first-person owner perspective (Chris Richards). **Do not post until release review and privacy remediation are complete.**
+
+---
+
+### Post 1 — Project Introduction
+I built FORTHBrain, a programmable neural computer written in Forth (Gforth 1.0.2). It loads GGUF models, runs portable or Forth-authored ARM64 kernels, exposes live activation probes, and serves an OpenAI-compatible API. Developer preview (CPU-only, MIT):
+
+### Post 2 — CPU Benchmark Results
+On Apple M3 Max (CPU, Qwen3.8-27B, ctx=4096), opt-in FORTHBrain (`--gemm r002 --elem native`) hit 19.25-20.43 prefill and 4.00-4.04 decode tok/s vs pinned llama.cpp's 10.82-11.58 and 2.73 tok/s (best of 8-16 threads). Note: llama.cpp is ~3.4x faster on 0.8B prefill.
+
+### Post 3 — Forth Architecture
+Why Forth? Because the engine, GGUF loader, tokenizer, HTTP/SSE server, POSIX worker pool, and even the ARM64 NEON/SDOT instruction encoders live in small, inspectable Forth modules. Zero-build portable Forth works out of the box; no llama.cpp dependency.
+
+### Post 4 — Programmable Neural Computation
+Most engines only let you submit prompts. FORTHBrain lets you swap DEFER neural ops mid-session, inspect SwiGLU activations with 0 differing logit bytes, inject controlled interventions, and restore baseline behavior bit-for-bit. (All in the REPL or embeddable API.)
+
+### Post 5 — SillyTavern & Server Compatibility
+FORTHBrain includes a standalone OpenAI-compatible HTTP/SSE server (`server.fs`) tested with curl and SillyTavern v1.19.1. It supports streaming, exact-prefix KV/SSM reuse across turns, disconnect cancellation, and fail-closed HTTP 400 checks on unsupported params.
+
+### Post 6 — AI-Assisted Engineering & Model Collaboration
+I am publishing FORTHBrain with full AI transparency. I directed the architecture, Forth design, constraints, and testing; models across Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 handled coding, oracles, native kernels, and skeptical audits.
+
+### Post 7 — Development Expenditure & Limitations
+I'm also publishing a cost ledger: at least $217.99 in tracked metered API spend since 008E (plus $86.45 archived pre-008, $304.44 non-overlapping lower bound), explicitly excluding unrecorded gaps, subscriptions, local compute, hardware, and my own human time.
+
+### Post 8 — Preserving the Full Development History
+Instead of polishing a clean snapshot, I kept the genuine experiment archive: failed autotuning, retracted activation overclaims, host-contaminated benchmarks caught by reviewers, and handed-off bugs. Honest errata matter more than tidy marketing.
+
+### Post 9 — Try It Small & Future Metal Research
+You don't need a 128 GB Mac to try it—the quick start uses SmolLM2-135M (92 MB). Next up after this CPU developer preview: Metal GPU research, expanded architectures, and long-term Brainware experiments. Feedback from Forth and systems folks is very welcome:
