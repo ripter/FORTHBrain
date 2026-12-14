@@ -1,8 +1,15 @@
 # FORTHBrain `v0.1.0-alpha.1` — General Release Announcement
 
+> **Status:** Pre-publication draft (**do not post until the owner publication push and website deployment are live**). Ready-to-post copy lives in [`ready-to-post/general-announcement.md`](ready-to-post/general-announcement.md).
+
+---
+
 **FORTHBrain — The programmable neural computer.**
 
 FORTHBrain is an open-source (MIT), embeddable neural computing engine written in Forth (Gforth `1.0.2`), with optional Forth-authored native ARM64 kernels on Apple Silicon. Rather than exposing only a prompt-in, text-out pipeline, FORTHBrain makes neural execution inspectable and modifiable at runtime.
+
+- **Website:** https://forthbrain.org
+- **Repository:** https://github.com/ripter/FORTHBrain
 
 ### Key Capabilities in `v0.1.0-alpha.1` (Developer Preview)
 
@@ -14,6 +21,6 @@ FORTHBrain is an open-source (MIT), embeddable neural computing engine written i
 
 ### Built Transparently with AI Collaboration
 
-FORTHBrain is published with complete AI-assisted development transparency (`AI-DEVELOPMENT.md`), a machine-readable expenditure ledger (`docs/development-costs.json` — at least `$217.99` in tracked metered API spend since `008E`, `$304.44` documented non-overlapping lower bound excluding unrecorded windows, subscriptions, local compute, hardware, and human time), and its complete unvarnished experiment archive (`experiments/`), including negative results and independent errata.
+FORTHBrain is published with complete AI-assisted development transparency (`AI-DEVELOPMENT.md`), a machine-readable expenditure ledger (`docs/development-costs.json` — at least `$304.44` USD in documented metered AI API charges [`$86.45` pre-`008` + `$217.99` since `008E`] plus `$67.40` USD for 5-year `forthbrain.org` domain registration = `$371.84` USD combined documented subtotal, explicitly excluding unrecorded windows, subscriptions, local compute, hardware, electricity, and human time), and its complete unvarnished experiment archive (`experiments/`), including negative results and independent errata.
 
 **Scope note:** `v0.1.0-alpha.1` is experimental, CPU-only on Apple Silicon macOS, and has not undergone a security audit. GPU/Metal, Qwen4, MoE, vision, training, and Brainware are future research directions, not implemented features.

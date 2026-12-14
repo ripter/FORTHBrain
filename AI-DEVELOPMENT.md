@@ -20,7 +20,7 @@ Every foundational engineering and research decision came from the project owner
 
 ### AI Models' Documented Contributions
 
-Across bounded assignments (`001`–`011B`, `R001`, `R002`, `H001`), AI models assisted with:
+Across bounded assignments (`001`–`011C`, `R001`, `R002`, `H001`), AI models assisted with:
 
 - **Implementation:** Forth engine words, GGUF parser/tokenizer, chat serializers, OpenAI-compatible HTTP/SSE server, CLI, and test suites.
 - **Forth-authored native code generation:** ARM64 NEON/SDOT/BF16/FP16 machine-code encoders and batched GEMM / elementwise dispatch.
@@ -52,7 +52,7 @@ The table below recovers model identities strictly from archived `experiments/` 
 
 | Model / Family (As Documented) | Provider / Execution | Documented Assignments | Primary Role & Outcome | Evidence / Verification Status |
 |---|---|---|---|---|
-| **Gemini 4 Neon** (`openrouter/google/gemini-4-neon`, Antigravity `Gemini 4 Neon High`) | OpenRouter (early) & Antigravity subscription (`009I.6`, `011B`) | `007`, `007B`, `R001`, `R002` (worktree), `009I.6`, `011B` | Primary implementation & hardware research: SmolLM2 forward/generation, R001 exact oracles, R002 M3 Max optimization (`research/m3-max-optimization-r002`), native elementwise kernels, 011B presentation & privacy audit. | Documented in `REPORT.md` / `environment.json`; `009I.6` independently verified (`009I.6.R`). |
+| **Gemini 4 Neon** (`openrouter/google/gemini-4-neon`, Antigravity `Gemini 4 Neon High`) | OpenRouter (early) & Antigravity subscription (`009I.6`, `011B`, `011C`) | `007`, `007B`, `R001`, `R002` (worktree), `009I.6`, `011B`, `011C` | Primary implementation & hardware research: SmolLM2 forward/generation, R001 exact oracles, R002 M3 Max optimization (`research/m3-max-optimization-r002`), native elementwise kernels, 011B presentation & privacy audit, 011C branding & publication preparation. | Documented in `REPORT.md` / `environment.json`; `009I.6` independently verified (`009I.6.R`). |
 | **Gemini 4 Carbon** (`openrouter/~google/gemini-carbon-latest`, `Gemini 4 Carbon Medium`) | OpenRouter / Antigravity | `009H`, `009I.3A.1`, `009I.4D` | Qwen native acceleration (`009H`), terminal rendering (`009I.3A.1`), batched prefill (`009I.4D`). | Documented in `REPORT.md`; `009H` remediated in `009HR.1`–`009HR.3`; `009I.4D` core-count typo corrected in `009I.6.R`. |
 | **Gemini 4 Hydrogen** (`openrouter/~google/gemini-hydrogen-latest`) | OpenRouter | `009I.2A.2` | 27B Q8 recurrent compatibility. | Documented in `009i2a2` `REPORT.md`. |
 | **Gemini (Antigravity / Gemini 4 track, sub-variant unspecified)** | Antigravity subscription | `009I.5C`, `010C.1`, `010C.2`, `011A` | Batched GEMM integration (`009I.5C`, whose contaminated 1.471× benchmark was rejected by `009I.5C.R` and superseded cleanly), SillyTavern conversation compatibility (`010C.1`), dynamic context capacity (`010C.2`), public release engineering (`011A`). | Documented in `REPORT.md`; `010C.2` verified (`010C.2.R`); `011A` verified `375/375` broad regression. |

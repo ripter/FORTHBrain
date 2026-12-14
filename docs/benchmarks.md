@@ -1,6 +1,6 @@
 # FORTHBrain CPU Benchmarks & Methodology
 
-This document presents FORTHBrain's verified CPU-only benchmark results from Experiment `011A`, together with full configuration disclosures, small-model counter-examples (`009I.6.R`), timing definitions, and raw evidence links.
+This document presents FORTHBrain's verified CPU-only benchmark results from Experiment `011A`, together with full configuration disclosures, small-model counter-examples (`009I.6.R`), timing definitions, and raw evidence links (also summarized at [https://forthbrain.org/benchmarks.html](https://forthbrain.org/benchmarks.html)).
 
 ![Qwen3.8-27B CPU Throughput Comparison](../assets/charts/benchmark-27b-prefill-decode.svg)
 

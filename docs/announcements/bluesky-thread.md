@@ -1,11 +1,12 @@
 # FORTHBrain Launch Thread — Bluesky Drafts
 
-> **Format note:** Each post below is kept `<= 270` characters so there is clean headroom for a repository or website URL within Bluesky's 300-grapheme post limit. Voice: first-person owner perspective (Chris Richards). **Do not post until release review and privacy remediation are complete.**
+> **Status:** Pre-publication draft (**do not post until independent final review, repository publication, and live website verification are complete**).  
+> **Format check:** Every post below includes the actual URLs where applicable and stays strictly `<= 300` graphemes/characters. Voice: first-person owner perspective (Chris Richards). Ready-to-post copy without editorial headers lives in [`ready-to-post/bluesky-thread.txt`](ready-to-post/bluesky-thread.txt).
 
 ---
 
 ### Post 1 — Project Introduction
-I built FORTHBrain, a programmable neural computer written in Forth (Gforth 1.0.2). It loads GGUF models, runs portable or Forth-authored ARM64 kernels, exposes live activation probes, and serves an OpenAI-compatible API. Developer preview (CPU-only, MIT):
+I built FORTHBrain, a programmable neural computer written in Forth (Gforth 1.0.2). It loads GGUF models, runs portable or Forth-authored ARM64 kernels, exposes live activation probes, and serves an OpenAI-compatible API. Developer preview (CPU-only, MIT): https://forthbrain.org
 
 ### Post 2 — CPU Benchmark Results
 On Apple M3 Max (CPU, Qwen3.8-27B, ctx=4096), opt-in FORTHBrain (`--gemm r002 --elem native`) hit 19.25-20.43 prefill and 4.00-4.04 decode tok/s vs pinned llama.cpp's 10.82-11.58 and 2.73 tok/s (best of 8-16 threads). Note: llama.cpp is ~3.4x faster on 0.8B prefill.
@@ -23,10 +24,10 @@ FORTHBrain includes a standalone OpenAI-compatible HTTP/SSE server (`server.fs`)
 I am publishing FORTHBrain with full AI transparency. I directed the architecture, Forth design, constraints, and testing; models across Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 handled coding, oracles, native kernels, and skeptical audits.
 
 ### Post 7 — Development Expenditure & Limitations
-I'm also publishing a cost ledger: at least $217.99 in tracked metered API spend since 008E (plus $86.45 archived pre-008, $304.44 non-overlapping lower bound), explicitly excluding unrecorded gaps, subscriptions, local compute, hardware, and my own human time.
+I'm also publishing a cost ledger: at least $304.44 in documented metered AI API spend ($86.45 pre-008 + $217.99 since 008E) plus $67.40 for 5yr domain registration ($371.84 subtotal), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time.
 
 ### Post 8 — Preserving the Full Development History
 Instead of polishing a clean snapshot, I kept the genuine experiment archive: failed autotuning, retracted activation overclaims, host-contaminated benchmarks caught by reviewers, and handed-off bugs. Honest errata matter more than tidy marketing.
 
 ### Post 9 — Try It Small & Future Metal Research
-You don't need a 128 GB Mac to try it—the quick start uses SmolLM2-135M (92 MB). Next up after this CPU developer preview: Metal GPU research, expanded architectures, and long-term Brainware experiments. Feedback from Forth and systems folks is very welcome:
+You don't need a 128 GB Mac to try it—the quick start uses SmolLM2-135M (92 MB). Next up after this CPU developer preview: Metal GPU research and expanded architectures. Feedback welcome: https://github.com/ripter/FORTHBrain

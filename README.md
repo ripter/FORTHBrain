@@ -1,16 +1,16 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/forthbrain-logo-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/branding/forthbrain-logo-light.svg">
-  <img alt="FORTHBrain — The programmable neural computer" src="assets/branding/forthbrain-logo-light.svg" width="520">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/readme-header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/branding/readme-header-light.svg">
+  <img alt="FORTHBrain — The programmable neural computer." src="assets/branding/readme-header-light.svg" width="600">
 </picture>
 
 **An embeddable, programmable neural computing engine written in Forth — with Forth-authored ARM64 kernels, live activation interventions, and an OpenAI-compatible inference server.**
 
-*Experimental Developer Preview (`v0.1.0-alpha.1` proposed) · CPU-Only · MIT License · Transparent AI-Assisted Development*
+*Experimental Developer Preview (`v0.1.0-alpha.1`) · CPU-Only · MIT License · Transparent AI-Assisted Development*
 
-[Quick Start](#quick-start) · [Benchmarks](#cpu-benchmark-results) · [Programmable Neural Computation](#programmable-neural-computation) · [Architecture](#architecture-overview) · [Research](docs/research-index.md) · [AI Development](AI-DEVELOPMENT.md) · [Costs](docs/development-costs.md)
+[Official Website](https://forthbrain.org) · [Repository](https://github.com/ripter/FORTHBrain) · [Quick Start](#quick-start) · [Benchmarks](#cpu-benchmark-results) · [Programmable Neural Computation](#programmable-neural-computation) · [Architecture](#architecture-overview) · [Research](docs/research-index.md) · [AI Development](AI-DEVELOPMENT.md) · [Costs](docs/development-costs.md)
 
 </div>
 
@@ -27,7 +27,7 @@ Instead of hiding tensor math inside an opaque compiled binary, FORTHBrain expos
 - **Live neural observation & intervention:** Inspect SwiGLU activations without perturbing logits (`0` differing bytes), inject controlled interventions, measure exact logit changes, and restore baseline behavior bit-for-bit.
 - **Replaceable numerical contracts:** Swap operations at runtime (`/ops`, `/native`, `/portable`, `/strict`, `/profile`) with automatic state-validity tracking.
 - **Standalone OpenAI-compatible HTTP/SSE server:** Loopback `server.fs` supporting streaming, exact-prefix KV/SSM state reuse, fail-closed validation, and SillyTavern compatibility.
-- **Genuine scientific record:** Every hypothesis, negative result, contaminated run, independent audit, and additive erratum is preserved in [`experiments/`](experiments/).
+- **Genuine scientific record:** Every hypothesis, negative result, contaminated run, independent audit, and additive erratum is preserved in [`experiments/`](experiments/). *(Note: The public repository retains the genuine full commit topology, timestamps, and research record; historical commit SHA-1 hashes and machine-identifying log metadata were remapped during privacy remediation prior to public release.)*
 
 > **Alpha scope:** FORTHBrain is experimental, CPU-only on Apple Silicon (`arm64`) macOS, and has not undergone a security or hostile-input audit. Metal GPU, Qwen4, MoE, vision, tool calling, training, and Brainware are **not implemented**.
 
@@ -178,19 +178,20 @@ FORTHBrain was conceived, architected, directed, and reviewed by **Chris Richard
 
 - **Development methodology & full model inventory:** [`AI-DEVELOPMENT.md`](AI-DEVELOPMENT.md)
 - **Public engineering narrative & documented failures:** [`docs/development-history.md`](docs/development-history.md)
-- **Tracked metered API expenditure (cutoff `2026-12-14`):** **At least `$217.99` USD in tracked metered AI API expenditure since experiment `008E`** (plus **`$86.45` USD** documented in earlier archives prior to `008`, for at least **`$304.44` USD** in documented non-overlapping metered API charges), excluding unrecorded windows (`008`–`008D`, `009I.6.R`), subscription plans, local inference compute, Apple M3 Max hardware, electricity, and human time. See [`docs/development-costs.md`](docs/development-costs.md) and [`docs/development-costs.json`](docs/development-costs.json).
+- **Tracked documented expenditure (cutoff `2026-12-14`):** **At least `$304.44` USD in documented metered AI API charges** (`$86.45` USD in earlier archives prior to `008` + `$217.99` USD tracked since `008E`), plus **`$67.40` USD for the 5-year `forthbrain.org` domain registration** (`$66.40` + `$1.00` ICANN; domain privacy `$0.00`), for a **documented combined expenditure subtotal of `$371.84` USD**. This is **not** the complete cost of building FORTHBrain: it excludes unrecorded API windows (`008`–`008D`, `009I.6.R`), subscription plans, local inference compute, Apple M3 Max hardware, electricity, and human engineering time. See [`docs/development-costs.md`](docs/development-costs.md) and [`docs/development-costs.json`](docs/development-costs.json).
 
 ---
 
 ## Roadmap & Known Alpha Limitations
 
-- **Near-term roadmap:** Initial public release review (`v0.1.0-alpha.1` proposed), Metal GPU research, expanded architectures (e.g., Qwen4, MoE), multi-Brain concurrency, and security hardening. Exploratory directions (**Brainware**, **Core Brain**, **Neural Mapping**, **Continual Learning**) are described in [`docs/roadmap.md`](docs/roadmap.md) and [`docs/vision.md`](docs/vision.md).
+- **Near-term roadmap:** Complete `v0.1.0-alpha.1` public developer preview publication (GitHub primary; Codeberg secondary mirror deferred pending LLM-policy review), then evaluate Metal GPU research, expanded architectures (e.g., Qwen4, MoE), multi-Brain concurrency, and security hardening. Exploratory directions (**Brainware**, **Core Brain**, **Neural Mapping**, **Continual Learning**) are described in [`docs/roadmap.md`](docs/roadmap.md) and [`docs/vision.md`](docs/vision.md).
 - **Known alpha limitations:** CPU-only; Apple Silicon macOS only; single Brain and single-flight request state per process; 27B multi-token cross-engine equivalence unresolved beyond position-zero reference-profile checks; historical intermittent worker-slice mismatch and wider-module SIGILL caveats remain documented; no security or hostile-input audit completed.
 
 ---
 
 ## Contributing, License & Acknowledgments
 
+- **Official website & visual identity:** [https://forthbrain.org](https://forthbrain.org) · [`docs/visual-identity.md`](docs/visual-identity.md)
 - **Contributing:** See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`docs/faq.md`](docs/faq.md), and [`SECURITY.md`](SECURITY.md).
 - **License:** MIT License (`Copyright (c) 2026 Chris Richards`), see [`LICENSE`](LICENSE).
 - **Third-party notices:** Gforth `1.0.2` is a separately installed `GPL-3.0-or-later` runtime; optional pinned `llama.cpp` (`fe14cad5`) is MIT; supported GGUF models are Apache-2.0 (HuggingFaceTB/Bartowski and Qwen/Unsloth). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

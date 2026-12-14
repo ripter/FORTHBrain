@@ -1,6 +1,6 @@
 # Security Policy
 
-## Project Security Status (`v0.1.0-alpha.1` Proposed)
+## Project Security Status (`v0.1.0-alpha.1`)
 
 FORTHBrain is **pre-release research and developer-preview software**.
 
@@ -12,16 +12,12 @@ FORTHBrain is **pre-release research and developer-preview software**.
 
 ## Supported Versions
 
-Only the current development tip (`main`) and the proposed `v0.1.0-alpha.1` developer preview are tracked; no long-term security support or CVE backporting is provided during alpha.
+Only the current development tip (`main`) and the `v0.1.0-alpha.1` developer preview are tracked; no long-term security support or CVE backporting is provided during alpha.
 
 ---
 
 ## Reporting a Vulnerability
 
-> **Open release decision:** An owner-approved dedicated public security-reporting email address has **not** yet been designated prior to initial public repository launch (tracked in [`experiments/011b-public-presentation/owner-decisions.md`](experiments/011b-public-presentation/owner-decisions.md)).
-
-Until a dedicated security contact or private advisory channel is configured on the public repository host:
-
-- **Do not** post exploitable vulnerabilities, secrets, or sensitive host details in public issues.
-- **Do not** send private credentials or personal data in pull requests.
-- Once the public repository host is finalized by the owner, private security advisories (e.g., GitHub Private Vulnerability Reporting) or the designated security contact will be added here.
+- **Do NOT** report security vulnerabilities, exploitable crashes, secrets, or sensitive host details in public GitHub Issues, Discussions, or Pull Requests.
+- **Private vulnerability reporting (GitHub Security Advisories):** Once the public GitHub repository (`https://github.com/ripter/FORTHBrain`) is published and Private Vulnerability Reporting is enabled by the owner under **Settings -> Advanced Security**, submit reports privately via the repository's **Security -> Advisories -> Report a vulnerability** form (`https://github.com/ripter/FORTHBrain/security/advisories/new`).
+- **Owner prerequisite:** Before accepting external vulnerability reports, the project owner must enable **Private vulnerability reporting** in GitHub repository settings (and ensure security alert notifications are active). No separate email mailbox (`security@forthbrain.org` or personal email) is currently active for vulnerability intake.

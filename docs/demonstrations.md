@@ -1,6 +1,6 @@
 # FORTHBrain Public Demonstrations
 
-Three reproducible demonstrations exercise FORTHBrain's core capabilities using only the small **`SmolLM2-135M-Instruct-Q4_0.gguf`** quick-start model (`91.9 MB`; no 128 GB host required). All commands below run from the repository root with synthetic inputs only.
+Three reproducible demonstrations exercise FORTHBrain's core capabilities using only the small **`SmolLM2-135M-Instruct-Q4_0.gguf`** quick-start model (`91.9 MB`; no 128 GB host required). All commands below run from the repository root ([https://github.com/ripter/FORTHBrain](https://github.com/ripter/FORTHBrain)) with synthetic inputs only; see also [https://forthbrain.org](https://forthbrain.org).
 
 ## Common Prerequisites
 

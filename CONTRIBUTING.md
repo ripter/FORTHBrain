@@ -6,7 +6,9 @@ FORTHBrain welcomes both human contributors and AI-assisted contributions, provi
 
 ## 1. Small Documentation Fixes vs. Technical Changes
 
-- **Small documentation, typo, or link fixes:** Keep it lightweight—verify affected links/commands locally and open a focused PR or issue. No heavy experiment directory is required.
+- **Small documentation, typo, or link fixes:** Keep it lightweight—verify affected links/commands locally and open a focused PR or issue on [GitHub](https://github.com/ripter/FORTHBrain). No heavy experiment directory is required.
+- **Security reports:** Never post suspected vulnerabilities in public issues; follow [`SECURITY.md`](SECURITY.md).
+- **Official website:** [https://forthbrain.org](https://forthbrain.org) (deployed from approved release branches via GitHub Pages).
 - **Code, kernel, numerical contract, or benchmark changes:** Follow the bounded experiment and verification discipline below.
 
 ---
@@ -40,7 +42,7 @@ If your contribution used substantial AI assistance:
 
 - Disclose which model(s) and execution mode (metered API, subscription, or local inference) participated and what they did vs. what you reviewed and verified directly.
 - Never submit unverified AI-generated benchmarks or claims.
-- Optionally record verified incremental API expenditure in [`docs/development-costs.json`](docs/development-costs.json) **without** exposing private billing details, account IDs, or API keys. Never publish personal emails or local `/Users/<name>/` paths outside reproduction logs (tests enforce zero developer home paths outside `experiments/`).
+- Optionally record verified incremental API expenditure in [`docs/development-costs.json`](docs/development-costs.json) **without** exposing private billing details, account IDs, or API keys. Never publish personal emails or local `/Users/<name>/` paths outside reproduction logs (tests enforce zero developer home paths outside `experiments/`). Note: future development commits belong on the sanitized public repository with a GitHub `users.noreply.github.com` email configured repo-locally (see [`experiments/011c-final-publication-preparation/future-development-workflow.md`](experiments/011c-final-publication-preparation/future-development-workflow.md)).
 
 ---
 

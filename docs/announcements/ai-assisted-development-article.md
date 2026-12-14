@@ -1,7 +1,10 @@
 # Building a Forth Neural Computer with Multiple AI Models: Process, Failures, and Verification
 
+> **Status:** Pre-publication article draft (**do not publish until the owner publication push and website deployment are live**). Ready-to-post copy lives in [`ready-to-post/ai-assisted-development-article.md`](ready-to-post/ai-assisted-development-article.md).
+
 **Author:** Chris Richards (Project Owner)  
-**Scope:** Engineering methodology, model roles, verification discipline, costs, and documented failures behind FORTHBrain (`v0.1.0-alpha.1` proposed)
+**Scope:** Engineering methodology, model roles, verification discipline, costs, and documented failures behind FORTHBrain (`v0.1.0-alpha.1`)  
+**Links:** [https://forthbrain.org](https://forthbrain.org) · [https://github.com/ripter/FORTHBrain](https://github.com/ripter/FORTHBrain)
 
 ---
 
@@ -24,7 +27,7 @@ My role as project owner was not "prompting an agent once and shipping whatever 
 
 - **Choosing the foundation:** Deciding on Forth (Gforth `1.0.2`) and Forth-authored native ARM64 assembly rather than writing another C++ wrapper around GGML.
 - **Defining hard rules (`AGENTS.md`):** Prohibiting wrapping C kernels as Forth, requiring stack-balance checks, banning silent edits to past experiment archives, and enforcing strict model-eligibility rules.
-- **Scoping bounded assignments:** Breaking work into small, verifiable milestones (`001` through `011B`, `R001`, `R002`) with explicit numerical contracts and non-goals.
+- **Scoping bounded assignments:** Breaking work into small, verifiable milestones (`001` through `011C`, `R001`, `R002`) with explicit numerical contracts and non-goals.
 - **Matching models to roles:** Assigning heavy Forth implementation, numerical oracle work, native ARM64 assembly optimization, and skeptical independent verification to different models and providers.
 - **Testing real applications and making the calls:** Running interactive CLI chats, connecting SillyTavern to `server.fs`, rejecting weak justifications, and ordering corrective assignments when reviews exposed gaps.
 
@@ -34,7 +37,7 @@ My role as project owner was not "prompting an agent once and shipping whatever 
 
 Across the project's `90+` experiment directories, distinct model families played distinct roles:
 
-- **Gemini 4 Neon / Carbon / Hydrogen (and Antigravity Gemini 4):** Primary SmolLM2 forward/generation (`007`, `007B`), exact rational/decimal oracle comparisons (`R001`), Apple M3 Max hardware research (`R002`), native Qwen kernels (`009H`, `009I.4D`, `009I.6`), SillyTavern compatibility (`010C.1`–`010C.2`), and release engineering (`011A`, `011B`).
+- **Gemini 4 Neon / Carbon / Hydrogen (and Antigravity Gemini 4):** Primary SmolLM2 forward/generation (`007`, `007B`), exact rational/decimal oracle comparisons (`R001`), Apple M3 Max hardware research (`R002`), native Qwen kernels (`009H`, `009I.4D`, `009I.6`), SillyTavern compatibility (`010C.1`–`010C.2`), and release engineering (`011A`, `011B`, `011C`).
 - **DeepSeek V4.1 Flash / V4 Flash / Flash Latest:** High-volume modular engine engineering (`009A`–`009C`), Qwen hybrid Gated DeltaNet + attention (`009D`–`009G.3`), native recurrent kernels (`009H.1`), contract safety (`009I.5A`–`009I.5B`), and unified loading (`010A`).
 - **OpenAI GPT-6.1 Terra & GPT-6.2 Sol:** Independent reviews (`008A`, `008C`, `009HR.3`, `R001R`, `009I.5AR`) and experimental 27B multi-token / CLI chat work (`009I.2B.3`–`009I.4A`).
 - **MiniMax-M4:** Rigorous verification and closure auditing (`009I.4R.2`, `009I.5A.4`, `009I.5B.R`, `009I.5C.R`, `009I.6.R`, `010A.R`, `010B.R`, `010C.2.R`, `R002B`, `R002E`, `R002V`).
@@ -72,7 +75,9 @@ Preserving genuine failures is what turns AI-assisted logs into real engineering
 
 AI-assisted development is not free, and incomplete accounting must never masquerade as a total:
 
-- **Documented metered API lower bound (`2026-12-14`):** At least **`$217.99` USD** tracked since `008E` (`$215.43 + $2.56`), plus **`$86.45` USD** confirmed in archived pre-`008` metadata (`$304.44` USD non-overlapping lower bound).
+- **Documented metered AI API lower bound (`2026-12-14`):** At least **`$304.44` USD** (`$86.45` USD confirmed in archived pre-`008` metadata + `$217.99` USD tracked since `008E`, `$215.43 + $2.56`).
+- **Domain registration (`2026-12-14`, kept separate from AI expenditure):** **`$67.40` USD** (`forthbrain.org`, Namecheap 5-year registration: `$66.40` + `$1.00` ICANN fee; domain privacy `$0.00`).
+- **Combined documented subtotal:** **`$371.84` USD**.
 - **What is excluded:** Unrecorded API gaps (`008`–`008D`, `009I.6.R`), subscription plans (Antigravity / Gemini), local inference (`Qwen4-35B-A3B`), Apple M3 Max hardware, electricity, and extensive human engineering hours.
 
 ### Limitations of the Methodology

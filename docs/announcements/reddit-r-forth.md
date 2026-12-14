@@ -1,6 +1,6 @@
 # FORTHBrain Launch Post — Reddit `r/Forth` Draft
 
-> **Pre-posting checklist:** Before manual submission, verify current `r/Forth` subreddit rules (self-promotion, link/text post rules, flair requirements), confirm public repository/site URLs, and confirm privacy gate clearance. **Do not submit automatically.**
+> **Pre-posting checklist:** Verify current `r/Forth` subreddit rules (self-promotion, link/text post rules, flair requirements), confirm `https://forthbrain.org` and `https://github.com/ripter/FORTHBrain` are live after the owner publication push, and do not submit until final approval. Ready-to-post copy lives in [`ready-to-post/reddit-r-forth.md`](ready-to-post/reddit-r-forth.md).
 
 ---
 
@@ -12,6 +12,9 @@ Hi `r/Forth`,
 
 I've been building **FORTHBrain** — *the programmable neural computer* — an embeddable neural computing engine written in Forth (Gforth `1.0.2`) and released under the MIT license (`Copyright (c) 2026 Chris Richards`).
 
+- **Repository:** https://github.com/ripter/FORTHBrain
+- **Website:** https://forthbrain.org
+
 ### Why I chose Forth
 
 I didn't build FORTHBrain in Forth as a novelty port of `llama.cpp`. I wanted a neural runtime where the model forward pass isn't locked inside an opaque C++/CUDA graph:
@@ -20,7 +23,7 @@ I didn't build FORTHBrain in Forth as a novelty port of `llama.cpp`. I wanted a 
 - **Replaceable operations via `DEFER`:** Matrix multiplies, attention, RMSNorm, SwiGLU, and Gated DeltaNet recurrence all cross explicit `DEFER` boundaries (`/ops`, `/portable`, `/native`, `/strict`, `/profile`). You can swap an implementation mid-session and the engine tracks state compatibility automatically.
 - **Forth-authored native machine code:** When pure Gforth scalar loops aren't fast enough, `src/arm64/*.fs` emits AArch64 NEON/SDOT/BF16/FP16 assembly directly from Forth and dispatches it across a pure-Forth POSIX-thread worker pool (`src/parallel-gemv-q4_0-q8_0.fs`).
 
-### What is actually implemented today (`v0.1.0-alpha.1` preview)
+### What is actually implemented today (`v0.1.0-alpha.1`)
 
 - **Portable zero-build mode:** Runs CLI (`cli.fs`) and HTTP server (`server.fs`) on Apple Silicon macOS with zero compiled `.dylib`s and zero `llama.cpp`/GGML dependency.
 - **Optional native Apple ARM64 engine (`sh bench/build-engine.sh`):** Builds 16 standalone `libforth*.dylib` libraries using only system `clang` (`-lm`, `-lpthread`).
@@ -39,7 +42,7 @@ On an Apple M3 Max (`16` cores `12 P + 4 E`, `128 GiB`, macOS `27.2.1`, **CPU-on
 
 Almost all implementation, test harnesses, and audits were written through an owner-directed multi-model AI workflow. I set the architecture, Forth constraints, and acceptance criteria, selected models by task (**Gemini 4 Neon/Carbon/Hydrogen**, **DeepSeek V4/V4.1 Flash**, **OpenAI GPT-6.1 Terra / GPT-6.2 Sol**, **MiniMax-M4**, and local **Qwen4-35B-A3B** as a skeptical release-claims auditor), tested the applications myself, and required independent verification and exact mathematical oracles.
 
-I've also documented the tracked metered API expenditure: **at least `$217.99` USD since experiment `008E`** (plus **`$86.45` USD** archived prior to `008`, for at least **`$304.44` USD** in documented non-overlapping metered API charges), while explicitly separating unrecorded windows (`008`–`008D`, `009I.6.R`), subscription plans, local compute, hardware, electricity, and human time.
+I've also documented the project's expenditure: **at least `$304.44` USD in documented metered AI API charges** (`$86.45` archived prior to `008` + `$217.99` tracked since `008E`), plus **`$67.40` USD for the 5-year `forthbrain.org` domain registration**, for a **combined documented subtotal of `$371.84` USD**—while explicitly excluding unrecorded windows (`008`–`008D`, `009I.6.R`), subscription plans, local compute, hardware, electricity, and human time.
 
 And rather than hiding messy history behind a squashed snapshot, the entire `experiments/` record is preserved—including a negative autotuning result (`-20.5%`), retracted activation overclaims (`008B`/`008D` errata), host-contaminated benchmarks caught by an independent reviewer (`009I.5C.R`), and a broken HTTP server attempt (`010B`) that had to be handed over and rewritten (`010B.1`).
 
@@ -57,10 +60,10 @@ I would especially love technical feedback from Forth developers on the `DEFER` 
 
 Hi `r/Forth`,
 
-I'm sharing **FORTHBrain** (*the programmable neural computer*), an MIT-licensed neural computing engine written in Gforth `1.0.2` (`Copyright (c) 2026 Chris Richards`).
+I'm sharing **FORTHBrain** (*the programmable neural computer*), an MIT-licensed neural computing engine written in Gforth `1.0.2` (`Copyright (c) 2026 Chris Richards`): https://github.com/ripter/FORTHBrain · https://forthbrain.org
 
 Instead of treating neural inference as a black box, FORTHBrain exposes GGUF loading, tokenization, `DEFER`-bound tensor operations, live SwiGLU activation probes (`src/act-probe.fs`), and Forth-authored ARM64 NEON/SDOT encoders (`src/arm64/*.fs`) in an inspectable Forth environment, plus an OpenAI-compatible HTTP/SSE server (`server.fs`). Zero-build portable Forth runs `SmolLM2-135M` (`92 MB`) out of the box with no `llama.cpp` dependency.
 
 On CPU-only `Qwen3.8-27B` (Apple M3 Max, `ctx=4096`), opt-in `--gemm r002 --elem native` measured `1.66–1.89×` prefill and `1.47–1.48×` `committed_fwd` decode against pinned `llama.cpp` `fe14cad5` (`repack=1`) using best measured threads in `{8, 10, 12, 16}` (`27.72` vs `52.47 GiB` RSS at `10` threads), while `llama.cpp` remains `~3.4×` faster on `0.8B` prefill and Metal GPU is not yet implemented.
 
-The project was built under my direction using multiple AI models (Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 for audit), with at least `$217.99` in tracked metered API spend since `008E` (`$304.44` documented non-overlapping lower bound excluding unrecorded gaps, subscriptions, hardware, and human time). All `experiments/`, negative results, and errata are preserved in full. Feedback from Forth engineers on architecture and portability is very welcome!
+The project was built under my direction using multiple AI models (Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 for audit), with at least `$304.44` in documented metered AI API spend (`$86.45` pre-`008` + `$217.99` since `008E`) plus `$67.40` for 5-year domain registration (`$371.84` combined subtotal, excluding unrecorded gaps, subscriptions, hardware, electricity, and human time). All `experiments/`, negative results, and errata are preserved in full. Feedback from Forth engineers on architecture and portability is very welcome!
