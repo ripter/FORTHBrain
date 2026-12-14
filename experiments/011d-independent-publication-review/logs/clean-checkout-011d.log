@@ -1,0 +1,244 @@
+worktree=/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout
+head=b1125bee8b68767a780e06926e232ba93b22080f
+prebuilt_dylibs=0
+gforth=/Users/<user>/local/gforth-1.0.2/bin/gforth-fast
+model=/Users/<user>/dev/FORTHBrain/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+
+=== 1. Gforth version ===
+gforth 1.0.2 arm64
+rc=0
+
+=== 2. Portable CLI startup + inference (no native libs) ===
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /load smollm2 model loaded: /Users/<user>/dev/FORTHBrain/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=188802084 B q4=gemv-q4-q8-scalar attn=causal-gqa-attn-cached-f32
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: PORTABLE / CPU  workers: 1   batch: 1 
+note: portable execution is active; generation is much slower.
+      optional native libraries are unavailable (build on Apple ARM64 with: sh bench/build-engine.sh).
+      use /native when compatible native libraries are available.
+ready. type a message, or /help for commands
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=512 
+fb> /max-tokens 8 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> Hello 
+Hello. I'm a helpful AI assistant
+fb> /quit unloaded
+rc=0
+
+=== 3. Portable server /health ===
+server_pid=88447
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file)
+FORTHBrain OpenAI-compatible inference server
+  model: Smollm2 135M 8k Lc100K Mix1 Ep2 (smollm2-135m)
+  support: supported
+  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+  model id: smollm2
+  listening: http://127.0.0.1:18711 
+  backend: portable  profile: default  workers: 1   batch: 1 
+  context capacity: 256  (max supported: 4096 , model metadata: 8192 )
+  engine working set: 23608356 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+{"status":"ok","ready":true,"model":{"id":"smollm2","config":"smollm2-135m","architecture":"llama","name":"Smollm2 135M 8k Lc100K Mix1 Ep2","support_class":"supported","quant":"f32=61 q4_0=207 q4_1=3 q8_0=1 ","limitations":"sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain","params":0,"workers":1,"batch_size":1,"context":{"model_metadata":8192,"allocated_capacity":256,"max_supported":4096,"used":0},"backend":"default","execution":"portable","strict":0,"gemm":"incumbent","elem":"incumbent","chat_serializer":"smollm2","engine_bytes":23608356},"server":{"uptime_s":0,"address":"127.0.0.1","port":18711}}server shutdown complete
+portable_server_stopped pid=88447
+
+=== 4. Native engine-only build ===
+Built 16 Forth-authored ARM64 engine libraries in build/.
+rc=0
+built_dylibs=16
+
+=== 5. Native CLI inference ===
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so' (no such file)
+/load smollm2 ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_q4q8.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_gemv_q4q8.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_q8_0.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_q4_1.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_quantize.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforthneon.dylib' which was built for newer version 27.2
+dlopen(/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so, 0x0009): tried: '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so' (no such file), '/Users/<user>/dev/FORTHBrain-public/build/tmp/011d/clean-checkout/build/tmp/011d-cache/gforth/arm64/libcc-tmp/.libs/libgffb-attn-cached-native.so' (no such file)
+dlopen(/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so, 0x0009): tried: '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so' (no such file), '/Users/<user>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-attn-cached-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_attn_cached.dylib' which was built for newer version 27.2
+model loaded: /Users/<user>/dev/FORTHBrain/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=188802084 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: NATIVE / NEON  workers: 1   batch: 1 
+ready. type a message, or /help for commands
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=512 
+fb> /max-tokens 16 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=16 
+fb> Hello 
+Hello. I'm a helpful AI assistant named SmolLM. I'm here
+fb> /info status: loaded
+model:  /Users/<user>/dev/FORTHBrain/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+profile: default  backend: NATIVE / NEON  workers: 1   batch: 1 
+support:  supported
+config:   smollm2-135m
+arch:     llama
+name:     Smollm2 135M 8k Lc100K Mix1 Ep2
+quant:    f32=61 q4_0=207 q4_1=3 q8_0=1 
+work:     188802084 B (state+scratch+batch)
+chat:   smollm2
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=46 /2048  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=188802084 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+system: [You are a helpful AI assistant named SmolLM, trained by Hugging Face]
+turns:  2 
+temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=16 
+fb> /quit unloaded
+rc=0
+
+=== 6. Native server SSE streaming + prefix reuse ===
+server_pid=89900
+FORTHBrain OpenAI-compatible inference server
+  model: Smollm2 135M 8k Lc100K Mix1 Ep2 (smollm2-135m)
+  support: supported
+  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+  model id: smollm2
+  listening: http://127.0.0.1:18711 
+  backend: native  profile: default  workers: 1   batch: 1 
+  context capacity: 512  (max supported: 4096 , model metadata: 8192 )
+  engine working set: 47207460 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+{"status":"ok","ready":true,"model":{"id":"smollm2","config":"smollm2-135m","architecture":"llama","name":"Smollm2 135M 8k Lc100K Mix1 Ep2","support_class":"supported","quant":"f32=61 q4_0=207 q4_1=3 q8_0=1 ","limitations":"sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain","params":0,"workers":1,"batch_size":1,"context":{"model_metadata":8192,"allocated_capacity":512,"max_supported":4096,"used":0},"backend":"default","execution":"native","strict":0,"gemm":"incumbent","elem":"incumbent","chat_serializer":"smollm2","engine_bytes":47207460},"server":{"uptime_s":0,"address":"127.0.0.1","port":18711}}--- turn1 SSE
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"H"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"e"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"l"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"l"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"o"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"I"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"'"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"m"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"h"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"e"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"l"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"p"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"f"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"u"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"l"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"A"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"I"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":" "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"s"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"s"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"i"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"s"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"t"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"n"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{"content":"t"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-471100000000","object":"chat.completion.chunk","created":1797267916,"model":"smollm2","choices":[{"index":0,"delta":{},"finish_reason":"length"}]}
+
+data: [DONE]
+
+--- turn2 reuse
+{"id":"chatcmpl-aaba00000001","object":"chat.completion","created":1797267917,"model":"smollm2","choices":[{"index":0,"message":{"role":"assistant","content":"The sky is blue."},"finish_reason":"stop"}],"usage":{"prompt_tokens":50,"completion_tokens":6,"total_tokens":56,"prompt_tokens_details":{"cached_tokens":0}},"x_fb":{"replayed":true,"replay_reason":"prefix-mismatch","reused_tokens":0,"new_prompt_tokens":50,"context_used":55,"prefill_us":171453,"decode_us":20519,"ttft_us":171635,"total_us":191972,"exec":"native","workers":1,"batch_effective":1}}server shutdown complete
+native_server_stopped pid=89900
+
+=== 7. Activation research demonstration ===
+=== 1. Open SmolLM2-135M & format held-out review ===
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /256  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=23608356 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+  prompt_tokens=36
+=== 2. Baseline measurement & observation of blk.22 ffn_swiglu_mid[75] ===
+  [Baseline]      logit_pos=24.5960502624512 logit_neg=24.3315448760986 diff=0.264505386352539 P(pos|valid)=0.565743491259757 P(valid)=0.725275933159023 
+  [Observed]      logit_pos=24.5960502624512 logit_neg=24.3315448760986 diff=0.264505386352539 P(pos|valid)=0.565743491259757 P(valid)=0.725275933159023 
+  Observed blk.22 elem=75 at final prompt token = -2.29861688613892 
+  obs_preserves_logits_bytes_differ=0 
+=== 3. Controlled additive intervention on blk.22 elem=75 ===
+  act-installed=1 obs_on=0(pos=35) int_on=1(cnt=1)
+    int[0]: blk=22 elem=75 op=1 pol=0 pos=0 val=-2.5653 
+  [ADD -2.5653]   logit_pos=24.5207023620605 logit_neg=23.7480430603027 diff=0.772659301757812 P(pos|valid)=0.684095873159132 P(valid)=0.718345182534787 
+  intervened(-2.5653)_bytes_differ=148172 
+  [ADD +2.5653]   logit_pos=24.6077041625977 logit_neg=24.7496547698975 diff=-0.141950607299805 P(pos|valid)=0.464571817954299 P(valid)=0.702712556131984 
+  intervened(+2.5653)_bytes_differ=149901 
+=== 4. Neutral factual statement (output-label bias, not semantic control) ===
+  [Neutral base]  logit_pos=24.0944175720215 logit_neg=24.4821357727051 diff=-0.387718200683594 P(pos|valid)=0.404266717902712 P(valid)=0.791577641151698 
+  [Neutral -3s]   logit_pos=24.1201839447021 logit_neg=24.0464344024658 diff=0.0737495422363281 P(pos|valid)=0.518429033364515 P(valid)=0.788517856808842 
+  [Neutral +3s]   logit_pos=23.9876594543457 logit_neg=25.1188259124756 diff=-1.13116645812988 P(pos|valid)=0.243945899435244 P(valid)=0.797569355734383 
+=== 5. Illustrative greedy continuations on neutral prompt ===
+  [Baseline gen]:  The sentiment is negative.
+  [ADD +2.5653]:   The sentiment is negative.
+=== 6. Restore unmodified execution & verify bit-exact baseline ===
+  [Restored]      logit_pos=24.5960502624512 logit_neg=24.3315448760986 diff=0.264505386352539 P(pos|valid)=0.565743491259757 P(valid)=0.725275933159023 
+  |restored - baseline| = 0. 
+  restored_bytes_differ=0 
+  Clean shutdown: fb_loaded?=0 act_installed=0 
+ACT_DEMO_PASS
+rc=0
+
+=== 8. Portability unit tests ===
+test_01_no_developer_paths_outside_experiments (tests.test_config_portability_011a.TestConfigPortability011A.test_01_no_developer_paths_outside_experiments) ... ok
+test_02_models_dir_override_and_missing_optional_skip (tests.test_config_portability_011a.TestConfigPortability011A.test_02_models_dir_override_and_missing_optional_skip) ... ok
+test_03_forth_test_paths_env_resolution (tests.test_config_portability_011a.TestConfigPortability011A.test_03_forth_test_paths_env_resolution) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.031s
+
+OK
+rc=0
+
+=== DONE ===
