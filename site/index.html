@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FORTHBrain — The programmable neural computer.</title>
+  <meta name="description" content="An embeddable, programmable neural computing engine written in Forth with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/favicon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand-link" href="index.html">
+        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
+        <span>FORTHBrain</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="programmable.html">Programmable AI</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="ai-development.html">AI &amp; Costs</a>
+        <a href="history.html">History</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="hero-badge">Developer Preview · v0.1.0-alpha.1 (proposed) · CPU-Only · MIT</span>
+      <h1>FORTHBrain — The programmable neural computer.</h1>
+      <p class="lead">
+        An embeddable neural computing engine written in Forth (Gforth 1.0.2). Load GGUF models, run in zero-build portable Forth or Forth-authored ARM64 kernels, inspect and intervene on live activations, swap <code>DEFER</code> operations at runtime, and serve OpenAI-compatible chat completions.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#quick-start">Quick Start (92 MB SmolLM2)</a>
+        <a class="btn" href="benchmarks.html">CPU Benchmarks (27B &amp; 0.8B)</a>
+        <a class="btn" href="programmable.html">Activation Interventions</a>
+      </div>
+    </section>
+
+    <div class="callout">
+      <strong>Experimental Alpha Scope:</strong> FORTHBrain is validated only on Apple Silicon (<code>arm64</code>) macOS with GCC-built Gforth 1.0.2 and CPU-only execution. No security audit has been completed. Metal GPU, Qwen4, MoE, vision, tool calling, training, and Brainware are <strong>not implemented</strong>.
+    </div>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Zero-Build Portable + Optional Native</h2>
+        <p>Start the CLI and HTTP server in pure Forth with zero compiled <code>.dylib</code> libraries and zero <code>llama.cpp</code> dependency, or build FORTHBrain's 16 standalone ARM64 NEON/SDOT libraries with <code>sh bench/build-engine.sh</code>.</p>
+      </article>
+      <article class="card">
+        <h2>Programmable Operations &amp; Probes</h2>
+        <p>Inspect and swap matrix, attention, norm, and recurrent kernels through Forth <code>DEFER</code> boundaries (<code>/ops</code>, <code>/strict</code>, <code>/profile</code>), and observe or perturb SwiGLU activations with bit-exact baseline restoration.</p>
+      </article>
+      <article class="card">
+        <h2>OpenAI/SSE Server &amp; Prefix Reuse</h2>
+        <p>Loopback <code>server.fs</code> supports streaming UTF-8 SSE, exact-prefix KV/SSM state reuse, fail-closed HTTP <code>400</code> validation, and SillyTavern <code>v1.19.1</code> compatibility.</p>
+      </article>
+      <article class="card">
+        <h2>Radical Engineering Transparency</h2>
+        <p>Publishes the genuine experiment archive (<code>experiments/</code>) including failures and errata, a full AI model contribution inventory, and a machine-readable metered API cost ledger.</p>
+      </article>
+    </section>
+
+    <section id="quick-start" class="card">
+      <h2>Quick Start with SmolLM2-135M (~92 MB)</h2>
+      <p>You do not need a 128 GiB workstation to try FORTHBrain. After installing GCC-built Gforth 1.0.2 (see <code>docs/installation.md</code> in the repository):</p>
+      <pre>mkdir -p build/models
+curl -L -o build/models/SmolLM2-135M-Instruct-Q4_0.gguf \
+  "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf"
+shasum -a 256 build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+# Expected: bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03
+
+export XDG_CACHE_HOME="$PWD/build/gforth-cache"
+export OPENBLAS_NUM_THREADS=1
+FORTHBRAIN_CONFIG=portable gforth-fast cli.fs</pre>
+      <p>Inside the CLI, run <code>/load smollm2</code>, <code>/temperature 0</code>, <code>/max-tokens 24</code>, <code>/stats on</code>, and enter a prompt. For optional native acceleration, run <code>sh bench/build-engine.sh</code> first.</p>
+      <figure>
+        <img src="assets/demo-a-cli.svg" alt="Demo A CLI capture showing portable and native SmolLM2-135M execution">
+        <figcaption>Verified Demo A capture on Apple M3 Max (<code>SmolLM2-135M-Instruct-Q4_0.gguf</code>): portable zero-build vs. native ARM64.</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>Supported Models (Downloaded Separately, Apache-2.0)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Shortcut</th><th>GGUF Artifact</th><th>Scope</th><th>Validated Context</th><th>Memory Note</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>smollm2</code></td><td><code>SmolLM2-135M-Instruct-Q4_0.gguf</code> (91.9 MB)</td><td>30-layer Llama dense (<code>B=1</code> sequential prefill)</td><td>1–4096</td><td>~180 MiB working set (<code>ctx=2048</code>)</td></tr>
+            <tr><td><code>qwen35-0.8b</code></td><td><code>Qwen3.5-0.8B-UD-Q8_K_XL.gguf</code> (1.19 GB)</td><td>24-layer hybrid Gated DeltaNet + attention (<code>B=8</code>)</td><td>1–32768 (16K verified, 32K stretch)</td><td>115–788 MiB buffers + mmap</td></tr>
+            <tr><td><code>qwen38-27b</code></td><td><code>Qwen3.8-27B-UD-Q8_K_XL.gguf</code> (31.5 GB)</td><td>64-layer text trunk only (MTP/vision excluded)</td><td>1–16384 tested (32K alloc-only)</td><td>27.72 GiB peak RSS (<code>ctx=4096</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>At-a-Glance: CPU Benchmarks &amp; Development Cost</h2>
+      <ul>
+        <li><strong>27B CPU-only headline (<code>011A</code>, M3 Max, opt-in <code>--gemm r002 --elem native</code> vs. pinned <code>llama.cpp</code> <code>repack=1</code>, best measured of <code>{8,10,12,16}</code> threads):</strong> 66%–89% higher prefill (<code>1.66–1.89×</code>) and 47%–48% higher <code>committed_fwd</code> decode (<code>1.47–1.48×</code>), with 47.2% lower peak RSS at matched 10 threads (<code>27.72</code> vs <code>52.47 GiB</code>). <a href="benchmarks.html">See full tables &amp; 0.8B <code>~3.4×</code> counter-example</a>.</li>
+        <li><strong>AI-assisted development cost (cutoff <code>2026-12-14</code>):</strong> At least <code>$217.99</code> USD in tracked metered AI API expenditure since <code>008E</code> (<code>$304.44</code> USD documented non-overlapping lower bound including <code>$86.45</code> pre-<code>008</code>), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time. <a href="ai-development.html">See methodology &amp; cost ledger</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License (Gforth 1.0.2 is separately installed GPL-3.0-or-later; GGUF models are Apache-2.0) · Static site with zero tracking.
+      <span id="repo-link-slot"></span>
+    </div>
+  </footer>
+  <script src="config.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "project": "FORTHBrain",
+  "currency": "USD",
+  "cutoff_date": "2026-12-14",
+  "summary": {
+    "tracked_metered_api_since_008e_usd": 217.99,
+    "tracked_metered_api_since_008e_breakdown": {
+      "prior_tracked_subtotal_usd": 215.43,
+      "minimax_009i5cr_incremental_usd": 2.56
+    },
+    "reconstructed_pre_008_cumulative_usd": 86.45,
+    "superseded_pre_007d_cumulative_usd": 72.94,
+    "documented_non_overlapping_metered_lower_bound_usd": 304.44,
+    "is_complete_project_cost": false,
+    "missing_windows_note": "Excludes unrecorded API sessions (008-008D, 009I.6.R), subscription plans, local compute, hardware, electricity, and human time."
+  },
+  "cost_categories": [
+    "metered_api",
+    "subscription_access",
+    "local_inference",
+    "hardware_acquisition",
+    "electricity_and_operations",
+    "human_time",
+    "unknown_or_unrecorded"
+  ],
+  "entries": [
+    {
+      "assignment_id": "001-to-007c-snapshot",
+      "date": "2026-12-01",
+      "model": "Multiple (early sessions incl. openrouter/google/gemini-4-neon)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "reported_cost": 72.94,
+      "currency": "USD",
+      "cost_basis": "cumulative",
+      "included_in_lower_bound": false,
+      "superseded_by": "001-to-007d-snapshot",
+      "evidence_source": "experiments/007d-native-attention/environment.json",
+      "verification_status": "confirmed",
+      "notes": "Archived field reported_prior_project_spend_usd prior to 007D; subset of the $86.45 snapshot."
+    },
+    {
+      "assignment_id": "001-to-007d-snapshot",
+      "date": "2026-12-01",
+      "model": "Multiple (early sessions incl. openrouter/google/gemini-4-neon)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "reported_cost": 86.45,
+      "currency": "USD",
+      "cost_basis": "cumulative",
+      "included_in_lower_bound": true,
+      "evidence_source": "experiments/008-activation-research/environment.json",
+      "verification_status": "confirmed",
+      "notes": "Archived field reported_prior_project_spend_usd recorded at start of 008; implies $13.51 incremental delta over 007D snapshot."
+    },
+    {
+      "assignment_id": "008-to-008d-window",
+      "date": "2026-12-01",
+      "model": "Includes openai/gpt-6.1-terra (008A, 008C) and implementation sessions",
+      "provider": "openai / unrecorded",
+      "execution_type": "metered_api",
+      "reported_cost": null,
+      "currency": "USD",
+      "cost_basis": "unknown",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/008a-independent-review/ through experiments/008d-release-blocker-closure/",
+      "verification_status": "unknown",
+      "notes": "Gap between the pre-008 $86.45 archive snapshot and the post-008E tracked subtotal."
+    },
+    {
+      "assignment_id": "008e-to-009i5c-tracked-window",
+      "date": "2026-12-01 to 2026-12-12",
+      "model": "DeepSeek V4/V4.1 Flash, OpenAI GPT-6.2 Sol, MiniMax-M4, Gemini 4 (OpenRouter)",
+      "provider": "openrouter / openai",
+      "execution_type": "metered_api",
+      "reported_cost": 215.43,
+      "currency": "USD",
+      "cost_basis": "cumulative",
+      "included_in_lower_bound": true,
+      "evidence_source": "Owner-reported tracked metered API subtotal prior to 009I.5C.R",
+      "verification_status": "owner_reported",
+      "notes": "Previously tracked owner subtotal since experiment 008E."
+    },
+    {
+      "assignment_id": "009i5cr-batched-gemm-verification",
+      "date": "2026-12-12",
+      "model": "MiniMax-M4 (openrouter/minimax/minimax-m4)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "reported_cost": 2.56,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": true,
+      "evidence_source": "Owner-reported incremental charge (also cited in 011B brief)",
+      "verification_status": "owner_reported",
+      "notes": "Raises post-008E tracked metered subtotal from $215.43 to $217.99."
+    },
+    {
+      "assignment_id": "009i6r-cpu-optimization-closure",
+      "date": "2026-12-13",
+      "model": "MiniMax-M4 (openrouter/minimax/minimax-m4)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "reported_cost": null,
+      "currency": "USD",
+      "cost_basis": "unknown",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/009i6r-cpu-optimization-closure/REPORT.md",
+      "verification_status": "unknown",
+      "notes": "Completion report did not include a confirmed dollar amount."
+    },
+    {
+      "assignment_id": "009i6r2-local-release-claims-audit",
+      "date": "2026-12-13",
+      "model": "Qwen4-35B-A3B-UD-Q8_K_XL.gguf (local llama-server)",
+      "provider": "local_apple_m3_max",
+      "execution_type": "local_inference",
+      "reported_cost": 0.0,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/009i6r2-local-release-claims-audit/REPORT.md",
+      "verification_status": "excluded",
+      "notes": "Zero metered API fee; local GPU/memory/electricity cost is excluded from API totals."
+    },
+    {
+      "assignment_id": "antigravity-gemini-assignments",
+      "date": "2026-12-09 to 2026-12-14",
+      "model": "Gemini 4 / Gemini 4 Neon (009I.5C, 009I.6, 010C.1, 010C.2, 011A, 011B)",
+      "provider": "antigravity_subscription",
+      "execution_type": "subscription_access",
+      "reported_cost": null,
+      "currency": "USD",
+      "cost_basis": "excluded",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/009i6-native-elementwise/REPORT.md, 011a, 011b",
+      "verification_status": "excluded",
+      "notes": "Covered under Antigravity subscription; not free and not included as per-assignment API charges."
+    }
+  ]
+}

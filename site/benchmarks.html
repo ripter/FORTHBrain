@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks — FORTHBrain</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand-link" href="index.html">
+        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
+        <span>FORTHBrain</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="benchmarks.html" aria-current="page">Benchmarks</a>
+        <a href="programmable.html">Programmable AI</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="ai-development.html">AI &amp; Costs</a>
+        <a href="history.html">History</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>CPU-Only Benchmark Results (Experiment 011A)</h1>
+    <p>Measured sequentially on Apple M3 Max (<code>16</code> cores: <code>12 P + 4 E</code>, <code>128 GiB</code>, macOS <code>27.2.1</code>, AC power, CPU-only, <code>ctx=4096</code>, <code>F32</code> KV cache, Stage 2 <code>n=5</code> medians) on <code>Qwen3.8-27B-UD-Q8_K_XL.gguf</code>. FORTHBrain used opt-in <code>--gemm r002 --elem native</code> (batch <code>B=8</code>; compiled defaults run slower; SiLU/sigmoid dispatch scalar <code>libm expf</code> loops). Reference: pinned <code>llama.cpp</code> <code>fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3</code> (<code>GGML_METAL=OFF</code>, <code>GGML_BLAS=OFF</code>, <code>n_batch=512</code>, <code>n_ubatch=512</code>). Greedy 8-token outputs matched 100% identically across all runs of both engines.</p>
+
+    <figure>
+      <img src="assets/benchmark-27b-prefill-decode.svg" alt="27B CPU prefill and committed_fwd decode throughput chart">
+      <figcaption>Stage 2 (<code>n=5</code>) medians comparing best measured thread count per engine in <code>{8,10,12,16}</code> and matched 10-thread runs.</figcaption>
+    </figure>
+
+    <section class="card">
+      <h2>Best Measured Configuration per Engine (<code>{8, 10, 12, 16}</code> Threads)</h2>
+      <p>Not claimed globally optimal across untested flags or hosts. Thread peaks differ by engine and phase: FORTHBrain peaked prefill at <code>12</code> threads and decode at <code>10</code> threads; <code>llama.cpp repack=1</code> peaked prefill at <code>16</code> threads and decode at <code>12</code> threads.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>Prompt</th><th class="num">FORTHBrain Best</th><th class="num">llama.cpp Best (repack=1)</th><th class="num">Ratio</th><th class="num">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Prefill (tok/s)</td><td>W3 (55 tok)</td><td class="num"><strong>20.43</strong> (12t)</td><td class="num">10.82 (16t)</td><td class="num"><strong>1.89×</strong></td><td class="num">+88.8%</td></tr>
+            <tr><td>Prefill (tok/s)</td><td>CARD (185 tok)</td><td class="num"><strong>19.25</strong> (12t)</td><td class="num">11.58 (16t)</td><td class="num"><strong>1.66×</strong></td><td class="num">+66.2%</td></tr>
+            <tr><td>Decode <code>committed_fwd</code> (tok/s)</td><td>W3 (55 tok)</td><td class="num"><strong>4.044</strong> (10t)</td><td class="num">2.734 (12t)</td><td class="num"><strong>1.48×</strong></td><td class="num">+47.9%</td></tr>
+            <tr><td>Decode <code>committed_fwd</code> (tok/s)</td><td>CARD (185 tok)</td><td class="num"><strong>4.004</strong> (10t)</td><td class="num">2.733 (12t)</td><td class="num"><strong>1.47×</strong></td><td class="num">+46.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Matched 10-Thread &amp; Peak RSS Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Prompt</th><th>Engine &amp; Config</th><th class="num">Threads</th><th class="num">Prefill (tok/s)</th><th class="num">Decode <code>committed_fwd</code></th><th class="num">Peak RSS (GiB)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>W3 (55 tok)</td><td>FORTHBrain <code>--gemm r002 --elem native</code></td><td class="num">10</td><td class="num"><strong>19.40</strong></td><td class="num"><strong>4.044</strong></td><td class="num"><strong>27.72</strong></td></tr>
+            <tr><td>W3 (55 tok)</td><td><code>llama.cpp</code> <code>repack=1</code></td><td class="num">10</td><td class="num">8.19</td><td class="num">2.504</td><td class="num">52.47</td></tr>
+            <tr><td>W3 (55 tok)</td><td><code>llama.cpp</code> <code>repack=0</code> (mmap)</td><td class="num">10</td><td class="num">6.83</td><td class="num">2.504</td><td class="num">29.56</td></tr>
+            <tr><td>CARD (185 tok)</td><td>FORTHBrain <code>--gemm r002 --elem native</code></td><td class="num">10</td><td class="num"><strong>18.31</strong></td><td class="num"><strong>4.004</strong></td><td class="num"><strong>27.72</strong></td></tr>
+            <tr><td>CARD (185 tok)</td><td><code>llama.cpp</code> <code>repack=1</code></td><td class="num">10</td><td class="num">8.62</td><td class="num">2.504</td><td class="num">52.47</td></tr>
+            <tr><td>CARD (185 tok)</td><td><code>llama.cpp</code> <code>repack=0</code> (mmap)</td><td class="num">10</td><td class="num">6.70</td><td class="num">2.503</td><td class="num">29.56</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Peak RSS note:</strong> The <code>47.2%</code> reduction (<code>27.72</code> vs <code>52.47 GiB</code>, <code>24.75 GiB</code> less) applies specifically to the matched 10-thread comparison against <code>repack=1</code>. Do not combine matched-thread RSS and separate prefill/decode thread peaks into a single best-performing configuration.</p>
+    </section>
+
+    <section class="card">
+      <h2>Where <code>llama.cpp</code> Is Faster &amp; Explicit Boundaries</h2>
+      <figure>
+        <img src="assets/benchmark-27b-memory-and-08b-contrast.svg" alt="Peak RSS comparison and 0.8B prefill contrast">
+        <figcaption>Left: 27B matched 10-thread Peak RSS. Right: <code>Qwen3.5-0.8B</code> CARD prefill (<code>009I.6.R</code>), where pinned <code>llama.cpp</code> is ~3.4× faster.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Small-model counter-example (<code>Qwen3.5-0.8B</code>, <code>009I.6.R</code>):</strong> Pinned <code>llama.cpp</code> reached <code>155.3 tok/s</code> vs. FORTHBrain's <code>45.3 tok/s</code> on CARD prefill (~<code>3.4×</code> faster <code>llama.cpp</code>; FORTHBrain decode <code>68.5 tok/s</code>).</li>
+        <li><strong>Timing definitions:</strong> <code>committed_fwd = 7 / decode_fwd_s</code> (excludes token 0 already forwarded during prefill and greedy argmax overhead), matching <code>llama.cpp</code>'s forward-step count. See <code>docs/benchmarks.md</code> and <code>experiments/011a-public-release-engineering/benchmark-convention-errata.md</code>.</li>
+        <li><strong>GPU &amp; newer revisions:</strong> Metal GPU and quantized KV caches were not compared; GPU execution on <code>llama.cpp</code> is much faster.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · Raw evidence: <code>experiments/011a-public-release-engineering/</code>.</div>
+  </footer>
+  <script src="config.js"></script>
+</body>
+</html>

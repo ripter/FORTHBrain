@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-labelledby="demo-c-title">
+  <title id="demo-c-title">Demo C — Live Activation Observation, Intervention and Bit-Exact Restoration</title>
+  <rect width="920" height="420" rx="12" fill="#0B1220"/>
+  <rect x="1" y="1" width="918" height="418" rx="11" fill="none" stroke="#334155"/>
+  <rect width="920" height="36" rx="12" fill="#1E293B"/>
+  <circle cx="22" cy="18" r="6" fill="#EF4444"/>
+  <circle cx="42" cy="18" r="6" fill="#F59E0B"/>
+  <circle cx="62" cy="18" r="6" fill="#10B981"/>
+  <text x="460" y="23" text-anchor="middle" font-family="Menlo, Monaco, monospace" font-size="13" fill="#CBD5E1">Demo C — Live Activation Observation, Intervention &amp; Restoration</text>
+
+  <g font-family="Menlo, Monaco, monospace" font-size="12.5" fill="#E2E8F0">
+    <text x="24" y="68" fill="#38BDF8">$ FORTHBRAIN_LIBDIR="$PWD/build" gforth-fast examples/activation-research-demo.fs</text>
+    <text x="24" y="94">[Baseline]      logit_pos=24.5961  logit_neg=24.3315  diff=+0.2645  P(pos|valid)=0.5657</text>
+    <text x="24" y="118" fill="#10B981">[Observed]      blk.22 elem=75 = -2.2986   obs_preserves_logits_bytes_differ=0</text>
+
+    <line x1="24" y1="138" x2="896" y2="138" stroke="#1E293B"/>
+
+    <text x="24" y="164" fill="#FCD34D">[ADD -2.5653]   logit_pos=24.5207  logit_neg=23.7480  diff=+0.7727  (148,172 bytes differ)</text>
+    <text x="24" y="188" fill="#FCD34D">[ADD +2.5653]   logit_pos=24.6077  logit_neg=24.7497  diff=-0.1420  (149,901 bytes differ)</text>
+
+    <line x1="24" y1="208" x2="896" y2="208" stroke="#1E293B"/>
+
+    <text x="24" y="234" fill="#94A3B8"># Neutral factual prompt shifts in the SAME direction (008B/008D interpretive bound):</text>
+    <text x="24" y="256">[Neutral base]  diff=-0.3877   [Neutral -2.5653] diff=+0.0737   [Neutral +2.5653] diff=-1.1312</text>
+
+    <line x1="24" y1="278" x2="896" y2="278" stroke="#1E293B"/>
+
+    <text x="24" y="306" fill="#10B981">[Restored]      logit_pos=24.5961  logit_neg=24.3315  diff=+0.2645</text>
+    <text x="24" y="330" fill="#10B981">|restored - baseline| = 0.   restored_bytes_differ=0   ACT_DEMO_PASS</text>
+    <text x="24" y="366" fill="#94A3B8">Interpretive note: unconditional output-label logit bias on tested prompts, not a semantic neuron.</text>
+    <text x="24" y="396" fill="#64748B">Genuine capture · SmolLM2-135M-Instruct-Q4_0 · 011B demonstration-validation.md</text>
+  </g>
+</svg>

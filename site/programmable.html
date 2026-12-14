@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programmable Neural Computation — FORTHBrain</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand-link" href="index.html">
+        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
+        <span>FORTHBrain</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="programmable.html" aria-current="page">Programmable AI</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="ai-development.html">AI &amp; Costs</a>
+        <a href="history.html">History</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Programmable Neural Computation</h1>
+    <p>FORTHBrain lets engineers and researchers inspect and alter how a neural network computes during execution, rather than treating inference as a sealed API call.</p>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Replaceable <code>DEFER</code> Operations</h2>
+        <p>Matrix multiplies, attention, RMSNorm, SwiGLU, and Gated DeltaNet recurrence cross explicit Forth <code>DEFER</code> boundaries. Switch live with <code>/ops</code>, <code>/portable</code>, <code>/native</code>, <code>/strict</code>, and <code>/profile</code>.</p>
+      </article>
+      <article class="card">
+        <h2>Numerical Contracts &amp; State Safety</h2>
+        <p>Active operation bindings determine an execution-policy signature. Changing a binding invalidates incompatible KV/SSM state automatically so mismatched kernels never silently corrupt cached state.</p>
+      </article>
+      <article class="card">
+        <h2>Live Forth REPL &amp; Embedding</h2>
+        <p>Run <code>/forth</code> inside the CLI to inspect live Brain state or write new Forth probes, then <code>chat-resume</code> safely—or embed <code>forthbrain.fs</code> directly without the CLI.</p>
+      </article>
+      <article class="card">
+        <h2>OpenAI Server &amp; SillyTavern</h2>
+        <p>The standalone <code>server.fs</code> embeds the same engine, providing SSE streaming, exact-prefix reuse (<code>reused_tokens: 48</code>, <code>replayed: false</code> in Demo B), and SillyTavern compatibility.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Verified Activation Observation, Intervention &amp; Restoration (Demo C)</h2>
+      <p>Running <code>gforth-fast examples/activation-research-demo.fs</code> on <code>SmolLM2-135M-Instruct-Q4_0.gguf</code> exercises <code>src/act-probe.fs</code> across SwiGLU layer 22, element 75:</p>
+      <ol>
+        <li><strong>Observe (<code>act-obs-enable</code>):</strong> Captures <code>blk.22 elem=75 = -2.2986</code> with <code>obs_preserves_logits_bytes_differ = 0</code> across all 49,152 logits.</li>
+        <li><strong>Intervene (<code>ACT-OP-ADD</code>):</strong> Adding <code>-2.5653</code> shifts sentiment margin from <code>+0.2645</code> to <code>+0.7727</code> (<code>148,172</code> bytes differ); adding <code>+2.5653</code> shifts it to <code>-0.1420</code> (<code>149,901</code> bytes differ).</li>
+        <li><strong>Control check on neutral statement:</strong> Margin shifts in the same direction (<code>-0.3877</code> baseline → <code>+0.0737</code> at <code>-2.5653</code> → <code>-1.1312</code> at <code>+2.5653</code>).</li>
+        <li><strong>Restore (<code>act-restore</code>, <code>fb-reset</code>):</strong> Restores unmodified baseline logits bit-for-bit (<code>|restored - baseline| = 0.</code>, <code>restored_bytes_differ = 0</code>).</li>
+      </ol>
+      <div class="callout">
+        <strong>Scientific Honesty Bound (008B / 008D Errata):</strong> Because both sentiment and neutral factual prompts shift in the same direction, this demonstrates an <strong>unconditional output-label logit bias</strong> on tested prompts—not a discovered dedicated "sentiment neuron" and not weight training. Brainware persistence and continual learning remain exploratory future directions.
+      </div>
+      <figure>
+        <img src="assets/demo-c-intervention.svg" alt="Demo C activation observation and intervention terminal capture">
+        <figcaption>Genuine Demo C execution output from <code>examples/activation-research-demo.fs</code>.</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2>Standalone Server &amp; Prefix Reuse (Demo B)</h2>
+      <figure>
+        <img src="assets/demo-b-server.svg" alt="Demo B OpenAI/SSE server terminal capture">
+        <figcaption>Genuine Demo B capture: loopback HTTP/SSE streaming and Turn 2 exact-prefix KV reuse (<code>reused=48</code>, <code>replay=none</code>).</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · See <code>docs/programmable-neural-computation.md</code> and <code>docs/demonstrations.md</code>.</div>
+  </footer>
+  <script src="config.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture — FORTHBrain</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand-link" href="index.html">
+        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
+        <span>FORTHBrain</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="programmable.html">Programmable AI</a>
+        <a href="architecture.html" aria-current="page">Architecture</a>
+        <a href="ai-development.html">AI &amp; Costs</a>
+        <a href="history.html">History</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>System Architecture &amp; Roadmap Boundaries</h1>
+    <p>FORTHBrain cleanly separates the embeddable Forth engine from applications, selective model architecture packages, replaceable numerical contracts, and optional hardware backends.</p>
+
+    <figure>
+      <img src="assets/architecture.svg" alt="FORTHBrain implemented vs planned architecture diagram">
+      <figcaption>Implemented CPU-only layers on the left; unimplemented research directions shown dashed on the right.</figcaption>
+    </figure>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Public Engine (<code>forthbrain.fs</code>)</h2>
+        <p>Application-independent lifecycle (<code>fb-load</code>, <code>fb-open</code>, <code>fb-reset</code>), tokenization, sampling, context management, and GGUF chat-template metadata without terminal or HTTP dependencies.</p>
+      </article>
+      <article class="card">
+        <h2>Portable vs. Native Backends</h2>
+        <p><code>backends/portable</code> executes pure Forth without any compiled <code>.dylib</code>. <code>backends/apple-arm64</code> + <code>src/arm64/</code> emit ARM64 NEON/SDOT kernels compiled via system <code>clang</code> (zero GGML/llama.cpp).</p>
+      </article>
+      <article class="card">
+        <h2>Roadmap: Post-Alpha Engineering</h2>
+        <p>Owner-approved sequence: complete initial public release review (<code>v0.1.0-alpha.1</code>) first, then evaluate Metal GPU acceleration, expanded architectures (Qwen4, MoE), multi-Brain concurrency, and security hardening.</p>
+      </article>
+      <article class="card">
+        <h2>Exploratory Research Vision</h2>
+        <p><strong>Brainware</strong> (persistent shareable intervention profiles), <strong>Core Brain</strong> (small-model orchestration), <strong>Neural Mapping</strong>, and <strong>Continual Learning</strong> are long-term exploratory goals, not implemented features.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · See <code>docs/architecture.md</code> and <code>docs/roadmap.md</code>.</div>
+  </footer>
+  <script src="config.js"></script>
+</body>
+</html>

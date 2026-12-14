@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technical FAQ — FORTHBrain</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-bar">
+      <a class="brand-link" href="index.html">
+        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
+        <span>FORTHBrain</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="programmable.html">Programmable AI</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="ai-development.html">AI &amp; Costs</a>
+        <a href="history.html">History</a>
+        <a href="faq.html" aria-current="page">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Technical FAQ</h1>
+
+    <section class="card">
+      <h2>Why Forth — and is it actually written in Forth?</h2>
+      <p>Forth keeps tensor math, memory buffers, <code>DEFER</code> boundaries, and ARM64 machine-code generators simple and inspectable in one live environment. Yes: the engine, GGUF parser, tokenizer, CLI, HTTP/SSE server, POSIX worker pool, portable math, and ARM64 instruction encoders (<code>src/arm64/*.fs</code>) are written in Forth (Gforth 1.0.2). Python is used only for tests, exact oracles, and benchmark orchestration.</p>
+    </section>
+
+    <section class="card">
+      <h2>Does FORTHBrain depend on <code>llama.cpp</code>? Is it faster than <code>llama.cpp</code>?</h2>
+      <p>No runtime or build dependency on <code>llama.cpp</code>/GGML exists (pinned <code>llama.cpp</code> is optional reference tooling only). Speed depends on workload: on CPU-only <code>Qwen3.8-27B</code> (M3 Max, <code>ctx=4096</code>, opt-in <code>--gemm r002 --elem native</code>), FORTHBrain measured <strong>1.66–1.89× prefill</strong> and <strong>1.47–1.48× <code>committed_fwd</code> decode</strong> using each engine's best thread count in <code>{8,10,12,16}</code>, and <strong>47.2% lower peak RSS</strong> at 10 threads vs. <code>repack=1</code>. On smaller <code>Qwen3.5-0.8B</code> prefill, pinned <code>llama.cpp</code> was <strong>~3.4× faster</strong>. Metal GPU was not benchmarked.</p>
+    </section>
+
+    <section class="card">
+      <h2>Can it run on ordinary computers? Does it support GPUs or training?</h2>
+      <p>Apple Silicon (<code>arm64</code>) macOS with GCC-built Gforth 1.0.2 is the only validated host. Using <code>SmolLM2-135M</code> (~92 MB), it runs in ~200 MiB of RAM (no 128 GiB Mac required). GPUs (Metal) and training/continual learning are <strong>not implemented</strong> in <code>v0.1.0-alpha.1</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Can I inspect/modify neurons, and why publish AI costs &amp; full history?</h2>
+      <p>Yes: <code>src/act-probe.fs</code> lets you observe SwiGLU activations without perturbing logits, apply interventions, and restore baseline logits bit-for-bit (with honest <code>008B</code>/<code>008D</code> bounds: unconditional output-label logit bias on tested prompts, not a semantic sentiment neuron). Publishing the full AI model inventory, tracked API lower bound (<code>$217.99</code> since <code>008E</code> / <code>$304.44</code> non-overlapping, excluding unrecorded windows, subscriptions, local compute, hardware, and human time), and unvarnished experiment archive lets engineers audit both the software and the process.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · Full 17-question Q&amp;A in <code>docs/faq.md</code>.</div>
+  </footer>
+  <script src="config.js"></script>
+</body>
+</html>
