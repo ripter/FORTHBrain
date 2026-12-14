@@ -1,10 +1,9 @@
-/* Optional configurable URLs for FORTHBrain static hosting (progressive enhancement).
- * Leave empty until the owner confirms the public repository URL and domain.
+/* Configured URLs for FORTHBrain static hosting (progressive enhancement).
  * Do not add analytics, trackers, or external scripts here.
  */
 window.FORTHBRAIN_SITE_CONFIG = {
-  BASE_URL: "",
-  REPO_URL: ""
+  BASE_URL: "https://forthbrain.org",
+  REPO_URL: "https://github.com/ripter/FORTHBrain"
 };
 
 (function applyConfiguredLinks() {
@@ -12,7 +11,7 @@ window.FORTHBRAIN_SITE_CONFIG = {
   if (!cfg.REPO_URL) return;
   var repoBase = cfg.REPO_URL.replace(/\/+$/, "");
   document.querySelectorAll("[data-repo-path]").forEach(function (el) {
-    var rel = el.getAttribute("data-repo-path").replace(/^\/+/, "");
+    var rel = (el.getAttribute("data-repo-path") || "").replace(/^\/+/, "");
     el.setAttribute("href", repoBase + (rel ? "/blob/main/" + rel : ""));
   });
 })();

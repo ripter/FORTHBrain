@@ -4,18 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FORTHBrain — The programmable neural computer.</title>
-  <meta name="description" content="An embeddable, programmable neural computing engine written in Forth with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <meta name="description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <link rel="canonical" href="https://forthbrain.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FORTHBrain">
+  <meta property="og:title" content="FORTHBrain — The programmable neural computer.">
+  <meta property="og:description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <meta property="og:url" content="https://forthbrain.org/">
+  <meta property="og:image" content="https://forthbrain.org/assets/social-preview-github.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FORTHBrain — The programmable neural computer.">
+  <meta name="twitter:description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <meta name="twitter:image" content="https://forthbrain.org/assets/social-preview-github.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/favicon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap nav-bar">
-      <a class="brand-link" href="index.html">
-        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
-        <span>FORTHBrain</span>
+      <a class="brand-link" href="index.html" aria-label="FORTHBrain home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/website-header-dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="assets/website-header-light.svg">
+          <img src="assets/website-header-light.svg" alt="FORTHBrain — The programmable neural computer.">
+        </picture>
       </a>
       <nav class="primary-nav" aria-label="Primary">
         <a href="index.html" aria-current="page">Overview</a>
@@ -25,13 +42,21 @@
         <a href="ai-development.html">AI &amp; Costs</a>
         <a href="history.html">History</a>
         <a href="faq.html">FAQ</a>
+        <a href="https://github.com/ripter/FORTHBrain">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <span class="hero-badge">Developer Preview · v0.1.0-alpha.1 (proposed) · CPU-Only · MIT</span>
+      <div class="hero-brand">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/forthbrain-logo-dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="assets/forthbrain-logo-light.svg">
+          <img src="assets/forthbrain-logo-light.svg" alt="FORTHBrain Colon Definition logo">
+        </picture>
+      </div>
+      <span class="hero-badge">Developer Preview · v0.1.0-alpha.1 · CPU-Only · MIT</span>
       <h1>FORTHBrain — The programmable neural computer.</h1>
       <p class="lead">
         An embeddable neural computing engine written in Forth (Gforth 1.0.2). Load GGUF models, run in zero-build portable Forth or Forth-authored ARM64 kernels, inspect and intervene on live activations, swap <code>DEFER</code> operations at runtime, and serve OpenAI-compatible chat completions.
@@ -40,6 +65,7 @@
         <a class="btn btn-primary" href="#quick-start">Quick Start (92 MB SmolLM2)</a>
         <a class="btn" href="benchmarks.html">CPU Benchmarks (27B &amp; 0.8B)</a>
         <a class="btn" href="programmable.html">Activation Interventions</a>
+        <a class="btn" href="https://github.com/ripter/FORTHBrain">Source on GitHub</a>
       </div>
     </section>
 
@@ -62,13 +88,13 @@
       </article>
       <article class="card">
         <h2>Radical Engineering Transparency</h2>
-        <p>Publishes the genuine experiment archive (<code>experiments/</code>) including failures and errata, a full AI model contribution inventory, and a machine-readable metered API cost ledger.</p>
+        <p>Publishes the genuine experiment archive (<code>experiments/</code>) including failures and errata, a full AI model contribution inventory, and a machine-readable expenditure ledger.</p>
       </article>
     </section>
 
     <section id="quick-start" class="card">
       <h2>Quick Start with SmolLM2-135M (~92 MB)</h2>
-      <p>You do not need a 128 GiB workstation to try FORTHBrain. After installing GCC-built Gforth 1.0.2 (see <code>docs/installation.md</code> in the repository):</p>
+      <p>You do not need a 128 GiB workstation to try FORTHBrain. After installing GCC-built Gforth 1.0.2 (see <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/installation.md" data-repo-path="docs/installation.md"><code>docs/installation.md</code></a>):</p>
       <pre>mkdir -p build/models
 curl -L -o build/models/SmolLM2-135M-Instruct-Q4_0.gguf \
   "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf"
@@ -102,18 +128,17 @@ FORTHBRAIN_CONFIG=portable gforth-fast cli.fs</pre>
     </section>
 
     <section class="card">
-      <h2>At-a-Glance: CPU Benchmarks &amp; Development Cost</h2>
+      <h2>At-a-Glance: CPU Benchmarks &amp; Development Expenditure</h2>
       <ul>
         <li><strong>27B CPU-only headline (<code>011A</code>, M3 Max, opt-in <code>--gemm r002 --elem native</code> vs. pinned <code>llama.cpp</code> <code>repack=1</code>, best measured of <code>{8,10,12,16}</code> threads):</strong> 66%–89% higher prefill (<code>1.66–1.89×</code>) and 47%–48% higher <code>committed_fwd</code> decode (<code>1.47–1.48×</code>), with 47.2% lower peak RSS at matched 10 threads (<code>27.72</code> vs <code>52.47 GiB</code>). <a href="benchmarks.html">See full tables &amp; 0.8B <code>~3.4×</code> counter-example</a>.</li>
-        <li><strong>AI-assisted development cost (cutoff <code>2026-12-14</code>):</strong> At least <code>$217.99</code> USD in tracked metered AI API expenditure since <code>008E</code> (<code>$304.44</code> USD documented non-overlapping lower bound including <code>$86.45</code> pre-<code>008</code>), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time. <a href="ai-development.html">See methodology &amp; cost ledger</a>.</li>
+        <li><strong>Documented expenditure (cutoff <code>2026-12-14</code>):</strong> At least <code>$304.44</code> USD in documented metered AI API charges (<code>$86.45</code> pre-<code>008</code> + <code>$217.99</code> since <code>008E</code>) plus <code>$67.40</code> USD for the 5-year <code>forthbrain.org</code> domain registration = <strong><code>$371.84</code> USD combined documented subtotal</strong>, explicitly excluding unrecorded API gaps, subscriptions, local compute, hardware, electricity, and human time. <a href="ai-development.html">See methodology &amp; cost ledger</a>.</li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License (Gforth 1.0.2 is separately installed GPL-3.0-or-later; GGUF models are Apache-2.0) · Static site with zero tracking.
-      <span id="repo-link-slot"></span>
+      FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License (Gforth 1.0.2 is separately installed GPL-3.0-or-later; GGUF models are Apache-2.0) · <a href="https://github.com/ripter/FORTHBrain" data-repo-path="">GitHub Repository</a> · Static site with zero tracking.
     </div>
   </footer>
   <script src="config.js"></script>

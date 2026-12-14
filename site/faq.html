@@ -4,15 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Technical FAQ — FORTHBrain</title>
+  <meta name="description" content="Technical FAQ covering Forth implementation, llama.cpp independence, CPU benchmarks, hardware limits, activation probes, AI disclosure, and expenditure.">
+  <link rel="canonical" href="https://forthbrain.org/faq.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FORTHBrain">
+  <meta property="og:title" content="Technical FAQ — FORTHBrain">
+  <meta property="og:description" content="Technical FAQ covering Forth implementation, llama.cpp independence, CPU benchmarks, hardware limits, activation probes, AI disclosure, and expenditure.">
+  <meta property="og:url" content="https://forthbrain.org/faq.html">
+  <meta property="og:image" content="https://forthbrain.org/assets/social-preview-github.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Technical FAQ — FORTHBrain">
+  <meta name="twitter:description" content="Technical FAQ covering Forth implementation, llama.cpp independence, CPU benchmarks, hardware limits, activation probes, AI disclosure, and expenditure.">
+  <meta name="twitter:image" content="https://forthbrain.org/assets/social-preview-github.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/favicon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap nav-bar">
-      <a class="brand-link" href="index.html">
-        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
-        <span>FORTHBrain</span>
+      <a class="brand-link" href="index.html" aria-label="FORTHBrain home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/website-header-dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="assets/website-header-light.svg">
+          <img src="assets/website-header-light.svg" alt="FORTHBrain — The programmable neural computer.">
+        </picture>
       </a>
       <nav class="primary-nav" aria-label="Primary">
         <a href="index.html">Overview</a>
@@ -22,6 +42,7 @@
         <a href="ai-development.html">AI &amp; Costs</a>
         <a href="history.html">History</a>
         <a href="faq.html" aria-current="page">FAQ</a>
+        <a href="https://github.com/ripter/FORTHBrain">GitHub</a>
       </nav>
     </div>
   </header>
@@ -46,12 +67,12 @@
 
     <section class="card">
       <h2>Can I inspect/modify neurons, and why publish AI costs &amp; full history?</h2>
-      <p>Yes: <code>src/act-probe.fs</code> lets you observe SwiGLU activations without perturbing logits, apply interventions, and restore baseline logits bit-for-bit (with honest <code>008B</code>/<code>008D</code> bounds: unconditional output-label logit bias on tested prompts, not a semantic sentiment neuron). Publishing the full AI model inventory, tracked API lower bound (<code>$217.99</code> since <code>008E</code> / <code>$304.44</code> non-overlapping, excluding unrecorded windows, subscriptions, local compute, hardware, and human time), and unvarnished experiment archive lets engineers audit both the software and the process.</p>
+      <p>Yes: <code>src/act-probe.fs</code> lets you observe SwiGLU activations without perturbing logits, apply interventions, and restore baseline logits bit-for-bit (with honest <code>008B</code>/<code>008D</code> bounds: unconditional output-label logit bias on tested prompts, not a semantic sentiment neuron). Publishing the full AI model inventory, documented expenditure (at least <code>$304.44</code> metered AI API charges + <code>$67.40</code> 5-year domain registration = <code>$371.84</code> combined subtotal, excluding unrecorded gaps, subscriptions, local compute, hardware, electricity, and human time), and unvarnished experiment archive lets engineers audit both the software and the process.</p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · Full 17-question Q&amp;A in <code>docs/faq.md</code>.</div>
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · Full 18-question Q&amp;A in <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/faq.md" data-repo-path="docs/faq.md"><code>docs/faq.md</code></a>.</div>
   </footer>
   <script src="config.js"></script>
 </body>

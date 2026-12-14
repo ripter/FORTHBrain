@@ -1,9 +1,10 @@
 # FORTHBrain Static Website (`site/`)
 
-Lightweight, dependency-free static website for FORTHBrain (`v0.1.0-alpha.1` proposed).
+Dependency-free static website for FORTHBrain (`v0.1.0-alpha.1`), published to **[https://forthbrain.org](https://forthbrain.org)** from approved release branches via GitHub Pages (`.github/workflows/deploy-pages.yml`).
 
 - **Zero external dependencies:** No JS frameworks, no CDNs, no external font requests, no analytics or tracking, and no server-side database or accounts.
 - **Canonical data alignment:** All benchmark numbers match `experiments/011a-public-release-engineering/authoritative-release-claims.md` and `docs/benchmarks.md`; `site/data/development-costs.json` is an exact copy of `docs/development-costs.json`.
+- **Relative asset & route paths:** All internal links and `assets/*` paths resolve cleanly both at `http://127.0.0.1:8765/` during local preview and at the `https://forthbrain.org/` custom-domain root.
 
 ## Local Preview
 
@@ -15,10 +16,7 @@ python3 -m http.server --directory site 8765
 
 Then open `http://127.0.0.1:8765/` in a browser.
 
-## Configuring Repository URL & Future Custom Domain
+## Deployment & Custom Domain Notes
 
-1. **Repository links:** Set `REPO_URL` (and optionally `BASE_URL`) in `site/config.js` once the public repository URL is confirmed. Until then, pages link cleanly within `site/` and document relative repository paths without assuming an unconfirmed domain or GitHub organization.
-2. **GitHub Pages or static hosting:** Point GitHub Pages (or another static host) to `site/` (or deploy `site/` via a static build workflow).
-3. **Custom domain (optional, after domain registration):**
-   - Do **not** add a `CNAME` file until you have registered and verified DNS ownership of the domain.
-   - Once registered, configure DNS `A`/`ALIAS` or `CNAME` records at your DNS provider, set the custom domain in your static host settings, and enforce HTTPS.
+- **Automatic deployment workflow:** `.github/workflows/deploy-pages.yml` validates `site/` and deploys strictly on pushes to the approved release branch `release/v0.1.0-alpha.1` (plus guarded `workflow_dispatch`), never silently publishing unfinished `main` commits.
+- **Custom domain (`forthbrain.org`):** Account-level GitHub verification (`_github-pages-challenge-ripter`), Namecheap DNS records, and GitHub Repository Settings -> Pages -> Custom domain / Enforce HTTPS are documented in `experiments/011c-final-publication-preparation/namecheap-dns-setup.md`. Do **not** commit an unverified `site/CNAME` prematurely when deploying via GitHub Actions.

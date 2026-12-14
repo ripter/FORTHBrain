@@ -4,15 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Development History — FORTHBrain</title>
+  <meta name="description" content="Genuine chronological development history, preserved failures, additive errata, and privacy-remediated public commit lineage for FORTHBrain.">
+  <link rel="canonical" href="https://forthbrain.org/history.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FORTHBrain">
+  <meta property="og:title" content="Development History — FORTHBrain">
+  <meta property="og:description" content="Genuine chronological development history, preserved failures, additive errata, and privacy-remediated public commit lineage for FORTHBrain.">
+  <meta property="og:url" content="https://forthbrain.org/history.html">
+  <meta property="og:image" content="https://forthbrain.org/assets/social-preview-github.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Development History — FORTHBrain">
+  <meta name="twitter:description" content="Genuine chronological development history, preserved failures, additive errata, and privacy-remediated public commit lineage for FORTHBrain.">
+  <meta name="twitter:image" content="https://forthbrain.org/assets/social-preview-github.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/favicon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap nav-bar">
-      <a class="brand-link" href="index.html">
-        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
-        <span>FORTHBrain</span>
+      <a class="brand-link" href="index.html" aria-label="FORTHBrain home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/website-header-dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="assets/website-header-light.svg">
+          <img src="assets/website-header-light.svg" alt="FORTHBrain — The programmable neural computer.">
+        </picture>
       </a>
       <nav class="primary-nav" aria-label="Primary">
         <a href="index.html">Overview</a>
@@ -22,13 +42,19 @@
         <a href="ai-development.html">AI &amp; Costs</a>
         <a href="history.html" aria-current="page">History</a>
         <a href="faq.html">FAQ</a>
+        <a href="https://github.com/ripter/FORTHBrain">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <h1>Genuine Development History &amp; Errata</h1>
-    <p>FORTHBrain preserves its full experiment lineage (<code>experiments/</code>) intentionally—including failed hypotheses, contaminated benchmarks, incorrect AI diagnoses, and additive errata—rather than publishing a sanitized snapshot.</p>
+    <p>FORTHBrain preserves its full experiment lineage (<code>experiments/</code>) intentionally—including failed hypotheses, contaminated benchmarks, incorrect AI diagnoses, and additive errata—rather than publishing a squashed snapshot.</p>
+
+    <section class="card">
+      <h2>Public History Privacy Remediation Note</h2>
+      <p>The public GitHub repository retains the complete chronological commit topology, timestamps, commit messages, source code, and research conclusions. Prior to publication, historical Git author/committer email headers and unrelated machine-identifying log breadcrumbs (personal email headers, local hostname, developer home paths, unrelated desktop process entries, and personal mirror/Downloads entries) were sanitized in an isolated publication export, while the original private archive remains untouched. Consequently, public commit SHA-1 hashes differ from original private-archive hashes referenced inside historical reports.</p>
+    </section>
 
     <section class="card">
       <h2>Key Engineering Milestones (<code>2026-11-30</code> to <code>2026-12-14</code>)</h2>
@@ -38,7 +64,7 @@
         <li><strong><code>008</code>–<code>008E</code>:</strong> Live SwiGLU observation/intervention and independent review (<code>GPT-6.1 Terra</code>), leading to Holm-Bonferroni correction, <code>Q8_1</code> boundary hardening, and errata withdrawing <code>all_5_criteria_met</code>.</li>
         <li><strong><code>009</code>–<code>009H</code>:</strong> Negative autotuning result (<code>-20.5%</code> vs. static native default), modular engine separation, and <code>Qwen3.5-0.8B</code> hybrid Gated DeltaNet + attention execution.</li>
         <li><strong><code>R001</code>–<code>009I.5B</code>:</strong> Exact rational/decimal oracles (<code>31</code> wins, <code>10</code> ties, <code>2</code> losses across 43 shared comparisons), <code>48/48</code> position-0 reference profile, and experimental <code>Qwen3.8-27B</code> text-trunk execution.</li>
-        <li><strong><code>R002</code>, <code>009I.5C</code>–<code>011A</code>:</strong> M3 Max tiled GEMM, native elementwise kernels, unified <code>fb-load</code>, standalone OpenAI/SSE server takeover (<code>010B.1</code>), skeptical local Qwen4 claims audit (<code>009I.6.R2</code>), and <code>011A</code> multi-thread benchmark sweep + <code>375/375</code> regression baseline.</li>
+        <li><strong><code>R002</code>, <code>009I.5C</code>–<code>011C</code>:</strong> M3 Max tiled GEMM, native elementwise kernels, unified <code>fb-load</code>, standalone OpenAI/SSE server takeover (<code>010B.1</code>), skeptical local Qwen4 claims audit (<code>009I.6.R2</code>), <code>011A</code> multi-thread sweep + <code>375/375</code> regression baseline, and <code>011B</code>–<code>011C</code> branding, privacy remediation, and website preparation.</li>
       </ol>
     </section>
 
@@ -49,13 +75,13 @@
         <li><strong>Negative autotuner (<code>009</code>):</strong> Preserved intact when the automated search selected a profile ~20.5% slower than static native defaults.</li>
         <li><strong>Contaminated GEMM benchmark (<code>009I.5C</code> → <code>009I.5C.R</code>):</strong> MiniMax-M4 caught host contention behind an initial <code>1.471×</code> figure (<code>1.036×</code> clean) and discredited it.</li>
         <li><strong>Misdiagnosed HTTP server failure (<code>010B</code> → <code>010B.1</code>):</strong> Takeover assignment traced crashes to Forth <code>FILE*</code>/fd and stack-order bugs rather than alleged Gforth <code>libcc</code>/mmap defects.</li>
-        <li><strong>Decode denominator &amp; fixed-thread audit (<code>009I.6.R2</code> → <code>011A</code>):</strong> Reconciled <code>4.27</code> (<code>8/decode_s</code>) vs. <code>3.74</code> (<code>7/decode_s</code>) and ran a `{8,10,12,16}` thread sweep.</li>
+        <li><strong>Decode denominator &amp; fixed-thread audit (<code>009I.6.R2</code> → <code>011A</code>):</strong> Reconciled <code>4.27</code> (<code>8/decode_s</code>) vs. <code>3.74</code> (<code>7/decode_s</code>) and ran a <code>{8,10,12,16}</code> thread sweep.</li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · See <code>docs/development-history.md</code> and <code>docs/research-index.md</code>.</div>
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/development-history.md" data-repo-path="docs/development-history.md"><code>docs/development-history.md</code></a> · <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/research-index.md" data-repo-path="docs/research-index.md"><code>docs/research-index.md</code></a>.</div>
   </footer>
   <script src="config.js"></script>
 </body>

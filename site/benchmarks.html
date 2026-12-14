@@ -4,15 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Benchmarks — FORTHBrain</title>
+  <meta name="description" content="CPU-only Qwen3.8-27B and Qwen3.5-0.8B benchmark results for FORTHBrain vs. pinned llama.cpp on Apple M3 Max.">
+  <link rel="canonical" href="https://forthbrain.org/benchmarks.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FORTHBrain">
+  <meta property="og:title" content="Benchmarks — FORTHBrain">
+  <meta property="og:description" content="CPU-only Qwen3.8-27B and Qwen3.5-0.8B benchmark results for FORTHBrain vs. pinned llama.cpp on Apple M3 Max.">
+  <meta property="og:url" content="https://forthbrain.org/benchmarks.html">
+  <meta property="og:image" content="https://forthbrain.org/assets/social-preview-github.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Benchmarks — FORTHBrain">
+  <meta name="twitter:description" content="CPU-only Qwen3.8-27B and Qwen3.5-0.8B benchmark results for FORTHBrain vs. pinned llama.cpp on Apple M3 Max.">
+  <meta name="twitter:image" content="https://forthbrain.org/assets/social-preview-github.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/favicon-180.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap nav-bar">
-      <a class="brand-link" href="index.html">
-        <img src="assets/forthbrain-icon.svg" alt="FORTHBrain icon">
-        <span>FORTHBrain</span>
+      <a class="brand-link" href="index.html" aria-label="FORTHBrain home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/website-header-dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="assets/website-header-light.svg">
+          <img src="assets/website-header-light.svg" alt="FORTHBrain — The programmable neural computer.">
+        </picture>
       </a>
       <nav class="primary-nav" aria-label="Primary">
         <a href="index.html">Overview</a>
@@ -22,6 +42,7 @@
         <a href="ai-development.html">AI &amp; Costs</a>
         <a href="history.html">History</a>
         <a href="faq.html">FAQ</a>
+        <a href="https://github.com/ripter/FORTHBrain">GitHub</a>
       </nav>
     </div>
   </header>
@@ -81,14 +102,14 @@
       </figure>
       <ul>
         <li><strong>Small-model counter-example (<code>Qwen3.5-0.8B</code>, <code>009I.6.R</code>):</strong> Pinned <code>llama.cpp</code> reached <code>155.3 tok/s</code> vs. FORTHBrain's <code>45.3 tok/s</code> on CARD prefill (~<code>3.4×</code> faster <code>llama.cpp</code>; FORTHBrain decode <code>68.5 tok/s</code>).</li>
-        <li><strong>Timing definitions:</strong> <code>committed_fwd = 7 / decode_fwd_s</code> (excludes token 0 already forwarded during prefill and greedy argmax overhead), matching <code>llama.cpp</code>'s forward-step count. See <code>docs/benchmarks.md</code> and <code>experiments/011a-public-release-engineering/benchmark-convention-errata.md</code>.</li>
+        <li><strong>Timing definitions:</strong> <code>committed_fwd = 7 / decode_fwd_s</code> (excludes token 0 already forwarded during prefill and greedy argmax overhead), matching <code>llama.cpp</code>'s forward-step count. See <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/benchmarks.md" data-repo-path="docs/benchmarks.md"><code>docs/benchmarks.md</code></a> and <a href="https://github.com/ripter/FORTHBrain/blob/main/experiments/011a-public-release-engineering/benchmark-convention-errata.md" data-repo-path="experiments/011a-public-release-engineering/benchmark-convention-errata.md"><code>benchmark-convention-errata.md</code></a>.</li>
         <li><strong>GPU &amp; newer revisions:</strong> Metal GPU and quantized KV caches were not compared; GPU execution on <code>llama.cpp</code> is much faster.</li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · Raw evidence: <code>experiments/011a-public-release-engineering/</code>.</div>
+    <div class="wrap">FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License · <a href="https://github.com/ripter/FORTHBrain/blob/main/experiments/011a-public-release-engineering/public-benchmark-results.md" data-repo-path="experiments/011a-public-release-engineering/public-benchmark-results.md">Raw 011A benchmark evidence</a>.</div>
   </footer>
   <script src="config.js"></script>
 </body>
