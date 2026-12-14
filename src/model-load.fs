@@ -71,7 +71,7 @@ s" qwen35-0.8b" s" qwen35-0.8b" ML-CLASS-SUPPORTED
 s" validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers"
 ml-register
 s" qwen35-0.8b" s" qwen35-27b" ML-CLASS-SUPPORTED
-s" text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 28 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); native decode measured about 2.6 tokens/s at 10 workers, batch 8, short prompts on the tested M3 Max; validated at 10 workers; keep workloads bounded"
+s" text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded"
 ml-register
 
 Variable ml-match -1 ml-match !      \ table entry used by the last classification

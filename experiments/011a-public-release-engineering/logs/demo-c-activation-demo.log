@@ -1,0 +1,30 @@
+=== DEMO C (NATIVE) rc=0 ===
+=== 1. Open SmolLM2-135M & format held-out review ===
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /256  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=23608356 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+  prompt_tokens=36
+=== 2. Baseline measurement & observation of blk.22 ffn_swiglu_mid[75] ===
+  [Baseline]      logit_pos=24.5960502624512 logit_neg=24.3315448760986 diff=0.264505386352539 P(pos|valid)=0.565743491259757 P(valid)=0.725275933159023 
+  [Observed]      logit_pos=24.5960502624512 logit_neg=24.3315448760986 diff=0.264505386352539 P(pos|valid)=0.565743491259757 P(valid)=0.725275933159023 
+  Observed blk.22 elem=75 at final prompt token = -2.29861688613892 
+  obs_preserves_logits_bytes_differ=0 
+=== 3. Controlled additive intervention on blk.22 elem=75 ===
+  act-installed=1 obs_on=0(pos=35) int_on=1(cnt=1)
+    int[0]: blk=22 elem=75 op=1 pol=0 pos=0 val=-2.5653 
+  [ADD -2.5653]   logit_pos=24.5207023620605 logit_neg=23.7480430603027 diff=0.772659301757812 P(pos|valid)=0.684095873159132 P(valid)=0.718345182534787 
+  intervened(-2.5653)_bytes_differ=148172 
+  [ADD +2.5653]   logit_pos=24.6077041625977 logit_neg=24.7496547698975 diff=-0.141950607299805 P(pos|valid)=0.464571817954299 P(valid)=0.702712556131984 
+  intervened(+2.5653)_bytes_differ=149901 
+=== 4. Neutral factual statement (output-label bias, not semantic control) ===
+  [Neutral base]  logit_pos=24.0944175720215 logit_neg=24.4821357727051 diff=-0.387718200683594 P(pos|valid)=0.404266717902712 P(valid)=0.791577641151698 
+  [Neutral -3s]   logit_pos=24.1201839447021 logit_neg=24.0464344024658 diff=0.0737495422363281 P(pos|valid)=0.518429033364515 P(valid)=0.788517856808842 
+  [Neutral +3s]   logit_pos=23.9876594543457 logit_neg=25.1188259124756 diff=-1.13116645812988 P(pos|valid)=0.243945899435244 P(valid)=0.797569355734383 
+=== 5. Illustrative greedy continuations on neutral prompt ===
+  [Baseline gen]:  The sentiment is negative.
+  [ADD +2.5653]:   The sentiment is negative.
+=== 6. Restore unmodified execution & verify bit-exact baseline ===
+  [Restored]      logit_pos=24.5960502624512 logit_neg=24.3315448760986 diff=0.264505386352539 P(pos|valid)=0.565743491259757 P(valid)=0.725275933159023 
+  |restored - baseline| = 0. 
+  restored_bytes_differ=0 
+  Clean shutdown: fb_loaded?=0 act_installed=0 
+ACT_DEMO_PASS
+

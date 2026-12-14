@@ -18,8 +18,9 @@ GFORTH_FAST = fb_config.resolve_gforth(fast=True)
 
 class TestConfigPortability011A(unittest.TestCase):
     def test_01_no_developer_paths_outside_experiments(self):
+        needle = "/Users/" + "<user>"
         res = subprocess.run(
-            ["git", "grep", "-l", "/Users/<user>", "--", ":!experiments/"],
+            ["git", "grep", "-l", needle, "--", ":!experiments/"],
             cwd=ROOT,
             capture_output=True,
             text=True,

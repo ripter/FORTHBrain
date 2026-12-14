@@ -180,6 +180,7 @@ def default_env(*, libdir: Path | str | None = None, cache_dir: Path | str | Non
         env.setdefault("XDG_CACHE_HOME", str(BUILD / "gforth-cache"))
     if portable_core:
         env["FORTHBRAIN_PORTABLE_CORE"] = "1"
+        env["FORTHBRAIN_CONFIG"] = "portable"
         env.pop("FORTHBRAIN_LIBDIR", None)
     elif libdir is not None:
         env["FORTHBRAIN_LIBDIR"] = str(libdir)

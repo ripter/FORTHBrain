@@ -82,22 +82,25 @@ superiority over other inference engines.
 
 ### Requirements
 
-The currently tested platform is Apple Silicon macOS with:
+The currently tested platform is Apple Silicon macOS (CPU-only) with:
 
-- Gforth 1.0.2 (`gforth`, `gforth-fast`);
-- Apple Clang and `objdump` for the optional native ARM64 backend;
-- Python 3 with NumPy for tests and independent oracles;
-- Git, CMake, and Make for the optional pinned `llama.cpp` reference tools.
+- **Gforth 1.0.2** (`gforth`, `gforth-fast`), built with GCC rather than Clang (standard `brew install gforth` `0.7.3` is insufficient; see [`docs/installation.md`](docs/installation.md));
+- **Optional native Apple ARM64 build prerequisites:** Xcode Command Line Tools (`clang`) — no external BLAS/GGML dependencies required;
+- **Optional research/regression tooling:** Python 3 with `numpy` and `requests` (`requirements.txt`), plus Git, CMake, and Make for optional pinned `llama.cpp` reference comparisons.
 
-The portable Forth core has been exercised without native libraries on the
-tested host. Other operating systems, CPU architectures, and Forth runtimes have
-not been validated. Model weights are not committed to Git; `build/` is ignored.
+The portable Forth core starts cleanly and runs inference **without** any compiled native `.dylib` libraries (`FORTHBRAIN_CONFIG=portable` or automatic fallback). Other operating systems, CPU architectures, and Forth runtimes have not been validated. Model weights are not committed to Git; `build/` is ignored.
 
-The CLI is documented below and remains independently usable; for OpenAI-compatible HTTP/SSE serving (including SillyTavern), see [API server quick start](#api-server-quick-start) and [`docs/sillytavern.md`](docs/sillytavern.md).
+See [`docs/installation.md`](docs/installation.md) for verified setup steps, [`docs/models.md`](docs/models.md) for model downloads, and [`docs/demonstrations.md`](docs/demonstrations.md) for reproducible quick starts.
 
 ### Launch the CLI
 
-From the repository root:
+From the repository root (zero-build portable mode works immediately; native libraries in `build/` are auto-detected if compiled):
+
+```sh
+./cli.sh
+```
+
+Or invoke Gforth directly:
 
 ```sh
 export FORTHBRAIN_LIBDIR="$PWD/build"
@@ -110,37 +113,28 @@ gforth-fast cli.fs
 Use `gforth cli.fs` if `gforth-fast` is unavailable. The CLI starts without a
 Brain and presents an `fb>` prompt. `/help` lists commands, `/quit` exits.
 
-Gforth may print a one-time `libcc` cache notice before the CLI starts. That
-notice comes from Gforth's ABI wrapper cache, not from a failed model load;
-setting `XDG_CACHE_HOME` to a writable project cache as shown above is
-recommended.
-
-The CLI auto-selects a compatible native backend when the required libraries are
-present under `FORTHBRAIN_LIBDIR`. Otherwise it falls back to portable execution
-and prints a warning. To force portable mode:
+When optional native libraries under `FORTHBRAIN_LIBDIR` are absent, CLI and server startup cleanly select the `portable` backend with an explicit informational notice rather than failing. To force portable mode even when native libraries are built:
 
 ```sh
-FORTHBRAIN_PORTABLE_CORE=1 gforth-fast cli.fs
+FORTHBRAIN_CONFIG=portable gforth-fast cli.fs
 ```
 
-### Build the optional native backend
+### Build the optional native Apple ARM64 engine
 
-The full native build also builds pinned `llama.cpp` reference tools used for
-independent validation:
+Build only FORTHBrain's 16 native ARM64 libraries (does **not** fetch or build `llama.cpp`/GGML):
+
+```sh
+sh bench/build-engine.sh
+```
+
+To optionally build the pinned `llama.cpp` reference competitors used only by research/validation tests (`test_009i*`, benchmarks):
 
 ```sh
 sh bench/build-all.sh
 ```
+(Or pass `LLAMA_SOURCE=/path/to/llama.cpp sh bench/build-all.sh`.)
 
-To use a local `llama.cpp` checkout instead of fetching the pinned revision:
-
-```sh
-LLAMA_SOURCE=/path/to/llama.cpp sh bench/build-all.sh
-```
-
-`backends/apple-arm64/build.sh` builds the FP16, BF16, and recurrent native
-libraries; it does not build the full quantized and cached-attention native set.
-The full native operation set is produced by `bench/build-all.sh`.
+`backends/apple-arm64/build.sh` builds only the standalone backend FP16/BF16/recurrent libraries; `bench/build-engine.sh` produces the complete 16-library native engine set.
 
 ### Supported models and /load
 
@@ -153,9 +147,11 @@ fb> /load <name-or-path>
 
 | Name | Resolves to | Configuration |
 |---|---|---|
-| `smollm2` | `build/models/SmolLM2-135M-Instruct-Q4_0.gguf` | SmolLM2-135M (llama, 30 layers), Q4_0 reference Brain |
-| `qwen35-0.8b` | `FORTHBRAIN_QWEN35_08B` or the recorded path | Qwen3.5-0.8B (qwen35, 24 layers) |
-| `qwen35-27b` | `FORTHBRAIN_QWEN38_27B` or the recorded path | Qwen3.8-27B text trunk (qwen35, 64 trunk layers) |
+| `smollm2` | `FORTHBRAIN_SMOLLM2` -> `FORTHBRAIN_MODELS_DIR` -> `build/models/SmolLM2-135M-Instruct-Q4_0.gguf` | SmolLM2-135M (llama, 30 layers), Q4_0 quick-start Brain |
+| `qwen35-0.8b` | `FORTHBRAIN_QWEN35_08B` -> `FORTHBRAIN_MODELS_DIR` -> `build/models/Qwen3.5-0.8B-UD-Q8_K_XL.gguf` | Qwen3.5-0.8B (qwen35, 24 layers) |
+| `qwen38-27b` (`qwen35-27b`) | `FORTHBRAIN_QWEN38_27B` -> `FORTHBRAIN_MODELS_DIR` -> `build/models/Qwen3.8-27B-UD-Q8_K_XL.gguf` | Qwen3.8-27B text trunk (qwen35, 64 trunk layers) |
+
+See [`docs/models.md`](docs/models.md) for verified Hugging Face download URLs, SHA-256 digests, and licenses.
 
 A complete session:
 
@@ -204,13 +200,11 @@ requesting `/batch N` falls back to sequential per-token prefill.
 
 ### Qwen3.5-0.8B
 
-The Qwen reference Brain is supplied separately and is not downloaded by this
-repository. Set `FORTHBRAIN_QWEN35_08B` to a compatible
-`Qwen3.5-0.8B-UD-Q8_K_XL.gguf` file:
+Downloaded separately from [`unsloth/Qwen3.5-0.8B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF) (revision `6ab461498e2023f6e3c1baea90a8f0fe38ab64d0`; `1,186,443,520` bytes, SHA-256 `167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`; Apache-2.0; see [`docs/models.md`](docs/models.md)). Set `FORTHBRAIN_QWEN35_08B` or `FORTHBRAIN_MODELS_DIR`:
 
 ```sh
 export FORTHBRAIN_QWEN35_08B=/path/to/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
-gforth-fast cli.fs
+./cli.sh --gemm r002 --elem native
 ```
 
 ```text
@@ -225,40 +219,26 @@ fb> Hi
 The registered configuration validates the exact 24-layer, width-1024,
 FFN-3584, 8/2-head, full-attention-interval-4 hybrid configuration before
 allocation; batched prefill is validated to an effective batch of 8 at 8
-workers.
+workers. Under `--gemm r002 --elem native`, 0.8B measured ~`44–45 tok/s` prefill and ~`68–70 tok/s` decode on tested M3 Max (`009I.6.R`; note pinned `llama.cpp` is ~`3.4×` faster on 0.8B prefill).
 
-The recorded reference file is `1,186,443,520` bytes with SHA-256
-`167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`. Verify the
-digest when reproducing archived numerical results.
+### Qwen3.8-27B (supported text trunk; opt-in `--gemm r002 --elem native`)
 
-### Qwen3.8-27B (supported; previously experimental-only)
+The 27B text trunk graduated to a supported configuration in 010A (`qwen38-27b` or `qwen35-27b`). Acquire `Qwen3.8-27B-UD-Q8_K_XL.gguf` from [`unsloth/Qwen3.8-27B-GGUF`](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) (revision `4af51b3542f775b0a8e4b310bfb3f17e01c306c9`, `31,457,991,680` bytes, SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`; Apache-2.0; see [`docs/models.md`](docs/models.md)):
 
-The 27B text trunk graduated to a supported configuration in 010A — the
-ordinary `/load` works without any opt-in:
-
-```text
-fb> /load /path/to/Qwen3.8-27B-UD-Q8_K_XL.gguf
-fb> /context 128
-fb> /workers 10
-fb> /thinking off
-fb> /max-tokens 16
-fb> Hi
+```sh
+./cli.sh --load "$FORTHBRAIN_QWEN38_27B" --workers 10 --batch 8 --gemm r002 --elem native --context 4096 --thinking off
 ```
 
-The exact target is `Qwen3.8-27B-UD-Q8_K_XL.gguf` (31,457,991,680 bytes,
-SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`).
+Compiled defaults remain the conservative incumbent kernels (`--gemm incumbent --elem incumbent`). Passing `--gemm r002 --elem native` enables the R002 batched GEMM and native elementwise/norm kernels (using scalar `libm expf` loops for SiLU/sigmoid).
+
+Bounded CPU-only benchmark summary (`Apple M3 Max`, 16 cores `12 P + 4 E`, `ctx=4096`, `55`-token W3 & `185`-token CARD prompts, greedy `8` tokens, identical generated token sequences across both engines — see [`experiments/011a-public-release-engineering/public-benchmark-results.md`](experiments/011a-public-release-engineering/public-benchmark-results.md)):
+
+- **Matched 10 threads:** FORTHBrain (`r002 + elem`, `B=8`) `19.40` / `18.31` prefill tok/s and `4.04` / `4.00` committed-step decode tok/s (`27.72 GiB` max RSS) vs pinned `llama.cpp` `fe14cad5` (`repack=1`) `8.19` / `8.62` prefill tok/s and `2.50` / `2.50` decode tok/s (`52.47 GiB` max RSS).
+- **Best measured per engine (`8, 10, 12, 16` threads):** FORTHBrain `20.43` / `19.25` prefill (`12` threads) and `4.04` / `4.00` decode (`10` threads) vs `llama.cpp repack=1` `10.82` / `11.58` prefill (`16` threads) and `2.73` decode (`12` threads) — a bounded `1.66–1.89×` prefill and `1.47–1.48×` decode ratio on these two prompts under CPU-only `F32` KV settings.
+
 Documented limitations: the engine executes the 64-layer **text trunk only**
 (the trailing MTP block and vision tensors are not executed); the process is
-large (about 28 GiB RSS on the tested host, mostly mmap); native decode was
-measured at about 2.6 tokens/s on the tested M3 Max at 10 workers / batch 8
-short-prompt runs with prefill about 0.87 tokens/s (the earlier "about
-1 token/s" guidance was conservative; neither figure is a universal
-throughput claim — see `experiments/010a1-model-lifecycle-completion/`
-`execution-diagnostics.md`); validation is at 10 workers; keep workloads
-bounded (the engine working set at the default context capacity 2048 is
-425,410,560 B: state+scratch+batch, separate from the 31.5 GB mmap'd weight
-file; 165,324,032 B at capacity 64). `/load-experimental-27b` still exists as
-a deprecated alias, with the same loading mechanism.
+large (`~27.7 GiB` peak RSS on the tested host, mostly mmap); engine working set at default context capacity `2048` is `425,410,560 B` (`165,324,032 B` at capacity `64`; `662 MiB` at `4096`). Keep workloads bounded. `/load-experimental-27b` remains as a deprecated alias.
 
 One architecture package can be active per process: switching between the
 SmolLM2 and Qwen families requires a restart (loading another Qwen
@@ -335,22 +315,20 @@ implementation under `tools/server/`). It embeds the unmodified engine
 - **Default listen address:** `127.0.0.1:18632` (loopback only; port `18632`
   avoids `8080` for `llama.cpp`, `5000`/`8081` for `luaLLM`, and `11434` for
   `Ollama`; configurable with `--host` / `--port`).
-- **Requirements:** Gforth 1.0.2 (`gforth-fast` or `gforth`), compiled native
-  libraries in `build/` via `sh bench/build-all.sh` (optional for `smollm2`
-  portable execution; required for native `Qwen`), and a writable `libcc` cache
-  (`XDG_CACHE_HOME`, defaulted to `build/gforth-cache-010b` by `run-server.sh`;
-  relative `XDG_CACHE_HOME` paths are also normalized automatically by
-  `tools/server/signal.fs`).
+- **Requirements:** Gforth 1.0.2 (`gforth-fast` or `gforth`), optional compiled native libraries in `build/` via `sh bench/build-engine.sh` (not required for `smollm2` portable execution; recommended for native `Qwen`), and a writable `libcc` cache (`XDG_CACHE_HOME`, defaulted to `build/gforth-cache-010b` by `run-server.sh`).
+- **Execution options:** Compiled server defaults match the CLI (`--gemm incumbent --elem incumbent`). Pass `--gemm r002 --elem native` for the opt-in native Qwen optimization path, or `--backend portable` / `FORTHBRAIN_CONFIG=portable` for pure-Forth portable serving.
 
 ### Start and stop the server
 
-**A. Primary large-model server (`Qwen3.8-27B`, M3 Max representative 16K config):**
+**A. Primary large-model server (`Qwen3.8-27B`, M3 Max representative 16K config with opt-in R002+native):**
 
 ```sh
 ./tools/server/run-server.sh \
   --model qwen38-27b \
   --workers 10 \
   --batch 8 \
+  --gemm r002 \
+  --elem native \
   --context 16384 \
   --thinking off \
   --preserve on \
@@ -500,7 +478,7 @@ curl -sS -X POST http://127.0.0.1:18632/v1/chat/completions \
     stretch allocation & bounded turns; `Qwen3.8-27B`: `1`–`16384` startup,
     allocation, multi-turn reuse, edit/Continue streaming, and `512`/`4096`/`16384`
     capacity-independent logits verified (`32768` is allocation-only; multi-thousand
-    initial CPU prefills on 27B take minutes at ~`13 tok/s`).
+    initial CPU prefills on 27B take minutes at ~`18–20 tok/s` opt-in / ~`14 tok/s` incumbent).
   - **Engine memory vs. RSS (`fb-model-bytes` / KV+recurrent, excluding GGUF mmap):**
     `Qwen3.5-0.8B` uses `115 MiB` (4K), `211 MiB` (8K), `404 MiB` (16K), `788 MiB`
     (32K); `Qwen3.8-27B` allocates `662 MiB` (4K), `1.15 GiB` (8K), `2.15 GiB`
@@ -720,7 +698,7 @@ Engineering milestones and longer-term research projects are distinct.
 
 | Priority | Item | Type | Status |
 | ---: | --- | --- | --- |
-| 1 | Complete-model performance engineering | Engineering | Completed (009I.4 series through 009I.4R.3; R002 hardware optimization next) |
+| 1 | Complete-model performance engineering | Engineering | Completed (`009I.4`–`009I.6.R`, bounded CPU verification in `011A`; opt-in via `--gemm r002 --elem native`) |
 | 2 | Incremental conversation state reuse | Engineering | Completed (009I.4C, 009I.4D.1) |
 | 3 | OpenAI-compatible API server | Engineering | Completed (010B.1–010B.4) |
 | 4 | Brainware persistence and sharing | Research/engineering | Exploratory |
@@ -803,6 +781,10 @@ a guided reading list.
 
 ## Documentation
 
+- [`docs/installation.md`](docs/installation.md) — Gforth 1.0.2 setup, portable prerequisites, engine-only native build (`bench/build-engine.sh`), and optional reference tools.
+- [`docs/models.md`](docs/models.md) — supported models, pinned Hugging Face download URLs, SHA-256 digests, and configuration environment variables.
+- [`docs/demonstrations.md`](docs/demonstrations.md) — three reproducible demonstrations (local CLI, OpenAI/SillyTavern server, and live activation intervention).
+- [`docs/research-index.md`](docs/research-index.md) — chronological milestone map, additive errata, and claim boundaries.
 - [`docs/architecture.md`](docs/architecture.md) — engine layers, repository map,
   public interface, and extension points.
 - [`docs/research.md`](docs/research.md) — research method, representative
@@ -816,6 +798,7 @@ a guided reading list.
   workspace layout: canonical repository, worktrees, temporary-artifact
   conventions, and cleanup procedures.
 - [`docs/sillytavern.md`](docs/sillytavern.md) — SillyTavern `Custom (OpenAI-compatible)` connection and sampler guide.
+- [`experiments/011a-public-release-engineering/public-benchmark-results.md`](experiments/011a-public-release-engineering/public-benchmark-results.md) — bounded 27B CPU comparison across `8, 10, 12, 16` threads.
 - [`experiments/`](experiments/) — immutable experiment archives and
   reproduction material.
 - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — licensing and provenance.

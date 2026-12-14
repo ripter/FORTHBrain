@@ -116,6 +116,17 @@ require src/backends.fs
 require src/progress.fs
 
 Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
+: fb-init-config-env ( -- )
+  s" FORTHBRAIN_PORTABLE_CORE" getenv dup 0> if
+    s" 1" str= if 1 fb-config ! exit then
+  else
+    2drop
+  then
+  s" FORTHBRAIN_CONFIG" getenv dup 0= if 2drop exit then
+  2dup s" portable" str= if 2drop 1 fb-config ! exit then
+  2dup s" native"   str= if 2drop 2 fb-config ! exit then
+  2drop ;
+fb-init-config-env
 Variable fb-workers 1 fb-workers !
 Variable fb-ready 0 fb-ready !
 Variable fb-experimental-27b 0 fb-experimental-27b !

@@ -175,9 +175,9 @@ distinct from longer-term research projects.
 
 | Priority | Item | Type | Current status |
 | ---: | --- | --- | --- |
-| 1 | Complete-model performance engineering | Engineering | Completed (009I.4 series through 009I.4R.3; R002 hardware optimization next) |
-| 2 | Incremental conversation state reuse | Engineering | Completed (009I.4C, 009I.4D.1) |
-| 3 | OpenAI-compatible API server | Engineering | Planned |
+| 1 | Complete-model performance engineering | Engineering | Completed (`009I.4`–`009I.6.R`, bounded CPU benchmark `011A`; opt-in via `--gemm r002 --elem native`) |
+| 2 | Incremental conversation state reuse | Engineering | Completed (`009I.4C`, `009I.4D.1`, `010B.3`) |
+| 3 | OpenAI-compatible API server | Engineering | Completed (`010B.1`–`010C.2`) |
 | 4 | Brainware persistence and sharing | Research/engineering | Exploratory |
 | 5 | Advanced self-optimization | Research | Exploratory |
 | 6 | Additional hardware and runtime targets | Engineering/research | Exploratory |

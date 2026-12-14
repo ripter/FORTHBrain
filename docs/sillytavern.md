@@ -13,6 +13,8 @@ From the `FORTHBrain` repository root, start the primary `Qwen3.8-27B` server on
   --model qwen38-27b \
   --workers 10 \
   --batch 8 \
+  --gemm r002 \
+  --elem native \
   --context 16384 \
   --thinking off \
   --preserve on \
@@ -22,7 +24,7 @@ From the `FORTHBrain` repository root, start the primary `Qwen3.8-27B` server on
 
 For lower-memory 8K testing use `--context 8192`. Wait until the banner prints `stop with SIGINT or SIGTERM`. For rapid lightweight testing with `Qwen3.5-0.8B` at 8K or 16K instead, replace `--model qwen38-27b --workers 10` with `--model qwen35-0.8b --workers 8 --chat-serializer qwen38-27b`. Passing `--log-stats` (or setting `FORTHBRAIN_LOG_STATS=1`) is optional and prints one concise summary line per completed request without logging any prompt or message content.
 
-> **Memory & first-turn prefill note:** On `Qwen3.8-27B`, `--context 16384` reserves `2.15 GiB` of engine state (`1.15 GiB` at 8K) lazily alongside the `29.3 GiB` mmap'd GGUF weights. Only `new` (un-cached) tokens are prefilled: Turn 1 on a large character card evaluates the full prompt on CPU (~`13 tok/s` batch=8 on 27B, ~`25–40 tok/s` on 0.8B), while subsequent turns with an unchanged prefix reuse cached KV/SSM state (`reused > 0`) and only evaluate the newly appended turn.
+> **Memory & first-turn prefill note:** On `Qwen3.8-27B`, `--context 16384` reserves `2.15 GiB` of engine state (`1.15 GiB` at 8K) lazily alongside the `29.3 GiB` mmap'd GGUF weights. Only `new` (un-cached) tokens are prefilled: Turn 1 on a large character card evaluates the full prompt on CPU (on tested Apple M3 Max at batch 8: opt-in `--gemm r002 --elem native` measured `18.3–20.4 tok/s` on 55–185 token prompts at 10–12 workers; compiled incumbent defaults run ~`13.6–14.0 tok/s`; `0.8B` runs ~`44–45 tok/s`), while subsequent turns with an unchanged prefix reuse cached KV/SSM state (`reused > 0`) and only evaluate the newly appended turn.
 
 ---
 
@@ -52,7 +54,7 @@ Configure SillyTavern's **AI Response Configuration** panel as follows:
 | Parameter | Status in FORTHBrain | Recommended SillyTavern Setting |
 |---|---|---|
 | **Context (tokens)** | Allocated at startup via `--context` (`1`–`32768` Qwen3.5 [`16384` tested on 27B; `16384` long-execution + `32768` stretch on 0.8B]; `1`–`4096` SmolLM2; distinct from GGUF `model_metadata` `262144`) | Set SillyTavern `Context Size` slightly below `--context` so your `--max-tokens` reply headroom fits (for `--context 16384` + `--max-tokens 512`, set SillyTavern `Context Size` to `15360`–`15872`; for 8K, `7680`). FORTHBrain never truncates oversized prompts silently: prompts exceeding `allocated_capacity` return `400 context_length_exceeded` and leave prior cached KV/SSM state recoverable. |
-| **Max Response (tokens)** | Supported (`max_tokens`, `max_completion_tokens`); clamped to `allocated_capacity - prompt_tokens + 1` | Set to `128`–`512` (on `Qwen3.8-27B`, native decode is ~`2.6–7.2 tok/s` and prefill is ~`13 tok/s` at 10 workers / batch 8, so keep responses and new-card lengths bounded). |
+| **Max Response (tokens)** | Supported (`max_tokens`, `max_completion_tokens`); clamped to `allocated_capacity - prompt_tokens + 1` | Set to `128`–`512` (on `Qwen3.8-27B`, opt-in `--gemm r002 --elem native` committed decode is ~`4.0 tok/s` and prefill is ~`18.3–20.4 tok/s` at 10–12 workers / batch 8 on Apple M3 Max; compiled incumbent defaults are ~`3.7 tok/s` decode and ~`13.6–14.0 tok/s` prefill, so keep responses and new-card lengths bounded). |
 | **Temperature** | Supported (`>= 0`; `0` = greedy) | Any value `>= 0` (e.g., `0.7` creative or `0` deterministic). |
 | **Top P** | Supported (`0 < top_p <= 1.0`) | e.g. `0.9`–`0.95` (never `0`). |
 | **Top K** | Supported (`>= 0`; `0` disables top-k truncation) | `0`–`40`. |

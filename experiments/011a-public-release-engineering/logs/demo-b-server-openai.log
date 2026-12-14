@@ -1,0 +1,49 @@
+=== GET /health ===
+{"status":"ok","ready":true,"model":{"id":"smollm2","config":"smollm2-135m","architecture":"llama","name":"Smollm2 135M 8k Lc100K Mix1 Ep2","support_class":"supported","quant":"f32=61 q4_0=207 q4_1=3 q8_0=1 ","limitations":"sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain","params":0,"workers":1,"batch_size":1,"context":{"model_metadata":8192,"allocated_capacity":512,"max_supported":4096,"used":0},"backend":"default","execution":"native","strict":0,"gemm":"incumbent","elem":"incumbent","chat_serializer":"smollm2","engine_bytes":47207460},"server":{"uptime_s":0,"address":"127.0.0.1","port":18633}}
+
+=== GET /v1/models ===
+{"object":"list","data":[{"id":"smollm2","object":"model","created":1797208604,"owned_by":"FORTHBrain","config":"smollm2-135m","support_class":"supported","limitations":"sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain"}]}
+
+=== Turn 1 SSE Stream ===
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"content":"H"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"content":"e"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"content":"l"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"content":"l"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"content":"o"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{"content":"."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"chatcmpl-a64100000000","object":"chat.completion.chunk","created":1797208604,"model":"smollm2","choices":[],"usage":{"prompt_tokens":46,"completion_tokens":3,"total_tokens":49,"prompt_tokens_details":{"cached_tokens":0}},"x_fb":{"replayed":true,"replay_reason":"empty-state","reused_tokens":0,"new_prompt_tokens":46,"context_used":48,"prefill_us":149703,"decode_us":8221,"ttft_us":149902,"total_us":157924,"exec":"native","workers":1,"batch_effective":1}}
+
+data: [DONE]
+
+
+
+=== Turn 2 Non-Streaming (Prefix Reuse) ===
+{"id":"chatcmpl-116300000001","object":"chat.completion","created":1797208604,"model":"smollm2","choices":[{"index":0,"message":{"role":"assistant","content":"The sky is blue."},"finish_reason":"stop"}],"usage":{"prompt_tokens":65,"completion_tokens":6,"total_tokens":71,"prompt_tokens_details":{"cached_tokens":48}},"x_fb":{"replayed":false,"replay_reason":"none","reused_tokens":48,"new_prompt_tokens":17,"context_used":70,"prefill_us":56221,"decode_us":20332,"ttft_us":56403,"total_us":76553,"exec":"native","workers":1,"batch_effective":1}}
+
+=== Server stdout/stats ===
+FORTHBrain OpenAI-compatible inference server
+  model: Smollm2 135M 8k Lc100K Mix1 Ep2 (smollm2-135m)
+  support: supported
+  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+  model id: smollm2
+  listening: http://127.0.0.1:18633 
+  backend: native  profile: default  workers: 1   batch: 1 
+  request stats: on
+  context capacity: 512  (max supported: 4096 , model metadata: 8192 )
+  engine working set: 47207460 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-a64100000000 stream=1 finish=stop prompt=46 reused=0 new=46 batch=1 prefill_ms=149.7 prompt_tps=307.2 ttft_ms=149.9 gen=3 gen_tps=364.9 replay=empty-state ctx=48/512
+[stats] id=chatcmpl-116300000001 stream=0 finish=stop prompt=65 reused=48 new=17 batch=1 prefill_ms=56.2 prompt_tps=302.3 ttft_ms=56.4 gen=6 gen_tps=295.1 replay=none ctx=70/512
+server shutdown complete
+

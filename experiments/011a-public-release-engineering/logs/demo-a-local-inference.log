@@ -1,0 +1,49 @@
+=== DEMO A (PORTABLE) rc=0 ===
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /load smollm2 model loaded: /Users/<user>/dev/FORTHBrain/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  exec=1  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=188802084 B q4=gemv-q4-q8-scalar attn=causal-gqa-attn-cached-f32
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: PORTABLE / CPU  workers: 1   batch: 1 
+note: portable execution is active; generation is much slower.
+      use /native when compatible native libraries are available.
+ready. type a message, or /help for commands
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=512 
+fb> /max-tokens 12 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=12 
+fb> /stats on stats: on
+fb> Hello prompt: 31 tokens
+
+Hello. I'm a helpful AI assistant named SmolLM
+stats: prompt_tokens=31 reused=0 new_prompt=31 replay=full(empty-state) batch=1/1(batch-size-1)
+  tokenize=0.0000s prefill=7.30s prefill_rate=4.25/s ttft=7.30s
+  generated=12 decode=3.01s decode_rate=3.66/s engine_total=10.31s stop=max_tokens
+fb> /quit unloaded
+
+
+=== DEMO A (NATIVE) rc=0 ===
+
+FORTHBrain
+The programmable neural computer.
+
+No Brain loaded. Type /help for commands, or /load NAME to begin.
+
+fb> /load smollm2 model loaded: /Users/<user>/dev/FORTHBrain/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /2048  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=188802084 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: NATIVE / NEON  workers: 1   batch: 1 
+ready. type a message, or /help for commands
+fb> /temperature 0 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=512 
+fb> /max-tokens 24 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=24 
+fb> /stats on stats: on
+fb> Hello prompt: 31 tokens
+
+Hello. I'm a helpful AI assistant named SmolLM. I'm here to help you with your questions about the
+stats: prompt_tokens=31 reused=0 new_prompt=31 replay=full(empty-state) batch=1/1(batch-size-1)
+  tokenize=0.0000s prefill=0.10s prefill_rate=303.55/s ttft=0.10s
+  generated=24 decode=0.09s decode_rate=252.48/s engine_total=0.19s stop=max_tokens
+fb> /quit unloaded
+

@@ -4,7 +4,8 @@
 
 This document explains how FORTHBrain is used as a research instrument, what has
 been demonstrated, and how to read the evidence without overstating it. The full
-record is in [`../experiments/`](../experiments/); this is a guided entry point.
+record is in [`../experiments/`](../experiments/); for a chronological milestone map
+and additive errata index, see [`research-index.md`](research-index.md).
 
 ## 1. Research method
 
