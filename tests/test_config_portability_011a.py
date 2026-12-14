@@ -18,9 +18,11 @@ GFORTH_FAST = fb_config.resolve_gforth(fast=True)
 
 class TestConfigPortability011A(unittest.TestCase):
     def test_01_no_developer_paths_outside_experiments(self):
-        needle = "/Users/" + "<user>"
+        # Detect real developer home paths (/Users/<name>) while allowing the
+        # anonymized placeholder form /Users/<user> and documentation ellipses.
+        pattern = r"/Users/[A-Za-z0-9]"
         res = subprocess.run(
-            ["git", "grep", "-l", needle, "--", ":!experiments/"],
+            ["git", "grep", "-l", "-E", pattern, "--", ":!experiments/"],
             cwd=ROOT,
             capture_output=True,
             text=True,

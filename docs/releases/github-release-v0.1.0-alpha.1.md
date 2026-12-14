@@ -31,14 +31,14 @@ On `Qwen3.8-27B-UD-Q8_K_XL.gguf` (`ctx=4096`, `F32` KV, CPU-only, `n=5` medians,
 
 - **Best measured per engine:** `20.43` / `19.25` tok/s prefill (`12` threads) and `4.044` / `4.004` `committed_fwd` decode (`10` threads) vs. `llama.cpp` `10.82` / `11.58` prefill (`16` threads) and `2.734` / `2.733` decode (`12` threads) — **66%–89% higher prefill** and **47%–48% higher decode** on those tested CPU workloads.
 - **Matched `10` threads:** `27.72 GiB` peak RSS vs. `52.47 GiB` (`repack=1`) / `29.56 GiB` (`repack=0`).
-- **Counter-example:** On smaller `Qwen3.5-0.8B` (`CARD` prefill, `009I.6.R`), pinned `llama.cpp` was **~3.4× faster** (`155.3` vs. `45.3 tok/s`).
+- **Small-model limitation:** On smaller `Qwen3.5-0.8B` CPU prefill, pinned `llama.cpp` is **faster** than FORTHBrain (only archived cross-engine comparison is the historical `009I.4D` `W3` record: `626.84` vs. `182.75 tok/s`, ≈`3.4×`, not re-measured). FORTHBrain makes **no** general superiority claim over `llama.cpp`.
 
 Full tables and boundary disclosures: [`docs/benchmarks.md`](https://github.com/ripter/FORTHBrain/blob/main/docs/benchmarks.md).
 
 ## Transparency, History & Expenditure
 
 - **Human-directed, extensively AI-assisted:** See [`AI-DEVELOPMENT.md`](https://github.com/ripter/FORTHBrain/blob/main/AI-DEVELOPMENT.md) for exact verified model contributions (`Gemini 4 Neon`, `Gemini 4 Carbon`, `Gemini 4 Hydrogen`, `DeepSeek V4/V4.1 Flash`, `OpenAI GPT-6.1 Terra`, `OpenAI GPT-6.2 Sol`, `MiniMax-M4`, and local `Qwen4-35B-A3B` as release-claims reviewer).
-- **Documented expenditure (`2026-12-14`):** At least `$304.44` USD in documented metered AI API charges (`$86.45` pre-`008` + `$217.99` since `008E`) plus `$67.40` USD for 5-year `forthbrain.org` domain registration = `$371.84` USD combined documented subtotal (explicitly not complete project cost; excludes unrecorded API gaps, subscriptions, local compute, hardware, electricity, and human time). See [`docs/development-costs.md`](https://github.com/ripter/FORTHBrain/blob/main/docs/development-costs.md).
+- **Documented expenditure (`2026-12-14`):** At least `$305.99` USD in documented metered AI API charges (`$86.45` pre-`008` + `$219.54` since `008E`, including the `011D` independent review) plus `$67.40` USD for 5-year `forthbrain.org` domain registration = `$373.39` USD combined documented subtotal (explicitly not complete project cost; excludes unrecorded API gaps, subscriptions, local compute, hardware, electricity, and human time). See [`docs/development-costs.md`](https://github.com/ripter/FORTHBrain/blob/main/docs/development-costs.md).
 - **Full research history:** All `experiments/`, negative results, and additive errata are preserved; public commit hashes were remapped from the private archival repository during privacy remediation.
 
 ## Known Limitations

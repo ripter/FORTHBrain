@@ -97,11 +97,11 @@
     <section class="card">
       <h2>Where <code>llama.cpp</code> Is Faster &amp; Explicit Boundaries</h2>
       <figure>
-        <img src="assets/benchmark-27b-memory-and-08b-contrast.svg" alt="Peak RSS comparison and 0.8B prefill contrast">
-        <figcaption>Left: 27B matched 10-thread Peak RSS. Right: <code>Qwen3.5-0.8B</code> CARD prefill (<code>009I.6.R</code>), where pinned <code>llama.cpp</code> is ~3.4× faster.</figcaption>
+        <img src="assets/benchmark-27b-memory-and-08b-contrast.svg" alt="27B peak RSS comparison and 0.8B small-model prefill boundary">
+        <figcaption>Left: 27B matched 10-thread Peak RSS. Right: <code>Qwen3.5-0.8B</code> CPU prefill, where pinned <code>llama.cpp</code> is faster (historical <code>009I.4D</code> <code>W3</code> record: <code>626.84</code> vs <code>182.75 tok/s</code>, ≈<code>3.4×</code>, not re-measured).</figcaption>
       </figure>
       <ul>
-        <li><strong>Small-model counter-example (<code>Qwen3.5-0.8B</code>, <code>009I.6.R</code>):</strong> Pinned <code>llama.cpp</code> reached <code>155.3 tok/s</code> vs. FORTHBrain's <code>45.3 tok/s</code> on CARD prefill (~<code>3.4×</code> faster <code>llama.cpp</code>; FORTHBrain decode <code>68.5 tok/s</code>).</li>
+        <li><strong>Small-model limitation (<code>Qwen3.5-0.8B</code>):</strong> Pinned <code>llama.cpp</code> is faster on <code>Qwen3.5-0.8B</code> CPU prefill. The only archived cross-engine comparison is the historical <code>009I.4D</code> <code>W3</code> record (<code>55</code>-token prompt, <code>nw=8</code>, <code>B=8</code>): <code>626.84</code> vs <code>182.75 tok/s</code> (≈<code>3.4×</code>, not re-measured). FORTHBrain makes no general superiority claim.</li>
         <li><strong>Timing definitions:</strong> <code>committed_fwd = 7 / decode_fwd_s</code> (excludes token 0 already forwarded during prefill and greedy argmax overhead), matching <code>llama.cpp</code>'s forward-step count. See <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/benchmarks.md" data-repo-path="docs/benchmarks.md"><code>docs/benchmarks.md</code></a> and <a href="https://github.com/ripter/FORTHBrain/blob/main/experiments/011a-public-release-engineering/benchmark-convention-errata.md" data-repo-path="experiments/011a-public-release-engineering/benchmark-convention-errata.md"><code>benchmark-convention-errata.md</code></a>.</li>
         <li><strong>GPU &amp; newer revisions:</strong> Metal GPU and quantized KV caches were not compared; GPU execution on <code>llama.cpp</code> is much faster.</li>
       </ul>

@@ -65,11 +65,11 @@ def validate_repo(root: Path) -> dict:
     d2 = json.loads((root / "site" / "data" / "development-costs.json").read_text(encoding="utf-8"))
     assert d1 == d2, "site/data/development-costs.json out of sync"
     s = d1["summary"]
-    assert s["tracked_metered_api_since_008e_usd"] == 217.99
+    assert s["tracked_metered_api_since_008e_usd"] == 219.54
     assert s["reconstructed_pre_008_cumulative_usd"] == 86.45
-    assert s["documented_non_overlapping_metered_lower_bound_usd"] == 304.44
+    assert s["documented_non_overlapping_metered_lower_bound_usd"] == 305.99
     assert s["domain_registration_usd"] == 67.40
-    assert s["documented_combined_expenditure_subtotal_usd"] == 371.84
+    assert s["documented_combined_expenditure_subtotal_usd"] == 373.39
     assert s["is_complete_project_cost"] is False
 
     site = root / "site"
@@ -108,7 +108,12 @@ def validate_repo(root: Path) -> dict:
             assert not re.search(pat, low), f"{desc} in {fp}"
 
     wf = (root / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
-    assert "release/v0.1.0-alpha.1" in wf and "actions/deploy-pages@v4" in wf
+    assert "release/v0.1.0-alpha.1" in wf
+    assert "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346" in wf  # v5.0.1
+    assert "actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d" in wf  # v6.0.0
+    assert "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9" in wf  # v5.0.0
+    assert "actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09" in wf  # v5.1.0
+    assert "node20" not in wf.lower()
 
     return {
         "root": str(root),

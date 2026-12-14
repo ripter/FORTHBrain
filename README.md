@@ -109,8 +109,8 @@ Verified in Experiment `011A` (`Qwen3.8-27B-UD-Q8_K_XL.gguf`, Apple M3 Max `16` 
 | **Matched `10`-Thread Decode (tok/s)** | `W3` / `CARD` | **`4.044`** / **`4.004`** | `2.504` / `2.504` | `1.62×` / `1.60×` |
 | **Matched `10`-Thread Peak RSS** | Both | **`27.72 GiB`** | `52.47 GiB` (`29.56 GiB` `repack=0`) | **`47.2%` (`24.75 GiB`) lower vs `repack=1`** |
 
-> **Important boundaries & counter-example:**
-> - On smaller **`Qwen3.5-0.8B` (`CARD` prefill)** in `009I.6.R`, pinned `llama.cpp` was **~`3.4×` faster** (`155.3` vs `45.3 tok/s`; FORTHBrain decode `68.5 tok/s`). FORTHBrain does **not** claim general superiority over `llama.cpp`.
+> **Important boundaries & small-model limitation:**
+> - On smaller **`Qwen3.5-0.8B` CPU prefill**, `llama.cpp` is **faster** than FORTHBrain. The only archived cross-engine 0.8B comparison is the **historical `009I.4D`** record (`W3` `55`-token prompt, `nw=8`, `B=8`): pinned `llama.cpp` `626.84` vs FORTHBrain `182.75 tok/s` (≈`3.4×`, not re-measured). `009I.6.R` measured FORTHBrain 0.8B `CARD` prefill at `176.51–276.76 tok/s` (`--gemm r002 --elem native`: `275.89 tok/s`); it contains no `llama.cpp` 0.8B comparison. FORTHBrain does **not** claim general superiority over `llama.cpp`.
 > - Do not combine `12`-thread prefill peaks, `10`-thread decode peaks, and matched-`10`-thread RSS reduction into one configuration, and do not assume `{8,10,12,16}` peaks are globally optimal.
 > - Full Stage 1 & Stage 2 tables, `committed_fwd` vs `sampled` timing definitions, and raw logs: [`docs/benchmarks.md`](docs/benchmarks.md) and [`experiments/011a-public-release-engineering/public-benchmark-results.md`](experiments/011a-public-release-engineering/public-benchmark-results.md).
 
@@ -178,7 +178,7 @@ FORTHBrain was conceived, architected, directed, and reviewed by **Chris Richard
 
 - **Development methodology & full model inventory:** [`AI-DEVELOPMENT.md`](AI-DEVELOPMENT.md)
 - **Public engineering narrative & documented failures:** [`docs/development-history.md`](docs/development-history.md)
-- **Tracked documented expenditure (cutoff `2026-12-14`):** **At least `$304.44` USD in documented metered AI API charges** (`$86.45` USD in earlier archives prior to `008` + `$217.99` USD tracked since `008E`), plus **`$67.40` USD for the 5-year `forthbrain.org` domain registration** (`$66.40` + `$1.00` ICANN; domain privacy `$0.00`), for a **documented combined expenditure subtotal of `$371.84` USD**. This is **not** the complete cost of building FORTHBrain: it excludes unrecorded API windows (`008`–`008D`, `009I.6.R`), subscription plans, local inference compute, Apple M3 Max hardware, electricity, and human engineering time. See [`docs/development-costs.md`](docs/development-costs.md) and [`docs/development-costs.json`](docs/development-costs.json).
+- **Tracked documented expenditure (cutoff `2026-12-14`):** **At least `$305.99` USD in documented metered AI API charges** (`$86.45` USD in earlier archives prior to `008` + `$219.54` USD tracked since `008E`, including the `011D` independent review), plus **`$67.40` USD for the 5-year `forthbrain.org` domain registration** (`$66.40` + `$1.00` ICANN; domain privacy `$0.00`), for a **documented combined expenditure subtotal of `$373.39` USD**. This is **not** the complete cost of building FORTHBrain: it excludes unrecorded API windows (`008`–`008D`, `009I.6.R`), subscription plans, local inference compute, Apple M3 Max hardware, electricity, and human engineering time. See [`docs/development-costs.md`](docs/development-costs.md) and [`docs/development-costs.json`](docs/development-costs.json).
 
 ---
 

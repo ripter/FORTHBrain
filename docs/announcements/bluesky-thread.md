@@ -9,7 +9,7 @@
 I built FORTHBrain, a programmable neural computer written in Forth (Gforth 1.0.2). It loads GGUF models, runs portable or Forth-authored ARM64 kernels, exposes live activation probes, and serves an OpenAI-compatible API. Developer preview (CPU-only, MIT): https://forthbrain.org
 
 ### Post 2 — CPU Benchmark Results
-On Apple M3 Max (CPU, Qwen3.8-27B, ctx=4096), opt-in FORTHBrain (`--gemm r002 --elem native`) hit 19.25-20.43 prefill and 4.00-4.04 decode tok/s vs pinned llama.cpp's 10.82-11.58 and 2.73 tok/s (best of 8-16 threads). Note: llama.cpp is ~3.4x faster on 0.8B prefill.
+On Apple M3 Max (CPU, Qwen3.8-27B, ctx=4096), opt-in FORTHBrain (`--gemm r002 --elem native`) hit 19.25-20.43 prefill and 4.00-4.04 decode tok/s vs pinned llama.cpp's 10.82-11.58 and 2.73 tok/s (best of 8-16 threads). Note: llama.cpp is faster on 0.8B CPU prefill (historical, not re-measured).
 
 ### Post 3 — Forth Architecture
 Why Forth? Because the engine, GGUF loader, tokenizer, HTTP/SSE server, POSIX worker pool, and even the ARM64 NEON/SDOT instruction encoders live in small, inspectable Forth modules. Zero-build portable Forth works out of the box; no llama.cpp dependency.
@@ -24,7 +24,7 @@ FORTHBrain includes a standalone OpenAI-compatible HTTP/SSE server (`server.fs`)
 I am publishing FORTHBrain with full AI transparency. I directed the architecture, Forth design, constraints, and testing; models across Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 handled coding, oracles, native kernels, and skeptical audits.
 
 ### Post 7 — Development Expenditure & Limitations
-I'm also publishing a cost ledger: at least $304.44 in documented metered AI API spend ($86.45 pre-008 + $217.99 since 008E) plus $67.40 for 5yr domain registration ($371.84 subtotal), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time.
+I'm also publishing a cost ledger: at least $305.99 in documented metered AI API spend ($86.45 pre-008 + $219.54 since 008E, incl. independent review) plus $67.40 for 5yr domain registration ($373.39 subtotal), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time.
 
 ### Post 8 — Preserving the Full Development History
 Instead of polishing a clean snapshot, I kept the genuine experiment archive: failed autotuning, retracted activation overclaims, host-contaminated benchmarks caught by reviewers, and handed-off bugs. Honest errata matter more than tidy marketing.

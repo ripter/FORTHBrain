@@ -75,9 +75,9 @@ Preserving genuine failures is what turns AI-assisted logs into real engineering
 
 AI-assisted development is not free, and incomplete accounting must never masquerade as a total:
 
-- **Documented metered AI API lower bound (`2026-12-14`):** At least **`$304.44` USD** (`$86.45` USD confirmed in archived pre-`008` metadata + `$217.99` USD tracked since `008E`, `$215.43 + $2.56`).
+- **Documented metered AI API lower bound (`2026-12-14`):** At least **`$305.99` USD** (`$86.45` USD confirmed in archived pre-`008` metadata + `$219.54` USD tracked since `008E`, `$215.43 + $2.56 + $1.55`).
 - **Domain registration (`2026-12-14`, kept separate from AI expenditure):** **`$67.40` USD** (`forthbrain.org`, Namecheap 5-year registration: `$66.40` + `$1.00` ICANN fee; domain privacy `$0.00`).
-- **Combined documented subtotal:** **`$371.84` USD**.
+- **Combined documented subtotal:** **`$373.39` USD**.
 - **What is excluded:** Unrecorded API gaps (`008`–`008D`, `009I.6.R`), subscription plans (Antigravity / Gemini), local inference (`Qwen4-35B-A3B`), Apple M3 Max hardware, electricity, and extensive human engineering hours.
 
 ### Limitations of the Methodology

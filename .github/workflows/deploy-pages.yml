@@ -21,7 +21,8 @@ jobs:
     if: github.ref == 'refs/heads/release/v0.1.0-alpha.1' || startsWith(github.ref, 'refs/heads/release/v')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        # actions/checkout v5.1.0 (node24 runtime; Node 20 was removed from runners 2026-09-23)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Validate static website artifact
         shell: python3 {0}
@@ -65,7 +66,9 @@ jobs:
               txt = html.read_text(encoding="utf-8")
               low = txt.lower()
               assert "gmail.com" not in low, f"Personal email string found in {html}"
-              assert ("/users/" + "<user>") not in low, f"Developer home path found in {html}"
+              # Detect real developer home paths (/Users/<name>) while allowing the
+              # anonymized placeholder form /Users/<user> used in documentation.
+              assert not re.search(r"/users/[a-z0-9]", low), f"Developer home path found in {html}"
               assert "google-analytics" not in low and "googletagmanager" not in low and "fonts.googleapis.com" not in low, (
                   f"Disallowed external script/font reference in {html}"
               )
@@ -80,10 +83,12 @@ jobs:
           print("Static site validation passed.")
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        # actions/configure-pages v6.0.0 (node24 runtime)
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        # actions/upload-pages-artifact v5.0.0 (node24; composite action uploading via actions/upload-artifact@v7.0.0)
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
 
@@ -96,4 +101,5 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        # actions/deploy-pages v5.0.1 (node24 runtime)
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

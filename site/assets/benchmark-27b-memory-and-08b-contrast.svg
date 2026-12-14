@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420" role="img" aria-labelledby="bench2-title">
-  <title id="bench2-title">Matched 10-Thread Peak RSS and Qwen3.5-0.8B Prefill Contrast</title>
+  <title id="bench2-title">Matched 10-Thread Peak RSS and Qwen3.5-0.8B Prefill Boundary</title>
   <rect width="1040" height="420" rx="14" fill="#0B1220"/>
-  <text x="36" y="42" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Memory Footprint (27B, 10 Threads) &amp; Small-Model Contrast (0.8B)</text>
-  <text x="36" y="66" font-family="Menlo, Monaco, monospace" font-size="13" fill="#94A3B8">Showing matched 10-thread Peak RSS (011A) and 0.8B CARD prefill where llama.cpp is ~3.4x faster (009I.6.R)</text>
+  <text x="36" y="42" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Memory Footprint (27B, 10 Threads) &amp; Small-Model Boundary (0.8B)</text>
+  <text x="36" y="66" font-family="Menlo, Monaco, monospace" font-size="13" fill="#94A3B8">Matched 10-thread Peak RSS (011A); 0.8B W3 prefill contrast is the historical 009I.4D record (not re-measured)</text>
 
   <!-- Left Panel: Peak RSS (GiB, max 60 -> 4.2px per GiB) -->
   <rect x="36" y="92" width="470" height="260" rx="10" fill="#0F172A" stroke="#1E293B"/>
@@ -36,33 +36,40 @@
   <rect x="216" y="280" width="220.4" height="24" rx="4" fill="#64748B"/>
   <text x="444" y="297" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">52.47 GiB</text>
 
-  <!-- Right Panel: 0.8B CARD Prefill Contrast (tok/s, max 180 -> 1.4px per tok/s) -->
+  <!-- Right Panel: 0.8B W3 Prefill Contrast - HISTORICAL 009I.4D (tok/s, max 700 -> 0.4px per tok/s) -->
   <rect x="534" y="92" width="470" height="260" rx="10" fill="#0F172A" stroke="#1E293B"/>
-  <text x="554" y="120" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">0.8B Small-Model Prefill (CARD 185t, 8 Threads)</text>
+  <text x="554" y="120" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">0.8B Small-Model Prefill - HISTORICAL (009I.4D)</text>
+  <text x="554" y="138" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">W3 55-token prompt, nw=8, B=8 - not re-measured</text>
 
   <g stroke="#1E293B" stroke-width="1">
     <line x1="714" y1="142" x2="714" y2="316"/>
-    <line x1="784" y1="142" x2="784" y2="316"/>
-    <line x1="854" y1="142" x2="854" y2="316"/>
-    <line x1="924" y1="142" x2="924" y2="316"/>
+    <line x1="754" y1="142" x2="754" y2="316"/>
+    <line x1="794" y1="142" x2="794" y2="316"/>
+    <line x1="834" y1="142" x2="834" y2="316"/>
+    <line x1="874" y1="142" x2="874" y2="316"/>
+    <line x1="914" y1="142" x2="914" y2="316"/>
+    <line x1="954" y1="142" x2="954" y2="316"/>
   </g>
   <g font-family="Menlo, Monaco, monospace" font-size="11" fill="#64748B" text-anchor="middle">
     <text x="714" y="334">0</text>
-    <text x="784" y="334">50</text>
-    <text x="854" y="334">100</text>
-    <text x="924" y="334">150 tok/s</text>
+    <text x="754" y="334">100</text>
+    <text x="794" y="334">200</text>
+    <text x="834" y="334">300</text>
+    <text x="874" y="334">400</text>
+    <text x="914" y="334">500</text>
+    <text x="954" y="334">600 tok/s</text>
   </g>
 
-  <text x="554" y="182" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">llama.cpp (009I.6.R)</text>
-  <text x="554" y="198" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">~3.4x faster on 0.8B</text>
-  <rect x="714" y="170" width="217.4" height="24" rx="4" fill="#64748B"/>
-  <text x="938" y="187" font-family="Menlo, Monaco, monospace" font-size="12" fill="#F8FAFC">155.3</text>
+  <text x="554" y="182" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">llama.cpp (repack=1, historical)</text>
+  <text x="554" y="198" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">~3.4x faster on 0.8B (historical)</text>
+  <rect x="714" y="170" width="250.7" height="24" rx="4" fill="#64748B"/>
+  <text x="972" y="187" font-family="Menlo, Monaco, monospace" font-size="12" fill="#F8FAFC">626.84</text>
 
-  <text x="554" y="252" font-family="Menlo, Monaco, monospace" font-size="12" fill="#38BDF8">FORTHBrain (r002+elem)</text>
-  <text x="554" y="268" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">B=8 (decode 68.5 tok/s)</text>
-  <rect x="714" y="240" width="63.4" height="24" rx="4" fill="#38BDF8"/>
-  <text x="785" y="257" font-family="Menlo, Monaco, monospace" font-size="12" fill="#F8FAFC">45.3</text>
+  <text x="554" y="252" font-family="Menlo, Monaco, monospace" font-size="12" fill="#38BDF8">FORTHBrain (B=8, historical)</text>
+  <text x="554" y="268" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">009I.4D incumbent kernels</text>
+  <rect x="714" y="240" width="73.1" height="24" rx="4" fill="#38BDF8"/>
+  <text x="795" y="257" font-family="Menlo, Monaco, monospace" font-size="12" fill="#F8FAFC">182.75</text>
 
   <text x="36" y="382" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">Note: Peak RSS reduction (-47.2%, 24.75 GiB less than repack=1) is from the matched 10-thread 27B run (011A); do not combine</text>
-  <text x="36" y="402" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">matched-thread RSS and non-matched thread throughput peaks into one configuration. 0.8B contrast: 009I.6.R independent-performance-results.json.</text>
+  <text x="36" y="402" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">matched-thread RSS and non-matched thread throughput peaks into one configuration. 0.8B contrast is the historical 009I.4D record; 009I.6.R has no llama.cpp 0.8B measurement.</text>
 </svg>

@@ -57,7 +57,7 @@
 
     <section class="card">
       <h2>Does FORTHBrain depend on <code>llama.cpp</code>? Is it faster than <code>llama.cpp</code>?</h2>
-      <p>No runtime or build dependency on <code>llama.cpp</code>/GGML exists (pinned <code>llama.cpp</code> is optional reference tooling only). Speed depends on workload: on CPU-only <code>Qwen3.8-27B</code> (M3 Max, <code>ctx=4096</code>, opt-in <code>--gemm r002 --elem native</code>), FORTHBrain measured <strong>1.66–1.89× prefill</strong> and <strong>1.47–1.48× <code>committed_fwd</code> decode</strong> using each engine's best thread count in <code>{8,10,12,16}</code>, and <strong>47.2% lower peak RSS</strong> at 10 threads vs. <code>repack=1</code>. On smaller <code>Qwen3.5-0.8B</code> prefill, pinned <code>llama.cpp</code> was <strong>~3.4× faster</strong>. Metal GPU was not benchmarked.</p>
+      <p>No runtime or build dependency on <code>llama.cpp</code>/GGML exists (pinned <code>llama.cpp</code> is optional reference tooling only). Speed depends on workload: on CPU-only <code>Qwen3.8-27B</code> (M3 Max, <code>ctx=4096</code>, opt-in <code>--gemm r002 --elem native</code>), FORTHBrain measured <strong>1.66–1.89× prefill</strong> and <strong>1.47–1.48× <code>committed_fwd</code> decode</strong> using each engine's best thread count in <code>{8,10,12,16}</code>, and <strong>47.2% lower peak RSS</strong> at 10 threads vs. <code>repack=1</code>. On smaller <code>Qwen3.5-0.8B</code> CPU prefill, pinned <code>llama.cpp</code> is <strong>faster</strong> (only archived cross-engine comparison is the historical <code>009I.4D</code> <code>W3</code> record: <code>626.84</code> vs <code>182.75 tok/s</code>, ≈<code>3.4×</code>, not re-measured). Metal GPU was not benchmarked.</p>
     </section>
 
     <section class="card">
@@ -67,7 +67,7 @@
 
     <section class="card">
       <h2>Can I inspect/modify neurons, and why publish AI costs &amp; full history?</h2>
-      <p>Yes: <code>src/act-probe.fs</code> lets you observe SwiGLU activations without perturbing logits, apply interventions, and restore baseline logits bit-for-bit (with honest <code>008B</code>/<code>008D</code> bounds: unconditional output-label logit bias on tested prompts, not a semantic sentiment neuron). Publishing the full AI model inventory, documented expenditure (at least <code>$304.44</code> metered AI API charges + <code>$67.40</code> 5-year domain registration = <code>$371.84</code> combined subtotal, excluding unrecorded gaps, subscriptions, local compute, hardware, electricity, and human time), and unvarnished experiment archive lets engineers audit both the software and the process.</p>
+      <p>Yes: <code>src/act-probe.fs</code> lets you observe SwiGLU activations without perturbing logits, apply interventions, and restore baseline logits bit-for-bit (with honest <code>008B</code>/<code>008D</code> bounds: unconditional output-label logit bias on tested prompts, not a semantic sentiment neuron). Publishing the full AI model inventory, documented expenditure (at least <code>$305.99</code> metered AI API charges + <code>$67.40</code> 5-year domain registration = <code>$373.39</code> combined subtotal, excluding unrecorded gaps, subscriptions, local compute, hardware, electricity, and human time), and unvarnished experiment archive lets engineers audit both the software and the process.</p>
     </section>
   </main>
 
