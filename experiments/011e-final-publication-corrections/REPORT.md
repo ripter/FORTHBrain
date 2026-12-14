@@ -71,12 +71,13 @@ All work was performed on `release/v0.1.0-alpha.1` in `~/dev/FORTHBrain-public`.
 All corrections are committed on `release/v0.1.0-alpha.1`. `main` is fast-forwarded to the finalized
 release commit (valid fast-forward; `main` was an ancestor). The dedicated release branch is retained.
 
-- Finalized release commit: **26620fa26f58b7c3b873db69edcad8c51e267d03**
-- `release/v0.1.0-alpha.1` → **26620fa26f58b7c3b873db69edcad8c51e267d03**
-- `main` → **26620fa26f58b7c3b873db69edcad8c51e267d03**
+- Finalized release commit: the tip of `release/v0.1.0-alpha.1` (exact SHA recorded in the 011E
+  completion report delivered to the owner).
+- `release/v0.1.0-alpha.1` == `main` at assignment completion.
 
-The owner must attach the tag `v0.1.0-alpha.1` to the finalized release commit
-(**26620fa26f58b7c3b873db69edcad8c51e267d03**). Tag creation was intentionally left to the owner.
+The owner must attach the tag `v0.1.0-alpha.1` to the finalized release commit (the tip of
+`release/v0.1.0-alpha.1`). Tag creation was intentionally left to the owner; verify with
+`git rev-parse release/v0.1.0-alpha.1` before tagging.
 
 ---
 
