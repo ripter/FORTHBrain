@@ -6,7 +6,9 @@
 
 | Component | Role in FORTHBrain | Observed Upstream License | Provenance / Pinned Source |
 |---|---|---|---|
-| **FORTHBrain source** (`src/`, `architectures/`, `backends/`, `bench/`, `tests/`, `tools/`, `examples/`, `reference/`) | Forth engine, GGUF parser/tokenizer, chat serializers, OpenAI-compatible HTTP server, Forth-authored ARM64 machine-code generators, optional C timing competitors, Python tests | **MIT** (`LICENSE`, copyright 2026 FORTHBrain contributors) | This repository |
+| **FORTHBrain source** (`src/`, `architectures/`, `backends/`, `bench/`, `tests/`, `tools/`, `examples/`, `reference/`, `docs/`) | Forth engine, GGUF parser/tokenizer, chat serializers, OpenAI-compatible HTTP server, optional C timing competitors, Python tests, documentation | **MIT** (`LICENSE`, `Copyright (c) 2026 Chris Richards`) | This repository |
+| **FORTHBrain generated native code** (`src/arm64/*.fs`, `backends/apple-arm64/*.fs`, `build/libforth*.dylib` when built locally) | Forth-authored ARM64/NEON/SDOT instruction encoders and minimal C ABI dispatch wrappers authored in FORTHBrain | **MIT** (`Copyright (c) 2026 Chris Richards`); built locally against macOS system headers (`libSystem`, `-lm`, `-lpthread`) | This repository |
+| **FORTHBrain branding & website assets** (`assets/`, `site/`) | Original vector logos, icons, social preview graphics, architecture diagrams, benchmark charts, and static HTML/CSS/JS site | **MIT** (`Copyright (c) 2026 Chris Richards`) | This repository |
 | **Gforth 1.0.2** (`gforth`, `gforth-fast`, `gforth-itc`, `libcc`) | Separately installed GNU Forth runtime and C ABI glue infrastructure (not bundled in this Git repository) | **GPL-3.0-or-later** (some components carry separate notices) | [GNU Gforth 1.0.2](https://www.complang.tuwien.ac.at/forth/gforth/Snapshots/1.0.2/gforth-1.0.2.tar.xz) |
 | **llama.cpp / GGML** | Optional independent CPU reference library (`libggml-cpu`, `libllama`) and capture-tool dependency (not linked into FORTHBrain's normal inference engine) | **MIT** (copyright 2023–2026 the ggml authors) | `https://github.com/ggml-org/llama.cpp` pinned commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3` |
 | **SmolLM2-135M-Instruct** (`Q4_0` GGUF) | Quick-start / reference transformer weights (not committed to Git; downloaded separately) | **Apache-2.0** (`general.license = apache-2.0`; base: `HuggingFaceTB/SmolLM2-135M-Instruct`, quantized by Bartowski) | [bartowski/SmolLM2-135M-Instruct-GGUF @ `09816acd...`](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf) |
@@ -16,6 +18,7 @@
 
 ## Attribution Requirements
 
+- **FORTHBrain attribution:** Retain `LICENSE` (`MIT`, `Copyright (c) 2026 Chris Richards`) across copies or substantial portions of the Software, including branding and static website sources.
 - **Model attribution:** Credit upstream authors and GGUF packagers (**HuggingFaceTB** & **Bartowski** for `SmolLM2-135M-Instruct-Q4_0.gguf`; **Qwen** & **Unsloth** for `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` and `Qwen3.8-27B-UD-Q8_K_XL.gguf`) and comply with Apache-2.0 license, `NOTICE`, and modification-notice obligations whenever referencing or redistributing model files.
 - **Reference engine attribution:** Retain the MIT copyright and license notice for `llama.cpp` / GGML (`fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3`) whenever referencing or shipping builds linked against it.
 - **Gforth runtime attribution:** Gforth is a separately installed GNU GPL-3.0-or-later runtime. Consult the [Gforth Image Licensing Issues](https://www.complang.tuwien.ac.at/forth/gforth/Docs-html/Image-Licensing-Issues.html) documentation before saving or distributing Gforth images.
@@ -29,3 +32,4 @@ The following questions are **not resolved** by source-level MIT labeling or by 
 3. **Model weight redistribution:** All GGUF weights are intentionally excluded (`build/` is gitignored). Users download weights directly from Hugging Face under Apache-2.0.
 4. **Line-by-line authorship & historical reference-check clearance:** Technical release audits have verified that FORTHBrain's Forth/ARM64 kernels do not link or copy GGML C kernels, though a formal legal provenance audit of every line across the codebase and early test files has not been conducted.
 5. **macOS `binutils`/`clang` and GCC host dependencies:** Documented source builds of Gforth 1.0.2 on macOS use Homebrew GCC (`gcc-16`) and GNU `libtool`, while engine-only `.dylib` builds invoke system `clang` against macOS system headers only (`-lm`, `-lpthread`).
+6. **Future compiled-binary or installer distribution:** No legal clearance or assurance is implied for future prebuilt `.dylib` tarballs, `.dmg` bundles, or container images.
