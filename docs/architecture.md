@@ -28,9 +28,11 @@ current implementation choice, not a permanent compatibility limit.
 
 ## 2. Layers
 
+![FORTHBrain System Architecture](../assets/diagrams/architecture.svg)
+
 ```mermaid
 flowchart TD
-  A[Applications<br/>CLI, examples, future API and robotics] --> B[Public engine<br/>forthbrain.fs]
+  A[Applications<br/>CLI, OpenAI/SSE server, examples] --> B[Public engine<br/>forthbrain.fs]
   B --> C[Generation and chat<br/>src/generate-cached.fs, src/chat-session.fs]
   B --> D[Architecture packages<br/>architectures/]
   B --> E[Numerical operations<br/>src/nn-ops.fs and format modules]
@@ -145,6 +147,11 @@ application of the engine, not the engine itself. It owns terminal rendering,
 the slash-command registry, the line editor, chat display, progress rendering,
 and statistics formatting.
 
+[`server.fs`](../server.fs) and [`tools/server/`](../tools/server/) implement
+the standalone loopback OpenAI-compatible HTTP/1.1 + SSE inference server,
+embedding `forthbrain.fs` and `src/chat-session.fs` directly without loading
+the CLI.
+
 [`examples/`](../examples/) contains noninteractive embedding examples and
 interactive demonstrations. `examples/embed-engine.fs` loads `forthbrain.fs`
 without the CLI.
@@ -163,12 +170,14 @@ preserved verbatim and should be run only in a disposable export.
 | --- | --- |
 | `forthbrain.fs` | Public engine interface. |
 | `cli.fs` | Standalone CLI entry point. |
+| `server.fs` | Standalone OpenAI-compatible HTTP/1.1 + SSE server entry point. |
 | `src/` | Engine, numerical operations, generation, tokenization, state, and registries. |
 | `src/arm64/` | Forth-authored ARM64 assembly generators. |
 | `architectures/` | Selectively loadable model architecture packages. |
 | `backends/` | Declarative hardware backend packages. |
 | `chat/` | Chat serializer packages and exact template copies. |
 | `tools/cli/` | Terminal UI, command registry, theme, and line editor. |
+| `tools/server/` | Loopback HTTP/1.1 + SSE transport, JSON parser, and API handler. |
 | `examples/` | Embedding examples and interactive demonstrations. |
 | `bench/` | Build scripts, benchmark runners, and reference tooling. |
 | `reference/` | Independent C/GGML/llama.cpp validation tools. |

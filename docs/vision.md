@@ -194,9 +194,9 @@ Implemented and validated today includes:
 
 - portable Forth neural execution;
 - Forth-authored ARM64 native kernels;
-- GGUF loading and selective architecture packages;
-- SmolLM2-135M and Qwen3.5-0.8B execution;
-- experimental Qwen3.8-27B text inference and interactive chat;
+- GGUF loading and selective architecture packages (`fb-load`);
+- SmolLM2-135M, Qwen3.5-0.8B, and Qwen3.8-27B text-trunk execution;
+- standalone OpenAI-compatible HTTP/1.1 + SSE inference server (`server.fs`) with exact-prefix state reuse;
 - replaceable numerical operations and independent backends;
 - precision-preserving and reference-compatible numerical profiles;
 - activation observation, intervention, and restoration;
@@ -210,7 +210,6 @@ Not implemented:
 - MTP or speculative decoding;
 - GPU acceleration;
 - training;
-- OpenAI-compatible API server;
 - Brainware;
 - multiple concurrent Brains;
 - Core Brain orchestration;

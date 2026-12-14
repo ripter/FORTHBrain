@@ -9,8 +9,9 @@ layout. It is the operational companion to the policies in `AGENTS.md`.
 ~/dev/FORTHBrain/
 ```
 
-`main` is the authoritative development branch. The remote is
-`origin` → `https://codeberg.org/<redacted>/FORTHBrain.git`.
+`main` is the authoritative development branch. Inspect any configured local
+remote explicitly with `git remote -v`; do not push without explicit owner
+authorization.
 
 ## Worktrees
 

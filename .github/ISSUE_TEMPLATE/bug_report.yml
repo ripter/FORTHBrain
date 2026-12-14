@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a reproducible bug in FORTHBrain (CLI, HTTP server, engine, or tests)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please verify you are on Gforth 1.0.2 and have reviewed `docs/troubleshooting.md`.
+        Do not include private files, personal email addresses, API keys, or private conversations.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit Hash & Mode
+      description: Output of `git rev-parse --short HEAD` and execution mode (`portable` or `native`)
+      placeholder: "e.g., 9216312 / native (--gemm r002 --elem native)"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host Environment
+      description: Output of `gforth-fast --version`, macOS version, and hardware
+      placeholder: "e.g., gforth 1.0.2 arm64, macOS 27.2.1, Apple Silicon"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps & Expected vs. Actual Output
+      description: Exact command, synthetic prompt, and observed error or stack trace
+    validations:
+      required: true
