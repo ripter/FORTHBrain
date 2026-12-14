@@ -63,10 +63,12 @@ Place downloaded `.gguf` files directly into `build/models/`, **or** store them 
 | `FORTHBRAIN_QWEN35_08B` | Explicit full path to `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` | `$FORTHBRAIN_MODELS_DIR/...` then `build/models/...` |
 | `FORTHBRAIN_QWEN38_27B` | Explicit full path to `Qwen3.8-27B-UD-Q8_K_XL.gguf` | `$FORTHBRAIN_MODELS_DIR/...` then `build/models/...` |
 
-Alternatively, pass any explicit file path directly to the CLI or server:
+Alternatively, start the CLI and pass any explicit file path to `/load`, or pass any file path directly to the server:
 
 ```sh
-./cli.sh --load /path/to/SmolLM2-135M-Instruct-Q4_0.gguf
+gforth-fast cli.fs
+# fb> /load /path/to/SmolLM2-135M-Instruct-Q4_0.gguf
+
 ./tools/server/run-server.sh --model /path/to/Qwen3.5-0.8B-UD-Q8_K_XL.gguf --port 8081
 ```
 

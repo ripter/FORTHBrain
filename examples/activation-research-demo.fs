@@ -110,7 +110,6 @@ FVariable demo-base-diff
     ." Set FORTHBRAIN_SMOLLM2 or FORTHBRAIN_MODELS_DIR (see docs/models.md)." cr
     1 (bye)
   then
-  fb-use-auto
   256 fb-open
   fb-sampler-greedy
   0 fb-set-stream

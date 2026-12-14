@@ -97,13 +97,6 @@ See [`docs/installation.md`](docs/installation.md) for verified setup steps, [`d
 From the repository root (zero-build portable mode works immediately; native libraries in `build/` are auto-detected if compiled):
 
 ```sh
-./cli.sh
-```
-
-Or invoke Gforth directly:
-
-```sh
-export FORTHBRAIN_LIBDIR="$PWD/build"
 export XDG_CACHE_HOME="$PWD/build/gforth-cache"
 export OPENBLAS_NUM_THREADS=1
 
@@ -204,13 +197,15 @@ Downloaded separately from [`unsloth/Qwen3.5-0.8B-GGUF`](https://huggingface.co/
 
 ```sh
 export FORTHBRAIN_QWEN35_08B=/path/to/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
-./cli.sh --gemm r002 --elem native
+gforth-fast cli.fs
 ```
 
 ```text
 fb> /load qwen35-0.8b
 fb> /workers 8
 fb> /batch 8
+fb> /gemm r002
+fb> /elem native
 fb> /max-tokens 8
 fb> /temperature 0
 fb> Hi
@@ -226,7 +221,19 @@ workers. Under `--gemm r002 --elem native`, 0.8B measured ~`44–45 tok/s` prefi
 The 27B text trunk graduated to a supported configuration in 010A (`qwen38-27b` or `qwen35-27b`). Acquire `Qwen3.8-27B-UD-Q8_K_XL.gguf` from [`unsloth/Qwen3.8-27B-GGUF`](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) (revision `4af51b3542f775b0a8e4b310bfb3f17e01c306c9`, `31,457,991,680` bytes, SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`; Apache-2.0; see [`docs/models.md`](docs/models.md)):
 
 ```sh
-./cli.sh --load "$FORTHBRAIN_QWEN38_27B" --workers 10 --batch 8 --gemm r002 --elem native --context 4096 --thinking off
+export FORTHBRAIN_QWEN38_27B=/path/to/Qwen3.8-27B-UD-Q8_K_XL.gguf
+gforth-fast cli.fs
+```
+
+```text
+fb> /context 4096
+fb> /load qwen38-27b
+fb> /workers 10
+fb> /batch 8
+fb> /gemm r002
+fb> /elem native
+fb> /thinking off
+fb> Hi
 ```
 
 Compiled defaults remain the conservative incumbent kernels (`--gemm incumbent --elem incumbent`). Passing `--gemm r002 --elem native` enables the R002 batched GEMM and native elementwise/norm kernels (using scalar `libm expf` loops for SiLU/sigmoid).

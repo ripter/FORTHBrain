@@ -30,7 +30,7 @@ EOF
 ### Commands (Optional Native Apple ARM64 Mode)
 
 ```sh
-./cli.sh <<'EOF'
+FORTHBRAIN_LIBDIR="$PWD/build" XDG_CACHE_HOME="$PWD/build/gforth-cache" gforth-fast cli.fs <<'EOF'
 /load smollm2
 /temperature 0
 /max-tokens 24

@@ -198,13 +198,13 @@ Create bk-libpath-buf 1024 allot
 : bk-record-missing ( a u -- )
   256 min dup bk-missing-len !
   bk-missing-buf swap move ;
-\ Check whether FORTHBRAIN_LIBDIR is set and <FORTHBRAIN_LIBDIR>/<name> exists.
+\ Check whether <FORTHBRAIN_LIBDIR>/<name> (default: build/<name>) exists on disk.
 \   Data stack:  ( name-a name-u -- flag )
 \   FP stack:    ( -- )
 : bk-libdir-file-ok? ( name-a name-u -- flag )
   { na nu | la lu }
   s" FORTHBRAIN_LIBDIR" getenv to lu to la
-  lu 0= if na nu bk-record-missing false exit then
+  lu 0= if s" build" to lu to la then
   lu nu + 2 + 1024 > if na nu bk-record-missing false exit then
   la bk-libpath-buf lu move
   [char] / bk-libpath-buf lu + c!
@@ -403,6 +403,11 @@ Variable bk-req-start
   da du bk-meta-load
   s" native_libs" bk-meta-value? if
     bk-check-native-libs 0= if false exit then
+    s" FORTHBRAIN_LIBDIR" getenv nip 0= if
+      s" setenv" find-name ?dup if
+        >r s" FORTHBRAIN_LIBDIR" s" build" 1 r> name>interpret execute drop
+      then
+    then
   then
   s" package_id" bk-meta-value bk-cur-pkg-n ! bk-cur-pkg-a !
   s" marker" bk-meta-value bk-word? if

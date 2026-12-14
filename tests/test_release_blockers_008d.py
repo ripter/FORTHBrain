@@ -141,7 +141,7 @@ class TestReleaseBlockers008D(unittest.TestCase):
 
         # 3. Verify ALL active bench/build*.sh scripts never default to writing into experiments/
         build_scripts = sorted(ROOT.glob("bench/build*.sh"))
-        self.assertEqual(len(build_scripts), 8)
+        self.assertEqual(len(build_scripts), 9)
         for bs in build_scripts:
             txt = bs.read_text()
             for lineno, line in enumerate(txt.splitlines(), start=1):
