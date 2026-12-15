@@ -58,11 +58,11 @@
       </article>
       <article class="card">
         <h2>Numerical Contracts &amp; State Safety</h2>
-        <p>Active operation bindings determine an execution-policy signature. Changing a binding invalidates incompatible KV/SSM state automatically so mismatched kernels never silently corrupt cached state.</p>
+        <p>Active operation bindings determine an execution-policy signature. Tracked binding and policy changes invalidate incompatible KV/SSM state. Rebuild after changing hidden state behind the same execution token; <code>/forth</code> evaluates trusted code in the loaded process. Dynamic does not mean unconstrained: supported backend changes reject busy generation, nondefault hooks fall back to sequential prefill, and architecture changes require a restart.</p>
       </article>
       <article class="card">
         <h2>Live Forth REPL &amp; Embedding</h2>
-        <p>Run <code>/forth</code> inside the CLI to inspect live Brain state or write new Forth probes, then <code>chat-resume</code> safely—or embed <code>forthbrain.fs</code> directly without the CLI.</p>
+        <p>Run <code>/forth</code> inside the CLI to inspect live Brain state or write new Forth probes, then <code>chat-resume</code> (clears the stacks and returns)—or embed <code>forthbrain.fs</code> directly without the CLI.</p>
       </article>
       <article class="card">
         <h2>OpenAI Server &amp; SillyTavern</h2>
@@ -75,12 +75,12 @@
       <p>Running <code>gforth-fast examples/activation-research-demo.fs</code> on <code>SmolLM2-135M-Instruct-Q4_0.gguf</code> exercises <code>src/act-probe.fs</code> across SwiGLU layer 22, element 75:</p>
       <ol>
         <li><strong>Observe (<code>act-obs-enable</code>):</strong> Captures <code>blk.22 elem=75 = -2.2986</code> with <code>obs_preserves_logits_bytes_differ = 0</code> across all 49,152 logits.</li>
-        <li><strong>Intervene (<code>ACT-OP-ADD</code>):</strong> Adding <code>-2.5653</code> shifts sentiment margin from <code>+0.2645</code> to <code>+0.7727</code> (<code>148,172</code> bytes differ); adding <code>+2.5653</code> shifts it to <code>-0.1420</code> (<code>149,901</code> bytes differ).</li>
-        <li><strong>Control check on neutral statement:</strong> Margin shifts in the same direction (<code>-0.3877</code> baseline → <code>+0.0737</code> at <code>-2.5653</code> → <code>-1.1312</code> at <code>+2.5653</code>).</li>
-        <li><strong>Restore (<code>act-restore</code>, <code>fb-reset</code>):</strong> Restores unmodified baseline logits bit-for-bit (<code>|restored - baseline| = 0.</code>, <code>restored_bytes_differ = 0</code>).</li>
+        <li><strong>Intervene (<code>ACT-OP-ADD</code>):</strong> Adding <code>-2.5653</code> shifts sentiment margin from <code>+0.2645</code> to <code>+0.7727</code> (<code>148,172</code> bytes of the logit buffer differ); adding <code>+2.5653</code> shifts it to <code>-0.1420</code> (<code>149,901</code> bytes differ). These byte counts measure logit-buffer differences across all <code>49,152</code> logits — they are not scores, tokens, or utility measures.</li>
+        <li><strong>Control check on neutral statement:</strong> Margin shifts in the same direction (<code>-0.3877</code> baseline → <code>+0.0737</code> at <code>-2.5653</code> → <code>-1.1312</code> at <code>+2.5653</code>); the neutral control is a content control, not a task control (it is still asked to classify sentiment).</li>
+        <li><strong>Restore (<code>act-restore</code>, <code>fb-reset</code>):</strong> Restores this review's baseline logit buffer bit-for-bit (<code>|restored - baseline| = 0.</code>, <code>restored_bytes_differ = 0</code>). This proves restoration of the captured logit buffer, not reversal of previously generated text and not equality of all internal state.</li>
       </ol>
       <div class="callout">
-        <strong>Scientific Honesty Bound (008B / 008D Errata):</strong> Because both sentiment and neutral factual prompts shift in the same direction, this demonstrates an <strong>unconditional output-label logit bias</strong> on tested prompts—not a discovered dedicated "sentiment neuron" and not weight training. Brainware persistence and continual learning remain exploratory future directions.
+        <strong>Scientific Honesty Bound (008B / 008D Errata):</strong> Both displayed prompts shifted the positive-minus-negative margin in the same direction under each dose. Observation and reset/re-evaluation restored identical review logits. This is a consistent label-margin shift within this task frame; it does not isolate sentiment, establish a dedicated "sentiment neuron", or train weights. A development-fitted constant offset closely predicts the binary decisions on this sample, which limits claims of contextual selectivity. Brainware persistence and continual learning remain exploratory future directions.
       </div>
       <figure>
         <img src="assets/demo-c-intervention.svg" alt="Demo C activation observation and intervention terminal capture">
@@ -92,7 +92,7 @@
       <h2>Standalone Server &amp; Prefix Reuse (Demo B)</h2>
       <figure>
         <img src="assets/demo-b-server.svg" alt="Demo B OpenAI/SSE server terminal capture">
-        <figcaption>Genuine Demo B capture: loopback HTTP/SSE streaming and Turn 2 exact-prefix KV reuse (<code>reused=48</code>, <code>replay=none</code>).</figcaption>
+        <figcaption>Typeset excerpt: one exact-prefix <code>SmolLM2</code> KV reuse case (48 prompt tokens reused, <code>replayed: false</code>); selected unsupported features return HTTP <code>400</code>. Not a test of hybrid recurrent reuse, every request field, or comparative speed.</figcaption>
       </figure>
     </section>
   </main>

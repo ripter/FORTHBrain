@@ -41,6 +41,17 @@ must not alter correctness criteria or other users' services.
 `CLAUDE.md` and `.claude/settings.json` are project policy safeguards. They are
 not a comprehensive security boundary for arbitrary coding harnesses.
 
+## Evidence verification for published claims
+
+Added by `012B` after the December 2026 adversarial public review (`experiments/012a-adversarial-public-review/`):
+
+- Every performance, memory, cost, or capability claim in active public surfaces (README, `docs/`, `site/`, release notes) must trace to archived raw evidence under `experiments/<assignment-id>/`, and must be recalcable from that raw data by an independent script. Derived summary JSON is for reconciliation, not a substitute for raw rows.
+- Memory and resource figures must name the exact metric and its scope (for example, observed whole-process peak RSS versus minimum RAM, private footprint, steady-state usage, or model size) and the thread/prompt scope of each compared process. Do not present per-process maxima from different sweep ranges as matched comparisons.
+- Cross-engine comparisons must state the timing class (for example, warm internal timings versus client latency), which engine's phase winner is compared, and which configuration the numbers came from. Do not merge per-phase extrema into a single-configuration implication.
+- Wording corrections are additive: historical experiment archives are never rewritten; errata and correction matrices govern over stale archived text.
+- External review conclusions (including the 012A register) are inputs, not authority. Later or independent evidence governs; do not accept every reviewer conclusion automatically, and preserve failed attacks with their attached limitations.
+- Before publication, run a bounded verification pass over the touched surfaces: numeric agreement across README/`docs/`/`site/`/ledgers, ledger arithmetic, and well-formedness of edited HTML/XML.
+
 ## Mandatory Git policy
 
 Before beginning any new implementation task:

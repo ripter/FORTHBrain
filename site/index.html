@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FORTHBrain — The programmable neural computer.</title>
-  <meta name="description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <meta name="description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server. Experimental alpha: validated only on Apple Silicon macOS, CPU-only.">
   <link rel="canonical" href="https://forthbrain.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FORTHBrain">
   <meta property="og:title" content="FORTHBrain — The programmable neural computer.">
-  <meta property="og:description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <meta property="og:description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server. Experimental alpha: validated only on Apple Silicon macOS, CPU-only.">
   <meta property="og:url" content="https://forthbrain.org/">
   <meta property="og:image" content="https://forthbrain.org/assets/social-preview-github.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="FORTHBrain — The programmable neural computer.">
-  <meta name="twitter:description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server.">
+  <meta name="twitter:description" content="An embeddable, programmable neural computing engine written in Forth (Gforth 1.0.2) with Forth-authored ARM64 kernels, live activation probes, and an OpenAI-compatible server. Experimental alpha: validated only on Apple Silicon macOS, CPU-only.">
   <meta name="twitter:image" content="https://forthbrain.org/assets/social-preview-github.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -59,7 +59,7 @@
       <span class="hero-badge">Developer Preview · v0.1.0-alpha.1 · CPU-Only · MIT</span>
       <h1>FORTHBrain — The programmable neural computer.</h1>
       <p class="lead">
-        An embeddable neural computing engine written in Forth (Gforth 1.0.2). Load GGUF models, run in zero-build portable Forth or Forth-authored ARM64 kernels, inspect and intervene on live activations, swap <code>DEFER</code> operations at runtime, and serve OpenAI-compatible chat completions.
+        An embeddable neural computing engine written in Forth (Gforth 1.0.2). Load GGUF models, run in Portable Forth or Forth-authored ARM64 kernels, inspect and intervene on live activations, swap <code>DEFER</code> operations at runtime, and serve OpenAI-compatible chat completions.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#quick-start">Quick Start (92 MB SmolLM2)</a>
@@ -75,8 +75,8 @@
 
     <section class="grid">
       <article class="card">
-        <h2>Zero-Build Portable + Optional Native</h2>
-        <p>Start the CLI and HTTP server in pure Forth with zero compiled <code>.dylib</code> libraries and zero <code>llama.cpp</code> dependency, or build FORTHBrain's 16 standalone ARM64 NEON/SDOT libraries with <code>sh bench/build-engine.sh</code>.</p>
+        <h2>Portable Forth + Optional Native Acceleration</h2>
+        <p>Start the CLI and HTTP server in Portable Forth — no FORTHBrain kernel-library build required (runtime wrappers may compile) — with no <code>llama.cpp</code> dependency, or enable Native Acceleration: 16 optional ARM64 NEON/SDOT libraries assembled and linked with the system <code>clang</code> via <code>sh bench/build-engine.sh</code>.</p>
       </article>
       <article class="card">
         <h2>Programmable Operations &amp; Probes</h2>
@@ -88,13 +88,13 @@
       </article>
       <article class="card">
         <h2>Radical Engineering Transparency</h2>
-        <p>Publishes the genuine experiment archive (<code>experiments/</code>) including failures and errata, a full AI model contribution inventory, and a machine-readable expenditure ledger.</p>
+        <p>Publishes the genuine experiment archive (<code>experiments/</code>) including failures and errata, a documented AI Model Contributors inventory, and a machine-readable expenditure ledger.</p>
       </article>
     </section>
 
     <section id="quick-start" class="card">
       <h2>Quick Start with SmolLM2-135M (~92 MB)</h2>
-      <p>You do not need a 128 GiB workstation to try FORTHBrain. After installing GCC-built Gforth 1.0.2 (see <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/installation.md" data-repo-path="docs/installation.md"><code>docs/installation.md</code></a>):</p>
+      <p>You do not need a 128 GiB workstation to try FORTHBrain. Start in the checkout containing <code>cli.fs</code>, after installing GCC-built Gforth 1.0.2 (see <a href="https://github.com/ripter/FORTHBrain/blob/main/docs/installation.md" data-repo-path="docs/installation.md"><code>docs/installation.md</code></a>). The ~92 MB figure is the model download:</p>
       <pre>mkdir -p build/models
 curl -L -o build/models/SmolLM2-135M-Instruct-Q4_0.gguf \
   "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf"
@@ -104,10 +104,10 @@ shasum -a 256 build/models/SmolLM2-135M-Instruct-Q4_0.gguf
 export XDG_CACHE_HOME="$PWD/build/gforth-cache"
 export OPENBLAS_NUM_THREADS=1
 FORTHBRAIN_CONFIG=portable gforth-fast cli.fs</pre>
-      <p>Inside the CLI, run <code>/load smollm2</code>, <code>/temperature 0</code>, <code>/max-tokens 24</code>, <code>/stats on</code>, and enter a prompt. For optional native acceleration, run <code>sh bench/build-engine.sh</code> first.</p>
+      <p>Inside the CLI, run <code>/load smollm2</code>, <code>/temperature 0</code>, <code>/max-tokens 24</code>, <code>/stats on</code>, and enter a prompt. For optional Native Acceleration, run <code>sh bench/build-engine.sh</code> first.</p>
       <figure>
         <img src="assets/demo-a-cli.svg" alt="Demo A CLI capture showing portable and native SmolLM2-135M execution">
-        <figcaption>Verified Demo A capture on Apple M3 Max (<code>SmolLM2-135M-Instruct-Q4_0.gguf</code>): portable zero-build vs. native ARM64.</figcaption>
+        <figcaption>Illustrative Demo A session on Apple M3 Max (<code>SmolLM2-135M-Instruct-Q4_0.gguf</code>, <code>Hello</code> prompt, 12-token portable / 24-token native limits, one worker): Portable Forth vs. Native Acceleration. An illustrative session, not a matched trial; rates vary with host state.</figcaption>
       </figure>
     </section>
 
@@ -116,12 +116,12 @@ FORTHBRAIN_CONFIG=portable gforth-fast cli.fs</pre>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Shortcut</th><th>GGUF Artifact</th><th>Scope</th><th>Validated Context</th><th>Memory Note</th></tr>
+            <tr><th>Shortcut</th><th>GGUF Artifact</th><th>Scope</th><th>Context: Tested vs. Stretch</th><th>Memory Note</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>smollm2</code></td><td><code>SmolLM2-135M-Instruct-Q4_0.gguf</code> (91.9 MB)</td><td>30-layer Llama dense (<code>B=1</code> sequential prefill)</td><td>1–4096</td><td>~180 MiB working set (<code>ctx=2048</code>)</td></tr>
-            <tr><td><code>qwen35-0.8b</code></td><td><code>Qwen3.5-0.8B-UD-Q8_K_XL.gguf</code> (1.19 GB)</td><td>24-layer hybrid Gated DeltaNet + attention (<code>B=8</code>)</td><td>1–32768 (16K verified, 32K stretch)</td><td>115–788 MiB buffers + mmap</td></tr>
-            <tr><td><code>qwen38-27b</code></td><td><code>Qwen3.8-27B-UD-Q8_K_XL.gguf</code> (31.5 GB)</td><td>64-layer text trunk only (MTP/vision excluded)</td><td>1–16384 tested (32K alloc-only)</td><td>27.72 GiB peak RSS (<code>ctx=4096</code>)</td></tr>
+            <tr><td><code>smollm2</code></td><td><code>SmolLM2-135M-Instruct-Q4_0.gguf</code> (91.9 MB)</td><td>30-layer Llama dense (<code>B=1</code> sequential prefill)</td><td>Tested end-to-end at 1–4096 positions</td><td>~180 MiB working set (<code>ctx=2048</code>)</td></tr>
+            <tr><td><code>qwen35-0.8b</code></td><td><code>Qwen3.5-0.8B-UD-Q8_K_XL.gguf</code> (1.19 GB)</td><td>24-layer hybrid Gated DeltaNet + attention (<code>B=8</code>)</td><td>Tested: ~8,269–8,291 occupied positions in the 16K-capacity matrix (<code>010C.2</code>); 32K exercised allocation/stepping only, not full-window token runs. “Hybrid” is the model architecture (Gated DeltaNet + attention), not CPU/GPU placement.</td><td>115–788 MiB buffers + mmap</td></tr>
+            <tr><td><code>qwen38-27b</code></td><td><code>Qwen3.8-27B-UD-Q8_K_XL.gguf</code> (31.5 GB)</td><td>64-layer text trunk only (MTP/vision excluded)</td><td>Tested: capacity 16384 with a 217-token starting prompt; a separate 8192-capacity run committed 4,110 prompt tokens with exact replay logits (<code>010C.2.R</code>, first prefill 1,263.6 s under memory pressure). 32K was allocation/stepping only. Capacity is not a qualification of every position through the maximum.</td><td>Observed whole-process peak RSS 27.72 GiB (ten-thread process, <code>ctx=4096</code>)</td></tr>
           </tbody>
         </table>
       </div>
@@ -130,15 +130,15 @@ FORTHBRAIN_CONFIG=portable gforth-fast cli.fs</pre>
     <section class="card">
       <h2>At-a-Glance: CPU Benchmarks &amp; Development Expenditure</h2>
       <ul>
-        <li><strong>27B CPU-only headline (<code>011A</code>, M3 Max, opt-in <code>--gemm r002 --elem native</code> vs. pinned <code>llama.cpp</code> <code>repack=1</code>, best measured of <code>{8,10,12,16}</code> threads):</strong> 66%–89% higher prefill (<code>1.66–1.89×</code>) and 47%–48% higher <code>committed_fwd</code> decode (<code>1.47–1.48×</code>), with 47.2% lower peak RSS at matched 10 threads (<code>27.72</code> vs <code>52.47 GiB</code>). <a href="benchmarks.html">See full tables &amp; 0.8B small-model limitation</a>.</li>
-        <li><strong>Documented expenditure (cutoff <code>2026-12-14</code>):</strong> At least <code>$305.99</code> USD in documented metered AI API charges (<code>$86.45</code> pre-<code>008</code> + <code>$219.54</code> since <code>008E</code>, incl. the <code>011D</code> independent review) plus <code>$67.40</code> USD for the 5-year <code>forthbrain.org</code> domain registration = <strong><code>$373.39</code> USD combined documented subtotal</strong>, explicitly excluding unrecorded API gaps, subscriptions, local compute, hardware, electricity, and human time. <a href="ai-development.html">See methodology &amp; cost ledger</a>.</li>
+        <li><strong>27B CPU-only headline (<code>011A</code>, M3 Max, opt-in <code>--gemm r002 --elem native</code> vs. pinned <code>llama.cpp</code> <code>repack=1</code>, best confirmed median per phase after a <code>{8,10,12,16}</code>-thread screen):</strong> 66%–89% higher prefill (<code>1.66–1.89×</code>) and 47%–48% higher <code>committed_fwd</code> decode (<code>1.47–1.48×</code>); single-config whole-request totals <code>4.44</code> vs <code>8.05 s</code> (W3, ~44.9% less) and <code>11.37</code> vs <code>18.90 s</code> (CARD, ~39.8% less), warm internal timings. Observed Stage 2 whole-process peak RSS was 27.72 GiB for FORTHBrain's ten-thread process, compared with 52.47 GiB for <code>llama.cpp</code> with repacking enabled and 29.56 GiB with repacking disabled; each <code>llama.cpp</code> process exercised 10, 12 and 16 threads. These are observed process peaks, not isolated matched-thread memory measurements (~47.2% / ~6.2%). <a href="benchmarks.html">See full tables &amp; 0.8B small-model limitation</a>.</li>
+        <li><strong>Documented expenditure (cutoff <code>2026-12-14</code>):</strong> At least <code>$307.04</code> USD in documented metered AI API charges (<code>$86.45</code> pre-<code>008</code> + <code>$220.59</code> since <code>008E</code>, incl. the <code>011D</code> independent review and the <code>011E</code> OpenRouter DeepSeek charge) plus <code>$67.40</code> USD for the 5-year <code>forthbrain.org</code> domain registration = <strong><code>$374.44</code> USD combined documented subtotal</strong>, explicitly excluding unrecorded API gaps, subscriptions, local compute, hardware, electricity, and human time. The December 2026 adversarial AI review preserved in <code>experiments/012a-adversarial-public-review/</code> was subscription-based with no metered dollar cost recorded. <a href="ai-development.html">See methodology &amp; cost ledger</a>.</li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License (Gforth 1.0.2 is separately installed GPL-3.0-or-later; GGUF models are Apache-2.0) · <a href="https://github.com/ripter/FORTHBrain" data-repo-path="">GitHub Repository</a> · Static site with zero tracking.
+      FORTHBrain — Copyright (c) 2026 Chris Richards · MIT License (Gforth 1.0.2 is separately installed GPL-3.0-or-later; GGUF models are Apache-2.0) · <a href="https://github.com/ripter/FORTHBrain" data-repo-path="">GitHub Repository</a> · No third-party analytics or tracking scripts are loaded.
     </div>
   </footer>
   <script src="config.js"></script>

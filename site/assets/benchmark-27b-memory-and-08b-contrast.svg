@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420" role="img" aria-labelledby="bench2-title">
-  <title id="bench2-title">Matched 10-Thread Peak RSS and Qwen3.5-0.8B Prefill Boundary</title>
-  <rect width="1040" height="420" rx="14" fill="#0B1220"/>
-  <text x="36" y="42" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Memory Footprint (27B, 10 Threads) &amp; Small-Model Boundary (0.8B)</text>
-  <text x="36" y="66" font-family="Menlo, Monaco, monospace" font-size="13" fill="#94A3B8">Matched 10-thread Peak RSS (011A); 0.8B W3 prefill contrast is the historical 009I.4D record (not re-measured)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 444" width="1040" height="444" role="img" aria-labelledby="bench2-title">
+  <title id="bench2-title">Observed Whole-Process Peak RSS (27B) and Qwen3.5-0.8B Prefill Boundary</title>
+  <rect width="1040" height="444" rx="14" fill="#0B1220"/>
+  <text x="36" y="42" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Observed Process Peaks (27B) &amp; Small-Model Boundary (0.8B)</text>
+  <text x="36" y="66" font-family="Menlo, Monaco, monospace" font-size="13" fill="#94A3B8">Observed Stage 2 whole-process peak RSS (011A); each llama.cpp process exercised 10, 12 and 16 threads. 0.8B W3 contrast is the historical batched 009I.4D record (not re-measured).</text>
 
   <!-- Left Panel: Peak RSS (GiB, max 60 -> 4.2px per GiB) -->
   <rect x="36" y="92" width="470" height="260" rx="10" fill="#0F172A" stroke="#1E293B"/>
-  <text x="56" y="120" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">27B Peak RSS at 10 Threads (GiB, lower is smaller)</text>
+  <text x="56" y="120" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">27B Observed Whole-Process Peak RSS (GiB, lower is smaller)</text>
 
   <g stroke="#1E293B" stroke-width="1">
     <line x1="216" y1="142" x2="216" y2="316"/>
@@ -21,25 +21,25 @@
     <text x="468" y="334">60 GiB</text>
   </g>
 
-  <text x="56" y="172" font-family="Menlo, Monaco, monospace" font-size="12" fill="#38BDF8">FORTHBrain</text>
-  <text x="56" y="188" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">-47.2% vs repack=1</text>
+  <text x="56" y="172" font-family="Menlo, Monaco, monospace" font-size="12" fill="#38BDF8">FORTHBrain (10-thread process)</text>
+  <text x="56" y="188" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">-47.2% vs repack=1 · -6.2% vs repack=0</text>
   <rect x="216" y="160" width="116.4" height="24" rx="4" fill="#38BDF8"/>
   <text x="340" y="177" font-family="Menlo, Monaco, monospace" font-size="12" fill="#F8FAFC">27.72 GiB</text>
 
   <text x="56" y="232" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">llama.cpp repack=0</text>
-  <text x="56" y="248" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">(mmap, no repack)</text>
+  <text x="56" y="248" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">(mmap; peak over 10/12/16 threads)</text>
   <rect x="216" y="220" width="124.2" height="24" rx="4" fill="#475569"/>
   <text x="348" y="237" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">29.56 GiB</text>
 
   <text x="56" y="292" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">llama.cpp repack=1</text>
-  <text x="56" y="308" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">(default CPU repack)</text>
+  <text x="56" y="308" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">(peak over 10/12/16 threads)</text>
   <rect x="216" y="280" width="220.4" height="24" rx="4" fill="#64748B"/>
   <text x="444" y="297" font-family="Menlo, Monaco, monospace" font-size="12" fill="#CBD5E1">52.47 GiB</text>
 
   <!-- Right Panel: 0.8B W3 Prefill Contrast - HISTORICAL 009I.4D (tok/s, max 700 -> 0.4px per tok/s) -->
   <rect x="534" y="92" width="470" height="260" rx="10" fill="#0F172A" stroke="#1E293B"/>
   <text x="554" y="120" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">0.8B Small-Model Prefill - HISTORICAL (009I.4D)</text>
-  <text x="554" y="138" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">W3 55-token prompt, nw=8, B=8 - not re-measured</text>
+  <text x="554" y="138" font-family="Menlo, Monaco, monospace" font-size="11" fill="#F59E0B">W3 55-token prompt, nw=8, B=8, batched on both engines - not re-measured</text>
 
   <g stroke="#1E293B" stroke-width="1">
     <line x1="714" y1="142" x2="714" y2="316"/>
@@ -70,6 +70,7 @@
   <rect x="714" y="240" width="73.1" height="24" rx="4" fill="#38BDF8"/>
   <text x="795" y="257" font-family="Menlo, Monaco, monospace" font-size="12" fill="#F8FAFC">182.75</text>
 
-  <text x="36" y="382" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">Note: Peak RSS reduction (-47.2%, 24.75 GiB less than repack=1) is from the matched 10-thread 27B run (011A); do not combine</text>
-  <text x="36" y="402" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">matched-thread RSS and non-matched thread throughput peaks into one configuration. 0.8B contrast is the historical 009I.4D record; 009I.6.R has no llama.cpp 0.8B measurement.</text>
+  <text x="36" y="382" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">Note: RSS values are observed whole-process peaks, not isolated matched-thread memory measurements: the llama.cpp peaks span 10, 12 and 16 threads over both prompts.</text>
+  <text x="36" y="402" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">Reductions: -47.2% (24.75 GiB) vs repack=1; -6.2% (1.83 GiB) vs repack=0; 92.6% of the absolute gap vanishes when the comparator changes. RSS is not minimum RAM, private footprint, steady-state usage, or model size.</text>
+  <text x="36" y="422" font-family="Menlo, Monaco, monospace" font-size="11" fill="#94A3B8">0.8B contrast is the historical batched 009I.4D record (626.84 vs 182.75 tok/s, ~3.43x); a sequential-FORTHBrain comparison also exists in 009I.4A (111.4 vs ~627). 009I.6.R has no llama.cpp 0.8B measurement; see the 011E erratum.</text>
 </svg>

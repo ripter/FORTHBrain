@@ -55,6 +55,8 @@ export OPENBLAS_NUM_THREADS=1
 # Portable config & developer-path check
 python3 -m unittest tests.test_config_portability_011a
 
-# Focused regression suite (requires Gforth 1.0.2 and SmolLM2; optional models skip cleanly)
-python3 tests/run_regressions.py --focused
+# Broad regression discovery (requires Gforth 1.0.2; optional-model tests skip cleanly).
+# This is the mixed 375-test baseline runner used in 011A (Forth fixtures, synthetic
+# oracle gates, incumbent-equivalence checks, and Python/llama.cpp comparisons in one count).
+python3 -m unittest discover -s tests -p "test_*.py" -v
 ```

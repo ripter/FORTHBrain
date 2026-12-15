@@ -22,12 +22,12 @@ FORTHBrain is **not** a wrapper around `llama.cpp`, a Python binding, or a black
 
 Instead of hiding tensor math inside an opaque compiled binary, FORTHBrain exposes neural execution as inspectable Forth words and replaceable `DEFER` boundaries:
 
-- **Zero-build portable core:** Load GGUF models, tokenize text, run inference, and start the CLI or HTTP server in pure Forth without compiling any native `.dylib` libraries.
+- **Portable Forth core:** Load GGUF models, tokenize text, run inference, and start the CLI or HTTP server without any FORTHBrain kernel-library build (runtime wrappers may compile); no `llama.cpp`/GGML dependency.
 - **Forth-authored native ARM64 kernels:** Optional ahead-of-time ARM64 NEON/SDOT instruction encoders written in Forth (`src/arm64/*.fs`), parallelized by a pure-Forth POSIX-thread worker pool.
 - **Live neural observation & intervention:** Inspect SwiGLU activations without perturbing logits (`0` differing bytes), inject controlled interventions, measure exact logit changes, and restore baseline behavior bit-for-bit.
 - **Replaceable numerical contracts:** Swap operations at runtime (`/ops`, `/native`, `/portable`, `/strict`, `/profile`) with automatic state-validity tracking.
 - **Standalone OpenAI-compatible HTTP/SSE server:** Loopback `server.fs` supporting streaming, exact-prefix KV/SSM state reuse, fail-closed validation, and SillyTavern compatibility.
-- **Genuine scientific record:** Every hypothesis, negative result, contaminated run, independent audit, and additive erratum is preserved in [`experiments/`](experiments/). *(Note: The public repository retains the genuine full commit topology, timestamps, and research record; historical commit SHA-1 hashes and machine-identifying log metadata were remapped during privacy remediation prior to public release.)*
+- **Genuine scientific record:** Every hypothesis, negative result, contaminated run, independent audit, and additive erratum is preserved in [`experiments/`](experiments/). *(Note: The public repository retains the chronological commit history, timestamps, and research record; historical commit SHA-1 hashes and machine-identifying log metadata were remapped during privacy remediation prior to public release. Full equivalence to the unavailable private original is an open verification question, not an independently demonstrated fact.)*
 
 > **Alpha scope:** FORTHBrain is experimental, CPU-only on Apple Silicon (`arm64`) macOS, and has not undergone a security or hostile-input audit. Metal GPU, Qwen4, MoE, vision, tool calling, training, and Brainware are **not implemented**.
 
@@ -53,7 +53,7 @@ shasum -a 256 build/models/SmolLM2-135M-Instruct-Q4_0.gguf
 # Expected: bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03
 ```
 
-### 3. Run Immediately in Zero-Build Portable Forth
+### 3. Run Immediately in Portable Forth
 
 ```sh
 export XDG_CACHE_HOME="$PWD/build/gforth-cache"
@@ -74,7 +74,8 @@ fb> /quit
 ### 4. Build Optional Native Apple ARM64 Kernels & Run the Server
 
 ```sh
-# Compiles FORTHBrain's 16 standalone libforth*.dylib libraries (no llama.cpp/GGML):
+# Native Acceleration: assembles and links FORTHBrain's 16 optional libforth*.dylib
+# libraries with the system clang (no llama.cpp/GGML):
 sh bench/build-engine.sh
 
 # Interactive CLI (auto-detects build/*.dylib):
@@ -90,14 +91,14 @@ See [`docs/demonstrations.md`](docs/demonstrations.md) for copy-ready CLI, Silly
 
 ## CPU Benchmark Results (`Qwen3.8-27B`)
 
-Verified in Experiment `011A` (`Qwen3.8-27B-UD-Q8_K_XL.gguf`, Apple M3 Max `16` cores `12 P + 4 E`, `128 GiB`, macOS `27.2.1`, **CPU-only**, `ctx=4096`, `F32` KV, Stage 2 `n = 5` medians). Both engines generated **100% identical** 8-token greedy outputs across all runs.
+Verified in Experiment `011A` (`Qwen3.8-27B-UD-Q8_K_XL.gguf`, Apple M3 Max `16` cores `12 P + 4 E`, `128 GiB`, macOS `27.2.1`, **CPU-only**, `ctx=4096`, `F32` KV, Stage 2 `n = 5` medians). The eight generated IDs per prompt agree in all `128` timed rows of both engines; warmup outputs were suppressed and are unreported. Identical IDs do not establish identical logits or output quality. All figures are warm internal timings, not client latency or sustained generation.
 
-- **FORTHBrain profile:** Opt-in **`--gemm r002 --elem native`**, batch `B = 8` (**not** compiled incumbent defaults; `--elem native` SiLU/sigmoid run scalar `libm expf` loops, not SIMD intrinsics).
-- **Pinned `llama.cpp` reference:** Commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3` (`GGML_METAL=OFF`, `GGML_BLAS=OFF`, `n_batch=512`, `n_ubatch=512`), tested with `repack=1` and `repack=0`.
+- **FORTHBrain profile:** Opt-in **`--gemm r002 --elem native`**, batch `B = 8` (**not** compiled incumbent defaults; `--elem native` SiLU/sigmoid widen, call the scalar binary64 system `exp` per element, and narrow — not SIMD intrinsics).
+- **Pinned `llama.cpp` reference:** Commit `fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3` (`GGML_METAL=OFF`, `GGML_BLAS=OFF`, `n_batch=512`, `n_ubatch=512`), tested with `repack=1` and `repack=0`. At this pin, Apple BLAS defaults on; the custom C driver used here did not attach a thread pool, and the generic GGML CPU BF16 dot path has no explicit ARM NEON implementation. Whether appropriate tuning would narrow the measured gap is an open question with a defined counterbenchmark protocol.
 
 ![Qwen3.8-27B CPU Throughput Comparison](assets/charts/benchmark-27b-prefill-decode.svg)
 
-### Best Measured per Engine (`{8, 10, 12, 16}` Threads) & Matched 10-Thread RSS
+### Best Confirmed Median per Phase (screened over `{8, 10, 12, 16}` threads) & Observed Process-Peak RSS
 
 | Comparison | Prompt | FORTHBrain (`r002 + elem`, `B=8`) | `llama.cpp` (`repack=1`) | Ratio / Difference |
 |---|---|---:|---:|---:|
@@ -107,11 +108,13 @@ Verified in Experiment `011A` (`Qwen3.8-27B-UD-Q8_K_XL.gguf`, Apple M3 Max `16` 
 | **Best `committed_fwd` Decode (tok/s)** | `CARD` (`185` tok) | **`4.004`** (`10` thr) | `2.733` (`12` thr) | **`1.47×` (`+46.5%`)** |
 | **Matched `10`-Thread Prefill (tok/s)** | `W3` / `CARD` | **`19.40`** / **`18.31`** | `8.19` / `8.62` | `2.37×` / `2.12×` |
 | **Matched `10`-Thread Decode (tok/s)** | `W3` / `CARD` | **`4.044`** / **`4.004`** | `2.504` / `2.504` | `1.62×` / `1.60×` |
-| **Matched `10`-Thread Peak RSS** | Both | **`27.72 GiB`** | `52.47 GiB` (`29.56 GiB` `repack=0`) | **`47.2%` (`24.75 GiB`) lower vs `repack=1`** |
+| **Single-config whole-request total (s)** | `W3` / `CARD` | **`4.436645`** (`12` thr) / **`11.369451`** (`12` thr) | `8.051439` (`16` thr) / `18.899655` (`16` thr) | **`1.815×` / `1.662×` (`44.9%` / `39.8%` less)** |
+| **Observed whole-process peak RSS (Stage 2)** | Both | **`27.72 GiB`** (ten-thread process) | `52.47 GiB` `repack=1` / `29.56 GiB` `repack=0` (process peaks over `10/12/16` threads, both prompts) | **`~47.2%` (`24.75 GiB`) vs `repack=1`; `~6.2%` (`1.83 GiB`) vs `repack=0`** |
 
 > **Important boundaries & small-model limitation:**
-> - On smaller **`Qwen3.5-0.8B` CPU prefill**, `llama.cpp` is **faster** than FORTHBrain. The only archived cross-engine 0.8B comparison is the **historical `009I.4D`** record (`W3` `55`-token prompt, `nw=8`, `B=8`): pinned `llama.cpp` `626.84` vs FORTHBrain `182.75 tok/s` (≈`3.4×`, not re-measured). `009I.6.R` measured FORTHBrain 0.8B `CARD` prefill at `176.51–276.76 tok/s` (`--gemm r002 --elem native`: `275.89 tok/s`); it contains no `llama.cpp` 0.8B comparison. FORTHBrain does **not** claim general superiority over `llama.cpp`.
-> - Do not combine `12`-thread prefill peaks, `10`-thread decode peaks, and matched-`10`-thread RSS reduction into one configuration, and do not assume `{8,10,12,16}` peaks are globally optimal.
+> - The RSS values are **observed whole-process peaks, not isolated matched-thread memory measurements**: each `llama.cpp` process exercised `10`, `12` and `16` threads, and its peak is a stage-process maximum over that sweep. RSS is not minimum RAM, private footprint, steady-state usage, model size, or per-request cost. Most of the absolute gap (`92.6%`) disappears when the comparator changes from repacked to unrepacked; independently recalculated in [`experiments/012b-adversarial-claims-remediation/benchmark-recalculation.json`](experiments/012b-adversarial-claims-remediation/benchmark-recalculation.json).
+> - On smaller **`Qwen3.5-0.8B` CPU prefill**, `llama.cpp` is **faster** than FORTHBrain. The historical **batched** `W3` comparison cited here is the **`009I.4D`** record (`W3` `55`-token prompt, `nw=8`, `B=8`): pinned `llama.cpp` `626.84` vs FORTHBrain `182.75 tok/s` (≈`3.43×`, not re-measured). A separate **sequential**-FORTHBrain comparison also exists in `009I.4A` (`111.4` vs `~627 tok/s`), so `009I.4D` is not the only archived cross-engine `0.8B` record; see the [011E benchmark-claims erratum](experiments/011e-final-publication-corrections/benchmark-claims-erratum.md) and the [012B correction matrix](experiments/012b-adversarial-claims-remediation/public-claims-correction-matrix.md). `009I.6.R` measured FORTHBrain 0.8B `CARD` prefill at `176.51–276.76 tok/s` (`--gemm r002 --elem native`: `275.89 tok/s`); it contains no `llama.cpp` 0.8B comparison. FORTHBrain does **not** claim general superiority over `llama.cpp`.
+> - Do not combine `12`-thread prefill peaks, `10`-thread decode peaks, and observed process-peak RSS into one configuration, and do not assume `{8,10,12,16}` peaks are globally optimal.
 > - Full Stage 1 & Stage 2 tables, `committed_fwd` vs `sampled` timing definitions, and raw logs: [`docs/benchmarks.md`](docs/benchmarks.md) and [`experiments/011a-public-release-engineering/public-benchmark-results.md`](experiments/011a-public-release-engineering/public-benchmark-results.md).
 
 ---
@@ -128,9 +131,9 @@ FORTHBRAIN_LIBDIR="$PWD/build" XDG_CACHE_HOME="$PWD/build/gforth-cache" \
 In `SmolLM2-135M`, [`examples/activation-research-demo.fs`](examples/activation-research-demo.fs) uses `src/act-probe.fs` to:
 1. **Observe** SwiGLU `blk.22 elem=75` (`-2.2986`) with **zero logit perturbation** (`obs_preserves_logits_bytes_differ = 0`).
 2. **Intervene** additively (`-2.5653` / `+2.5653`) and measure exact logit shifts on both sentiment reviews (`+0.265` -> `+0.773` / `-0.142`) and neutral factual statements (`-0.388` -> `+0.074` / `-1.131`).
-3. **Restore** baseline hooks and state **bit-for-bit** (`|restored - baseline| = 0.`, `restored_bytes_differ = 0`).
+3. **Restore** baseline hooks and state **bit-for-bit** for the captured review's logit buffer (`|restored - baseline| = 0.`, `restored_bytes_differ = 0`) — this proves restoration of that buffer, not reversal of previously generated text and not equality of all internal state.
 
-Per the `008B`/`008D` errata, this demonstrates an **unconditional output-label logit bias** on tested prompts—not a dedicated semantic "sentiment neuron" and not weight training. See [`docs/programmable-neural-computation.md`](docs/programmable-neural-computation.md).
+Per the `008B`/`008D` errata, both displayed prompts shifted the positive-minus-negative margin in the same direction under each dose: a consistent label-margin shift within this task frame that does not isolate sentiment, establish a dedicated semantic "sentiment neuron", or train weights. A development-fitted constant offset closely predicts the binary decisions on this sample (63/64), which limits claims of contextual selectivity. See [`docs/programmable-neural-computation.md`](docs/programmable-neural-computation.md).
 
 ---
 
@@ -139,8 +142,8 @@ Per the `008B`/`008D` errata, this demonstrates an **unconditional output-label 
 | Shortcut | Model & Quantization | Architecture & Scope | Context Window | Memory Note |
 |---|---|---|---|---|
 | `smollm2` | `SmolLM2-135M-Instruct-Q4_0.gguf` (`91.9 MB`) | `llama` (`30` layers, `B=1` sequential prefill) | `1`–`4096` | ~`180 MiB` engine working set (`ctx=2048`) |
-| `qwen35-0.8b` | `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (`1.19 GB`) | `qwen35` (`24` layers: 18 DeltaNet + 6 attn, `B=8`) | `1`–`32768` (`16K` verified, `32K` stretch) | `115–788 MiB` engine buffers + mmap |
-| `qwen38-27b` | `Qwen3.8-27B-UD-Q8_K_XL.gguf` (`31.5 GB`) | `qwen35` (`64`-layer **text trunk only**, no MTP/vision) | `1`–`16384` tested (`32K` alloc-only) | ~`27.7 GiB` peak RSS (`ctx=4096`) |
+| `qwen35-0.8b` | `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (`1.19 GB`) | `qwen35` (`24` layers: 18 DeltaNet + 6 attn, `B=8`) | Tested: ~`8,269`–`8,291` occupied positions in the `16K`-capacity matrix (`010C.2`); `32K` exercised allocation/stepping only | `115–788 MiB` engine buffers + mmap |
+| `qwen38-27b` | `Qwen3.8-27B-UD-Q8_K_XL.gguf` (`31.5 GB`) | `qwen35` (`64`-layer **text trunk only**, no MTP/vision) | Tested: capacity `16384` with a `217`-token starting prompt; a separate `8192`-capacity run committed `4,110` prompt tokens with exact replay logits (`010C.2.R`). `32K` was allocation/stepping only | Observed whole-process peak RSS ~`27.7 GiB` (ten-thread process, `ctx=4096`) |
 
 - **Validated platform:** Apple Silicon (`arm64`) macOS (`27.2.1`) with GCC-built Gforth `1.0.2`.
 - **Unvalidated:** Linux, x86_64, Windows, Raspberry Pi, other Forth runtimes.
@@ -152,7 +155,7 @@ Per the `008B`/`008D` errata, this demonstrates an **unconditional output-label 
 
 Three reproducible walkthroughs using `SmolLM2-135M` are documented in [`docs/demonstrations.md`](docs/demonstrations.md):
 
-- **Demo A — Run a neural network in Forth:** CLI execution in zero-build portable mode and optional native ARM64 mode.
+- **Demo A — Run a neural network in Forth:** CLI execution in Portable Forth mode and optional Native Acceleration mode (illustrative sessions, not matched trials).
 - **Demo B — Use FORTHBrain with SillyTavern / OpenAI clients:** Standalone `server.fs` streaming SSE and exact-prefix KV reuse (`reused_tokens > 0`, `replayed: false`) plus [`docs/sillytavern.md`](docs/sillytavern.md).
 - **Demo C — Change a brain's computation:** Live activation observation, intervention, and bit-exact restoration.
 
@@ -176,9 +179,9 @@ The [`experiments/`](experiments/) archive preserves the full chronological engi
 
 FORTHBrain was conceived, architected, directed, and reviewed by **Chris Richards**, with extensive AI assistance across implementation, native code generation, numerical oracles, and independent verification (**Gemini 4 Neon/Carbon/Hydrogen**, **DeepSeek V4/V4.1 Flash**, **OpenAI GPT-6.1 Terra / GPT-6.2 Sol**, **MiniMax-M4**, and local **Qwen4-35B-A3B** as a release-claims auditor).
 
-- **Development methodology & full model inventory:** [`AI-DEVELOPMENT.md`](AI-DEVELOPMENT.md)
+- **Development methodology & documented AI model contributors:** [`AI-DEVELOPMENT.md`](AI-DEVELOPMENT.md)
 - **Public engineering narrative & documented failures:** [`docs/development-history.md`](docs/development-history.md)
-- **Tracked documented expenditure (cutoff `2026-12-14`):** **At least `$305.99` USD in documented metered AI API charges** (`$86.45` USD in earlier archives prior to `008` + `$219.54` USD tracked since `008E`, including the `011D` independent review), plus **`$67.40` USD for the 5-year `forthbrain.org` domain registration** (`$66.40` + `$1.00` ICANN; domain privacy `$0.00`), for a **documented combined expenditure subtotal of `$373.39` USD**. This is **not** the complete cost of building FORTHBrain: it excludes unrecorded API windows (`008`–`008D`, `009I.6.R`), subscription plans, local inference compute, Apple M3 Max hardware, electricity, and human engineering time. See [`docs/development-costs.md`](docs/development-costs.md) and [`docs/development-costs.json`](docs/development-costs.json).
+- **Tracked documented expenditure (cutoff `2026-12-14`):** **At least `$307.04` USD in documented metered AI API charges** (`$86.45` USD in earlier archives prior to `008` + `$220.59` USD tracked since `008E`, including the `011D` independent review and the `011E` OpenRouter DeepSeek charge of `$1.05` recorded by `012B`), plus **`$67.40` USD for the 5-year `forthbrain.org` domain registration** (`$66.40` + `$1.00` ICANN; domain privacy `$0.00`), for a **documented combined expenditure subtotal of `$374.44` USD**. This is **not** the complete cost of building FORTHBrain: it excludes unrecorded API windows (`008`–`008D`, `009I.6.R`), subscription plans (including the subscription-based December 2026 adversarial review preserved in [`experiments/012a-adversarial-public-review/`](experiments/012a-adversarial-public-review/), whose metered cost is unknown and is not estimated), local inference compute, Apple M3 Max hardware, electricity, and human engineering time. These are reported owner metadata, not an audited build price. See [`docs/development-costs.md`](docs/development-costs.md) and [`docs/development-costs.json`](docs/development-costs.json).
 
 ---
 

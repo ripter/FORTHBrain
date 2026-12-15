@@ -39,8 +39,9 @@ The project is for researchers and engineers who want to:
 - embed neural execution in another application or, eventually, a smaller
   device.
 
-FORTHBrain is in active research and pre-public development. It is not
-production-ready and has not been publicly released.
+FORTHBrain is in active research and early public development: it has been
+published as a pre-release alpha tag (`v0.1.0-alpha.1`) for inspection and
+experimentation, but it is not production-ready.
 
 ## 2. Architectural principles
 

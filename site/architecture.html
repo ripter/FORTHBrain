@@ -53,7 +53,7 @@
 
     <figure>
       <img src="assets/architecture.svg" alt="FORTHBrain implemented vs planned architecture diagram">
-      <figcaption>Implemented CPU-only layers on the left; unimplemented research directions shown dashed on the right.</figcaption>
+      <figcaption>Implemented CPU-only layers on the left; unimplemented research directions shown dashed on the right. The dashed boundary separates the implemented engine from exploratory goals; the Qwen4 reviewer named in this project's development history is a model contributor, not a supported inference architecture.</figcaption>
     </figure>
 
     <section class="grid">
@@ -63,7 +63,7 @@
       </article>
       <article class="card">
         <h2>Portable vs. Native Backends</h2>
-        <p><code>backends/portable</code> executes pure Forth without any compiled <code>.dylib</code>. <code>backends/apple-arm64</code> + <code>src/arm64/</code> emit ARM64 NEON/SDOT kernels compiled via system <code>clang</code> (zero GGML/llama.cpp).</p>
+        <p><strong>Portable Forth:</strong> <code>backends/portable</code> executes inference without any FORTHBrain kernel-library build; runtime wrappers may compile, and Gforth, OS interfaces, system math, and build tools remain dependencies. <strong>Native Acceleration:</strong> <code>backends/apple-arm64</code> + <code>src/arm64/</code> emit Forth-authored ARM64 NEON/SDOT assembly; 16 optional libraries are assembled and linked with the system <code>clang</code>. No GGML/llama.cpp dependency either way.</p>
       </article>
       <article class="card">
         <h2>Roadmap: Post-Alpha Engineering</h2>

@@ -6,7 +6,7 @@ Three reproducible demonstrations exercise FORTHBrain's core capabilities using 
 
 1. Install **Gforth 1.0.2** ([`docs/installation.md`](installation.md)).
 2. Download **`SmolLM2-135M-Instruct-Q4_0.gguf`** (`91,893,088` B, SHA-256 `bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03`) into `build/models/` ([`docs/models.md`](models.md)).
-3. Optional for faster native ARM64 runs (skip for zero-build portable mode): `sh bench/build-engine.sh`.
+3. Optional for faster native ARM64 runs (skip for Portable Forth mode, which requires no FORTHBrain kernel-library build): `sh bench/build-engine.sh`.
 
 ---
 
@@ -61,7 +61,7 @@ Starts the standalone loopback HTTP/1.1 + SSE server (`server.fs`), connects via
 
 ### Commands
 
-1. Start the server (native or pass `--backend portable` for zero-build mode):
+1. Start the server (native or pass `--backend portable` for Portable Forth mode):
 
 ```sh
 ./tools/server/run-server.sh \
@@ -155,12 +155,12 @@ FORTHBRAIN_CONFIG=portable XDG_CACHE_HOME="$PWD/build/gforth-cache" \
 1. Loads `SmolLM2-135M-Instruct-Q4_0.gguf` (`ctx=256`, `work=23608356 B`) and evaluates baseline sentiment review logits (`logit_pos=24.596`, `logit_neg=24.332`, `diff=+0.265`).
 2. Enables `act-obs-enable`, captures `blk.22 elem=75` (`-2.2986`), and verifies zero logit perturbation (`obs_preserves_logits_bytes_differ=0`).
 3. Applies additive `ACT-OP-ADD` interventions at `blk=22, elem=75`:
-   - `-2.5653`: shifts `diff` up to `+0.773` (`148,172` bytes differ across logits).
-   - `+2.5653`: shifts `diff` down to `-0.142` (`149,901` bytes differ).
+   - `-2.5653`: shifts `diff` up to `+0.773` (`148,172` bytes differ across the captured review's logit buffer — `49,152` logits × 8 binary64 bytes = `393,216` bytes total).
+   - `+2.5653`: shifts `diff` down to `-0.142` (`149,901` bytes differ, same buffer).
 4. Evaluates a neutral factual meeting statement (`diff=-0.388` baseline -> `+0.074` at `-2.5653` -> `-1.131` at `+2.5653`), illustrating that **both** prompts shift in the same direction.
-5. Clears intervention (`act-int-clear`), restores hooks (`act-restore`), resets state (`fb-reset`), and verifies bit-exact baseline restoration (`|restored - baseline| = 0.`, `restored_bytes_differ=0`, `ACT_DEMO_PASS`).
+5. Clears intervention (`act-int-clear`), restores hooks (`act-restore`), resets state (`fb-reset`), and verifies bit-exact restoration of the captured review's logit buffer (`|restored - baseline| = 0.`, `restored_bytes_differ=0`, `ACT_DEMO_PASS`) — this proves restoration of that buffer after observation/reset/re-evaluation, not reversal of previously generated text and not equality of all internal state.
 
 ### Resource Requirements & Limitations
 
 - **Resources:** ~`92 MB` GGUF + `23,608,356 B` (`~22.5 MiB`) engine working set at `ctx=256` (~`2 s` native, ~`90 s` portable).
-- **Interpretive limitation (008B/008D errata):** Because both sentiment reviews and neutral factual prompts shift in the same direction, this example demonstrates an unconditional output-label logit bias on tested prompts — **not** a dedicated semantic sentiment neuron or general semantic control.
+- **Interpretive limitation (008B/008D errata, 012B wording):** Both displayed prompts shifted the positive-minus-negative margin in the same direction under each dose. Observation and reset/re-evaluation restored identical review logits. This does not isolate sentiment or train weights — a consistent label-margin shift within this task frame, not a dedicated semantic "sentiment neuron" or general semantic control. A development-fitted constant offset closely predicts the binary decisions on this sample (63/64), which limits claims of contextual selectivity.

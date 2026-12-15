@@ -29,8 +29,8 @@ fb> /profile precision   \ Restore precision-preserving default bindings
 
 Swapping an operation at runtime changes floating-point rounding or state layouts. FORTHBrain computes an execution-policy state signature over active operation bindings and profiles. When a binding changes:
 
-1. Incompatible persistent KV caches or recurrent DeltaNet matrices are automatically invalidated rather than silently reused across mismatched kernels.
-2. In interactive chat sessions (`src/chat-session.fs`) and the stateless HTTP server (`tools/server/`), switching profiles or interrupting a stream cleanly triggers safe replay from committed history on the next turn.
+1. Tracked incompatible bindings are invalidated: persistent KV caches or recurrent DeltaNet matrices guarded by the execution-policy state signature are not silently reused across mismatched kernels. The signature covers tracked operation bindings and profiles — hidden state changed behind the same execution token (for example, patching a buffer in place) is **not** tracked and requires a rebuild/reset; the guarantee is scope-limited, not unconditional.
+2. In interactive chat sessions (`src/chat-session.fs`) and the stateless HTTP server (`tools/server/`), switching profiles or interrupting a stream triggers replay from committed history on the next turn. Chat resume is factual state recovery from committed history; it is not a semantic guarantee about partial generations.
 3. Strict-parity tests verify byte-exact agreement between contracted portable and native paths where applicable (`009I.5A`, `009I.5B`, `009I.6`).
 
 ---
@@ -42,22 +42,22 @@ The module [`src/act-probe.fs`](../src/act-probe.fs) and runnable script [`examp
 1. **Observation with zero perturbation (`act-obs-enable`):**
    Records the activation at `blk.22 elem=75` (`-2.2986` on the tested positive sentiment review prompt) while verifying `obs_preserves_logits_bytes_differ = 0` across all `49,152` output logits.
 2. **Controlled additive intervention (`ACT-OP-ADD` via `act-int-set` / `act-int-val!`):**
-   - Applying `-2.5653` at `blk.22 elem=75` shifts `logit(" positive") - logit(" negative")` from `+0.265` to `+0.773` (`148,172` bytes differ across logits).
-   - Applying `+2.5653` shifts the margin down to `-0.142` (`149,901` bytes differ).
+   - Applying `-2.5653` at `blk.22 elem=75` shifts `logit(" positive") - logit(" negative")` from `+0.265` to `+0.773` (`148,172` bytes differ across the captured review's logit buffer — `49,152` logits × 8 binary64 bytes = `393,216` bytes total).
+   - Applying `+2.5653` shifts the margin down to `-0.142` (`149,901` bytes differ, same buffer).
    - Applying the same intervention to a **neutral factual meeting statement** shifts its margin from `-0.388` to `+0.074` (`-2.5653`) and `-1.131` (`+2.5653`).
 3. **Bit-exact baseline restoration (`act-int-clear`, `act-restore`, `fb-reset`):**
-   Removes hooks, resets state, re-evaluates the prompt, and asserts `|restored - baseline| = 0.` and `restored_bytes_differ = 0`.
+   Removes hooks, resets state, re-evaluates the prompt, and asserts `|restored - baseline| = 0.` and `restored_bytes_differ = 0`. This proves restoration of the captured review's logit buffer, not reversal of previously generated text and not equality of all internal state.
 
-### Honest Interpretive Boundaries (008B / 008D Errata)
+### Honest Interpretive Boundaries (008B / 008D Errata, 012B Wording)
 
-- **Not a dedicated semantic neuron:** Because `blk.22 elem=75` shifts both sentiment reviews and neutral factual prompts in the same direction, the verified finding is an **unconditional output-label logit bias** on the tested prompts—not a dedicated "sentiment neuron" or general semantic control knob.
+- **Scope of the finding:** Both displayed prompts shifted the positive-minus-negative margin in the same direction under each dose. Observation and reset/re-evaluation restored identical review logits. This does not isolate sentiment or train weights: it is a consistent label-margin shift within this task frame, not a dedicated "sentiment neuron" or general semantic control knob. A development-fitted constant offset closely predicts the binary decisions on this sample (63/64), which limits claims of contextual selectivity.
 - **Not learning or training:** Inference-time activation intervention modifies a forward pass transiently without updating model weights or persisting across restarts.
 
 ---
 
 ## 4. Interactive Forth REPL & Direct Embedding
 
-Typing `/forth` inside `cli.fs` drops directly into Gforth sharing the live loaded Brain, allowing researchers to inspect memory, measure single-word timing, or test custom Forth words before returning via `chat-resume` (which safely resets cached state). Applications can also embed [`forthbrain.fs`](../forthbrain.fs) directly without loading the CLI (`examples/embed-engine.fs`).
+Typing `/forth` inside `cli.fs` drops directly into Gforth sharing the live loaded Brain, allowing researchers to inspect memory, measure single-word timing, or test custom Forth words before returning via `chat-resume` (which resets cached state from committed history). `/forth` evaluates trusted code in the loaded process with the process's full privileges — it is a research facility, not a sandbox. Applications can also embed [`forthbrain.fs`](../forthbrain.fs) directly without loading the CLI (`examples/embed-engine.fs`).
 
 ---
 

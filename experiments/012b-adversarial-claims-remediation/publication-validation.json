@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "assignment": "012b-adversarial-claims-remediation",
+  "recorded": "2026-12-15",
+  "branch": "development/012-adversarial-review-remediation",
+  "starting_commit_012a": "dbbc816d83692989f4a8a9d7f6e1b51622c0f711",
+  "scope_note": "Bounded validation pass over surfaces touched by 012B. No benchmarks rerun; recalculation from archived raw rows only (benchmark-recalculation.json).",
+  "checks": {
+    "svg_xml_wellformedness": {
+      "status": "pass",
+      "files_checked": 9,
+      "detail": "All site/assets/*.svg and assets/charts/*.svg parse as XML (xml.dom.minidom), including edited benchmark-27b-prefill-decode.svg, benchmark-27b-memory-and-08b-contrast.svg (both copies), architecture.svg, demo-c-intervention.svg."
+    },
+    "html_no_new_parse_errors": {
+      "status": "pass",
+      "files_checked": 7,
+      "detail": "xmllint --html error counts identical to HEAD for all seven edited site pages (0 new errors each; pre-existing HTML5-element warnings unchanged)."
+    },
+    "ledger_json_valid": {
+      "status": "pass",
+      "detail": "docs/development-costs.json parses; site/data/development-costs.json is byte-identical to the docs copy (verified by JSON equality and diff)."
+    },
+    "ledger_arithmetic": {
+      "status": "pass",
+      "detail": "215.43 + 2.56 + 1.55 + 1.05 = 220.59 (post-008E); 86.45 + 220.59 = 307.04 (metered lower bound); 307.04 + 67.40 = 374.44 (combined subtotal). is_complete_project_cost remains false. No dollar figure recorded for the subscription-based 012A review."
+    },
+    "stale_claim_sweep": {
+      "status": "pass",
+      "patterns": ["305.99", "373.39", "219.54", "100% identical", "libm expf", "zero tracking", "zero-build", "token 0 already", "matched 10-thread", "unconditional output-label"],
+      "detail": "No stale occurrences remain on active surfaces. Remaining matches are legitimate: negations ('not the only archived cross-engine 0.8B record') and quoted retracted wording inside the 012B archive documents themselves. docs/releases/* and docs/announcements/ready-to-post/* are documented non-surfaces (correction matrix section 3)."
+    },
+    "markdown_link_check": {
+      "status": "pass",
+      "files_checked": 30,
+      "detail": "All relative links in changed/new markdown files resolve on disk."
+    },
+    "site_link_check": {
+      "status": "pass",
+      "files_checked": 7,
+      "detail": "All relative href/src targets in edited site pages resolve on disk."
+    },
+    "benchmark_recalculation": {
+      "status": "pass",
+      "detail": "128/128 timed rows reconcile against raw stage logs; 48 screen + 80 confirmation; all gen=8/fwd=7; generated-ID agreement 128/128; raw_samples 128/128 match. See benchmark-recalculation.json."
+    },
+    "tag_and_branch_untouched": {
+      "status": "pass",
+      "detail": "No tag moves, no pushes, no merges, no alpha.2 work performed; v0.1.0-alpha.1 tag and release/v0.1.0-alpha.1 branch not referenced by any 012B change."
+    },
+    "production_source_untouched": {
+      "status": "pass",
+      "detail": "git diff shows no changes under src/, tools/, forthbrain.fs, cli.fs, server.fs, tests/, bench/ (only docs, site, assets, README/AGENTS/CONTRIBUTING/AI-DEVELOPMENT, and experiment archives)."
+    }
+  },
+  "known_gaps_recorded": [
+    "Reviewer pooled worst-case ratios (1.721/1.571/1.408/1.392) not reproducible from raw rows; recalculated figures (1.79/1.58/1.47/1.45) published; conflict recorded in correction matrix section 5.",
+    "docs/releases/* and docs/announcements/ready-to-post/* retain historical alpha-tag-era wording by deliberate decision (correction matrix section 3); flagged for owner decision at next release.",
+    "experiments/011a-public-release-engineering/public-benchmark-results.md Section D retains the retracted 155.3/45.3 pair byte-for-byte; 011E erratum and correction matrix govern (additive flagging only).",
+    "012A review metered cost unknown (subscription); no figure estimated."
+  ]
+}
