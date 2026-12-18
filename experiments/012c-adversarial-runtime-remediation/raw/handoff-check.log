@@ -1,0 +1,114 @@
+before: before seed, exit 1
+Hello, Iexplicit preserved stream: 0
+
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file)
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file)
+dlopen(<home>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so, 0x0009): tried: '<home>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<home>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file), '<home>/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file)
+
+in file included from *args*:3:1:
+<repo>/experiments/012c-adversarial-runtime-remediation/probes/seed-stream.fs:13:1: error: explicit seed perturbed stream
+>>>seed-stream-check<<< bye
+Backtrace:
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/basics.fs:275:23:  0 $1092C15C0 throw
+<repo>/experiments/012c-adversarial-runtime-remediation/probes/seed-stream.fs:12:27:  1 $1093E2658 c(abort")
+after: after seed, exit 0
+Hello, Iexplicit preserved stream: -1
+
+91669c4: before allocation, exit 1
+prompt boundary/acquired/released 1 0 0
+Hello! Howprompt boundary/acquired/released 2 1 0
+
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+
+tests/allocation-012c.fs:16:22: warning: redefined allocate
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:32:9: warning: original location
+tests/allocation-012c.fs:20:13: warning: redefined free
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:39:9: warning: original locationdlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+
+tests/allocation-012c.fs:25:62: warning: redefined chat-build-alloc
+src/chat-session.fs:640:3: warning: original locationdlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file)
+
+in file included from *args*:1:1:
+tests/allocation-012c.fs:55:1: error: retained prompt
+>>>allocations<<< bye
+Backtrace:
+tools/server/api.fs:1718:28:             0 $10936EA78 perform
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2:  1 $10926ECD8 execute  [catch frame]
+tools/server/api.fs:1802:29:             2 $10936F5C8 perform
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2:  3 $10926ECD8 execute  [catch frame]
+tools/server/api.fs:1837:32:             4 $10936FAF8 perform
+tests/allocation-012c.fs:40:106:         5 $109372BD8 api-chat-json
+tests/allocation-012c.fs:43:26:          6 $109372C78 request
+tests/allocation-012c.fs:53:12:          7 $1093730C0 prompt-case
+                                         8 $2
+                                         9 $3
+c0e27c3: before cli-prompt, exit 1
+model loading: file not found or unreadable: missing-012c.gguf
+load failed: model loading: file not found or unreadable
+model loaded: <repo>/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /64  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=5909028 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: NATIVE / NEON  workers: 1   batch: 1
+ready. type a message, or /help for commands
+cli load delta: 1 0
+
+Hello.
+CLI samples/prompt still owned: 2 -1
+
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+
+tests/cli-prompt-012c.fs:10:63: warning: redefined chat-build-alloc
+src/chat-session.fs:640:3: warning: original location
+tests/cli-prompt-012c.fs:13:76: warning: redefined allocate
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:32:9: warning: original location
+tests/cli-prompt-012c.fs:16:54: warning: redefined free
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:39:9: warning: original locationdlopen(<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '<repo>/build/tmp/012c/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+
+in file included from *args*:1:1:
+tests/cli-prompt-012c.fs:42:1: error: serialized prompt retained
+>>>cli-recovery<<< bye
+Backtrace:
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/basics.fs:275:23:  0 $104D495C0 throw
+tests/cli-prompt-012c.fs:29:28:          1 $104E71928 c(abort")
+after: after allocation, exit 0
+prompt boundary/acquired/released 1 0 0
+Hello! Howprompt boundary/acquired/released 2 1 1
+Hello. Iscratch boundary/code/acquired/released/cap 1 -7112 0 0 0
+scratch boundary/code/acquired/released/cap 2 -7112 1 1 0
+scratch boundary/code/acquired/released/cap 3 -7112 2 2 0
+
+tests/allocation-012c.fs:16:22: warning: redefined allocate
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:32:9: warning: original location
+tests/allocation-012c.fs:20:13: warning: redefined free
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:39:9: warning: original location
+tests/allocation-012c.fs:25:62: warning: redefined chat-build-alloc
+src/chat-session.fs:640:3: warning: original location
+after: after cli-prompt, exit 0
+model loading: file not found or unreadable: missing-012c.gguf
+load failed: model loading: file not found or unreadable
+model loaded: <repo>/build/models/SmolLM2-135M-Instruct-Q4_0.gguf
+fb_loaded=1  model=Smollm2 135M 8k Lc100K Mix1 Ep2 arch=llama config=smollm2-135m class=supported layers=30  width=576  vocab=49152  context=8192  cache=0 /64  exec=0  params=unknown quant=f32=61 q4_0=207 q4_1=3 q8_0=1  work=5909028 B q4=gemv-q4-q8-forth-fused4 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: sequential prefill only (requested batched prefill falls back to per-token execution); validated on the recorded SmolLM2-135M-Instruct-Q4_0 reference Brain
+profile: default  backend: NATIVE / NEON  workers: 1   batch: 1
+ready. type a message, or /help for commands
+cli load delta: 0 0
+
+Hello.
+CLI samples/prompt still owned: 2 0
+generation failed: error #-7112
+generation failed: error #-7112
+
+Hi.
+unloaded
+
+tests/cli-prompt-012c.fs:10:63: warning: redefined chat-build-alloc
+src/chat-session.fs:640:3: warning: original location
+tests/cli-prompt-012c.fs:13:76: warning: redefined allocate
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:32:9: warning: original location
+tests/cli-prompt-012c.fs:16:54: warning: redefined free
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:39:9: warning: original location

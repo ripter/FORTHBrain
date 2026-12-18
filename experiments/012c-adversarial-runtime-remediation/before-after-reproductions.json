@@ -1,0 +1,13 @@
+{
+  "baseline": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+  "comparison": "Run the new test probes against the old production words; the baseline assertion failures are intentional evidence.",
+  "cases": [
+    {"finding":"RH-1","probe":"stack-012c.fs","before":"Final data/FP delta +15/0 across six handled failures","after":"0/0","logs":["raw/stack-before.log","raw/stack-after.log"]},
+    {"finding":"RH-1, RH-3 (CLI success)","probe":"cli-prompt-012c.fs","before":"After earlier corrections, cold load still left +1 cell and a successful turn retained its prompt","after":"0/0; prompt released; both persistent-buffer failure boundaries and retry passed","logs":["raw/cli-prompt-before.log","raw/cli-allocation.log"]},
+    {"finding":"RH-2","probe":"callback-012c.fs","before":"LOAD 1/4 exception stranded the live mapping and blocked a clean retry; LOAD 0 recovery additionally exposed the preflight stack issue","after":"Ten guarded cases, preserved diagnostic, successful reload and generation","logs":["raw/stranded-before.log","raw/callback-before.log","raw/callback-after.log"]},
+    {"finding":"RH-3","probe":"allocation-012c.fs","before":"Capacity 16 after failed first acquisition; prompt retained after second request allocation failed","after":"Three sampler boundaries and two prompt boundaries; counted releases equal counted acquisitions","logs":["raw/scratch-before.log","raw/allocation-before.log","raw/allocation-after.log"]},
+    {"finding":"RH-4, RH-5","probe":"seed-012c.fs","before":"Explicit request changed underlying stream","after":"Explicit request restored stream, including injected error and cancellation; omitted/null/-1 agree for probabilistic draws","logs":["raw/seed-before.log","raw/seed-cancel.log"]},
+    {"finding":"RH-4, RH-6","probe":"stops-012c.fs","before":"Startup ignored 65-byte stop; SEARCH received 8256 haystack bytes","after":"Startup rejected; 506 haystack bytes with same absent four-byte stop","logs":["raw/stop-before.log","raw/stop-after.log"]},
+    {"finding":"N01","probe":"probes/held_out_direction.py","before":"Ambiguous field name","after":"Same values under explicit primary-direction label","logs":["raw/held-out-direction.log"]}
+  ]
+}
