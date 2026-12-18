@@ -1,0 +1,43 @@
+{
+  "baseline": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+  "direct_engine_candidate": "4415d725c8c61caddcd14b6e903d4911bfc4ee68",
+  "configuration": "Fresh process per revision/model/mode; same library bytes, model file, prompt IDs; one worker, batch one, greedy, capacity 32.",
+  "modes": [
+    "native",
+    "native with forthbrain-elem-on",
+    "portable"
+  ],
+  "full_fp32_logits_per_vector": {
+    "smollm2": 49152,
+    "qwen08b": 248320
+  },
+  "paired_vectors": 24,
+  "compared_bytes_per_revision": 14278656,
+  "differing_bytes": 0,
+  "positions": "2 prompt tokens prefetched; 2 samples and 1 committed decode forward => 3 used. Exact continuation reuses 3; edited prefix replays from 0. Both end at 5 used (last index 4).",
+  "qwen_api_vs_fresh": {
+    "paired_vectors": 10,
+    "all_bit_identical": true,
+    "sampled_ids_match": true,
+    "used_positions_by_case": {
+      "cont_t2": 52,
+      "cont_t5": 131,
+      "edit_hist": 58,
+      "shortened": 29,
+      "regen": 29,
+      "alt_conv": 48,
+      "stop_single": 49,
+      "stop_multi": 49,
+      "post_cancel": 58,
+      "strict_cont": 52
+    }
+  },
+  "excluded": "27B; long-position parity; speed, memory and changed-kernel claims.",
+  "evidence": [
+    "probes/compare.py",
+    "probes/parity.fs",
+    "raw/parity.json",
+    "raw/parity.log",
+    "raw/api-fresh-logits.json"
+  ]
+}
