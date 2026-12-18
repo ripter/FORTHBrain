@@ -171,12 +171,16 @@ Create pb 320 allot
   fb-close
   check-info-unloaded ;
 
-run-fresh-unloaded
-run-load-generate
-run-failed-replacement
-run-recovery
-run-unload-and-replace
-run-swap-contract
-run-badmagic-recovery
+: checked-phase { xt -- } ( F: -- )
+  depth fdepth { ds fs }
+  xt execute
+  depth ds <> fdepth fs <> or abort" lifecycle phase changed stack depth" ;
+' run-fresh-unloaded checked-phase
+' run-load-generate checked-phase
+' run-failed-replacement checked-phase
+' run-recovery checked-phase
+' run-unload-and-replace checked-phase
+' run-swap-contract checked-phase
+' run-badmagic-recovery checked-phase
 ." MODEL_LIFECYCLE_010A1_OK" cr
 bye

@@ -281,7 +281,7 @@ Defer arch-tensors-ok ( -- flag )
 
 : arch-source-abs ( c-addr u -- c-addr u )
   { a u }
-  arch-path-buf 1024 get-dir { dlen }
+  arch-path-buf 1024 get-dir nip { dlen } \ get-dir returns ( buffer length )
   dlen u + 2 + 1024 > if s" arch: source path too long" exception throw then
   [char] / arch-path-buf dlen + c!
   arch-path-buf dlen 1+ + { dst }

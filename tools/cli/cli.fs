@@ -554,22 +554,21 @@ Create cli-qwen27-buf 512 allot
 \ This lets an over-capacity conversation be reported as context exhaustion
 \ instead of as a tokenizer buffer overflow. cli-last-prompt only stores prompts
 \ that fit the maximum CLI context capacity.
-: cli-tokenize-message ( a n -- np )
-  { a n | ids np }
-  n 1+ cells allocate throw to ids
+: cli-copy-tokenized { a n ids -- np } ( F: -- )
+  \ ids is borrowed; the caller releases it even if persistent buffers fail to grow.
   utime drop cli-tokenize-us !
-  a n ids n 1+ ['] fb-tokenize catch ?dup if
-    >r ids free drop r> throw
-  then
-  to np
+  a n ids n 1+ fb-tokenize { np }
   utime drop cli-tokenize-us @ - cli-tokenize-us !
   np cli-ensure-id-bufs
   np 0> if
     ids cli-last-prompt np cells move
     ids cli-ids np cells move
   then
-  ids free drop
   np ;
+: cli-tokenize-message { a n -- np } ( F: -- )
+  n 1+ cells allocate throw { ids }
+  a n ids ['] cli-copy-tokenized catch
+  ids free drop throw ;
 
 : cli-context-exhausted$ ( np capacity -- a n )
   [: { np capacity }
@@ -585,6 +584,7 @@ Create cli-qwen27-buf 512 allot
     >r msg free drop r> throw
   then
   to np
+  msg free throw \ CLI tokenization copied the IDs; no later step needs prompt text
   np cli-np !
   np cli-last-np !
   np fb-context-capacity > if

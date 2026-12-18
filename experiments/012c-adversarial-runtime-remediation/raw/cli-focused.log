@@ -1,0 +1,56 @@
+test_handled_stack (tests.test_runtime_012c.Runtime012C.test_handled_stack) ... ok
+test_load_progress (tests.test_runtime_012c.Runtime012C.test_load_progress) ... ok
+test_partial_allocations (tests.test_runtime_012c.Runtime012C.test_partial_allocations) ... ok
+test_request_seed (tests.test_runtime_012c.Runtime012C.test_request_seed) ... ok
+test_stop_contract (tests.test_runtime_012c.Runtime012C.test_stop_contract) ... ok
+test_27b_cli_notice_graduated (tests.test_cli_010a1.TestCliLifecycle010A1.test_27b_cli_notice_graduated)
+F5: the graduated 27B loads without the obsolete ... skipped 'Qwen3.8-27B model not present'
+test_degenerate_file_rejected_at_preflight (tests.test_cli_010a1.TestCliLifecycle010A1.test_degenerate_file_rejected_at_preflight)
+F2 + F10: /load of a supported-metadata file with an unusable ... ok
+test_pooled_strict_selection_reported_by_ops (tests.test_cli_010a1.TestCliLifecycle010A1.test_pooled_strict_selection_reported_by_ops)
+F4: /ops reports the live pool kernels, so /strict 4 is ... ok
+test_01_engine_loads_without_cli (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_01_engine_loads_without_cli) ... ok
+test_02_noninteractive_embedding_without_cli (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_02_noninteractive_embedding_without_cli) ... ok
+test_03_portable_engine_without_native_libraries (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_03_portable_engine_without_native_libraries) ... ok
+test_04_multi_turn_conversation_and_history (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_04_multi_turn_conversation_and_history) ... ok
+test_05_cli_commands_and_lifecycle (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_05_cli_commands_and_lifecycle) ... ok
+test_06_cli_startup_without_brain_and_eof (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_06_cli_startup_without_brain_and_eof) ... ok
+test_07_live_forth_repl_and_return (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_07_live_forth_repl_and_return) ... ok
+test_08_unsupported_architecture_rejected (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_08_unsupported_architecture_rejected) ... ok
+test_09_previous_archives_unchanged (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_09_previous_archives_unchanged) ... fatal: not a tree object
+ERROR
+test_10_cli_auto_detects_native_libraries (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_10_cli_auto_detects_native_libraries) ... ok
+test_11_cli_reports_slow_portable_fallback (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_11_cli_reports_slow_portable_fallback) ... ok
+test_12_cli_chat_template_matches_verified_formatter (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_12_cli_chat_template_matches_verified_formatter) ... ok
+test_13_chat_response_starts_on_new_line (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_13_chat_response_starts_on_new_line) ... ok
+test_14_sampling_settings_are_readable_from_cli_and_forth (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_14_sampling_settings_are_readable_from_cli_and_forth) ... ok
+test_15_forth_sampling_setters_update_cli_settings (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_15_forth_sampling_setters_update_cli_settings) ... ok
+test_16_quit_and_bye_exit_cleanly (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_16_quit_and_bye_exit_cleanly) ... ok
+
+======================================================================
+ERROR: test_09_previous_archives_unchanged (tests.test_public_engine_009b.TestPublicEngineCLI009B.test_09_previous_archives_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_public_engine_009b.py", line 150, in test_09_previous_archives_unchanged
+    files = subprocess.check_output(
+            ~~~~~~~~~~~~~~~~~~~~~~~^
+        ["git", "ls-tree", "-r", "--name-only", START_COMMIT, "--", "experiments"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        cwd=ROOT, text=True,
+        ^^^^^^^^^^^^^^^^^^^^
+    ).splitlines()
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', 'ls-tree', '-r', '--name-only', '5b654ccd10fc18b429fbd37123c1024794e4c9e1', '--', 'experiments']' returned non-zero exit status 128.
+
+----------------------------------------------------------------------
+Ran 24 tests in 5.613s
+
+FAILED (errors=1, skipped=1)
