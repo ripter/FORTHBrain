@@ -754,7 +754,7 @@ def main():
             "mean_d_pnorm": round(float(np.mean(p)), 5),
             "median_d_pnorm": round(float(np.median(p)), 5),
             "mean_d_pvalid": round(float(np.mean(v)), 5),
-            "directional_consistency": round(dir_cons, 4),
+            "fraction_matching_primary_direction": round(dir_cons, 4),
             "family_bootstrap": boot,
         }
 
@@ -874,7 +874,7 @@ def main():
 
     print("\n=== HELD-OUT SUMMARY ===")
     print(f"  Frozen candidate: blk.{b_blk} elem={b_el} op={b_op} pol={b_pol} val={b_val:+.4f}")
-    print(f"  Primary  : mean_d_logit={prim_ho['mean_d_logit']:+.4f} CI95=[{ci_lo:+.4f}, {ci_hi:+.4f}] d_pnorm={prim_ho['mean_d_pnorm']:+.4f} d_pvalid={prim_ho['mean_d_pvalid']:+.4f} dir={prim_ho['directional_consistency']:.2f}")
+    print(f"  Primary  : mean_d_logit={prim_ho['mean_d_logit']:+.4f} CI95=[{ci_lo:+.4f}, {ci_hi:+.4f}] d_pnorm={prim_ho['mean_d_pnorm']:+.4f} d_pvalid={prim_ho['mean_d_pvalid']:+.4f} dir={prim_ho['fraction_matching_primary_direction']:.2f}")
     print(f"  Opposite : mean_d_logit={opp_ho['mean_d_logit']:+.4f} d_pnorm={opp_ho['mean_d_pnorm']:+.4f}")
     print(f"  Identity : mean_d_logit={id_ho['mean_d_logit']:+.6f}")
     print(f"  Random 12: mean|d|={np.mean(ctrl_abs_means):.4f}, max|d|={np.max(ctrl_abs_means):.4f}")

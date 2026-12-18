@@ -1,0 +1,195 @@
+{
+  "assignment": "010B.2",
+  "total_cases": 11,
+  "passed": 11,
+  "cases": [
+    {
+      "case": "single_stop",
+      "stops": [
+        "END"
+      ],
+      "expected": "alpha beta ",
+      "stream_text": "alpha beta ",
+      "nonstream_text": "alpha beta ",
+      "stopped": true,
+      "chunks": [
+        "a",
+        "l",
+        "p",
+        "h",
+        "a",
+        " ",
+        "b",
+        "e",
+        "t",
+        "a",
+        " "
+      ],
+      "passed": true
+    },
+    {
+      "case": "at_beginning",
+      "stops": [
+        "END"
+      ],
+      "expected": "",
+      "stream_text": "",
+      "nonstream_text": "",
+      "stopped": true,
+      "chunks": [],
+      "passed": true
+    },
+    {
+      "case": "utf8_at_end",
+      "stops": [
+        "\u20ac!"
+      ],
+      "expected": "X",
+      "stream_text": "X",
+      "nonstream_text": "X",
+      "stopped": true,
+      "chunks": [
+        "X"
+      ],
+      "passed": true
+    },
+    {
+      "case": "multiple_stops_earliest_wins",
+      "stops": [
+        "END",
+        "STOP"
+      ],
+      "expected": "one ",
+      "stream_text": "one ",
+      "nonstream_text": "one ",
+      "stopped": true,
+      "chunks": [
+        "o",
+        "n",
+        "e",
+        " "
+      ],
+      "passed": true
+    },
+    {
+      "case": "inside_single_token",
+      "stops": [
+        "END"
+      ],
+      "expected": "hello ",
+      "stream_text": "hello ",
+      "nonstream_text": "hello ",
+      "stopped": true,
+      "chunks": [
+        "h",
+        "e",
+        "l",
+        "l",
+        "o",
+        " "
+      ],
+      "passed": true
+    },
+    {
+      "case": "spanning_token_boundaries",
+      "stops": [
+        "END"
+      ],
+      "expected": "hello ",
+      "stream_text": "hello ",
+      "nonstream_text": "hello ",
+      "stopped": true,
+      "chunks": [
+        "h",
+        "e",
+        "l",
+        "l",
+        "o",
+        " "
+      ],
+      "passed": true
+    },
+    {
+      "case": "spanning_chunk_holdback",
+      "stops": [
+        "STOP"
+      ],
+      "expected": "abcde",
+      "stream_text": "abcde",
+      "nonstream_text": "abcde",
+      "stopped": true,
+      "chunks": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "passed": true
+    },
+    {
+      "case": "overlapping_suffix_bc_vs_abc",
+      "stops": [
+        "bc",
+        "abc"
+      ],
+      "expected": "x",
+      "stream_text": "x",
+      "nonstream_text": "x",
+      "stopped": true,
+      "chunks": [
+        "x"
+      ],
+      "passed": true
+    },
+    {
+      "case": "overlapping_tie_ab_vs_abc",
+      "stops": [
+        "ab",
+        "abc"
+      ],
+      "expected": "x",
+      "stream_text": "x",
+      "nonstream_text": "x",
+      "stopped": true,
+      "chunks": [
+        "x"
+      ],
+      "passed": true
+    },
+    {
+      "case": "partial_prefix_at_eof",
+      "stops": [
+        "STOP"
+      ],
+      "expected": "hello ST",
+      "stream_text": "hello ST",
+      "nonstream_text": "hello ST",
+      "stopped": false,
+      "chunks": [
+        "h",
+        "e",
+        "l",
+        "l",
+        "o",
+        " ST"
+      ],
+      "passed": true
+    },
+    {
+      "case": "single_char_stop",
+      "stops": [
+        "!"
+      ],
+      "expected": "hi",
+      "stream_text": "hi",
+      "nonstream_text": "hi",
+      "stopped": true,
+      "chunks": [
+        "h",
+        "i"
+      ],
+      "passed": true
+    }
+  ]
+}

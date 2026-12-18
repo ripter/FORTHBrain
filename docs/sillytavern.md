@@ -59,7 +59,7 @@ Configure SillyTavern's **AI Response Configuration** panel as follows:
 | **Top P** | Supported (`0 < top_p <= 1.0`) | e.g. `0.9`–`0.95` (never `0`). |
 | **Top K** | Supported (`>= 0`; `0` disables top-k truncation) | `0`–`40`. |
 | **Seed** | Omitted, `null`, and `-1` continue the server RNG stream. Other signed 64-bit integers seed only this request; they do not alter subsequent unseeded turns. Values outside −2⁶³…2⁶³−1 are rejected. Greedy sampling draws no random value. | Use `-1` for the ongoing stream, or a fixed seed for repeatability with the same prompt, model and sampling settings. |
-| **Stop Strings (`stop`)** | Supported (string or up to `8` strings, `1..64` bytes each) | Standard SillyTavern stopping strings work. |
+| **Stop Strings (`stop`)** | One string or a nonempty array of up to 8 strings, each 1–64 UTF-8 bytes. Repeated startup `--stop` uses the same count and byte limits; invalid defaults fail startup. | The first detected stop is excluded from visible text, including when it spans tokens. |
 | **Frequency Penalty** | **Neutral only (`0`)** | Keep at **`0`**. Any non-zero value is rejected (`400`). |
 | **Presence Penalty** | **Neutral only (`0`)** | Keep at **`0`**. Any non-zero value is rejected (`400`). |
 | **Repetition Penalty (`repeat_penalty` / `repetition_penalty`)** | **Neutral only (`1.0`)** | Keep at **`1.0`** (or exclude it). Any value `!= 1.0` is rejected (`400`). |

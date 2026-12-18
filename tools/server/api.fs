@@ -42,6 +42,7 @@ require httpd.fs
 512   constant FB-DEFAULT-MAX-TOKENS
 8     constant FB-MAX-STOPS
 64    constant FB-MAX-STOP-LEN
+: valid-stop-length? ( bytes -- flag ) ( F: -- ) 1 FB-MAX-STOP-LEN 1+ within ;
 
 Create cfg-model 512 allot   Variable cfg-model-len
 Create cfg-alias 128 allot   Variable cfg-alias-len
@@ -390,6 +391,7 @@ Variable gq-max-stop-len
 Create gq-out sbuf allot
 gq-out sbuf-init
 Variable gq-flushed            \ bytes already written to the socket
+Variable gq-search-from        \ first possible match start on next append
 Variable gq-include-usage
 Create gq-id 64 allot          \ request/response id (chatcmpl-...)
 Variable gq-id-len
@@ -458,7 +460,7 @@ Variable gq-best-len
   repeat
   pos ;
 
-\ Scan gq-out[gq-flushed .. olen) for any configured stop string.
+\ Only new bytes and the preceding max-length-minus-one overlap can match.
 \ Sets gq-stop-at to the earliest match byte offset (longest match on tie)
 \ and gq-stop-requested to 1 when found.
 \   Data stack:  ( -- )
@@ -466,7 +468,7 @@ Variable gq-best-len
 : gq-scan-stops ( -- )
   gq-nstops @ 0= if exit then
   gq-out sbuf-len@ { olen | sa su from ma mu res }
-  gq-flushed @ 0 max olen min to from
+  gq-search-from @ to from
   olen gq-best-pos !
   0 gq-best-len !
   gq-nstops @ 0 ?do
@@ -487,6 +489,7 @@ Variable gq-best-len
       then
     then
   loop
+  olen gq-max-stop-len @ - 1+ 0 max gq-search-from !
   gq-best-pos @ olen < if
     gq-best-pos @ gq-stop-at !
     1 gq-stop-requested !
@@ -783,7 +786,7 @@ Variable cp-seed
         400 s" bad_request" s" stop entries must be strings" api-throw-err
       then
       c2 jn-str$ to su to sa
-      su 0= su FB-MAX-STOP-LEN > or if
+      su valid-stop-length? 0= if
         400 s" bad_request" s" stop strings must be 1..64 bytes" api-throw-err
       then
       sa gq-stop-a i cells + !
@@ -795,7 +798,7 @@ Variable cp-seed
   then
   sn jn-type@ JN-T-STR = if
     sn jn-str$ to su to sa
-    su 0= su FB-MAX-STOP-LEN > or if
+    su valid-stop-length? 0= if
       400 s" bad_request" s" stop strings must be 1..64 bytes" api-throw-err
     then
     sa gq-stop-a !
@@ -1020,7 +1023,7 @@ Variable cp-seed
 
 : cfg-set-stop ( a u -- )
   { a u | n }
-  u 0= u FB-MAX-STOP-LEN > or if exit then
+  u valid-stop-length? 0= if s" server: stop strings must be 1..64 bytes" exception throw then
   cfg-stop-count @ FB-MAX-STOPS >= if
     s" server: too many stop strings (max 8)" exception throw
   then
@@ -1711,6 +1714,7 @@ Variable cfg-arg-pushed?
   0 gq-stop-at !
   0 gq-transport-dead !
   0 gq-flushed !
+  0 gq-search-from !
   gq-out sbuf-reset
   fd gq-fd !
   cp-stream @ gq-stream !

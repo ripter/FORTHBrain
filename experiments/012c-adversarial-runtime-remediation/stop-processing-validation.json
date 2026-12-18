@@ -1,0 +1,10 @@
+{
+  "probe": "gforth-fast tests/stops-012c.fs",
+  "work_metric": "sum of haystack byte lengths submitted to SEARCH, not time or internal byte comparisons",
+  "fixture": "128 one-byte appends; absent four-byte stop; buffered response",
+  "before": 8256,
+  "after": 506,
+  "startup_65_bytes": {"before": "ignored", "after": "rejected"},
+  "scope": "Each append now searches its new bytes and at most longest_stop_length-1 old bytes per stop. Accumulated output storage remains.",
+  "fixtures": ["raw/stop-before.log", "raw/stop-after.log", "raw/stop-sequence-validation.json", "raw/utf8-validation.json", "raw/m5-tests.log"]
+}

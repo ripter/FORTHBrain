@@ -189,6 +189,7 @@ require tools/server/api.fs
   0 gq-stop-at !
   0 gq-transport-dead !
   0 gq-flushed !
+  0 gq-search-from !
   gq-out sbuf-reset
   {" ".join(stops_setup)} ;
 : feed-all ( -- )
@@ -283,6 +284,8 @@ bye
     def test_stop_sequences_all_boundaries(self):
         cases = [
             ("single_stop", [b"alpha ", b"beta", b" END", b" gamma"], ["END"], "alpha beta ", True),
+            ("at_beginning", [b"ENDmore"], ["END"], "", True),
+            ("utf8_at_end", [b"X\xe2", b"\x82", b"\xac!"], ["€!"], "X", True),
             ("multiple_stops_earliest_wins", [b"one STOP two END"], ["END", "STOP"], "one ", True),
             ("inside_single_token", [b"hello END world"], ["END"], "hello ", True),
             ("spanning_token_boundaries", [b"hel", b"lo E", b"ND!"], ["END"], "hello ", True),

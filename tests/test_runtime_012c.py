@@ -28,3 +28,6 @@ class Runtime012C(unittest.TestCase):
     def test_request_seed(self):
         fb_config.require_smollm2()
         self.probe("seed-012c.fs")
+
+    def test_stop_contract(self):
+        self.probe("stops-012c.fs")
