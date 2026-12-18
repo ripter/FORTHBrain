@@ -264,8 +264,6 @@ Create api-model-buf 512 allot
   \ Ensure the native backend is loaded even if --backend auto left SmolLM2 unbound.
   s" forthbrain-elem-on" find-name 0= if
     fb-use-native
-  else
-    drop
   then
   cfg-strict @ 0<> cfg-gemm @ 0<> or if
     cfg-strict @ ?dup 0= if fb-worker-count then { nw }
@@ -1960,6 +1958,7 @@ Variable api-lfd
     lfd fb-accept to cfd
     cfd ['] api-serve catch to errc
     errc ?dup if
+      nip \ keep the diagnostic, discard the restored cfd slot
       dup -28 = if drop cfd fd-close -28 throw then
       ." [server] request error (" dup . ." ): " error$ type cr
       stdout flush-file drop

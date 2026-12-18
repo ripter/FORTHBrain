@@ -15,6 +15,7 @@ Variable fail-size
   dup observed-prompt @ = if 0 observed-prompt ! then
   dup observed-ids @ = if 0 observed-ids ! then free ;
 require ../tools/cli/cli.fs
+require ../tools/server/api.fs
 require test-paths.fs
 : cli-recovery ( -- ) ( F: -- )
   cli-init 64 cli-load-context ! 2 cli-max-tokens !
@@ -23,6 +24,9 @@ require test-paths.fs
   fb-test-smollm2$ cli-load
   ." cli load delta: " depth ds - . fdepth fs - . cr
   fb-loaded? 0= abort" CLI did not recover"
+  1 cfg-strict ! api-apply-strict
+  depth ds <> fdepth fs <> or abort" strict selection consumed caller stack"
+  0 cfg-strict !
   s" Hi" cli-ask
   ." CLI samples/prompt still owned: " fb-last-token-count . observed-prompt @ 0<> . cr
   fb-last-token-count 2 <> abort" CLI generation did not recover"
