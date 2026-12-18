@@ -58,7 +58,7 @@ Configure SillyTavern's **AI Response Configuration** panel as follows:
 | **Temperature** | Supported (`>= 0`; `0` = greedy) | Any value `>= 0` (e.g., `0.7` creative or `0` deterministic). |
 | **Top P** | Supported (`0 < top_p <= 1.0`) | e.g. `0.9`–`0.95` (never `0`). |
 | **Top K** | Supported (`>= 0`; `0` disables top-k truncation) | `0`–`40`. |
-| **Seed** | Supported (signed 64-bit integer). **Implemented behavior:** any supplied integer is treated as set and applied deterministically — there is **no** `-1` "use server RNG" exception, and a seed is applied even when greedy mode is selected. `fb-seed` rewrites all four generator cells, so a seeded call can reset the random stream that a later unseeded probabilistic turn would use. (Sentinel values, signed-range policy, and generator lifetime across requests are an open design question tracked for runtime remediation.) | Any fixed integer. If you need statistically independent unseeded turns, avoid interleaving seeded and unseeded probabilistic requests in one server session. |
+| **Seed** | Omitted, `null`, and `-1` continue the server RNG stream. Other signed 64-bit integers seed only this request; they do not alter subsequent unseeded turns. Values outside −2⁶³…2⁶³−1 are rejected. Greedy sampling draws no random value. | Use `-1` for the ongoing stream, or a fixed seed for repeatability with the same prompt, model and sampling settings. |
 | **Stop Strings (`stop`)** | Supported (string or up to `8` strings, `1..64` bytes each) | Standard SillyTavern stopping strings work. |
 | **Frequency Penalty** | **Neutral only (`0`)** | Keep at **`0`**. Any non-zero value is rejected (`400`). |
 | **Presence Penalty** | **Neutral only (`0`)** | Keep at **`0`**. Any non-zero value is rejected (`400`). |

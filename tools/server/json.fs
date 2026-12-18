@@ -102,7 +102,7 @@ end-structure
 
 begin-structure jnode
   field: jn-type
-  field: jn-flag        \ bool value; 1 when a number is integral
+  field: jn-flag        \ bool; for numbers: 1 signed integer, -1 overflow, 0 float
   field: jn-a           \ string ptr / array count
   field: jn-n           \ string len / object count
   field: jn-first       \ first child (arr/obj)
@@ -152,6 +152,7 @@ end-structure
 : jn-int64 ( node -- d )
   { n }
   n jn-type @ JN-T-NUM <> if s" json: expected a number" exception throw then
+  n jn-flag @ -1 = if s" json: integer outside signed 64-bit range" exception throw then
   n jn-flag @ 0= if s" json: expected an integer" exception throw then
   n jn-int 2@ ;
 : jn-double ( node -- ) ( F: -- r )
@@ -192,7 +193,6 @@ Variable json-base
 Variable json-pos
 Variable json-end-p
 Variable json-last-root
-Variable jp-saved-base
 
 Create jstr-sbuf sbuf allot
 Create jp-float-buf 64 allot
@@ -322,8 +322,23 @@ Create jp-float-buf 64 allot
   loop
   jp-float-buf tu >float ;
 
+\ Exact signed decimal cell on the supported 64-bit runtime. Bound the
+\ significant digit count before conversion so >number cannot wrap.
+: decimal-cell? { a u -- value valid } ( F: -- )
+  u 0= if 0 false exit then
+  a c@ [char] - = { negative }
+  negative if a 1+ to a u 1- to u then
+  u 0= if 0 false exit then
+  begin u 1 > a c@ [char] 0 = and while a 1+ to a u 1- to u repeat
+  u 19 > if 0 false exit then
+  base @ { radix } decimal
+  0 0 a u >number { lo hi rest left } radix base !
+  left if 0 false exit then
+  lo hi negative if dnegate then { value high }
+  value high value 0< = ;
+
 : jp-parse-number ( -- node )
-  { | node start n tok integral rem remn }
+  { | node start n tok integral }
   3 jn-new to node
   json-pos @ to start
   begin
@@ -349,27 +364,11 @@ Create jp-float-buf 64 allot
   then
   node jn-float df!
   integral if
-    base @ jp-saved-base !
-    decimal
-    tok c@ [char] - = if
-      tok 1+ n 1- 0 0 2swap >number to remn to rem
-      remn 0<> if
-        jp-saved-base @ base !
-        node free drop
-        s" json: invalid number" exception throw
-      then
-      dnegate
+    tok n decimal-cell? if
+      s>d node jn-int 2! 1 node jn-flag !
     else
-      tok n 0 0 2swap >number to remn to rem
-      remn 0<> if
-        jp-saved-base @ base !
-        node free drop
-        s" json: invalid number" exception throw
-      then
+      drop -1 node jn-flag !
     then
-    node jn-int 2!
-    1 node jn-flag !
-    jp-saved-base @ base !
   else
     0 node jn-flag !
   then

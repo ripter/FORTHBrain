@@ -399,20 +399,20 @@ Variable gq-samp-topk
 FVariable gq-samp-topp
 
 \ sampler snapshot for request-local restore (mode + parameters)
-Variable gq-samp-greedy
+Variable gq-samp-xt
+Create gq-saved-rng 4 cells allot
+Variable gq-local-seed
 
 : gq-samp-snapshot ( -- )
-  action-of op-select-token ['] sample-greedy = 0<> gq-samp-greedy !
+  sampler-current gq-samp-xt ! false gq-local-seed !
   samp-temp f@ gq-samp-temp f!
   samp-top-k @ gq-samp-topk !
   samp-top-p f@ gq-samp-topp f! ;
 
 : gq-samp-restore ( -- )
-  gq-samp-greedy @ if
-    fb-sampler-greedy
-  else
-    gq-samp-temp f@ gq-samp-topp f@ gq-samp-topk @ fb-sampler-prob
-  then ;
+  gq-samp-temp f@ samp-temp f! gq-samp-topp f@ samp-top-p f!
+  gq-samp-topk @ samp-top-k ! gq-samp-xt @ is op-select-token
+  gq-local-seed @ if gq-saved-rng rng-s 4 cells move then ;
 
 \ per-request id (chatcmpl-<hex of utime + counter>)
 Variable gq-id-counter
@@ -1012,21 +1012,11 @@ Variable cp-seed
   { ka ku }
   ka ku s" 0" cfg-env-str-eq ka ku s" off" cfg-env-str-eq or ;
 
+: cfg-set-seed ( a u -- ) ( F: -- )
+  decimal-cell? 0= if drop s" server: expected signed 64-bit seed" exception throw then
+  dup cfg-seed ! -1 <> cfg-seed-set ! ;
 : cfg-env-seed ( key-a key-u -- )
-  { ka ku | v vn rem-a rem-n }
-  ka ku getenv dup 0= if 2drop exit then
-  to vn to v
-  v c@ [char] - = if
-    vn 1 <= if exit then
-    0 0 v 1+ vn 1- >number to rem-n to rem-a
-    rem-n 0<> if 2drop exit then
-    dnegate
-  else
-    0 0 v vn >number to rem-n to rem-a
-    rem-n 0<> if 2drop exit then
-  then
-  d>s cfg-seed !
-  1 cfg-seed-set ! ;
+  getenv dup if cfg-set-seed else 2drop then ;
 
 : cfg-set-stop ( a u -- )
   { a u | n }
@@ -1222,27 +1212,7 @@ Variable cfg-arg-pushed?
   a u s" --temperature" str= if cfg-temp cfg-arg-fvar exit then
   a u s" --top-k" str= if cfg-topk cfg-arg-int exit then
   a u s" --top-p" str= if cfg-topp cfg-arg-fvar exit then
-  a u s" --seed" str= if
-    cfg-arg-value to vn to v
-    v c@ [char] - = if
-      vn 1 <= if s" server: invalid seed" exception throw then
-      0 0 v 1+ vn 1- >number to rem-n to rem-a
-      rem-n 0<> if
-        2drop
-        s" server: invalid seed" exception throw
-      then
-      dnegate
-    else
-      0 0 v vn >number to rem-n to rem-a
-      rem-n 0<> if
-        2drop
-        s" server: invalid seed" exception throw
-      then
-    then
-    d>s cfg-seed !
-    1 cfg-seed-set !
-    exit
-  then
+  a u s" --seed" str= if cfg-arg-value cfg-set-seed exit then
   a u s" --max-tokens" str= if cfg-max-tokens cfg-arg-int exit then
   a u s" --stop" str= if cfg-arg-value cfg-set-stop exit then
   a u s" --thinking" str= if
@@ -1319,6 +1289,7 @@ Variable cfg-arg-pushed?
     eff-temp eff-topp eff-topk fb-sampler-prob
   then
   cp-seed-set @ if
+    rng-s gq-saved-rng 4 cells move true gq-local-seed !
     cp-seed @ fb-seed
   then ;
 
@@ -1694,7 +1665,7 @@ Variable cfg-arg-pushed?
   0 cp-seed-set !
   root s" seed" api-opt-i64 { sl sh sf2 }
   sf2 if
-    1 cp-seed-set !
+    sl -1 <> cp-seed-set !
     sl cp-seed !
   then
   \ -- stops
