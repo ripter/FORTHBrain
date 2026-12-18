@@ -367,7 +367,15 @@ Create jp-float-buf 64 allot
     tok n decimal-cell? if
       s>d node jn-int 2! 1 node jn-flag !
     else
-      drop -1 node jn-flag !
+      drop
+      \ >float accepts Forth spellings such as 1+2. Only a decimal
+      \ integer may be retained as a real-valued, out-of-range number.
+      n tok c@ [char] - = abs ?do
+        tok i + c@ [char] 0 [char] 9 1+ within 0= if
+          node free drop s" json: invalid number" exception throw
+        then
+      loop
+      -1 node jn-flag !
     then
   else
     0 node jn-flag !

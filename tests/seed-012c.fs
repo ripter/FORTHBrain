@@ -12,7 +12,11 @@ Create body sbuf allot body sbuf-init
 : save-stream ( -- ) rng-s expected-rng 4 cells move ;
 : same-stream? ( -- flag ) rng-s 4 cells expected-rng 4 cells compare 0= ;
 : prob-turn ( -- ) s\" ,\"seed\":123" turn ;
-: interrupted-draw ( -- ) ( F: -- r ) -7113 throw ;
+Variable draw-interrupted
+: interrupted-draw ( -- ) ( F: -- r ) true draw-interrupted ! -7113 throw ;
+: cancel-after-sample ( token step -- stop ) ( F: -- )
+  2drop true gq-transport-dead ! true ;
+: malformed-number ( -- ) ( F: -- ) s" 1+2" json-parse json-free ;
 : reject-range { a u -- } ( F: -- )
   a u json-parse { node }
   node ['] jn-int64 catch dup 0= abort" accepted out-of-range integer"
@@ -36,7 +40,13 @@ Create body sbuf allot body sbuf-init
   prob-turn same-stream? 0= abort" seeded turn perturbed next unseeded turn"
   ['] interrupted-draw is rng-uniform prob-turn
   ['] rng-f64 is rng-uniform
+  draw-interrupted @ 0= abort" no exceptional draw"
   same-stream? 0= abort" exceptional generation leaked request seed"
+  action-of on-gen-token { saved-hook }
+  ['] cancel-after-sample fb-set-token-hook prob-turn
+  saved-hook fb-set-token-hook
+  gq-transport-dead @ 0= abort" cancellation did not execute"
+  same-stream? 0= abort" cancelled turn leaked request seed"
   s\" ,\"seed\":987,\"temperature\":0" turn
   same-stream? 0= abort" greedy leaked request seed"
   s" -9223372036854775809" reject-range
@@ -44,6 +54,7 @@ Create body sbuf allot body sbuf-init
   s" 340282366920938463463374607431768211457" reject-range
   s" -9223372036854775808" decimal-cell? 0= abort" rejected min" drop
   s" 9223372036854775807" decimal-cell? 0= abort" rejected max" drop
+  ['] malformed-number catch 0= abort" accepted malformed integer as overflow"
   ." stream after three draws: " 4 0 do rng-s i cells + @ u. loop cr
   depth ds <> fdepth fs <> or abort" seed stack imbalance"
   fb-close body sbuf-free ;
