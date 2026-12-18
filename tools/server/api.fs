@@ -376,6 +376,8 @@ Create api-model-buf 512 allot
 \ ---------------------------------------------------------------------------
 
 Variable gq-fd                 \ current client fd (0 = none)
+Variable gq-prompt             \ heap storage owned by the single active request
+Variable gq-ids
 Variable gq-stream             \ 1 = SSE
 Variable gq-stop-requested
 Variable gq-stop-at            \ truncate emitted content at this byte count
@@ -1715,17 +1717,15 @@ Variable cfg-arg-pushed?
   msgs api-msgs-chat
   \ -- serialize + tokenize + capacity
   chat-build-alloc { pbuf plen | ids np }
+  pbuf gq-prompt !
   plen 16 + cells allocate throw to ids
-  pbuf plen ids plen 16 + ['] fb-tokenize catch ?dup if
-    >r ids free drop pbuf free drop r> throw
-  then
-  to np
+  ids gq-ids !
+  pbuf plen ids plen 16 + fb-tokenize to np
+  pbuf free throw 0 gq-prompt !
   np 0= if
-    ids free drop pbuf free drop
     400 s" bad_request" s" the conversation serializes to zero tokens" api-throw-err
   then
   np fb-context-capacity > if
-    ids free drop pbuf free drop
     400 s" context_length_exceeded"
     s" prompt longer than the engine context capacity" api-throw-err
   then
@@ -1757,21 +1757,11 @@ Variable cfg-arg-pushed?
   gq-transport-dead @ 0= if
     fd fd-disconnected? if 1 gq-transport-dead ! then
   then
-  gq-transport-dead @ if
-    ids free drop
-    pbuf free drop
-    exit
-  then
+  gq-transport-dead @ if exit then
   \ -- generation (exact-prefix reuse; hooks stream content)
-  ids np cp-max-tokens @ ['] fb-generate-tokens-incremental catch ?dup if
-    >r ids free drop pbuf free drop r> throw
-  then
-  drop
+  ids np cp-max-tokens @ fb-generate-tokens-incremental drop
   gq-flush-tail
   api-log-request-stats
-  \ -- cleanup
-  ids free drop
-  pbuf free drop
   \ a cancelled (transport-dead) rollout is not a completed conversation
   gq-transport-dead @ if fb-invalidate then
   \ -- response
@@ -1800,6 +1790,9 @@ Variable cfg-arg-pushed?
   0 gq-headers-sent !
   gq-samp-snapshot
   fd root ['] api-chat-impl catch to errc
+  \ Free on every exit (including acquisition, tokenizer and transport errors).
+  gq-prompt @ ?dup if free drop 0 gq-prompt ! then
+  gq-ids @ ?dup if free drop 0 gq-ids ! then
   gq-samp-restore
   errc 0<> if
     2drop \ CATCH restored two stack slots; use the fd local.

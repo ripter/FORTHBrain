@@ -1,0 +1,96 @@
+test_handled_stack (tests.test_runtime_012c.Runtime012C.test_handled_stack) ... ok
+test_load_progress (tests.test_runtime_012c.Runtime012C.test_load_progress) ... ok
+test_partial_allocations (tests.test_runtime_012c.Runtime012C.test_partial_allocations) ... ok
+test_qwen35_08b_repeated_requests_isolation_and_parity (tests.test_server_inference_010b1.TestServerInference010B1.test_qwen35_08b_repeated_requests_isolation_and_parity) ... ok
+test_smollm2_smoke_and_parity (tests.test_server_inference_010b1.TestServerInference010B1.test_smollm2_smoke_and_parity) ... ok
+test_01_tokenizer_and_incremental_decoder (tests.test_text_generation.TestTextGeneration.test_01_tokenizer_and_incremental_decoder)
+Independently verify encoder, decoder (special=0/1), streaming UTF-8, and error guards. ... ERROR
+test_02_chat_formatting_verification (tests.test_text_generation.TestTextGeneration.test_02_chat_formatting_verification)
+Compare SmolLM2 chat formatting bytes and token IDs against llama.cpp and exact GGUF template. ... ERROR
+test_03_sampling_independent_validation (tests.test_text_generation.TestTextGeneration.test_03_sampling_independent_validation)
+Independently validate greedy, temperature, top-k, top-p, fixed variates, PRNG, and edge cases. ... ok
+test_04_generation_teacher_forced_independent_greedy_and_guards (tests.test_text_generation.TestTextGeneration.test_04_generation_teacher_forced_independent_greedy_and_guards)
+Teacher-forced logit match, independent greedy vs llama.cpp, EOG stop, portable check, and safety guards. ... ERROR
+
+======================================================================
+ERROR: test_01_tokenizer_and_incremental_decoder (tests.test_text_generation.TestTextGeneration.test_01_tokenizer_and_incremental_decoder)
+Independently verify encoder, decoder (special=0/1), streaming UTF-8, and error guards.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_text_generation.py", line 199, in test_01_tokenizer_and_incremental_decoder
+    cp = subprocess.run(
+        [str(LLAMA_TOK_GEN), "--encode", str(SMOL_MODEL), str(add_sp), str(parse_sp), str(fp)],
+        capture_output=True, text=True, check=True, timeout=30,
+    )
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/llama-capture-tok-gen'
+
+======================================================================
+ERROR: test_02_chat_formatting_verification (tests.test_text_generation.TestTextGeneration.test_02_chat_formatting_verification)
+Compare SmolLM2 chat formatting bytes and token IDs against llama.cpp and exact GGUF template.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_text_generation.py", line 240, in test_02_chat_formatting_verification
+    cp = subprocess.run(
+        [str(LLAMA_TOK_GEN), "--chat", str(SMOL_MODEL), str(sf), str(uf), str(add_g)],
+        capture_output=True, text=True, check=True, timeout=30,
+    )
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/llama-capture-tok-gen'
+
+======================================================================
+ERROR: test_04_generation_teacher_forced_independent_greedy_and_guards (tests.test_text_generation.TestTextGeneration.test_04_generation_teacher_forced_independent_greedy_and_guards)
+Teacher-forced logit match, independent greedy vs llama.cpp, EOG stop, portable check, and safety guards.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_text_generation.py", line 434, in test_04_generation_teacher_forced_independent_greedy_and_guards
+    cp = subprocess.run([str(LLAMA_TOK_GEN), "--chat", str(SMOL_MODEL), str(sf), str(uf), "1"], capture_output=True, text=True, check=True)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1990, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/build/llama-capture-tok-gen'
+
+----------------------------------------------------------------------
+Ran 9 tests in 14.628s
+
+FAILED (errors=3)

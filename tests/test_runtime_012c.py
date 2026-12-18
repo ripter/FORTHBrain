@@ -20,3 +20,7 @@ class Runtime012C(unittest.TestCase):
     def test_load_progress(self):
         fb_config.require_smollm2()
         self.probe("callback-012c.fs")
+
+    def test_partial_allocations(self):
+        fb_config.require_smollm2()
+        self.probe("allocation-012c.fs")

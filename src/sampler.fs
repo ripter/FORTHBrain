@@ -107,13 +107,19 @@ Variable samp-last-ncand  0 samp-last-ncand !
   samp-probs ?dup if free throw then  0 to samp-probs
   0 samp-cap !  0 samp-last-ncand ! ;
 
-: sampler-ensure-cap ( n -- )
-  dup samp-cap @ <= if drop exit then
-  sampler-free
-  dup samp-cap !
+: sampler-allocate ( n -- ) ( F: -- )
   dup cells   allocate throw to samp-ids
   dup 8 *     allocate throw to samp-vals
       8 *     allocate throw to samp-probs ;
+
+\ Each successful pointer belongs to sampler-free, even before publication.
+: sampler-ensure-cap { n -- } ( F: -- )
+  n samp-cap @ <= if exit then
+  sampler-free
+  n ['] sampler-allocate catch ?dup if
+    { errc } drop sampler-free errc throw
+  then
+  n samp-cap ! ;
 
 \ Candidate comparison for descending sort: returns true if a is WORSE than b
 \ (a.val < b.val, OR a.val == b.val AND a.id > b.id) — for max-heap building descending array
