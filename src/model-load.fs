@@ -163,7 +163,8 @@ Defer ml-27b-flag! ( flag -- )
 Create ml-path-buf 512 allot
 
 : ml-strip-ws ( a u -- a u ) { a u }
-  begin u 0> a c@ bl = a c@ 9 = or while
+  begin u 0> while
+    a c@ dup bl <> swap 9 <> and if a u exit then
     a 1+ to a  u 1- to u
   repeat
   a u ;
@@ -181,7 +182,7 @@ Create ml-path-buf 512 allot
   su 1 = if
     \ "~" alone -> HOME
     ml-home to hu to ha
-    hu ml-path-buf 512 ml-copy drop
+    ha hu ml-path-buf 512 ml-copy drop
     ml-path-buf hu
     exit
   then
@@ -197,7 +198,7 @@ Create ml-path-buf 512 allot
   ml-path-buf hu 1+ su 1- + ;
 
 : ml-path-stat ( a u -- ) { a u }
-  a u file-status 0<> if
+  a u file-status nip 0<> if
     ." model loading: file not found or unreadable: " a u type cr
     s" model loading: file not found or unreadable" exception throw
   then ;

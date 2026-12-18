@@ -16,3 +16,7 @@ class Runtime012C(unittest.TestCase):
 
     def test_handled_stack(self):
         self.probe("stack-012c.fs")
+
+    def test_load_progress(self):
+        fb_config.require_smollm2()
+        self.probe("callback-012c.fs")

@@ -338,29 +338,35 @@ fb-init-batch-env
   \ loaded. See src/model-load.fs for the unloaded-state semantics.
   fb-model-info-reset ;
 
-: (fb-open) ( path-a path-u max-seq experimental-27b? -- )
-  { pa pu maxseq experimental }
+\ F: -- throughout. The caller owns the live mapping. Once cgen-alloc
+\ starts, its partial resources belong to cgen-free, even before ready.
+: fb-init-generation ( maxseq -- )
+  cgen-alloc
+  PROGRESS-LOAD 3 4 progress
+  ml-record-loaded
+  1 fb-ready !
+  PROGRESS-LOAD 4 4 progress ;
+: fb-init-mapped { maxseq experimental -- } ( F: -- )
+  PROGRESS-LOAD 1 4 progress
+  experimental if arch-select-experimental-27b else arch-select then
+  PROGRESS-LOAD 2 4 progress
+  fb-config @ fb-apply-backend
+  maxseq ['] fb-init-generation catch ?dup if
+    { errc } drop ['] cgen-free catch drop errc throw
+  then ;
+: (fb-open) { pa pu maxseq experimental -- } ( F: -- )
   fb-loaded? if fb-close then
   PROGRESS-LOAD 0 4 progress
   pa pu brain-open
-  PROGRESS-LOAD 1 4 progress
-  experimental if ['] arch-select-experimental-27b else ['] arch-select then
-  catch ?dup if
-    brain-open? if brain-close then
-    throw
-  then
-  PROGRESS-LOAD 2 4 progress
-  fb-config @ ['] fb-apply-backend catch ?dup if
-    >r brain-close r> throw
-  then
-  maxseq ['] cgen-alloc catch ?dup if
-    >r cgen-free brain-close r> throw
-  then
-  PROGRESS-LOAD 3 4 progress
-  1 fb-ready !
-  PROGRESS-LOAD 4 4 progress ;
-: fb-open ( path-a path-u max-seq -- ) false (fb-open) ml-record-loaded ;
-: fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ml-record-loaded ;
+  maxseq experimental ['] fb-init-mapped catch ?dup if
+    { errc } 2drop
+    0 fb-ready ! false fb-experimental-27b ! fb-model-info-reset
+    s" pool-destroy" ['] fb-run-word? catch if 2drop else drop then
+    ['] brain-close catch drop
+    errc throw
+  then ;
+: fb-open ( path-a path-u max-seq -- ) false (fb-open) ;
+: fb-open-experimental-27b ( path-a path-u max-seq -- ) true (fb-open) ;
 
 \ 010A — unified model loading. fb-load-check validates the candidate file
 \ (path, GGUF structure, architecture package, tokenizer, configuration,
@@ -381,8 +387,7 @@ fb-init-batch-env
 \ check), and failures during the swap leave the clean unloaded state.
 : fb-load-swap ( path-a path-u max-seq -- )
   { pa pu maxseq }
-  pa pu maxseq false (fb-open)
-  ml-record-loaded ;
+  pa pu maxseq false (fb-open) ;
 : fb-load ( path-a path-u max-seq -- )
   { pa pu maxseq }
   pa pu fb-load-check
