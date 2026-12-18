@@ -16,6 +16,7 @@
 \     fails closed,
 \   - fb-load-check-count: the unified load performs one inspection.
 require ../forthbrain.fs
+require load-catch.fs
 
 \ Ambient-stack hygiene: a cold libcc cache can leave garbage below the
 \ script's own data while its ABI modules compile at require time; purge
@@ -41,20 +42,20 @@ Create pb 320 allot
 : dump-logits ( name-a name-u -- )
   { na nu | ea eu }
   ev-out to eu to ea
-  eu 0= if 2drop exit then
+  eu 0= if exit then
   ea pb eu move
   [char] / pb eu + c!
   na pb eu 1+ + nu move
-  pb eu nu + 1+ w/o create-file throw dup >r
-  cgen-logits-buf fb-model-vocab 4 * r@ write-file throw
-  r> close-file throw ;
+  pb eu nu + 1+ w/o create-file throw { fileid }
+  cgen-logits-buf fb-model-vocab 4 * fileid write-file
+  fileid close-file swap throw throw ;
 
 : catch-code ( a u n -- code )
   { a u n }
-  a u n ['] fb-load catch ;
+  a u n ['] fb-load catch-load3 ;
 : catch-open-code ( a u n -- code )
   { a u n }
-  a u n ['] fb-open catch ;
+  a u n ['] fb-open catch-load3 ;
 
 : check-info-loaded ( -- )
   fb-loaded? s" loaded" check
@@ -153,7 +154,7 @@ Create pb 320 allot
   check-info-loaded
   fb-load-check-count base 1+ = s" swap performs no inspection" check
   \ swap without a passing check on a garbage file fails closed
-  m-badmagic 2048 ['] fb-load-swap catch 0<> s" swap on garbage must fail" check
+  m-badmagic 2048 ['] fb-load-swap catch-load3 0<> s" swap on garbage must fail" check
   check-info-unloaded
   m-smollm2 2048 ['] fb-load catch 0= s" recovery after swap failure" check
   check-info-loaded ;
@@ -161,11 +162,11 @@ Create pb 320 allot
 : run-badmagic-recovery ( -- )
   ." U6 repeated preflight failures preserve the loaded model" cr
   m-smollm2 2048 ['] fb-load catch 0= s" load" check
-  m-badmagic 2048 ['] fb-load catch 0<> s" bad magic fails" check
+  m-badmagic 2048 catch-code 0<> s" bad magic fails" check
   \ a pre-flight failure preserves the loaded model (010A contract)
   fb-loaded? s" preflight failure preserves the model" check
   fb-model-config$ s" smollm2-135m" str= s" preserved config" check
-  m-badmagic ['] fb-load-check catch 0<> s" bad magic preflight fails" check
+  m-badmagic ['] fb-load-check catch-load2 0<> s" bad magic preflight fails" check
   fb-loaded? s" model still loaded" check
   fb-close
   check-info-unloaded ;

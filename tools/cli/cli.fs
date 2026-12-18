@@ -527,9 +527,10 @@ Create cli-qwen27-buf 512 allot
   cli-perf-warning
   cli-style-muted ." ready. type a message, or /help for commands" cli-style-reset cr ;
 : cli-load-with ( a n open-xt -- )
+  \ F: -- . On failure discard CATCH's three slots, retaining the diagnostic.
   cli-progress-begin
   ['] (cli-load-with) catch ?dup if
-    >r cli-progress-abort r>
+    { errc } 2drop drop cli-progress-abort errc
     cli-style-err ." load failed: " cli-error cli-style-reset cr
     exit
   then

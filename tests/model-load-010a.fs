@@ -8,6 +8,7 @@
 \ for the diagnostic branches are synthetic GGUF skeletons prepared by
 \ tests/test_model_load_010a.py (which also creates the symlinks).
 require ../forthbrain.fs
+require load-catch.fs
 
 \ Ambient-stack hygiene: a cold libcc cache can leave garbage below the
 \ script's own data while its ABI modules compile at require time; purge
@@ -20,13 +21,13 @@ clr-stacks
 : check ( flag a u -- ) rot if 2drop else exception throw then ;
 : expects-fail ( a u n -- )   \ load must throw
   { a u n }
-  a u n ['] fb-load catch 0<> s" expected this load to fail" check ;
+  a u n ['] fb-load catch-load3 0<> s" expected this load to fail" check ;
 : expects-check-fail ( a u -- )   \ pre-flight must throw
-  ['] fb-load-check catch 0<> s" expected this pre-flight to fail" check ;
+  ['] fb-load-check catch-load2 0<> s" expected this pre-flight to fail" check ;
 \ Pre-flight must throw and the diagnostic message must contain the needle.
 : expects-check-fail-msg ( a u needle-a needle-u -- )
   { a u na nu }
-  a u ['] fb-load-check catch { n }
+  a u ['] fb-load-check catch-load2 { n }
   n 0= if s" expected this pre-flight to fail" exception throw then
   n error$ na nu search nip nip s" diagnostic message missing" check ;
 : env-path { a u }

@@ -15,6 +15,7 @@
 \   (token_embd Q4_1), profile-27b.gguf (complete 27B profile metadata,
 \   zero tensors).
 require ../forthbrain.fs
+require load-catch.fs
 
 : clr-stacks ( -- )
   begin fdepth 0> while fdrop repeat
@@ -33,7 +34,7 @@ clr-stacks
 
 : expects-reject ( a u needle-a needle-u -- )
   { a u na nu }
-  a u ['] fb-load-check catch { n }
+  a u ['] fb-load-check catch-load2 { n }
   n 0= if s" expected preflight to reject" exception throw then
   n error$ na nu search nip nip s" rejection diagnostic missing" check ;
 

@@ -10,6 +10,7 @@
 \ understandable diagnostic, and that the refusal is stable across repeats
 \ and leaves the engine cleanly unloaded.
 require ../forthbrain.fs
+require load-catch.fs
 
 \ Ambient-stack hygiene: a cold libcc cache can leave garbage below the
 \ script's own data while its ABI modules compile at require time; purge
@@ -24,7 +25,7 @@ clr-stacks
   a u getenv dup 0= if 2drop s" " then ;
 : expects-check-fail-msg ( a u needle-a needle-u -- )
   { a u na nu }
-  a u ['] fb-load-check catch { n }
+  a u ['] fb-load-check catch-load2 { n }
   n 0= if s" expected this pre-flight to fail" exception throw then
   n error$ na nu search nip nip s" diagnostic message missing" check ;
 

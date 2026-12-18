@@ -1802,6 +1802,7 @@ Variable cfg-arg-pushed?
   fd root ['] api-chat-impl catch to errc
   gq-samp-restore
   errc 0<> if
+    2drop \ CATCH restored two stack slots; use the fd local.
     gq-headers-sent @ if
       fb-invalidate
       gq-transport-dead @ 0= if
@@ -1837,6 +1838,7 @@ Variable cfg-arg-pushed?
   root json-free
   errc 0<> if
     \ uncaught (unexpected) failure: report with the normal mapping
+    2drop
     fd errc api-report-error
   then ;
 
@@ -1895,6 +1897,7 @@ Variable gq-hq
   cfd gq-fd !
   cfd ['] api-request catch to errc
   errc 0<> if
+    drop \ discard restored descriptor slot; cfd owns the integer fd
     cfd errc api-report-error
     cfd fd-drain-brief
   then
