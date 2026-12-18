@@ -31,9 +31,9 @@ Across those pairs, 14,278,656 bytes per revision were compared. Individual SHA-
 
 ## Regression runs and failure history
 
-**Final broad result:** `python3 -m unittest discover -s tests -p 'test_*.py' -v` exited 0 in **1,829.615 s** on the source and test bytes committed at `3100df1`. Of 380 discovered methods, unittest counted 350: **314 passed and 36 skipped**. Four `setUpClass` skips prevented another **30 methods** (8 + 9 + 6 + 7) from starting. Thus unittest reported `OK (skipped=40)`; method-level coverage is 314 passed, 66 not run, zero failures or errors. The outstanding gates require a 27B model, sometimes alongside another prerequisite. The final output has no import failures. [Transcript](raw/broad-final.log) · [counts and skip reasons](broad-test-results.json).
+**Final broad result:** `python3 -m unittest discover -s tests -p 'test_*.py' -v` exited 0 in **1,829.615 s** on the source and test bytes committed at `3100df1`. Of 380 discovered methods, unittest counted 350: **314 passed and 36 skipped**. Four `setUpClass` skips prevented another **30 methods** (8 + 9 + 6 + 7) from starting. Thus unittest reported `OK (skipped=40)`; method-level coverage is 314 passed, 66 not run, zero failures or errors. The outstanding gates require a 27B model, sometimes alongside another prerequisite. The final output has no import failures. [Transcript](raw/broad-final.log) · [counts and skip reasons](broad-regression-results.json).
 
-Discovery at the starting revision found 375 test methods without import errors. Five new methods drive the 012C fixtures. [Focused results](focused-test-results.json) include repeated runs of the same cases; summing them would overstate distinct coverage.
+Discovery at the starting revision found 375 test methods without import errors. Five new methods drive the 012C fixtures. [Focused results](focused-regression-results.json) include repeated runs of the same cases; summing them would overstate distinct coverage.
 
 The first broad run started at `c0e27c3` and overlapped two subsequent edits. It is diagnostic only. Of 380 discovered methods, unittest counted 345 in 1,846.436 seconds: 295 passed, two failed, 12 errored and 36 skipped. Four skipped class setups represented another 30 methods; one class setup error prevented five methods from running. That is why unittest printed **13 errors and 40 skips**. [Raw output](raw/broad-first.log) · [count reconciliation](raw/broad-first-counts.json).
 
@@ -58,12 +58,26 @@ Start: `b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4`; branch `development/012-adver
 | `37a3089` | Strict selection and outer request error stack |
 | `3100df1` | Public test prerequisites; same runtime as `37a3089` |
 | `517d3f4` | Paired vector hashes, regression transcripts and evidence |
+| `47d8331` | Astra's final report and closeout evidence, preserved after the provider interruption |
 
 An owner-operated inference service and about 25 GiB of swap in use were recorded [before model validation](raw/host.json). Only the two smaller models were admitted. The handoff includes a bounded 27B command for an available host. Cached-token counts, context allocation, and a 27B alias-validation fixture do not establish 27B inference or long-context numerical parity.
 
+## Follow-up evidence audit
+
+OpenRouter `~moonshotai/kimi-pro-latest` performed a separate read-only evidence audit after Astra's final provider interruption. It preserved Astra's remaining files at `47d8331`, aligned the two regression-result filenames with the assignment contract, and added [a reproducible closeout audit](probes/audit_closeout.py) with [its raw result](raw/follow-up-audit.json). This was not a full production-source review or independent inference sign-off.
+
+The follow-up audit:
+
+* Independently compared all 24 retained binary capture pairs byte-for-byte and recalculated their SHA-256 hashes; all matched the archived rows and 14,278,656-byte total. The archived rows remain the permanent evidence if the optional captures under `build/tmp/012c/` are removed.
+* Recounted the final broad log directly: 314 passes, 36 method skips, four class-setup skips holding out another 30 methods, zero failures or errors, 350 executed and 380 discovered.
+* Parsed all archived JSON, checked every local report link and required deliverable, reran the historical integrity verification, and found no production/test differences between the final-broad revision `3100df1` and the evidence head.
+* Reran the five focused 012C tests sequentially using only SmolLM2-135M; all five passed in 2.089 seconds. [Raw follow-up transcript](raw/follow-up-focused.log). The broad suite and 27B model were not rerun because an owner-operated inference service was active and about 25.5 GiB of swap was in use. [Sanitized follow-up host snapshot](raw/follow-up-host.json).
+
+The follow-up found no evidence contradicting Assessment A. That assessment still means **ready for independent final verification**, not release approval: the code changes require independent review, 66 discovered methods were not run in the final broad execution, and the previously stated 27B, long-context, general-OOM and OS-level cleanup limitations remain.
+
 ## Closeout
 
-* Work began at approximately 03:22 UTC on December 18 and the final broad run ended at 13:46 UTC (about 10 h 24 min elapsed, including the overnight pause). The two broad executions took 30 min 46 s and 30 min 30 s. [Focused durations](focused-test-results.json) are per invocation, including failed attempts.
+* Astra's session ran from 03:22:23 to 13:48:02 UTC on December 18 (**10 h 25 min 40 s** wall time). Its two engaged session windows totaled approximately **1 h 20 min 56 s**, including local test execution and waiting, separated by a **9 h 4 min 44 s** overnight gap. Provider-only active time is not available from the session record. [Extracted session timestamps and reconciliation](raw/follow-up-session-accounting.json). The two broad executions took 30 min 46 s and 30 min 30 s. [Focused durations](focused-regression-results.json) are per invocation, including failed attempts.
 * The [handoff smoke check](raw/handoff-check.log) reproduced the seed-stream, request allocation and CLI ownership failures on their specified earlier source, then passed their corrected counterparts. Evidence from the final suite includes [transport cancellation](raw/010b2-final/cancellation-validation.json), [post-cancellation full logits](raw/010b2-final/numerical-equivalence-results.json), [capacity versus usage](raw/010b3-final/context-capacity-validation.json) and [token accounting](raw/010b3-final/token-accounting-validation.json).
 * The [archive audit](archive-integrity.json) matched 2,685 historical Git blobs and modes, the ten original review document hashes, and all twelve protected untracked files. The release branch, `main`, and the peeled tag remain at `00cc7b73dc85ee37de948a1273708928ffdbb232`; the annotated tag object remains `24609968c5a12da944995e32b018a2608746b084`.
-* The [closeout checks](closeout-checks.json) cover assignment process records, privacy screening and edited public surfaces. No assignment-owned processes remained. The development branch remains active for independent verification. Nothing was merged, pushed, published or deployed. The commit containing this report is the final evidence commit; resolve it with `git log -1 --format=%H -- experiments/012c-adversarial-runtime-remediation/REPORT.md`.
+* The [closeout checks](closeout-checks.json) and [follow-up audit](raw/follow-up-audit.json) cover assignment process records, privacy screening, edited public surfaces and evidence reconciliation. No assignment-owned processes remained. The development branch remains active for independent verification. Nothing was merged, pushed, published or deployed. The commit containing this version of the report is the final evidence commit; resolve it with `git log -1 --format=%H -- experiments/012c-adversarial-runtime-remediation/REPORT.md`. The accompanying completion response records that hash and the final Git status.

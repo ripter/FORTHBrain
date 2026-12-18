@@ -1,0 +1,92 @@
+{
+  "auditor": "OpenRouter ~moonshotai/kimi-pro-latest",
+  "audit_scope": "Read-only evidence reconciliation; not full source review or independent inference sign-off",
+  "required_deliverables_present": true,
+  "json_files_parsed_excluding_this_output": 32,
+  "missing_report_links": [],
+  "broad_final": {
+    "seconds": 1829.615,
+    "unittest_ran": 350,
+    "passed": 314,
+    "failures": 0,
+    "method_errors": 0,
+    "method_skips": 36,
+    "class_setup_results": [
+      {
+        "name": "test_chat_sessions_009g1.TestChatSessions009G1",
+        "methods": 8,
+        "result": "skipped 'missing GGUF <repo>/build/tmp/012c/not-configured-27b.gguf'"
+      },
+      {
+        "name": "test_qwen27b_compatibility_009i1.Test009I1",
+        "methods": 9,
+        "result": "skipped '27B target not present'"
+      },
+      {
+        "name": "test_qwen27b_q8_recurrent_009i2a2.TestQwen27bQ8Recurrent009i2a2",
+        "methods": 6,
+        "result": "skipped '27B target, capture binary, or gforth missing'"
+      },
+      {
+        "name": "test_qwen_foundations_009d.TestQwenFoundations009D",
+        "methods": 7,
+        "result": "skipped 'Qwen reference model missing: <repo>/build/tmp/012c/not-configured-27b.gguf'"
+      }
+    ],
+    "methods_held_out_by_class_setup": 30,
+    "discovered": 380
+  },
+  "direct_engine_parity": {
+    "archived_paired_vectors": 24,
+    "compared_bytes_per_revision": 14278656,
+    "archived_differing_bytes": 0,
+    "archived_hash_pairs_match": true,
+    "retained_captures_available": true,
+    "retained_capture_vectors_checked": 24,
+    "retained_capture_bytes_and_hashes_match": true
+  },
+  "astra_session_accounting": {
+    "overall_wall_seconds": 37539.791,
+    "engaged_session_windows_seconds": 4855.822,
+    "overnight_gap_seconds": 32683.969,
+    "provider_only_active_time_available": false
+  },
+  "follow_up_host": {
+    "observed_at": "2026-12-18T11:23:43-05:00",
+    "scope": "Sanitized host-resource snapshot before follow-up verification; full process arguments and private paths intentionally omitted",
+    "commands": [
+      "ps -axo pid,ppid,comm,args",
+      "sysctl vm.swapusage",
+      "memory_pressure -Q",
+      "vm_stat"
+    ],
+    "owner_llama_server_processes": 1,
+    "owner_server_was_left_untouched": true,
+    "swap": {
+      "total_mib": 26624.0,
+      "used_mib": 25544.06,
+      "free_mib": 1079.94,
+      "encrypted": true
+    },
+    "system_wide_memory_free_percent": 71,
+    "verification_decision": "No broad suite or 27B load; run only the bounded SmolLM2-135M focused fixture sequentially and perform read-only evidence checks."
+  },
+  "historical_integrity": {
+    "start": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+    "historical_tracked_blobs": 2685,
+    "historical_tree_manifest_sha256": "4787cb5c9f4d5365ef1e943aa5bbd42bbda31258d6704b8f6bfc2e912b72e0bc",
+    "original_review_documents_verified_sha256": 10,
+    "tag_object": "24609968c5a12da944995e32b018a2608746b084",
+    "main_release_and_peeled_tag": "00cc7b73dc85ee37de948a1273708928ffdbb232",
+    "protected_untracked_files_unchanged": 12,
+    "protected_manifest_sha256": "e9405ad17a48192cb8a941f8e01d4e82717e5c74972b13b8e6852136bc224128"
+  },
+  "non_experiment_diff_from_final_broad_revision_to_HEAD": [],
+  "live_assignment_pid_records": 0,
+  "not_performed": [
+    "full production-source and test-code review",
+    "a new broad regression run",
+    "27B or long-context inference",
+    "OS-level unmap/free failure injection"
+  ]
+}

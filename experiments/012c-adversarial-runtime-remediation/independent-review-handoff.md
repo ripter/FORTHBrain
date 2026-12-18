@@ -39,6 +39,7 @@ sh "$A/probes/reproduce.sh" after cli-prompt
 python3 -m unittest -v tests.test_runtime_012c
 python3 "$A/probes/compare.py"
 python3 "$A/probes/integrity.py"
+python3 "$A/probes/audit_closeout.py" > "$A/raw/follow-up-audit.json"
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
