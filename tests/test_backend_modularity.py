@@ -16,7 +16,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
-START_COMMIT = "532f28b9ae9ac2c517a11fcd1712d3e9c58a25ee"
+START_COMMIT = "726be3ed7b2775d4599e9c0c1cbc63190b8e9d53"
 MARKER = BUILD / "backend-incompatible-executed.flag"
 
 

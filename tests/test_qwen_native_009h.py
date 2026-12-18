@@ -40,7 +40,7 @@ from tests.qwen35_generation_ref import (  # noqa: E402
     SMALL, SMALL_SHA, TARGET, llama_greedy, metrics, parse_flags, topk,
 )
 
-START_COMMIT = "efdaf222c7fa90b811d2ea89e45eb19723c081bd"
+START_COMMIT = "285c911627bf42b672e92863db8f1ea2f4041592"
 TARGET_SHA = "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
 TOKENS_5 = [760, 3841, 13477, 37550, 33075]
 CHAT_PROMPT_13 = [

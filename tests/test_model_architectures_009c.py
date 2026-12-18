@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 QWEN = fb_config.qwen27b_model()
-START_COMMIT = "4b44c67be17a88db3c4a0fe27fc74774398afa8a"
+START_COMMIT = "d195b304a1bbeddb07a7b754a78e743982eb21c0"
 
 
 def env(*, libdir=True, portable=False, qwen=False):

@@ -34,7 +34,7 @@ from tests.test_kv_cache import compare_token_sequences
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
-BASELINE_008C = "18467d114e69aa542a6b90c690cf829e74bc0cd7"
+BASELINE_008C = "603339ded490f1ba2a6b1edee802be567252197b"
 
 Q8_1_OK = 0
 Q8_1_ERR_NONFINITE = 1

@@ -35,7 +35,7 @@ from tests.gguf_ref import parse_gguf_independent  # noqa: E402
 SMOL = ROOT / "build/models/SmolLM2-135M-Instruct-Q4_0.gguf"
 Q08 = fb_config.qwen08b_model()
 Q27 = fb_config.qwen27b_model()
-START = "352da5cf16bbedb0fe2825dc9d7e5b9084e80de9"
+START = "507e7621ae1e72d2df4fa93232b41a436878f7f6"
 
 EXPECTED = {
     "smollm2": {

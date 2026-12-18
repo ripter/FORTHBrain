@@ -100,7 +100,20 @@ class TestGroupA34(unittest.TestCase):
 @unittest.skipUnless(MODEL_08B.exists(), "0.8B model not present")
 class TestGroupB1(unittest.TestCase):
     def test_custom_op_fallback(self):
-        out = run_fs(TOOLS / "009i5a-acceptance-b1.fs")
+        # Supply only the archived fixture's model pathname. Keep its relative
+        # requires at the same depth and execute its original kernel assertions.
+        source = (TOOLS / "009i5a-acceptance-b1.fs").read_text()
+        lines = source.splitlines()
+        matches = [i for i, line in enumerate(lines)
+                   if line.strip().endswith(f'{fb_config.QWEN08B_FILENAME}" 320 fb-open')]
+        self.assertEqual(len(matches), 1)
+        lines[matches[0]] = '  s" FORTHBRAIN_QWEN35_08B" getenv 320 fb-open'
+        scratch = ROOT / "build/tmp/012c"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".fs", dir=scratch) as fixture:
+            fixture.write("\n".join(lines) + "\n")
+            fixture.flush()
+            out = run_fs(Path(fixture.name), {"FORTHBRAIN_QWEN35_08B": str(MODEL_08B)})
         self.assertIn("I5A_B1", out)
         self.assertIn("eff=1", out)
         self.assertIn("fb=custom-op", out)

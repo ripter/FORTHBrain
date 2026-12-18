@@ -45,7 +45,7 @@ SMALL_SHA = "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805"
 TARGET = fb_config.qwen27b_model()
 CAPTURE = BUILD / "llama-capture-qwen35"
 GFORTH = shutil.which("gforth-fast") or shutil.which("gforth")
-START = "7f5e4be82312b107bf95f7e73c389be18440ca5f"
+START = "e9563bdebe506e6a826c39e6945c8b6b85633d65"
 
 D_MODEL = 1024
 D_FF = 3584

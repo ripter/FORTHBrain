@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
-START_COMMIT = "5b654ccd10fc18b429fbd37123c1024794e4c9e1"
+START_COMMIT = "9e53472831758c93696ba4d14ef7d746aba159d2"
 
 
 def base_env(*, libdir=True, portable=False):

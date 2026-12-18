@@ -15,7 +15,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
-START_COMMIT = "3b25cacd8ec5e38dd0b3978d304a5ac86bb546e3"
+START_COMMIT = "72f7b12be277edcf9396cc245dceded237c06192"
 
 
 def run_fs(script: Path) -> str:

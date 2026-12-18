@@ -22,7 +22,7 @@ QWEN = fb_config.qwen27b_model()
 SMOL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
 REF_TOK = BUILD / "llama-capture-tok-gen"
 TEMPLATE = ROOT / "experiments/009d-qwen-foundations/qwen-chat-template.txt"
-START = "06c1fa57d1a77fbe75e87a22471fbbcdb70de70e"
+START = "dbb038e685ea2874fb07b92c0bd0a19eed705984"
 
 
 def env(**kw):

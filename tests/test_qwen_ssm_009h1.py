@@ -44,7 +44,7 @@ from tests.test_qwen_native_009h import (  # noqa: E402
     make_env,
 )
 
-START_COMMIT = "bd7099f3a42bbdcf90a79696a4771bc993aa891b"
+START_COMMIT = "7bda1b5bdd7b7439089d88554cb24dfb497eefb5"
 TARGET_SHA = "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
 PINNED = "fe14cad51bbfb3f1cc8d9cfd9d70e98a123743d3"
 LIB = BUILD / "libforth_ssm.dylib"

@@ -14,7 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 MODEL = BUILD / "models/SmolLM2-135M-Instruct-Q4_0.gguf"
-START_COMMIT = "f0fc0b401fbd0b5dd059f01068e4d69000ee7f3e"
+START_COMMIT = "0db621ee061576bf5109a9b8c7f4777b65fc52c1"
 
 
 class TestBackendIndependentCore009A1(unittest.TestCase):

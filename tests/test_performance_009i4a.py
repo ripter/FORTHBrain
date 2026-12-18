@@ -8,7 +8,7 @@ import unittest
 from tests.qwen35_generation_ref import GFORTH, ROOT, SMALL, TARGET, env, run_cli, run_fs_file
 from tests.test_terminal_rendering_009i3a1 import VisualPtyCli
 
-START_COMMIT = "07a838c45d89864ffcaf0f9031b5a96a563e9797"
+START_COMMIT = "a274cdd172e5ead376b6e01148ff2d8d3af7863b"
 DRAFT_HASHES = {
     "tests/qwen27b-exec-009i2b.fs": "14538532d98d0bccbf5ddc957b3b8dfca0fce7b03936aecf410cb96117645005",
     "tests/qwen27b-generate-009i2b.fs": "4f91d6a682983a5c56a026b1bdca9576d96b332677395470504cc6a1abe2fde1",

@@ -112,6 +112,7 @@ class TestQwen08BLoading010A(unittest.TestCase):
                                    "byte-identical logits")
 
 
+@unittest.skipUnless(QWEN27.is_file(), "Qwen3.8-27B model not present")
 class TestQwen27BLoading010A(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
