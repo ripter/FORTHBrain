@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012E",
+  "small_models": {
+    "baseline_and_candidate_source": "experiments/012c-adversarial-runtime-remediation/numerical-equivalence-results.json",
+    "baseline": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+    "direct_engine_candidate": "4415d725c8c61caddcd14b6e903d4911bfc4ee68",
+    "configuration": "Fresh process per revision/model/mode; same library bytes, model file, prompt IDs; one worker, batch one, greedy, capacity 32.",
+    "paired_vectors": 24,
+    "compared_bytes_per_revision": 14278656,
+    "differing_bytes": 0,
+    "qwen_api_vs_fresh": {
+      "paired_vectors": 10,
+      "all_bit_identical": true,
+      "sampled_ids_match": true,
+      "used_positions_by_case": {
+        "cont_t2": 52,
+        "cont_t5": 131,
+        "edit_hist": 58,
+        "shortened": 29,
+        "regen": 29,
+        "alt_conv": 48,
+        "stop_single": 49,
+        "stop_multi": 49,
+        "post_cancel": 58,
+        "strict_cont": 52
+      }
+    },
+    "head_epoch_reproduction_source": "experiments/012d-independent-final-verification/head-parity-reproduction.json",
+    "head_epoch_reproduction_all_verified": true,
+    "head_epoch_results": [
+      {
+        "model": "smollm2",
+        "mode": "native",
+        "exit_status": 0,
+        "all_phases_match_candidate": true,
+        "phases": [
+          {
+            "phase": "prefill",
+            "bytes": 196608,
+            "archived_candidate_sha256": "5280f6fed78965355eea46bd5a5ffc8f7de6146b21b709e0db7cbece59499ddd",
+            "archived_baseline_sha256": "5280f6fed78965355eea46bd5a5ffc8f7de6146b21b709e0db7cbece59499ddd",
+            "head_sha256": "5280f6fed78965355eea46bd5a5ffc8f7de6146b21b709e0db7cbece59499ddd",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          },
+          {
+            "phase": "decode",
+            "bytes": 196608,
+            "archived_candidate_sha256": "99d9f22d9e5644103b60e1d0eeaf6609b893960ebc937d6a11c5ecb4e0056212",
+            "archived_baseline_sha256": "99d9f22d9e5644103b60e1d0eeaf6609b893960ebc937d6a11c5ecb4e0056212",
+            "head_sha256": "99d9f22d9e5644103b60e1d0eeaf6609b893960ebc937d6a11c5ecb4e0056212",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          },
+          {
+            "phase": "continuation",
+            "bytes": 196608,
+            "archived_candidate_sha256": "db7939613ed4cf39626aa3f5498e32dd32977bc0b8a2e386ad65ce54a6dc9d39",
+            "archived_baseline_sha256": "db7939613ed4cf39626aa3f5498e32dd32977bc0b8a2e386ad65ce54a6dc9d39",
+            "head_sha256": "db7939613ed4cf39626aa3f5498e32dd32977bc0b8a2e386ad65ce54a6dc9d39",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          },
+          {
+            "phase": "edit",
+            "bytes": 196608,
+            "archived_candidate_sha256": "6fcedf71712e538aab958fa1c43d07e16cbd4573b528870978c37e84affd04d7",
+            "archived_baseline_sha256": "6fcedf71712e538aab958fa1c43d07e16cbd4573b528870978c37e84affd04d7",
+            "head_sha256": "6fcedf71712e538aab958fa1c43d07e16cbd4573b528870978c37e84affd04d7",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          }
+        ]
+      },
+      {
+        "model": "qwen08b",
+        "mode": "native",
+        "exit_status": 0,
+        "all_phases_match_candidate": true,
+        "phases": [
+          {
+            "phase": "prefill",
+            "bytes": 993280,
+            "archived_candidate_sha256": "99275ebe517a5727ac0c2ab98cfe3744af65e9c8b77eaae1060bc8ae50f5c615",
+            "archived_baseline_sha256": "99275ebe517a5727ac0c2ab98cfe3744af65e9c8b77eaae1060bc8ae50f5c615",
+            "head_sha256": "99275ebe517a5727ac0c2ab98cfe3744af65e9c8b77eaae1060bc8ae50f5c615",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          },
+          {
+            "phase": "decode",
+            "bytes": 993280,
+            "archived_candidate_sha256": "8aec568111e291bf1b0bbb5607e0d4bd651463ef28d22361d56e66c7c87e627e",
+            "archived_baseline_sha256": "8aec568111e291bf1b0bbb5607e0d4bd651463ef28d22361d56e66c7c87e627e",
+            "head_sha256": "8aec568111e291bf1b0bbb5607e0d4bd651463ef28d22361d56e66c7c87e627e",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          },
+          {
+            "phase": "continuation",
+            "bytes": 993280,
+            "archived_candidate_sha256": "adaec509a7f7d9d1b1d14bcb85daccae742cbeca40a165fc17dbf2556b31b43f",
+            "archived_baseline_sha256": "adaec509a7f7d9d1b1d14bcb85daccae742cbeca40a165fc17dbf2556b31b43f",
+            "head_sha256": "adaec509a7f7d9d1b1d14bcb85daccae742cbeca40a165fc17dbf2556b31b43f",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          },
+          {
+            "phase": "edit",
+            "bytes": 993280,
+            "archived_candidate_sha256": "04748c522b645f1f2386e155f2927be53216328e9c68abd28ce7a139e6714957",
+            "archived_baseline_sha256": "04748c522b645f1f2386e155f2927be53216328e9c68abd28ce7a139e6714957",
+            "head_sha256": "04748c522b645f1f2386e155f2927be53216328e9c68abd28ce7a139e6714957",
+            "head_matches_archived_candidate": true,
+            "head_matches_archived_baseline": true
+          }
+        ]
+      }
+    ],
+    "capture_reverification_source": "experiments/012d-independent-final-verification/capture-verification.json",
+    "capture_reverification": {
+      "pairs_verified": 6,
+      "total_bytes_per_revision": 14278656,
+      "all_match": true
+    },
+    "excluded": "27B; long-position parity; speed, memory and changed-kernel claims."
+  },
+  "qwen27b": {
+    "source": "experiments/012e-alpha2-release-preparation/27b-validation-results.json",
+    "model_identity": {
+      "path_env": "FORTHBRAIN_QWEN38_27B",
+      "filename": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "expected_bytes": 31457991680,
+      "expected_sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "identity_verified": true
+    },
+    "configuration": "native backend, one worker, batch 1, greedy, capacity 32, state reuse enabled, streaming off; fresh process per revision and an independent fresh process for forced full replays",
+    "baseline_revision": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+    "head_revision": "508b78198e76b3b2d976b107d2f7eae8802c3d7d",
+    "vocab_size": 248320,
+    "phases": [
+      {
+        "phase": "prefill",
+        "bytes": 993280,
+        "sha256": "7d5e0d46018e884902596a5efe063d56efe65fea47c6cf4559e2575271ab4c1d",
+        "head_sha256": "7d5e0d46018e884902596a5efe063d56efe65fea47c6cf4559e2575271ab4c1d",
+        "fresh_sha256": "7d5e0d46018e884902596a5efe063d56efe65fea47c6cf4559e2575271ab4c1d",
+        "baseline_matches_head": true,
+        "fresh_matches_head": true
+      },
+      {
+        "phase": "decode",
+        "bytes": 993280,
+        "sha256": "05eee52f15ffce19861656349bffb4ba92fac9e4ce75e75b9e041f91409268c5",
+        "head_sha256": "05eee52f15ffce19861656349bffb4ba92fac9e4ce75e75b9e041f91409268c5",
+        "fresh_sha256": "05eee52f15ffce19861656349bffb4ba92fac9e4ce75e75b9e041f91409268c5",
+        "baseline_matches_head": true,
+        "fresh_matches_head": true
+      },
+      {
+        "phase": "continuation",
+        "bytes": 993280,
+        "sha256": "fd08df4c71eea4bdb2bdcb79aed223f343658ddc8449c15b5ff97dec4aef0ddc",
+        "head_sha256": "fd08df4c71eea4bdb2bdcb79aed223f343658ddc8449c15b5ff97dec4aef0ddc",
+        "fresh_sha256": "fd08df4c71eea4bdb2bdcb79aed223f343658ddc8449c15b5ff97dec4aef0ddc",
+        "baseline_matches_head": true,
+        "fresh_matches_head": true
+      },
+      {
+        "phase": "edit",
+        "bytes": 993280,
+        "sha256": "82cd698bfba413441248b5f3285d7802d6b9f50c1797004444f2bbd847812a72",
+        "head_sha256": "82cd698bfba413441248b5f3285d7802d6b9f50c1797004444f2bbd847812a72",
+        "fresh_sha256": "82cd698bfba413441248b5f3285d7802d6b9f50c1797004444f2bbd847812a72",
+        "baseline_matches_head": true,
+        "fresh_matches_head": true
+      }
+    ],
+    "baseline_states_equal_head": true,
+    "decode_commit_evidence": {
+      "prefill_used": 2,
+      "decode_used": 3,
+      "decode_sampled": 2,
+      "committed_decode_forwards": 1,
+      "continuation_reused": 3,
+      "continuation_sampled": 2,
+      "edit_replay": -1,
+      "note": "state counters and complete vectors are captured after an actual committed decode forward (used increases 2 -> 3); prefill-only captures are not used for decode equivalence."
+    },
+    "histories": {
+      "prefill": [
+        100,
+        101
+      ],
+      "decode": [
+        100,
+        101,
+        198
+      ],
+      "continuation": [
+        100,
+        101,
+        198,
+        200,
+        200
+      ],
+      "edit": [
+        123,
+        101,
+        198,
+        200,
+        271
+      ]
+    },
+    "all_phases_baseline_equal_head": true,
+    "all_phases_fresh_equal_head": true,
+    "compared_bytes_per_revision": 3973120
+  },
+  "all_verified": true
+}

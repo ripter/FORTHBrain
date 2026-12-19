@@ -1,0 +1,544 @@
+[
+  {
+    "case": "nonstream_greedy",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "List three colors separated by commas."
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4
+    },
+    "response": {
+      "id": "chatcmpl-d5be00000000",
+      "object": "chat.completion",
+      "created": 1797689481,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Red, Blue,"
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 4,
+        "total_tokens": 23,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "state-invalidated",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "context_used": 22,
+        "prefill_us": 5299268,
+        "decode_us": 860827,
+        "ttft_us": 5300296,
+        "total_us": 6160095,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  },
+  {
+    "case": "stream_greedy",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "List three colors separated by commas."
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4,
+      "stream": true
+    },
+    "response": {
+      "status": 200,
+      "content_type": "text/event-stream",
+      "text": "Red, Blue,",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 4,
+        "total_tokens": 23,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "context_used": 22,
+        "prefill_us": 4795348,
+        "decode_us": 851142,
+        "ttft_us": 4796233,
+        "total_us": 5646490,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      },
+      "content_chunk_count": 10
+    }
+  },
+  {
+    "case": "incremental_turn1",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Name the capital of France."
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4
+    },
+    "response": {
+      "id": "chatcmpl-040d00000002",
+      "object": "chat.completion",
+      "created": 1797689493,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "The capital of France"
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 18,
+        "completion_tokens": 4,
+        "total_tokens": 22,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 18,
+        "context_used": 21,
+        "prefill_us": 4520188,
+        "decode_us": 851079,
+        "ttft_us": 4521070,
+        "total_us": 5371267,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  },
+  {
+    "case": "incremental_turn2",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Name the capital of France."
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of France"
+        },
+        {
+          "role": "user",
+          "content": "And of Germany?"
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4
+    },
+    "response": {
+      "id": "chatcmpl-fd3100000003",
+      "object": "chat.completion",
+      "created": 1797689499,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "The capital of Germany"
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 4,
+        "total_tokens": 44,
+        "prompt_tokens_details": {
+          "cached_tokens": 21
+        }
+      },
+      "x_fb": {
+        "replayed": false,
+        "replay_reason": "none",
+        "reused_tokens": 21,
+        "new_prompt_tokens": 19,
+        "context_used": 43,
+        "prefill_us": 4812038,
+        "decode_us": 852312,
+        "ttft_us": 4813013,
+        "total_us": 5664350,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  },
+  {
+    "case": "edited_history",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Name the capital of Spain."
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of France"
+        },
+        {
+          "role": "user",
+          "content": "And of Portugal?"
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4
+    },
+    "response": {
+      "id": "chatcmpl-6f5d00000004",
+      "object": "chat.completion",
+      "created": 1797689504,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "The capital of Portugal"
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 40,
+        "completion_tokens": 4,
+        "total_tokens": 44,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 40,
+        "context_used": 43,
+        "prefill_us": 10041121,
+        "decode_us": 856399,
+        "ttft_us": 10041998,
+        "total_us": 10897520,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  },
+  {
+    "case": "seeded_nonstream",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a three-word greeting."
+        }
+      ],
+      "temperature": 0.8,
+      "top_p": 0.9,
+      "top_k": 40,
+      "seed": 12345,
+      "max_tokens": 6
+    },
+    "response": {
+      "id": "chatcmpl-bafd00000005",
+      "object": "chat.completion",
+      "created": 1797689515,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Good morning, friend."
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 18,
+        "completion_tokens": 6,
+        "total_tokens": 24,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 18,
+        "context_used": 23,
+        "prefill_us": 4535006,
+        "decode_us": 1437721,
+        "ttft_us": 4536134,
+        "total_us": 5972727,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  },
+  {
+    "case": "seeded_stream",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a three-word greeting."
+        }
+      ],
+      "temperature": 0.8,
+      "top_p": 0.9,
+      "top_k": 40,
+      "seed": 12345,
+      "max_tokens": 6,
+      "stream": true
+    },
+    "response": {
+      "status": 200,
+      "text": "Good morning, friend.",
+      "usage": {
+        "prompt_tokens": 18,
+        "completion_tokens": 6,
+        "total_tokens": 24,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finish_reason": "stop"
+    }
+  },
+  {
+    "case": "post_seed_greedy",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "List three colors separated by commas."
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4
+    },
+    "response": {
+      "id": "chatcmpl-bbec00000007",
+      "object": "chat.completion",
+      "created": 1797689527,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Red, Blue,"
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 4,
+        "total_tokens": 23,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "context_used": 22,
+        "prefill_us": 4805655,
+        "decode_us": 851120,
+        "ttft_us": 4806533,
+        "total_us": 5656775,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  },
+  {
+    "case": "reject_repeat_penalty_1.2",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ],
+      "repeat_penalty": 1.2
+    },
+    "response": {
+      "error": {
+        "message": "repeat_penalty is not supported (1.0 only)",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "feature_not_supported"
+      }
+    }
+  },
+  {
+    "case": "reject_stop_65_bytes",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ],
+      "stop": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "response": {
+      "error": {
+        "message": "stop strings must be 1..64 bytes",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "bad_request"
+      }
+    }
+  },
+  {
+    "case": "reject_seed_out_of_range",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ],
+      "seed": 9223372036854775808
+    },
+    "response": {
+      "error": {
+        "message": "json: integer outside signed 64-bit range",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "engine_error"
+      }
+    }
+  },
+  {
+    "case": "reject_unknown_model_stream",
+    "request": {
+      "model": "nonexistent-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ],
+      "stream": true
+    },
+    "response": {
+      "error": {
+        "message": "requested model is not loaded",
+        "type": "invalid_request_error",
+        "param": null,
+        "code": "model_not_found"
+      }
+    }
+  },
+  {
+    "case": "recovery_after_rejects",
+    "request": {
+      "model": "qwen38-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "List three colors separated by commas."
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 4
+    },
+    "response": {
+      "id": "chatcmpl-16da00000008",
+      "object": "chat.completion",
+      "created": 1797689533,
+      "model": "qwen38-27b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Red, Blue,"
+          },
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 19,
+        "completion_tokens": 4,
+        "total_tokens": 23,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "prefix-mismatch",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 19,
+        "context_used": 22,
+        "prefill_us": 4773871,
+        "decode_us": 851548,
+        "ttft_us": 4774776,
+        "total_us": 5625419,
+        "exec": "native",
+        "workers": 4,
+        "batch_effective": 1
+      }
+    }
+  }
+]

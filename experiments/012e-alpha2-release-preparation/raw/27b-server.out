@@ -1,0 +1,22 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.8-27B (qwen35-27b)
+  support: supported
+  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded
+  model id: qwen38-27b
+  listening: http://127.0.0.1:58501 
+  backend: native  profile: precision  workers: 4   batch: 1   gemm: r002  elem: native
+  request stats: on
+  context capacity: 128  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 173713920 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-d5be00000000 stream=0 finish=length prompt=19 reused=0 new=19 batch=1 prefill_ms=5299.3 prompt_tps=3.5 ttft_ms=5300.3 gen=4 gen_tps=4.6 replay=state-invalidated ctx=22/128
+[stats] id=chatcmpl-d85500000001 stream=1 finish=length prompt=19 reused=0 new=19 batch=1 prefill_ms=4795.3 prompt_tps=3.9 ttft_ms=4796.2 gen=4 gen_tps=4.6 replay=prefix-mismatch ctx=22/128
+[stats] id=chatcmpl-040d00000002 stream=0 finish=length prompt=18 reused=0 new=18 batch=1 prefill_ms=4520.2 prompt_tps=3.9 ttft_ms=4521.1 gen=4 gen_tps=4.6 replay=prefix-mismatch ctx=21/128
+[stats] id=chatcmpl-fd3100000003 stream=0 finish=length prompt=40 reused=21 new=19 batch=1 prefill_ms=4812.0 prompt_tps=3.9 ttft_ms=4813.0 gen=4 gen_tps=4.6 replay=none ctx=43/128
+[stats] id=chatcmpl-6f5d00000004 stream=0 finish=length prompt=40 reused=0 new=40 batch=1 prefill_ms=10041.1 prompt_tps=3.9 ttft_ms=10042.0 gen=4 gen_tps=4.6 replay=prefix-mismatch ctx=43/128
+[stats] id=chatcmpl-bafd00000005 stream=0 finish=stop prompt=18 reused=0 new=18 batch=1 prefill_ms=4535.0 prompt_tps=3.9 ttft_ms=4536.1 gen=6 gen_tps=4.1 replay=prefix-mismatch ctx=23/128
+[stats] id=chatcmpl-e19600000006 stream=1 finish=stop prompt=18 reused=0 new=18 batch=1 prefill_ms=4527.2 prompt_tps=3.9 ttft_ms=4528.3 gen=6 gen_tps=4.2 replay=prefix-mismatch ctx=23/128
+[stats] id=chatcmpl-bbec00000007 stream=0 finish=length prompt=19 reused=0 new=19 batch=1 prefill_ms=4805.7 prompt_tps=3.9 ttft_ms=4806.5 gen=4 gen_tps=4.6 replay=prefix-mismatch ctx=22/128
+[stats] id=chatcmpl-16da00000008 stream=0 finish=length prompt=19 reused=0 new=19 batch=1 prefill_ms=4773.9 prompt_tps=3.9 ttft_ms=4774.8 gen=4 gen_tps=4.6 replay=prefix-mismatch ctx=22/128
+server shutdown complete

@@ -77,7 +77,7 @@ Committed as `{{M3_COMMIT}}`.
   committed decode forward beyond prefill), compatible incremental continuation
   (`used=5, reused=3, replay=false`), and edited-history replay (`used=5,
   reused=0, replay=true`). An independent fresh process then performed forced
-  full replays of the exact token histories for all four phases. {{QWEN27B_RESULT}}
+  full replays of the exact token histories for all four phases. All four complete vectors were byte-identical across baseline, HEAD, and fresh replays (3,973,120 B per revision; zero differing bytes; phase SHA-256 prefixes: prefill `7d5e0d46…`, decode `05eee52f…`, continuation `fd08df4c…`, edit `82cd698b…`). Baseline and HEAD state counters were identical at all phases; histories were prefill `[100,101]`, decode `[100,101,198]`, continuation `[100,101,198,200,200]`, edit `[123,101,198,200,271]`.
 - **Production server validation:** real `server.fs` with `qwen38-27b`, context
   128, 4 workers, batch 1, native, `--gemm r002 --elem native`, thinking off, and
   `--log-stats` exercised: ordinary model load/banner (`qwen35-27b`, supported,
@@ -96,7 +96,7 @@ Committed as `{{M3_COMMIT}}`.
   the inherited 012C/012D small-model complete-logit results (24 paired vectors,
   zero differing bytes, fresh HEAD-epoch reproduction, fresh 010B.2/010B.3
   evidence) with the new 27B baseline-vs-HEAD and independent-fresh results.
-  {{NUMERICAL_RESULT}}
+  All inherited small-model and new 27B checks pass (`all_verified: true`; small models 24 paired vectors / 14,278,656 B per revision; 27B 4 phases / 3,973,120 B per revision, zero differing bytes).
 - **Scope boundary:** bounded validation only. No long-context stress campaign,
   fresh performance comparison, hardware optimization, cross-engine 27B logit
   equality claim, or new activation research was performed. Decode equivalence is

@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012E",
+  "model_identity": {
+    "path_env": "FORTHBRAIN_QWEN38_27B",
+    "filename": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "bytes": 31457991680,
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "expected_bytes": 31457991680,
+    "expected_sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "identity_verified": true
+  },
+  "configuration": "native backend, one worker, batch 1, greedy, capacity 32, state reuse enabled, streaming off; fresh process per revision and an independent fresh process for forced full replays",
+  "baseline_revision": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+  "head_revision": "508b78198e76b3b2d976b107d2f7eae8802c3d7d",
+  "vocab_size": 248320,
+  "phase_order": [
+    "prefill",
+    "decode",
+    "continuation",
+    "edit"
+  ],
+  "phases": [
+    {
+      "phase": "prefill",
+      "bytes": 993280,
+      "sha256": "7d5e0d46018e884902596a5efe063d56efe65fea47c6cf4559e2575271ab4c1d",
+      "head_sha256": "7d5e0d46018e884902596a5efe063d56efe65fea47c6cf4559e2575271ab4c1d",
+      "fresh_sha256": "7d5e0d46018e884902596a5efe063d56efe65fea47c6cf4559e2575271ab4c1d",
+      "baseline_matches_head": true,
+      "fresh_matches_head": true
+    },
+    {
+      "phase": "decode",
+      "bytes": 993280,
+      "sha256": "05eee52f15ffce19861656349bffb4ba92fac9e4ce75e75b9e041f91409268c5",
+      "head_sha256": "05eee52f15ffce19861656349bffb4ba92fac9e4ce75e75b9e041f91409268c5",
+      "fresh_sha256": "05eee52f15ffce19861656349bffb4ba92fac9e4ce75e75b9e041f91409268c5",
+      "baseline_matches_head": true,
+      "fresh_matches_head": true
+    },
+    {
+      "phase": "continuation",
+      "bytes": 993280,
+      "sha256": "fd08df4c71eea4bdb2bdcb79aed223f343658ddc8449c15b5ff97dec4aef0ddc",
+      "head_sha256": "fd08df4c71eea4bdb2bdcb79aed223f343658ddc8449c15b5ff97dec4aef0ddc",
+      "fresh_sha256": "fd08df4c71eea4bdb2bdcb79aed223f343658ddc8449c15b5ff97dec4aef0ddc",
+      "baseline_matches_head": true,
+      "fresh_matches_head": true
+    },
+    {
+      "phase": "edit",
+      "bytes": 993280,
+      "sha256": "82cd698bfba413441248b5f3285d7802d6b9f50c1797004444f2bbd847812a72",
+      "head_sha256": "82cd698bfba413441248b5f3285d7802d6b9f50c1797004444f2bbd847812a72",
+      "fresh_sha256": "82cd698bfba413441248b5f3285d7802d6b9f50c1797004444f2bbd847812a72",
+      "baseline_matches_head": true,
+      "fresh_matches_head": true
+    }
+  ],
+  "baseline_states": {
+    "prefill": {
+      "used": 2,
+      "sampled": 0,
+      "reused": 0,
+      "replay": -1,
+      "batch": 1
+    },
+    "decode": {
+      "used": 3,
+      "sampled": 2,
+      "reused": 0,
+      "replay": -1,
+      "batch": 1
+    },
+    "continuation": {
+      "used": 5,
+      "sampled": 2,
+      "reused": 3,
+      "replay": 0,
+      "batch": 1
+    },
+    "edit": {
+      "used": 5,
+      "sampled": 2,
+      "reused": 0,
+      "replay": -1,
+      "batch": 1
+    }
+  },
+  "head_states": {
+    "prefill": {
+      "used": 2,
+      "sampled": 0,
+      "reused": 0,
+      "replay": -1,
+      "batch": 1
+    },
+    "decode": {
+      "used": 3,
+      "sampled": 2,
+      "reused": 0,
+      "replay": -1,
+      "batch": 1
+    },
+    "continuation": {
+      "used": 5,
+      "sampled": 2,
+      "reused": 3,
+      "replay": 0,
+      "batch": 1
+    },
+    "edit": {
+      "used": 5,
+      "sampled": 2,
+      "reused": 0,
+      "replay": -1,
+      "batch": 1
+    }
+  },
+  "histories": {
+    "prefill": [
+      100,
+      101
+    ],
+    "decode": [
+      100,
+      101,
+      198
+    ],
+    "continuation": [
+      100,
+      101,
+      198,
+      200,
+      200
+    ],
+    "edit": [
+      123,
+      101,
+      198,
+      200,
+      271
+    ]
+  },
+  "baseline_states_equal_head": true,
+  "decode_commit_evidence": {
+    "prefill_used": 2,
+    "decode_used": 3,
+    "decode_sampled": 2,
+    "committed_decode_forwards": 1,
+    "continuation_reused": 3,
+    "continuation_sampled": 2,
+    "edit_replay": -1,
+    "note": "state counters and complete vectors are captured after an actual committed decode forward (used increases 2 -> 3); prefill-only captures are not used for decode equivalence."
+  },
+  "all_phases_baseline_equal_head": true,
+  "all_phases_fresh_equal_head": true,
+  "compared_bytes_per_revision": 3973120,
+  "differing_bytes_baseline_vs_head": 0,
+  "differing_bytes_fresh_vs_head": 0,
+  "raw_logs": [
+    "raw/27b-baseline-parity.log",
+    "raw/27b-head-parity.log",
+    "raw/27b-fresh-replay.log"
+  ],
+  "captures_location": "build/tmp/012e/captures (binary; digest rows above are the permanent record)"
+}

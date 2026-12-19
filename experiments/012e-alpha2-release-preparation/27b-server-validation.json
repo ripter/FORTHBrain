@@ -1,0 +1,340 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012E",
+  "model_identity": {
+    "filename": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+    "bytes": 31457991680,
+    "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "expected_bytes": 31457991680,
+    "expected_sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+    "identity_verified": true
+  },
+  "command": [
+    "gforth-fast",
+    "server.fs",
+    "--model",
+    "qwen38-27b",
+    "--port",
+    "58501",
+    "--context",
+    "128",
+    "--workers",
+    "4",
+    "--batch",
+    "1",
+    "--backend",
+    "native",
+    "--gemm",
+    "r002",
+    "--elem",
+    "native",
+    "--thinking",
+    "off",
+    "--temperature",
+    "0",
+    "--max-tokens",
+    "4",
+    "--log-stats"
+  ],
+  "configuration": "production server.fs; qwen38-27b; context 128; workers 4; batch 1; native; --gemm r002 --elem native; thinking off; greedy default; max-tokens 4; log-stats on",
+  "banner": "FORTHBrain OpenAI-compatible inference server\n  model: Qwen3.8-27B (qwen35-27b)\n  support: supported\n  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded\n  model id: qwen38-27b\n  listening: http://127.0.0.1:58501 \n  backend: native  profile: precision  workers: 4   batch: 1   gemm: r002  elem: native\n  request stats: on\n  context capacity: 128  (max supported: 32768 , model metadata: 262144 )\n  engine working set: 173713920 bytes\n endpoints: GET /health, GET /v1/models, POST /v1/chat/completions\n stop with SIGINT or SIGTERM\n",
+  "ordinary_load": {
+    "banner_qwen35_27b": true,
+    "banner_supported": true,
+    "banner_native": true,
+    "banner_batch_1": true,
+    "banner_context_128": true
+  },
+  "nonstream_generation": {
+    "status": 200,
+    "text": "Red, Blue,",
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 4,
+      "total_tokens": 23,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "state-invalidated",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "context_used": 22,
+      "prefill_us": 5299268,
+      "decode_us": 860827,
+      "ttft_us": 5300296,
+      "total_us": 6160095,
+      "exec": "native",
+      "workers": 4,
+      "batch_effective": 1
+    },
+    "model": "qwen38-27b",
+    "id": "chatcmpl-d5be00000000",
+    "committed_decode": {
+      "prompt_tokens": 19,
+      "completion_tokens": 4,
+      "context_used": 22,
+      "committed_decode_forwards": 3,
+      "expected_committed_if_length_stop": 3,
+      "finish_reason": "length",
+      "decode_us": 860827,
+      "matches_commit_formula": true
+    }
+  },
+  "streaming_parity": {
+    "status": 200,
+    "content_type": "text/event-stream",
+    "role_seen": true,
+    "consistent_id": true,
+    "consistent_model": true,
+    "consistent_created": true,
+    "done_last": true,
+    "content_chunk_count": 10,
+    "usage_chunk_before_done": true,
+    "text_exact_match": true,
+    "usage_exact_match": true,
+    "finish_reason_exact_match": true,
+    "text": "Red, Blue,",
+    "usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 4,
+      "total_tokens": 23,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "length",
+    "stream_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "context_used": 22,
+      "prefill_us": 4795348,
+      "decode_us": 851142,
+      "ttft_us": 4796233,
+      "total_us": 5646490,
+      "exec": "native",
+      "workers": 4,
+      "batch_effective": 1
+    }
+  },
+  "incremental_continuation": {
+    "turn1_text": "The capital of France",
+    "turn1_usage": {
+      "prompt_tokens": 18,
+      "completion_tokens": 4,
+      "total_tokens": 22,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "turn1_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 18,
+      "context_used": 21,
+      "prefill_us": 4520188,
+      "decode_us": 851079,
+      "ttft_us": 4521070,
+      "total_us": 5371267,
+      "exec": "native",
+      "workers": 4,
+      "batch_effective": 1
+    },
+    "turn2_text": "The capital of Germany",
+    "turn2_usage": {
+      "prompt_tokens": 40,
+      "completion_tokens": 4,
+      "total_tokens": 44,
+      "prompt_tokens_details": {
+        "cached_tokens": 21
+      }
+    },
+    "turn2_x_fb": {
+      "replayed": false,
+      "replay_reason": "none",
+      "reused_tokens": 21,
+      "new_prompt_tokens": 19,
+      "context_used": 43,
+      "prefill_us": 4812038,
+      "decode_us": 852312,
+      "ttft_us": 4813013,
+      "total_us": 5664350,
+      "exec": "native",
+      "workers": 4,
+      "batch_effective": 1
+    },
+    "reused_tokens_positive": true,
+    "replayed_false": true,
+    "committed_decode": {
+      "prompt_tokens": 40,
+      "completion_tokens": 4,
+      "context_used": 43,
+      "committed_decode_forwards": 3,
+      "expected_committed_if_length_stop": 3,
+      "finish_reason": "length",
+      "decode_us": 852312,
+      "matches_commit_formula": true
+    }
+  },
+  "edited_history_replay": {
+    "text": "The capital of Portugal",
+    "usage": {
+      "prompt_tokens": 40,
+      "completion_tokens": 4,
+      "total_tokens": 44,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 40,
+      "context_used": 43,
+      "prefill_us": 10041121,
+      "decode_us": 856399,
+      "ttft_us": 10041998,
+      "total_us": 10897520,
+      "exec": "native",
+      "workers": 4,
+      "batch_effective": 1
+    },
+    "replayed_true": true,
+    "reused_tokens_zero": true,
+    "committed_decode": {
+      "prompt_tokens": 40,
+      "completion_tokens": 4,
+      "context_used": 43,
+      "committed_decode_forwards": 3,
+      "expected_committed_if_length_stop": 3,
+      "finish_reason": "length",
+      "decode_us": 856399,
+      "matches_commit_formula": true
+    }
+  },
+  "request_local_seed": {
+    "seeded_params": {
+      "temperature": 0.8,
+      "top_p": 0.9,
+      "top_k": 40,
+      "seed": 12345,
+      "max_tokens": 6
+    },
+    "seeded_nonstream_text": "Good morning, friend.",
+    "seeded_stream_text": "Good morning, friend.",
+    "seeded_stream_vs_nonstream_exact": true,
+    "seeded_usage": {
+      "prompt_tokens": 18,
+      "completion_tokens": 6,
+      "total_tokens": 24,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "post_seed_greedy_text": "Red, Blue,",
+    "post_seed_greedy_equals_pre_seed_greedy": true
+  },
+  "rejected_request_recovery": {
+    "rejections": [
+      {
+        "case": "repeat_penalty_1.2",
+        "status": 400,
+        "content_type": "application/json",
+        "code": "feature_not_supported"
+      },
+      {
+        "case": "stop_65_bytes",
+        "status": 400,
+        "content_type": "application/json",
+        "code": "bad_request"
+      },
+      {
+        "case": "seed_out_of_range",
+        "status": 400,
+        "content_type": "application/json",
+        "code": "engine_error"
+      },
+      {
+        "case": "unknown_model_stream",
+        "status": 404,
+        "content_type": "application/json",
+        "code": "model_not_found"
+      }
+    ],
+    "health_after_rejections": {
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "ready": true,
+        "model": {
+          "id": "qwen38-27b",
+          "config": "qwen35-27b",
+          "architecture": "qwen35",
+          "name": "Qwen3.8-27B",
+          "support_class": "supported",
+          "quant": "f32=360 q8_0=453 bf16=53 ",
+          "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded",
+          "params": 0,
+          "workers": 4,
+          "batch_size": 1,
+          "context": {
+            "model_metadata": 262144,
+            "allocated_capacity": 128,
+            "max_supported": 32768,
+            "used": 22
+          },
+          "backend": "precision",
+          "execution": "native",
+          "strict": 0,
+          "gemm": "r002",
+          "elem": "native",
+          "chat_serializer": "qwen38-27b",
+          "engine_bytes": 173713920
+        },
+        "server": {
+          "uptime_s": 51,
+          "address": "127.0.0.1",
+          "port": 58501
+        }
+      }
+    },
+    "recovery_response_status": 200,
+    "recovery_text": "Red, Blue,",
+    "recovery_matches_pre_rejection_greedy": true,
+    "recovery_usage": {
+      "prompt_tokens": 19,
+      "completion_tokens": 4,
+      "total_tokens": 23,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "recovery_x_fb": {
+      "replayed": true,
+      "replay_reason": "prefix-mismatch",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 19,
+      "context_used": 22,
+      "prefill_us": 4773871,
+      "decode_us": 851548,
+      "ttft_us": 4774776,
+      "total_us": 5625419,
+      "exec": "native",
+      "workers": 4,
+      "batch_effective": 1
+    }
+  },
+  "clean_shutdown": {
+    "signal": "SIGTERM",
+    "returncode": 0,
+    "shutdown_banner_present": true,
+    "stderr_nonempty": false
+  }
+}
