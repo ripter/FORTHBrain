@@ -8,6 +8,7 @@ using namespace metal;
 struct VectorParams { uint count; };
 struct GemvParams { uint rows; uint cols; };
 struct GemmParams { uint batch; uint rows; uint cols; uint inner; };
+struct Q8ProjectionParams { uint batch; uint rows; uint cols; uint reserved; };
 
 kernel void vector_add(device const float *lhs [[buffer(0)]],
                        device const float *rhs [[buffer(1)]],
@@ -72,4 +73,40 @@ kernel void dense_batched_gemm(device const float *weights [[buffer(0)]],
         sum += weight_row[inner] * input_batch[(ulong)inner * p.cols + col];
     }
     output[((ulong)batch * p.rows + row) * p.cols + col] = sum;
+}
+
+static inline float q8_0_scale(device const uchar *block) {
+    const ushort bits = (ushort)block[0] | ((ushort)block[1] << 8);
+    return (float)as_type<half>(bits);
+}
+
+// GGUF-compatible block_q8_0: 34 bytes = little-endian binary16 scale and
+// 32 signed int8 values.  Forth validates that cols is a multiple of 32.
+// Output is token-major [B,M], exactly matching matmul-q8_0-q8_0-scalar.
+// Scale products and accumulation are experimental binary32, not the
+// portable reference's binary64 accumulation contract.
+kernel void q8_0_projection(device const uchar *weights [[buffer(0)]],
+                            device const uchar *input [[buffer(1)]],
+                            device float *output [[buffer(2)]],
+                            constant Q8ProjectionParams &p [[buffer(3)]],
+                            uint2 index [[thread_position_in_grid]]) {
+    const uint row = index.x;
+    const uint batch = index.y;
+    if (row >= p.rows || batch >= p.batch) return;
+    const uint blocks = p.cols / 32;
+    device const uchar *weight_row = weights + (ulong)row * blocks * 34;
+    device const uchar *input_row = input + (ulong)batch * blocks * 34;
+    float sum = 0.0f;
+    for (uint block = 0; block < blocks; ++block) {
+        device const uchar *weight_block = weight_row + block * 34;
+        device const uchar *input_block = input_row + block * 34;
+        int integer_dot = 0;
+        for (uint element = 0; element < 32; ++element) {
+            integer_dot += (int)(char)weight_block[2 + element] *
+                           (int)(char)input_block[2 + element];
+        }
+        sum += q8_0_scale(weight_block) * q8_0_scale(input_block) *
+               (float)integer_dot;
+    }
+    output[(ulong)batch * p.rows + row] = sum;
 }
