@@ -1,0 +1,135 @@
+{
+  "assignment": "010B.2",
+  "total_cases": 9,
+  "passed": 9,
+  "cases": [
+    {
+      "case": "ascii_plain",
+      "expected": "Hello, world!",
+      "stream_text": "Hello, world!",
+      "nonstream_text": "Hello, world!",
+      "chunks": [
+        "H",
+        "e",
+        "l",
+        "l",
+        "o",
+        ",",
+        " ",
+        "w",
+        "o",
+        "r",
+        "l",
+        "d",
+        "!"
+      ],
+      "passed": true
+    },
+    {
+      "case": "multibyte_caf_e",
+      "expected": "caf\u00e9",
+      "stream_text": "caf\u00e9",
+      "nonstream_text": "caf\u00e9",
+      "chunks": [
+        "c",
+        "a",
+        "f",
+        "\u00e9"
+      ],
+      "passed": true
+    },
+    {
+      "case": "chinese_split_bytes",
+      "expected": "\u4f60\u597d\u4e16\u754c",
+      "stream_text": "\u4f60\u597d\u4e16\u754c",
+      "nonstream_text": "\u4f60\u597d\u4e16\u754c",
+      "chunks": [
+        "\u4f60",
+        "\u597d",
+        "\u4e16",
+        "\u754c"
+      ],
+      "passed": true
+    },
+    {
+      "case": "emoji_4byte_split",
+      "expected": "hi \ud83d\ude80\ud83d\ude00!",
+      "stream_text": "hi \ud83d\ude80\ud83d\ude00!",
+      "nonstream_text": "hi \ud83d\ude80\ud83d\ude00!",
+      "chunks": [
+        "h",
+        "i",
+        " ",
+        "\ud83d\ude80",
+        "\ud83d\ude00",
+        "!"
+      ],
+      "passed": true
+    },
+    {
+      "case": "chinese_with_stop_holdback",
+      "expected": "\u4f60\u597d",
+      "stream_text": "\u4f60\u597d",
+      "nonstream_text": "\u4f60\u597d",
+      "chunks": [
+        "\u4f60",
+        "\u597d"
+      ],
+      "passed": true
+    },
+    {
+      "case": "chinese_prefix_cut_before_stop",
+      "expected": "\u4f60S\u597d",
+      "stream_text": "\u4f60S\u597d",
+      "nonstream_text": "\u4f60S\u597d",
+      "chunks": [
+        "\u4f60S",
+        "\u597d"
+      ],
+      "passed": true
+    },
+    {
+      "case": "incomplete_trailing_2byte",
+      "expected": "ok",
+      "stream_text": "ok",
+      "nonstream_text": "ok",
+      "chunks": [
+        "o",
+        "k"
+      ],
+      "passed": true
+    },
+    {
+      "case": "incomplete_trailing_4byte",
+      "expected": "hi",
+      "stream_text": "hi",
+      "nonstream_text": "hi",
+      "chunks": [
+        "h",
+        "i"
+      ],
+      "passed": true
+    },
+    {
+      "case": "json_escapes_in_text",
+      "expected": "a\"b\\c\nd\re\tf\u0001",
+      "stream_text": "a\"b\\c\nd\re\tf\u0001",
+      "nonstream_text": "a\"b\\c\nd\re\tf\u0001",
+      "chunks": [
+        "a",
+        "\"",
+        "b",
+        "\\",
+        "c",
+        "\n",
+        "d",
+        "\r",
+        "e",
+        "\t",
+        "f",
+        "\u0001"
+      ],
+      "passed": true
+    }
+  ]
+}
