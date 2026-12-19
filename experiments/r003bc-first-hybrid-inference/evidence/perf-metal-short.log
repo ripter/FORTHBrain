@@ -1,0 +1,34 @@
+# backend=metal prompt=short runs=3
+# command=["/usr/bin/time", "-l", "/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/experiments/r003bc-first-hybrid-inference/forth/inference-probe.fs"]
+# model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+# prompt_text="The capital of France is"
+R003_STARTUP_US=103783
+R003_MODEL=Qwen3.5-0.8B
+R003_DEVICE=Apple M3 Max
+ Paris.R003_MEASURE backend=metal sampler=greedy native_elem=1 run=0 prompt_tokens=5 generated=2 prefill_us=266112 decode_us=38270 ttft_us=266981 total_us=304382 batch=1 gpu_calls=558 cpu_q8_fallbacks=0 gpu_exec_us=61877 gpu_command_us=190201 gpu_submit_us=4039 gpu_wait_us=186137 weight_buffers=93 weight_bytes=374341632
+ids=11751,13
+ Paris.R003_MEASURE backend=metal sampler=greedy native_elem=1 run=1 prompt_tokens=5 generated=2 prefill_us=158433 decode_us=37372 ttft_us=159265 total_us=195805 batch=1 gpu_calls=1116 cpu_q8_fallbacks=0 gpu_exec_us=94972 gpu_command_us=339319 gpu_submit_us=7456 gpu_wait_us=331865 weight_buffers=93 weight_bytes=374341632
+ids=11751,13
+ Paris.R003_MEASURE backend=metal sampler=greedy native_elem=1 run=2 prompt_tokens=5 generated=2 prefill_us=192177 decode_us=47222 ttft_us=193103 total_us=239399 batch=1 gpu_calls=1674 cpu_q8_fallbacks=0 gpu_exec_us=177307 gpu_command_us=529140 gpu_submit_us=11221 gpu_wait_us=517914 weight_buffers=93 weight_bytes=374341632
+ids=11751,13
+R003_GPU_LIVE_BUFFERS=0
+R003_STACK depth=0 fdepth=0
+R003_INFERENCE_OK backend=metal
+        0.87 real         1.23 user         0.26 sys
+          1633992704  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              102770  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               16847  involuntary context switches
+         20668640689  instructions retired
+          5036425413  cycles elapsed
+           604882744  peak memory footprint

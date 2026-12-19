@@ -19,6 +19,8 @@ s" R003_LOGITS" s" " env-or 2constant logits-path
 s" R003_MAX_NEW" 4 env-int constant max-new
 s" R003_RUNS" 1 env-int constant run-count
 s" R003_RELOAD" 0 env-int constant reload-count
+s" R003_NATIVE_ELEM" 0 env-int constant native-elem
+s" R003_NATIVE_R002" 0 env-int constant native-r002
 
 : select-probe-backend ( -- )
   backend-name s" metal" str= if fb-use-metal exit then
@@ -45,7 +47,8 @@ s" R003_RELOAD" 0 env-int constant reload-count
 
 : print-measurements ( run -- )
   ." R003_MEASURE backend=" backend-name type
-  ."  sampler=" sampler-name type ."  run=" 0 .r
+  ."  sampler=" sampler-name type ."  native_elem=" native-elem 0 .r
+  ."  native_r002=" native-r002 0 .r ."  run=" 0 .r
   ."  prompt_tokens=" fb-last-prompt-tokens 0 .r
   ."  generated=" fb-last-token-count 0 .r
   ."  prefill_us=" fb-last-prefill-us 0 .r
@@ -70,10 +73,33 @@ s" R003_RELOAD" 0 env-int constant reload-count
   run print-measurements
   run 0= if write-logits then ;
 
+: apply-native-r002 ( -- )
+  fb-workers @ 1 <= if
+    s" forthbrain-use-r002-gemm" find-name ?dup if
+      name>interpret execute
+    else
+      s" R002 native GEMM backend unavailable" exception throw
+    then
+  else
+    s" forthbrain-parallel-r002-gemm" find-name ?dup if
+      name>interpret fb-workers @ swap execute
+    else
+      s" R002 parallel GEMM backend unavailable" exception throw
+    then
+  then ;
+
 : load-probe ( -- )
   fb-test-qwen08b$ 512 fb-load
   fb-model-config$ s" qwen35-0.8b" str= 0= if
     s" unexpected probe model" exception throw
+  then
+  native-r002 backend-name s" native" str= and if apply-native-r002 then
+  native-elem backend-name s" portable" str= 0= and if
+    s" forthbrain-elem-on" find-name ?dup if
+      name>interpret execute
+    else
+      s" native elementwise backend unavailable" exception throw
+    then
   then
   backend-name s" metal" str= if
     fb-state-reuse? if s" Metal reuse unexpectedly enabled" exception throw then
@@ -82,8 +108,11 @@ s" R003_RELOAD" 0 env-int constant reload-count
   then ;
 
 : probe-main ( -- )
+  { | started }
+  utime drop to started
   select-probe-backend
   load-probe
+  ." R003_STARTUP_US=" utime drop started - 0 .r cr
   ." R003_MODEL=" fb-model-name$ type cr
   ." R003_DEVICE=" fb-gpu-device$ type cr
   run-count 0 ?do i run-request loop

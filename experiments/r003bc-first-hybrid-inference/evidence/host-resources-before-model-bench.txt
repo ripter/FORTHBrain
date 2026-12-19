@@ -1,0 +1,35 @@
+$ memory_pressure
+The system has 137438953472 (8388608 pages with a page size of 16384).
+
+Stats: 
+Pages free: 3093458 
+Pages purgeable: 66080 
+Pages purged: 6371285 
+
+Swap I/O:
+Swapins: 9876523 
+Swapouts: 14719497 
+
+Page Q counts:
+Pages active: 1474049 
+Pages inactive: 1682153 
+Pages speculative: 58749 
+Pages throttled: 0 
+Pages wired down: 236007 
+
+Compressor Stats:
+Pages used by compressor: 1767926 
+Pages decompressed: 56953458 
+Pages compressed: 295518417 
+
+File I/O:
+Pageins: 35616623 
+Pageouts: 3594 
+
+System-wide memory free percentage: 75%
+
+$ sysctl vm.swapusage
+vm.swapusage: total = 35840.00M  used = 34560.88M  free = 1279.12M  (encrypted)
+
+$ ps -axo pid,rss,comm,args
+88613 100144 llama-server     llama-server -m /Users/chrisrichards/dev/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf --alias smolswarm-9b --jinja --no-mmproj -ngl 999 -fa on -ctk q8_0 -ctv q8_0 -c 262144 -np 4 --ctx-checkpoints 4 --host 127.0.0.1 --port 8081
