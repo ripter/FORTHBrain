@@ -4,7 +4,7 @@ FORTHBrain separates **completed/active engineering milestones** from **explorat
 
 ---
 
-## 1. Completed Engineering Foundations (Through `v0.1.0-alpha.1` Proposed)
+## 1. Completed Engineering Foundations (Through `v0.1.0-alpha.1`, with `v0.1.0-alpha.2` Corrections Prepared)
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -13,15 +13,15 @@ FORTHBrain separates **completed/active engineering milestones** from **explorat
 | Live Activation Observation, Intervention & Bit-Exact Restoration | **Implemented** | `src/act-probe.fs`, `examples/activation-research-demo.fs`, `008`–`008D` |
 | Incremental KV/SSM Prefix State Reuse | **Implemented** | `009I.4C`, `009I.4D.1`, `010B.3` |
 | Standalone OpenAI-Compatible HTTP/1.1 + SSE Server | **Implemented (loopback, single-flight)** | `server.fs`, `tools/server/`, `010B.1`–`010C.2` |
-| Public Release Engineering & Presentation Prep | **Prepared for review** | `011A`, `011B` |
+| Public Release Engineering & Presentation Prep | **Prepared for review / alpha.2 preparation** | `011A`, `011B`, `012C`–`012E` |
 
 ---
 
-## 2. Near-Term Engineering Priorities (Post-`v0.1.0-alpha.1`)
+## 2. Near-Term Engineering Priorities (Post-`v0.1.0-alpha.2`)
 
-1. **Owner release sign-off & privacy remediation:** Resolve historical Git commit metadata privacy and publish `v0.1.0-alpha.1`.
-2. **Metal GPU acceleration research:** Evaluate Forth-orchestrated Apple Silicon GPU execution after the initial CPU release is published.
-3. **Expanded architecture & model coverage (e.g., Qwen4, MoE):** Not yet started; deferred until after `v0.1.0-alpha.1`.
+1. **Owner release sign-off for alpha.2:** Finish the release-preparation checks and publish `v0.1.0-alpha.2` from the verified correction cycle; `v0.1.0-alpha.1` remains the published initial preview.
+2. **Metal GPU acceleration research:** Evaluate Forth-orchestrated Apple Silicon GPU execution after the CPU correction release is published.
+3. **Expanded architecture & model coverage (e.g., Qwen4, MoE):** Not yet started; deferred until after `v0.1.0-alpha.2`.
 4. **Multi-Brain concurrency:** Currently single-Brain / single-generation-state per process.
 5. **Security & hostile-input hardening:** Fuzzing GGUF parsing and HTTP request boundaries.
 

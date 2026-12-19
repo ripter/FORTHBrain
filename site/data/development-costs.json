@@ -2,22 +2,24 @@
   "schema_version": "1.0.0",
   "project": "FORTHBrain",
   "currency": "USD",
-  "cutoff_date": "2026-12-14",
+  "cutoff_date": "2026-12-19",
   "summary": {
-    "tracked_metered_api_since_008e_usd": 220.59,
+    "tracked_metered_api_since_008e_usd": 224.82,
     "tracked_metered_api_since_008e_breakdown": {
       "prior_tracked_subtotal_usd": 215.43,
       "minimax_009i5cr_incremental_usd": 2.56,
       "minimax_011d_incremental_usd": 1.55,
-      "deepseek_011e_incremental_usd": 1.05
+      "deepseek_011e_incremental_usd": 1.05,
+      "kimi_012c_closeout_incremental_usd": 1.69,
+      "minimax_012d_incremental_usd": 2.54
     },
     "reconstructed_pre_008_cumulative_usd": 86.45,
     "superseded_pre_007d_cumulative_usd": 72.94,
-    "documented_non_overlapping_metered_lower_bound_usd": 307.04,
-    "domain_registration_usd": 67.40,
-    "documented_combined_expenditure_subtotal_usd": 374.44,
+    "documented_non_overlapping_metered_lower_bound_usd": 311.27,
+    "domain_registration_usd": 67.4,
+    "documented_combined_expenditure_subtotal_usd": 378.67,
     "is_complete_project_cost": false,
-    "missing_windows_note": "Excludes unrecorded API sessions (008-008D, 009I.6.R), subscription plans, local compute, hardware, electricity, and human time."
+    "missing_windows_note": "Excludes unrecorded API sessions (008-008D, 009I.6.R, 012E), subscription plans and allowances (including 012C GPT-6.2 Astra), local compute (including 012A/012B Qwen4), hardware, electricity, and human time."
   },
   "cost_categories": [
     "metered_api",
@@ -197,11 +199,11 @@
       "execution_type": "infrastructure_domain",
       "purpose": "forthbrain.org domain registration",
       "registration_duration_years": 5,
-      "reported_cost": 67.40,
+      "reported_cost": 67.4,
       "breakdown": {
-        "registration_charge_usd": 66.40,
-        "icann_fees_usd": 1.00,
-        "domain_privacy_usd": 0.00
+        "registration_charge_usd": 66.4,
+        "icann_fees_usd": 1.0,
+        "domain_privacy_usd": 0.0
       },
       "currency": "USD",
       "cost_basis": "incremental",
@@ -209,7 +211,97 @@
       "included_in_combined_subtotal": true,
       "evidence_source": "Owner-provided Namecheap checkout information",
       "verification_status": "owner_reported",
-      "notes": "5-year domain registration for forthbrain.org ($66.40 registration + $1.00 ICANN fee; domain privacy included at $0.00). Kept separate from AI expenditure; brings combined documented subtotal to $374.44 USD."
+      "notes": "5-year domain registration for forthbrain.org ($66.40 registration + $1.00 ICANN fee; domain privacy included at $0.00). Kept separate from AI expenditure; combined documented subtotal at the 012E cutoff is $378.67 USD."
+    },
+    {
+      "assignment_id": "012a-adversarial-review-archive",
+      "date": "2026-12-15",
+      "model": "Qwen4-35B-A3B-UD-Q8_K_XL.gguf (local llama-server)",
+      "provider": "local_apple_m3_max",
+      "execution_type": "local_inference",
+      "purpose": "Preserve and disposition the recovered adversarial review and author its provenance record",
+      "reported_cost": 0.0,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/012a-adversarial-public-review/REVIEW-METHODOLOGY.md",
+      "verification_status": "excluded",
+      "notes": "Zero metered API fee; local GPU/memory/electricity cost is excluded from API totals."
+    },
+    {
+      "assignment_id": "012b-adversarial-claims-remediation",
+      "date": "2026-12-15",
+      "model": "Qwen4-35B-A3B-UD-Q8_K_XL.gguf (local llama-server)",
+      "provider": "local_apple_m3_max",
+      "execution_type": "local_inference",
+      "purpose": "Correct active public claims per 012A finding register; runtime handoff and recalculations",
+      "reported_cost": 0.0,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/012b-adversarial-claims-remediation/",
+      "verification_status": "excluded",
+      "notes": "Zero metered API fee; local compute/electricity excluded. Later portability erratum for recalc.py recorded additively in 012E."
+    },
+    {
+      "assignment_id": "012c-adversarial-runtime-remediation-implementation",
+      "date": "2026-12-17 to 2026-12-18",
+      "model": "OpenAI GPT-6.2 Astra (openai/gpt-6.2-astra#high)",
+      "provider": "openai_subscription_allowance",
+      "execution_type": "subscription_access",
+      "purpose": "Runtime remediation implementation (RH-1..RH-6, N01) and closeout before provider interruption",
+      "reported_cost": null,
+      "currency": "USD",
+      "cost_basis": "excluded",
+      "included_in_lower_bound": false,
+      "evidence_source": "experiments/012c-adversarial-runtime-remediation/raw/follow-up-session-accounting.json",
+      "verification_status": "excluded",
+      "notes": "Runtime provenance recorded openai/gpt-6.2-astra#high. Subscription allowance consumption is not an established dollar expenditure; no monetary value is recorded or estimated."
+    },
+    {
+      "assignment_id": "012c-recovery-and-evidence-closeout",
+      "date": "2026-12-18",
+      "model": "Kimi Pro Latest (~moonshotai/kimi-pro-latest)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "purpose": "012C recovery and evidence closeout after the Astra provider interruption",
+      "reported_cost": 1.69,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": true,
+      "evidence_source": "Owner-confirmed metered charge; experiments/012c-adversarial-runtime-remediation/REPORT.md follow-up audit",
+      "verification_status": "owner_reported",
+      "notes": "Adds $1.69 without double counting; raises post-008E tracked metered subtotal from $220.59 to $222.28."
+    },
+    {
+      "assignment_id": "012d-independent-final-verification",
+      "date": "2026-12-18 to 2026-12-19",
+      "model": "MiniMax-M4 (openrouter/minimax/minimax-m4)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "purpose": "Independent final verification and alpha.2 release-readiness assessment",
+      "reported_cost": 2.54,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": true,
+      "evidence_source": "Owner-confirmed metered charge; experiments/012d-independent-final-verification/REPORT.md",
+      "verification_status": "owner_reported",
+      "notes": "Adds $2.54 without double counting; raises post-008E tracked metered subtotal from $222.28 to $224.82 and documented metered AI lower bound to $311.27."
+    },
+    {
+      "assignment_id": "012e-alpha2-release-preparation",
+      "date": "2026-12-19",
+      "model": "DeepSeek Flash Latest (~deepseek/deepseek-flash-latest)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "purpose": "Final corrections, regression/27B validation, and alpha.2 release preparation",
+      "reported_cost": null,
+      "currency": "USD",
+      "cost_basis": "unknown",
+      "included_in_lower_bound": false,
+      "evidence_source": "012E session runtime metadata; no session-cost telemetry exposed and no owner-supplied figure available at preparation time",
+      "verification_status": "unknown",
+      "notes": "Metered API session with no reliable cost telemetry; no dollar figure is estimated or invented. Excluded from lower bound."
     }
   ]
 }

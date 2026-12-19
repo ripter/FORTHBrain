@@ -1,6 +1,6 @@
 # FORTHBrain Visual Identity Guidelines
 
-**Status:** Approved (`v0.1.0-alpha.1` — Colon Definition Logo)  
+**Status:** Approved (`v0.1.0-alpha.1` — Colon Definition Logo; retained for `v0.1.0-alpha.2`)  
 **Authoritative Source:** [`assets/branding/concepts/forthbrain-colon-definition.svg`](../assets/branding/concepts/forthbrain-colon-definition.svg) & [`assets/branding/forthbrain-colon-definition.svg`](../assets/branding/forthbrain-colon-definition.svg)  
 **License:** MIT (`Copyright (c) 2026 Chris Richards`, see [`../LICENSE`](../LICENSE))
 

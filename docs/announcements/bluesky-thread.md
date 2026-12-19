@@ -1,6 +1,6 @@
-# FORTHBrain Launch Thread — Bluesky Drafts
+# FORTHBrain Launch Thread — Bluesky Drafts (Historical Alpha.1 Draft)
 
-> **Status:** Pre-publication draft (**do not post until independent final review, repository publication, and live website verification are complete**).  
+> **Status: HISTORICAL `v0.1.0-alpha.1` DRAFT — RETIRED, DO NOT POST.** Retained as a record of alpha.1 preparation; current `v0.1.0-alpha.2` copy lives in [`ready-to-post/bluesky-thread.txt`](ready-to-post/bluesky-thread.txt). Stale alpha.1 wording/costs have been corrected below or superseded by the current ledger.  
 > **Format check:** Every post below includes the actual URLs where applicable and stays strictly `<= 300` graphemes/characters. Voice: first-person owner perspective (Chris Richards). Ready-to-post copy without editorial headers lives in [`ready-to-post/bluesky-thread.txt`](ready-to-post/bluesky-thread.txt).
 
 ---

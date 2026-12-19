@@ -63,4 +63,4 @@ Typing `/forth` inside `cli.fs` drops directly into Gforth sharing the live load
 
 ## 5. Future Directions (Not Yet Implemented)
 
-Long-term research goals—such as **Brainware** (persistent, shareable activation/numerical intervention profiles), **Neural Mapping**, and **Continual Learning / Training**—are exploratory directions described in [`docs/vision.md`](vision.md) and are **not** implemented in `v0.1.0-alpha.1`.
+Long-term research goals—such as **Brainware** (persistent, shareable activation/numerical intervention profiles), **Neural Mapping**, and **Continual Learning / Training**—are exploratory directions described in [`docs/vision.md`](vision.md) and are **not** implemented in `v0.1.0-alpha.2`.

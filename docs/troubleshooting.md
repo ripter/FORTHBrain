@@ -25,7 +25,7 @@
 - **Model file not found:**
   Place verified `.gguf` files in `build/models/`, or export `FORTHBRAIN_MODELS_DIR=/path/to/ggufs` (or model-specific `FORTHBRAIN_SMOLLM2`, `FORTHBRAIN_QWEN35_08B`, `FORTHBRAIN_QWEN38_27B`). See [`docs/models.md`](models.md).
 - **Model rejected on `/load`:**
-  `v0.1.0-alpha.1` strictly admits only the three tested configurations (`SmolLM2-135M Q4_0`, `Qwen3.5-0.8B UD-Q8_K_XL`, `Qwen3.8-27B UD-Q8_K_XL`). Other quantizations or architectures (such as Qwen4 or MoE) are refused cleanly with a diagnostic while preserving any previously loaded Brain.
+  `v0.1.0-alpha.2` strictly admits only the three tested configurations (`SmolLM2-135M Q4_0`, `Qwen3.5-0.8B UD-Q8_K_XL`, `Qwen3.8-27B UD-Q8_K_XL`). Other quantizations or architectures (such as Qwen4 or MoE) are refused cleanly with a diagnostic while preserving any previously loaded Brain.
 - **Must run from repository root:**
   Catalog files (`architectures/catalog.txt`, `backends/catalog.txt`, `chat/catalog.txt`) resolve relative to the repository root.
 

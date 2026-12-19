@@ -1,6 +1,6 @@
 # Security Policy
 
-## Project Security Status (`v0.1.0-alpha.1`)
+## Project Security Status (`v0.1.0-alpha.2`)
 
 FORTHBrain is **pre-release research and developer-preview software**.
 
@@ -12,7 +12,7 @@ FORTHBrain is **pre-release research and developer-preview software**.
 
 ## Supported Versions
 
-Only the current development tip (`main`) and the `v0.1.0-alpha.1` developer preview are tracked; no long-term security support or CVE backporting is provided during alpha.
+Only the current development tip and the `v0.1.0-alpha.1`/`v0.1.0-alpha.2` developer-preview lines are tracked; no long-term security support or CVE backporting is provided during alpha.
 
 ---
 

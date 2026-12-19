@@ -1,6 +1,6 @@
 # 012E — Final corrections, validation and alpha.2 release preparation
 
-**Verdict: {{VERDICT}}**
+**Verdict: A — Alpha.2 ready for owner publication.**
 
 | | |
 |---|---|
@@ -38,7 +38,7 @@ Committed as `23bed1c407065cf706b709ca7aa2bab211248f33`.
 
 ## 2. Milestone 2 — Restored full regression coverage
 
-Committed as `{{M2_COMMIT}}`.
+Committed as `508b78198e76b3b2d976b107d2f7eae8802c3d7d`.
 
 - **Host suitability before model load:** macOS 27.3 arm64, 16 CPU cores, 128 GiB
   unified memory, 85% system-wide memory free, one owner-operated `llama-server`
@@ -62,7 +62,7 @@ Committed as `{{M2_COMMIT}}`.
 
 ## 3. Milestone 3 — Bounded Qwen3.8-27B numerical closure
 
-Committed as `{{M3_COMMIT}}`.
+Committed as `9b2bcbd7d0bd7a7f292efeb4187b183575852d8c`.
 
 - **Model provenance:** `Qwen3.8-27B-UD-Q8_K_XL.gguf`, `31,457,991,680` bytes,
   SHA-256 `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`
@@ -183,4 +183,4 @@ snapshots, raw server request transcript, fresh test evidence).
 
 ## 7. Verdict
 
-**{{VERDICT_LONG}}**
+**A — Alpha.2 ready for owner publication.** All bounded release requirements identified by 012D are resolved with archived evidence; no production correctness defect or release-blocking publication problem remains. Local `release/v0.1.0-alpha.2` is prepared for the owner to tag and publish with the guarded commands in `owner-release-instructions.md` / `PUBLICATION-CHECKLIST.md`; nothing was pushed, tagged, published, deployed, or announced.

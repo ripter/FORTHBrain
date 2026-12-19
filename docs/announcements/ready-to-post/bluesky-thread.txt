@@ -1,26 +1,26 @@
 [1/9]
-I built FORTHBrain, a programmable neural computer written in Forth (Gforth 1.0.2). It loads GGUF models, runs portable or Forth-authored ARM64 kernels, exposes live activation probes, and serves an OpenAI-compatible API. Developer preview (CPU-only, MIT): https://forthbrain.org
+FORTHBrain v0.1.0-alpha.2 is a correction release for the programmable neural computer in Forth (Gforth 1.0.2, MIT, CPU-only Apple Silicon). It follows an independent adversarial review of the alpha.1 material: https://forthbrain.org
 
 [2/9]
-On Apple M3 Max (CPU, Qwen3.8-27B, ctx=4096), opt-in FORTHBrain (`--gemm r002 --elem native`) hit 19.25-20.43 prefill and 4.00-4.04 decode tok/s vs pinned llama.cpp's 10.82-11.58 and 2.73 tok/s (best of 8-16 threads). Note: llama.cpp is faster on 0.8B CPU prefill (historical, not re-measured).
+The review used a fictional Anthropic-researcher role-play. Anthropic did not commission, conduct, or author it. Alpha.2 corrects the issues that survived scrutiny and records what did not: reliability, documentation, and reproducibility changes, not new acceleration.
 
 [3/9]
-Why Forth? Because the engine, GGUF loader, tokenizer, HTTP/SSE server, POSIX worker pool, and even the ARM64 NEON/SDOT instruction encoders live in small, inspectable Forth modules. Zero-build portable Forth works out of the box; no llama.cpp dependency.
+Reliability fixes in alpha.2: handled exceptions now restore Forth stacks; failed or interrupted model loads roll back cleanly; partial sampler/request allocations release storage; request-local seeds restore RNG state; stop-sequence scanning is bounded.
 
 [4/9]
-Most engines only let you submit prompts. FORTHBrain lets you swap DEFER neural ops mid-session, inspect SwiGLU activations with 0 differing logit bytes, inject controlled interventions, and restore the captured baseline logit buffer bit-for-bit (within documented task-frame limits; not sentiment-specific neurons). (All in the REPL or embeddable API.)
+Documentation fixes: RSS is reported as observed whole-process peaks with thread scope, not matched-thread memory; --elem native calls the scalar binary64 system exp per element, not SIMD vector intrinsics; activation interventions remain scoped to the documented task frame.
 
 [5/9]
-FORTHBrain includes a standalone OpenAI-compatible HTTP/SSE server (`server.fs`) tested with curl and SillyTavern v1.19.1. It supports streaming, exact-prefix KV/SSM reuse across turns, disconnect cancellation, and fail-closed HTTP 400 checks on unsupported params.
+Benchmark ratios now reconciled: the review's 1.721/1.571/1.408/1.392 are reproducible single-row extrema, while 1.79/1.58/1.47/1.45 are reproducible cell-median extrema. Both are archived; the row-extreme bound is the more conservative separation claim.
 
 [6/9]
-I am publishing FORTHBrain with full AI transparency. I directed the architecture, Forth design, constraints, and testing; models across Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 handled coding, oracles, native kernels, and skeptical audits.
+Why Forth? The engine, GGUF loader, tokenizer, HTTP/SSE server, POSIX worker pool, and ARM64 NEON/SDOT encoders live in inspectable Forth modules. No llama.cpp dependency; pure portable Forth runs the 92 MB SmolLM2 quick start.
 
 [7/9]
-I'm also publishing a cost ledger: at least $307.04 in documented metered AI API spend ($86.45 pre-008 + $220.59 since 008E, incl. the 011D independent review and 011E OpenRouter DeepSeek charge) plus $67.40 for 5yr domain registration ($374.44 subtotal), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time.
+This remains an experimental CPU-only preview on Apple Silicon. No Metal support, new model architectures, new inference acceleration, or scientifically established neuron-specific behavioral control is introduced in alpha.2.
 
 [8/9]
-Instead of polishing a clean snapshot, I kept the genuine experiment archive: failed autotuning, retracted activation overclaims, host-contaminated benchmarks caught by reviewers, and handed-off bugs. Honest errata matter more than tidy marketing.
+The cost ledger now records $311.27+ in documented metered AI API charges and $67.40 for the domain ($378.67 combined subtotal), with exclusions explicit. It does not monetize subscriptions, allowances, local compute, hardware, electricity, or human time.
 
 [9/9]
-You don't need a 128 GB Mac to try it—the quick start uses SmolLM2-135M (92 MB). Next up after this CPU developer preview: Metal GPU research and expanded architectures. Feedback welcome: https://github.com/ripter/FORTHBrain
+Full experiment archive, errata, and alpha.2 validation evidence: https://github.com/ripter/FORTHBrain · https://forthbrain.org Feedback welcome!

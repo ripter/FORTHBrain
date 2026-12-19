@@ -43,7 +43,7 @@ Across the project's `90+` experiment directories, distinct model families playe
 - **MiniMax-M4:** Rigorous verification and closure auditing (`009I.4R.2`, `009I.5A.4`, `009I.5B.R`, `009I.5C.R`, `009I.6.R`, `010A.R`, `010B.R`, `010C.2.R`, `R002B`, `R002E`, `R002V`).
 - **Qwen4-35B-A3B (locally hosted via `llama-server`):** Skeptical release-claims audit (`009I.6.R2`). Crucially, Qwen4 acted strictly as a *development reviewer*; FORTHBrain does not yet implement Qwen4 model inference.
 
-*(Note: Kimi/Inkling have zero documented contributions in the repository archives; Claude/Anthropic models are prohibited by owner policy in `AGENTS.md` / `CLAUDE.md`.)*
+*(Historical alpha.1 note superseded: the 012B inventory found no Kimi/Inkling participation at that time, but the subsequent 012C recovery/evidence closeout is documented as Kimi Pro Latest in `AI-DEVELOPMENT.md`; Inkling has no documented contribution. The 012A adversarial review used a fictional Anthropic-researcher role-play framing; Anthropic did not commission, conduct, or author it. Claude/Anthropic models are prohibited by owner policy in `AGENTS.md` / `CLAUDE.md`.)*
 
 ---
 

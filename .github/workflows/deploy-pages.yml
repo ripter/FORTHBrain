@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/v0.1.0-alpha.1
+      - release/v0.1.0-alpha.2
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   validate_and_stage:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/release/v0.1.0-alpha.1' || startsWith(github.ref, 'refs/heads/release/v')
+    if: github.ref == 'refs/heads/release/v0.1.0-alpha.1' || github.ref == 'refs/heads/release/v0.1.0-alpha.2' || startsWith(github.ref, 'refs/heads/release/v')
     steps:
       - name: Checkout repository
         # actions/checkout v5.1.0 (node24 runtime; Node 20 was removed from runners 2026-09-23)

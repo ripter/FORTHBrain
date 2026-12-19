@@ -40,7 +40,7 @@ The project is for researchers and engineers who want to:
   device.
 
 FORTHBrain is in active research and early public development: it has been
-published as a pre-release alpha tag (`v0.1.0-alpha.1`) for inspection and
+published as pre-release alpha tags (`v0.1.0-alpha.1`, followed by the `v0.1.0-alpha.2` correction cycle) for inspection and
 experimentation, but it is not production-ready.
 
 ## 2. Architectural principles
