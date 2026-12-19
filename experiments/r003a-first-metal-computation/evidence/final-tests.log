@@ -1,0 +1,189 @@
+cd "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003" && XDG_CACHE_HOME="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/lib" R003_M="64" R003_K="256" R003_N="32" R003_B="2" R003_REPEATS="5" R003_OP="all" R003_CSV="0" R003_TEST=1 R003_CSV=1 \
+		gforth /Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/experiments/r003a-first-metal-computation/forth/demo.fs
+=== FORTHBrain R003.A: Forth-controlled Metal ===
+{
+  "current_allocated_bytes" : 475136,
+  "highest_apple_gpu_family" : 9,
+  "location" : 0,
+  "low_power" : false,
+  "max_buffer_length" : 86586540032,
+  "max_threads_per_threadgroup" : {
+    "depth" : 1024,
+    "height" : 1024,
+    "width" : 1024
+  },
+  "msl_binary64_scalar_supported" : false,
+  "name" : "Apple M3 Max",
+  "recommended_max_working_set_bytes" : 115448725504,
+  "registry_id" : 4294968818,
+  "removable" : false,
+  "unified_memory" : true
+}
+Runtime MSL compile: 1119us; four pipelines: 995us (process-cold; OS shader cache may be warm).
+R003STARTUP,1119,995
+=== Focused odd-size/boundary/repeatability suite ===
+--- vector_add: M=1 K=1 N=1 B=1 repeats=2
+GPU buffers allocated in 29us; host->shared staging 1us; output canary=16 bytes.
+R003CASE,vector_add,29,1,4,4,20
+R003CSV,vector_add,0,1,1,1,1,1,0.034083 ,0.010792 ,0.408833 ,0.453708 ,0.00779167748987675 ,0,458,0. ,0. ,1,0,0,0
+R003CSV,vector_add,1,1,1,1,1,0,0.007458 ,0.004917 ,0.186542 ,0.198917 ,0.0077500008046627 ,0,201,0. ,0. ,1,0,0,0
+Mean CPU 0.0005 ms | GPU command 0.3263125 ms | GPU execution 0.00777083914726973 ms | GPU end-to-end+read 0.3295 ms
+Speedup: CPU/GPU-command=0.00153227351082168 CPU/GPU-end-to-end=0.00151745068285281 
+Difference: max-abs=0. max-relative=0. exact-binary32 =1/1
+R003SUMMARY,vector_add,0.5 ,326.3125 ,7.77083914726973 ,329.5 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,vector_add,1,1,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- vector_add: M=3 K=1 N=1 B=1 repeats=2
+GPU buffers allocated in 22us; host->shared staging 0us; output canary=16 bytes.
+R003CASE,vector_add,22,0,12,12,28
+R003CSV,vector_add,0,3,1,1,1,0,0.003625 ,0.003334 ,0.160458 ,0.167417 ,0.00708331936039031 ,1,169,0. ,0. ,3,0,0,0
+R003CSV,vector_add,1,3,1,1,1,0,0.00775 ,0.002208 ,0.203542 ,0.2135 ,0.00708331936039031 ,1,215,0. ,0. ,3,0,0,0
+Mean CPU 0. ms | GPU command 0.1904585 ms | GPU execution 0.00708331936039031 ms | GPU end-to-end+read 0.192 ms
+Speedup: CPU/GPU-command=0. CPU/GPU-end-to-end=0. 
+Difference: max-abs=0. max-relative=0. exact-binary32 =3/3
+R003SUMMARY,vector_add,0. ,190.4585 ,7.08331936039031 ,192. 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,vector_add,3,1,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- vector_add: M=257 K=1 N=1 B=1 repeats=2
+GPU buffers allocated in 13us; host->shared staging 0us; output canary=16 bytes.
+R003CASE,vector_add,13,0,1028,1028,1044
+R003CSV,vector_add,0,257,1,1,1,3,0.003459 ,0.002875 ,0.333583 ,0.339917 ,0.00737499794922769 ,1,343,0. ,0. ,257,0,0,0
+R003CSV,vector_add,1,257,1,1,1,3,0.007458 ,0.005917 ,0.380333 ,0.393708 ,0.00745835131965578 ,0,396,0. ,0. ,257,0,0,0
+Mean CPU 0.003 ms | GPU command 0.3668125 ms | GPU execution 0.00741667463444173 ms | GPU end-to-end+read 0.3695 ms
+Speedup: CPU/GPU-command=0.00817856534332936 CPU/GPU-end-to-end=0.0081190798376184 
+Difference: max-abs=0. max-relative=0. exact-binary32 =257/257
+R003SUMMARY,vector_add,3. ,366.8125 ,7.41667463444173 ,369.5 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,vector_add,257,1,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- dot_product: M=257 K=1 N=1 B=1 repeats=2
+GPU buffers allocated in 14us; host->shared staging 1us; output canary=16 bytes.
+R003CASE,dot_product,14,1,1028,1028,20
+R003CSV,dot_product,0,257,1,1,1,4,0.00425 ,0.003542 ,0.240666 ,0.248458 ,0.0121666525956243 ,2,259,0.0000000149011611938477 ,0.0000000149011611938477 ,0,0,0,0
+R003CSV,dot_product,1,257,1,1,1,5,0.024417 ,0.010333 ,0.192667 ,0.227417 ,0.0120833574328572 ,0,230,0.0000000149011611938477 ,0.0000000149011611938477 ,0,0,0,0
+Mean CPU 0.0045 ms | GPU command 0.2379375 ms | GPU execution 0.0121250050142407 ms | GPU end-to-end+read 0.2445 ms
+Speedup: CPU/GPU-command=0.0189125295508274 CPU/GPU-end-to-end=0.0184049079754601 
+Difference: max-abs=0.0000000149011611938477 max-relative=0.0000000149011611938477 exact-binary32 =0/1
+R003SUMMARY,dot_product,4.5 ,237.9375 ,12.1250050142407 ,244.5 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,dot_product,257,1,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- dot_product: M=3 K=33 N=1 B=1 repeats=2
+GPU buffers allocated in 13us; host->shared staging 0us; output canary=16 bytes.
+R003CASE,dot_product,13,0,396,396,20
+R003CSV,dot_product,0,3,33,1,1,1,0.003209 ,0.002625 ,0.171333 ,0.177167 ,0.0116250012069941 ,0,178,0.00000000745058059692383 ,0.00000000745058059692383 ,0,0,0,0
+R003CSV,dot_product,1,3,33,1,1,2,0.003333 ,0.002583 ,0.188375 ,0.194291 ,0.0118750031106174 ,1,202,0.00000000745058059692383 ,0.00000000745058059692383 ,0,0,0,0
+Mean CPU 0.0015 ms | GPU command 0.185729 ms | GPU execution 0.0117500021588057 ms | GPU end-to-end+read 0.19 ms
+Speedup: CPU/GPU-command=0.00807628318679366 CPU/GPU-end-to-end=0.00789473684210526 
+Difference: max-abs=0.00000000745058059692383 max-relative=0.00000000745058059692383 exact-binary32 =0/1
+R003SUMMARY,dot_product,1.5 ,185.729 ,11.7500021588057 ,190. 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,dot_product,3,33,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- dense_gemv: M=3 K=33 N=1 B=1 repeats=2
+GPU buffers allocated in 42us; host->shared staging 1us; output canary=16 bytes.
+R003CASE,dense_gemv,42,1,396,132,28
+R003CSV,dense_gemv,0,3,33,1,1,3,0.023 ,0.005166 ,0.256292 ,0.284458 ,0.0167499820236117 ,0,286,0.0000000298023223876953 ,0.0000000298023223876953 ,2,0,0,0
+R003CSV,dense_gemv,1,3,33,1,1,3,0.004875 ,0.00325 ,0.191417 ,0.199542 ,0.0161250063683838 ,1,201,0.0000000298023223876953 ,0.0000000298023223876953 ,2,0,0,0
+Mean CPU 0.003 ms | GPU command 0.242 ms | GPU execution 0.0164374941959977 ms | GPU end-to-end+read 0.2435 ms
+Speedup: CPU/GPU-command=0.012396694214876 CPU/GPU-end-to-end=0.0123203285420945 
+Difference: max-abs=0.0000000298023223876953 max-relative=0.0000000298023223876953 exact-binary32 =2/3
+R003SUMMARY,dense_gemv,3. ,242. ,16.4374941959977 ,243.5 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,dense_gemv,3,33,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- dense_gemv: M=1 K=32 N=1 B=1 repeats=2
+GPU buffers allocated in 22us; host->shared staging 0us; output canary=16 bytes.
+R003CASE,dense_gemv,22,0,128,128,20
+R003CSV,dense_gemv,0,1,32,1,1,1,0.003709 ,0.002958 ,0.219042 ,0.225709 ,0.014499993994832 ,1,227,0. ,0. ,1,0,0,0
+R003CSV,dense_gemv,1,1,32,1,1,1,0.00725 ,0.00375 ,0.198875 ,0.209875 ,0.0141666678246111 ,0,211,0. ,0. ,1,0,0,0
+Mean CPU 0.001 ms | GPU command 0.217792 ms | GPU execution 0.0143333309097216 ms | GPU end-to-end+read 0.219 ms
+Speedup: CPU/GPU-command=0.00459153687922421 CPU/GPU-end-to-end=0.0045662100456621 
+Difference: max-abs=0. max-relative=0. exact-binary32 =1/1
+R003SUMMARY,dense_gemv,1. ,217.792 ,14.3333309097216 ,219. 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,dense_gemv,1,32,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- dense_batched_gemm: M=3 K=33 N=5 B=2 repeats=2
+GPU buffers allocated in 10us; host->shared staging 0us; output canary=16 bytes.
+R003CASE,dense_batched_gemm,10,0,396,1320,136
+R003CSV,dense_batched_gemm,0,3,33,5,2,19,0.006208 ,0.002958 ,0.190042 ,0.199208 ,0.0230416771955788 ,0,200,0.000000119209289550781 ,0.000000119209289550781 ,8,0,0,0
+R003CSV,dense_batched_gemm,1,3,33,5,2,19,0.003417 ,0.002541 ,0.188334 ,0.194292 ,0.0237083295360208 ,1,196,0.000000119209289550781 ,0.000000119209289550781 ,8,0,0,0
+Mean CPU 0.019 ms | GPU command 0.19675 ms | GPU execution 0.0233750033657998 ms | GPU end-to-end+read 0.198 ms
+Speedup: CPU/GPU-command=0.096569250317662 CPU/GPU-end-to-end=0.095959595959596 
+Difference: max-abs=0.000000119209289550781 max-relative=0.000000119209289550781 exact-binary32 =8/30
+R003SUMMARY,dense_batched_gemm,19. ,196.75 ,23.3750033657998 ,198. 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,dense_batched_gemm,3,33,5,2,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+--- dense_batched_gemm: M=1 K=1 N=1 B=1 repeats=2
+GPU buffers allocated in 9us; host->shared staging 0us; output canary=16 bytes.
+R003CASE,dense_batched_gemm,9,0,4,4,20
+R003CSV,dense_batched_gemm,0,1,1,1,1,1,0.003042 ,0.003083 ,0.519708 ,0.525833 ,0.0086250074673444 ,0,527,0. ,0. ,1,0,0,0
+R003CSV,dense_batched_gemm,1,1,1,1,1,0,0.00375 ,0.002417 ,0.247125 ,0.253292 ,0.0092499831225723 ,1,262,0. ,0. ,1,0,0,0
+Mean CPU 0.0005 ms | GPU command 0.3895625 ms | GPU execution 0.00893749529495835 ms | GPU end-to-end+read 0.3945 ms
+Speedup: CPU/GPU-command=0.00128349109578052 CPU/GPU-end-to-end=0.00126742712294043 
+Difference: max-abs=0. max-relative=0. exact-binary32 =1/1
+R003SUMMARY,dense_batched_gemm,0.5 ,389.5625 ,8.93749529495835 ,394.5 
+Case result: PASS; repeat-errors=0 canary-errors=0 invalid=0
+R003TEST,dense_batched_gemm,1,1,1,1,0
+Cleanup: all 3 buffer handles released; device allocated bytes 475136-> 475136 (allocator pool may retain pages).
+R003A_ALL_OK
+cd "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003" && XDG_CACHE_HOME="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/lib" gforth /Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/experiments/r003a-first-metal-computation/forth/error-probe.fs
+Zero-length buffer correctly rejected: invalid buffer length 0 (device maximum 86586540032)
+binary64 MSL scalar correctly rejected: program_source:1:35: error: 'double' is not supported in Metal
+kernel void invalid_double(device double *x [[buffer(0)]], uint i [[thread_position_in_grid]]) { x[i] = 1.0; }
+                                  ^
+
+Missing shader entry correctly rejected: MSL function not found: r003_no_such_entry
+R003A_ERROR_CONTRACT_OK
+cd "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003" && XDG_CACHE_HOME="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/lib" R003_NEURAL_TEST=1 R003_NEURAL_CSV=1 \
+		R003_NEURAL_REPEATS=2 gforth /Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/experiments/r003a-first-metal-computation/forth/neural.fs
+=== R003.A Q8_0 neural projection (single-thread CPU comparisons) ===
+{
+  "current_allocated_bytes" : 475136,
+  "highest_apple_gpu_family" : 9,
+  "location" : 0,
+  "low_power" : false,
+  "max_buffer_length" : 86586540032,
+  "max_threads_per_threadgroup" : {
+    "depth" : 1024,
+    "height" : 1024,
+    "width" : 1024
+  },
+  "msl_binary64_scalar_supported" : false,
+  "name" : "Apple M3 Max",
+  "recommended_max_working_set_bytes" : 115448725504,
+  "registry_id" : 4294968818,
+  "removable" : false,
+  "unified_memory" : true
+}
+Q8_0 MSL compile=1029us pipeline=1186us
+R003NEURAL_STARTUP,1029,1186
+--- synthetic-control M=64 K=256 B=1 repeats=2
+GPU allocation=96us; weight+Q8 host->shared=6us
+Portable binary64 reference (untimed warmup plus one timed call)=244us
+R003NEURAL_CASE,synthetic-control,64,256,1,17408,244,96,6
+R003NEURAL,synthetic-control,0,64,256,1,3,0.064084 ,0.014875 ,0.248458 ,0.327417 ,0.0139999901875854 ,0,334,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,26,0,0,0
+R003NEURAL,synthetic-control,1,64,256,1,1,0.046208 ,0.014792 ,0.256333 ,0.317333 ,0.014499993994832 ,2,326,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,26,0,0,0
+Mean native-CPU 0.002 ms | GPU command 0.322375 ms | GPU execution 0.0142499920912087 ms | GPU e2e+read 0.33 ms
+Speedup native/GPU-command=0.0062039550213261 native/GPU-e2e=0.00606060606060606 
+GPU vs binary64-reference: max-abs=0.0000000149011611938477 max-rel=0.0000000149011611938477 | native vs reference max-abs=0.0000000149011611938477 
+R003NEURAL_SUMMARY,synthetic-control,2. ,322.375 ,14.2499920912087 ,330. 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003NEURAL_TEST,synthetic-control,64,256,1,0
+--- synthetic-control M=64 K=256 B=2 repeats=2
+GPU allocation=47us; weight+Q8 host->shared=6us
+Portable binary64 reference (untimed warmup plus one timed call)=576us
+R003NEURAL_CASE,synthetic-control,64,256,2,17408,576,47,6
+R003NEURAL,synthetic-control,0,64,256,2,4,0.020041 ,0.008667 ,0.258583 ,0.287291 ,0.0140000192914158 ,1,292,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,45,0,0,0
+R003NEURAL,synthetic-control,1,64,256,2,2,0.01325 ,0.00725 ,0.211917 ,0.232417 ,0.0140833435580134 ,1,249,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,0.0000000149011611938477 ,45,0,0,0
+Mean native-CPU 0.003 ms | GPU command 0.259854 ms | GPU execution 0.0140416814247146 ms | GPU e2e+read 0.2705 ms
+Speedup native/GPU-command=0.0115449444688171 native/GPU-e2e=0.011090573012939 
+GPU vs binary64-reference: max-abs=0.0000000149011611938477 max-rel=0.0000000149011611938477 | native vs reference max-abs=0.0000000149011611938477 
+R003NEURAL_SUMMARY,synthetic-control,3. ,259.854 ,14.0416814247146 ,270.5 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003NEURAL_TEST,synthetic-control,64,256,2,0
+R003A_NEURAL_OK

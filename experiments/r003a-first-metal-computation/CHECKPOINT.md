@@ -5,6 +5,7 @@
 - Actual implementation model: Kimi Pro Latest (`openrouter`, model ID supplied by harness as `~moonshotai/kimi-pro-latest`). No subagents or advisors.
 - Milestone 1 commit: `8c01d4c` (device discovery through first vector addition).
 - Milestone 2 commit: `a899896` (four operations, focused tests, phase measurements).
+- Milestone 3 commit: `1563e56` (real/synthetic Q8_0 projection and CPU comparisons).
 - Completed: minimal Objective-C Metal ABI, explicit Forth handles, runtime MSL compilation/pipelines, shared buffers, Forth-selected dispatch/wait/readback; four operations (vector add, parallel-reduction dot, dense GEMV, dense batched GEMM); independent binary64-accumulating Forth CPU references; nine focused tests; deterministic repetitions, canaries, explicit live-buffer cleanup checks; raw CPU/GPU phase measurements.
 - Current demo: `make -C experiments/r003a-first-metal-computation metal-demo`.
 - Current focused test: `make -C experiments/r003a-first-metal-computation test`.
@@ -12,7 +13,9 @@
 - Milestone 3 completed: direct Q8_0 GPU projection; real 0.8B `blk.0.ffn_gate.weight` at B=1/2/4/8; synthetic 27B `6144x5120` shape at B=1/4; portable binary64 and existing single-thread native CPU comparisons; runtime binary64-rejection and error-contract probes; tracked benchmark PIDs and raw evidence.
 - Neural demo: `make -C experiments/r003a-first-metal-computation neural-demo` (optional `MODEL=/path/to.gguf NEURAL_REPEATS=3`).
 - Neural measurement: `make -C experiments/r003a-first-metal-computation neural-measure NEURAL_REPEATS=3`.
-- Remaining: measured HTML, concise final report, final verification/commit.
+- Milestone 4 completed in the final working tree: dependency-free measured HTML/JSON, concise `REPORT.md`, `neural-stress` for real GPU observation, consolidated tests, and 2,888-file historical archive verification. Final M4 commit hash is reported by `git rev-parse HEAD` and in the assignment completion report.
+- Remaining: none for R003.A. Recommended R003.B is documented but not started.
+- Final verification: `make -C experiments/r003a-first-metal-computation test`; `make -C experiments/r003a-first-metal-computation verify-archives`.
 - Numerical boundary: current MSL kernels are experimental binary32 and are not connected to production operations. MSL has no binary64 scalar type; strict production CPU contracts are unchanged.
 
 ## Preserved failed attempts

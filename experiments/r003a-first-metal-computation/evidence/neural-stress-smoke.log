@@ -1,0 +1,37 @@
+cd "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003" && XDG_CACHE_HOME="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003/lib" R003_NEURAL_MODE=large R003_NEURAL_CSV=0 \
+		R003_NEURAL_REPEATS="1" gforth /Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/experiments/r003a-first-metal-computation/forth/neural.fs
+=== R003.A Q8_0 neural projection (single-thread CPU comparisons) ===
+{
+  "current_allocated_bytes" : 475136,
+  "highest_apple_gpu_family" : 9,
+  "location" : 0,
+  "low_power" : false,
+  "max_buffer_length" : 86586540032,
+  "max_threads_per_threadgroup" : {
+    "depth" : 1024,
+    "height" : 1024,
+    "width" : 1024
+  },
+  "msl_binary64_scalar_supported" : false,
+  "name" : "Apple M3 Max",
+  "recommended_max_working_set_bytes" : 115448725504,
+  "registry_id" : 4294968818,
+  "removable" : false,
+  "unified_memory" : true
+}
+Q8_0 MSL compile=1051us pipeline=950us
+--- synthetic-27B-attn-gate-shape M=6144 K=5120 B=1 repeats=1
+GPU allocation=90us; weight+Q8 host->shared=2133us
+Portable binary64 reference (untimed warmup plus one timed call)=364109us
+Mean native-CPU 0.675 ms | GPU command 0.904042 ms | GPU execution 0.647458306048065 ms | GPU e2e+read 0.91 ms
+Speedup native/GPU-command=0.746646726590136 native/GPU-e2e=0.741758241758242 
+GPU vs binary64-reference: max-abs=0.000000149011611938477 max-rel=0.000000149011611938477 | native vs reference max-abs=0.000000269617885351181 
+Case result: PASS repeat=0 canary=0 invalid=0
+--- synthetic-27B-attn-gate-shape M=6144 K=5120 B=4 repeats=1
+GPU allocation=54us; weight+Q8 host->shared=2188us
+Portable binary64 reference (untimed warmup plus one timed call)=1472478us
+Mean native-CPU 1.665 ms | GPU command 2.254625 ms | GPU execution 1.70595833333209 ms | GPU e2e+read 2.269 ms
+Speedup native/GPU-command=0.738482009203304 native/GPU-e2e=0.733803437637726 
+GPU vs binary64-reference: max-abs=0.0000001564621925354 max-rel=0.0000001564621925354 | native vs reference max-abs=0.000000269617885351181 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003A_NEURAL_OK

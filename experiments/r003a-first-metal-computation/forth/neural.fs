@@ -12,6 +12,10 @@ require ../../../tests/test-paths.fs
   0 0 2swap >number nip 0= if d>s else 2drop default then ;
 s" R003_NEURAL_REPEATS" 3 env-int-or Value configured-repeats
 s" R003_NEURAL_TEST" 0 env-int-or Value neural-test-mode
+s" R003_NEURAL_CSV" 1 env-int-or Value neural-csv
+
+: neural-mode$ ( -- address length )
+  s" R003_NEURAL_MODE" getenv dup 0= if 2drop s" all" then ;
 
 0 Value device  0 Value queue  0 Value library  0 Value pipeline
 0 Value source-z  0 Value entry-z
@@ -74,7 +78,7 @@ FVariable sum-execution-us  FVariable sum-e2e-us
   device library entry-z metal-pipeline to pipeline
   utime drop started - { pipeline-us }
   ." Q8_0 MSL compile=" compile-us 0 .r ." us pipeline=" pipeline-us 0 .r ." us" cr
-  ." R003NEURAL_STARTUP," compile-us 0 .r ." ," pipeline-us 0 .r cr
+  neural-csv if ." R003NEURAL_STARTUP," compile-us 0 .r ." ," pipeline-us 0 .r cr then
   \ Main-thread prewarm required by the existing native ABI modules.
   0 0 0 0 32 gemv-q8_0-q8_0-forth-fused2
   0 0 0 0 0 32 0 gemm-q8_0-q8_0-raw ;
@@ -110,7 +114,7 @@ FVariable sum-execution-us  FVariable sum-e2e-us
   tid brain-tensor-data drop weight-host weight-bytes move
   ." Copied blk.0.ffn_gate.weight: M=" nm 0 .r ."  K=" nk 0 .r
   ."  Q8_0 bytes=" weight-bytes 0 .r cr
-  ." R003NEURAL_TENSOR," nm 0 .r ." ," nk 0 .r ." ," weight-bytes 0 .r cr
+  neural-csv if ." R003NEURAL_TENSOR," nm 0 .r ." ," nk 0 .r ." ," weight-bytes 0 .r cr then
   brain-close ;
 
 : fill-activations ( address count -- )
@@ -202,12 +206,14 @@ FVariable sum-execution-us  FVariable sum-e2e-us
 : mean-e2e-us ( -- ) ( F: -- us ) sum-e2e-us f@ nrepeats s>f f/ ;
 
 : emit-case-record ( -- )
+  neural-csv 0= if exit then
   ." R003NEURAL_CASE," label-a label-u type ." ," nm 0 .r ." ," nk 0 .r
   ." ," nb 0 .r ." ," weight-bytes 0 .r ." ," scalar-us 0 .r
   ." ," allocation-us 0 .r ." ," upload-us 0 .r cr ;
 
 : emit-result ( repetition native-us retrieval-us e2e-us -- )
   { repetition native-us retrieval-us e2e-us }
+  neural-csv 0= if exit then
   ." R003NEURAL," label-a label-u type ." ," repetition 0 .r
   ." ," nm 0 .r ." ," nk 0 .r ." ," nb 0 .r ." ," native-us 0 .r
   ." ," 0 metal-timing f. ." ," 1 metal-timing f. ." ," 2 metal-timing f.
@@ -228,8 +234,10 @@ FVariable sum-execution-us  FVariable sum-e2e-us
   ." Case result: " bad if ." FAIL" failures 1+ to failures else ." PASS" then
   ."  repeat=" repeat-errors 0 .r ."  canary=" canary-errors 0 .r
   ."  invalid=" invalid-values 0 .r cr
-  ." R003NEURAL_TEST," label-a label-u type ." ," nm 0 .r ." ," nk 0 .r
-  ." ," nb 0 .r ." ," bad 0 .r cr ;
+  neural-csv if
+    ." R003NEURAL_TEST," label-a label-u type ." ," nm 0 .r ." ," nk 0 .r
+    ." ," nb 0 .r ." ," bad 0 .r cr
+  then ;
 
 : print-summary ( -- )
   ." Mean native-CPU " mean-native-us 1000e f/ f.
@@ -241,8 +249,10 @@ FVariable sum-execution-us  FVariable sum-e2e-us
   ." GPU vs binary64-reference: max-abs=" gpu-maximum-absolute f@ f.
   ." max-rel=" gpu-maximum-relative f@ f.
   ." | native vs reference max-abs=" native-maximum-absolute f@ f. cr
-  ." R003NEURAL_SUMMARY," label-a label-u type ." ," mean-native-us f.
-  ." ," mean-command-us f. ." ," mean-execution-us f. ." ," mean-e2e-us f. cr ;
+  neural-csv if
+    ." R003NEURAL_SUMMARY," label-a label-u type ." ," mean-native-us f.
+    ." ," mean-command-us f. ." ," mean-execution-us f. ." ," mean-e2e-us f. cr
+  then ;
 
 \ ( label-a label-u batch repetitions -- ); weight-host/weight-bytes/nm/nk are
 \ shape inputs owned by caller.  All case-owned handles are released on return.
@@ -310,11 +320,19 @@ FVariable sum-execution-us  FVariable sum-e2e-us
   s" synthetic-27B-attn-gate-shape" 4 configured-repeats safe-case
   shape-cleanup ;
 
+: run-selected-neural ( -- )
+  neural-test-mode if run-controls exit then
+  neural-mode$ { mode-a mode-u }
+  mode-a mode-u s" large" compare 0= if run-large exit then
+  mode-a mode-u s" real" compare 0= if run-real exit then
+  mode-a mode-u s" controls" compare 0= if run-controls exit then
+  mode-a mode-u s" all" compare 0= if run-controls run-real run-large exit then
+  ." unknown R003_NEURAL_MODE: " mode-a mode-u type cr -2 throw ;
+
 : main ( -- )
   ['] startup catch { status }
   status if global-cleanup ." startup status=" status 0 .r cr status throw then
-  run-controls
-  neural-test-mode 0= if run-real run-large then
+  run-selected-neural
   global-cleanup
   depth 0= if else ." data stack leak=" depth 0 .r cr failures 1+ to failures then
   fdepth 0= if else ." float stack leak=" fdepth 0 .r cr failures 1+ to failures then
