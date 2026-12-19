@@ -4,22 +4,23 @@
   "currency": "USD",
   "cutoff_date": "2026-12-19",
   "summary": {
-    "tracked_metered_api_since_008e_usd": 224.82,
+    "tracked_metered_api_since_008e_usd": 225.33,
     "tracked_metered_api_since_008e_breakdown": {
       "prior_tracked_subtotal_usd": 215.43,
       "minimax_009i5cr_incremental_usd": 2.56,
       "minimax_011d_incremental_usd": 1.55,
       "deepseek_011e_incremental_usd": 1.05,
       "kimi_012c_closeout_incremental_usd": 1.69,
-      "minimax_012d_incremental_usd": 2.54
+      "minimax_012d_incremental_usd": 2.54,
+      "deepseek_012e_incremental_usd": 0.51
     },
     "reconstructed_pre_008_cumulative_usd": 86.45,
     "superseded_pre_007d_cumulative_usd": 72.94,
-    "documented_non_overlapping_metered_lower_bound_usd": 311.27,
+    "documented_non_overlapping_metered_lower_bound_usd": 311.78,
     "domain_registration_usd": 67.4,
-    "documented_combined_expenditure_subtotal_usd": 378.67,
+    "documented_combined_expenditure_subtotal_usd": 379.18,
     "is_complete_project_cost": false,
-    "missing_windows_note": "Excludes unrecorded API sessions (008-008D, 009I.6.R, 012E), subscription plans and allowances (including 012C GPT-6.2 Astra), local compute (including 012A/012B Qwen4), hardware, electricity, and human time."
+    "missing_windows_note": "Excludes unrecorded API sessions (008-008D, 009I.6.R, 012F), subscription plans and allowances (including 012C GPT-6.2 Astra), local compute (including 012A/012B Qwen4), hardware, electricity, and human time."
   },
   "cost_categories": [
     "metered_api",
@@ -211,7 +212,7 @@
       "included_in_combined_subtotal": true,
       "evidence_source": "Owner-provided Namecheap checkout information",
       "verification_status": "owner_reported",
-      "notes": "5-year domain registration for forthbrain.org ($66.40 registration + $1.00 ICANN fee; domain privacy included at $0.00). Kept separate from AI expenditure; combined documented subtotal at the 012E cutoff is $378.67 USD."
+      "notes": "5-year domain registration for forthbrain.org ($66.40 registration + $1.00 ICANN fee; domain privacy included at $0.00). Kept separate from AI expenditure; combined documented subtotal after the 012F recording of the 012E $0.51 charge is $379.18 USD."
     },
     {
       "assignment_id": "012a-adversarial-review-archive",
@@ -295,13 +296,28 @@
       "provider": "openrouter",
       "execution_type": "metered_api",
       "purpose": "Final corrections, regression/27B validation, and alpha.2 release preparation",
+      "reported_cost": 0.51,
+      "currency": "USD",
+      "cost_basis": "incremental",
+      "included_in_lower_bound": true,
+      "evidence_source": "Owner-confirmed metered expenditure for 012E, recorded by assignment 012F",
+      "verification_status": "owner_reported",
+      "notes": "Adds $0.51 without double counting (updates the prior unknown 012E row rather than adding a duplicate); raises post-008E tracked metered subtotal from $224.82 to $225.33 and documented metered AI lower bound from $311.27 to $311.78."
+    },
+    {
+      "assignment_id": "012f-release-automation",
+      "date": "2026-12-19",
+      "model": "DeepSeek Flash Latest (~deepseek/deepseek-flash-latest)",
+      "provider": "openrouter",
+      "execution_type": "metered_api",
+      "purpose": "Automated tag-based release infrastructure and alpha.2 release-material updates",
       "reported_cost": null,
       "currency": "USD",
       "cost_basis": "unknown",
       "included_in_lower_bound": false,
-      "evidence_source": "012E session runtime metadata; no session-cost telemetry exposed and no owner-supplied figure available at preparation time",
+      "evidence_source": "012F session runtime metadata; no session-cost telemetry exposed and no owner-supplied figure available",
       "verification_status": "unknown",
-      "notes": "Metered API session with no reliable cost telemetry; no dollar figure is estimated or invented. Excluded from lower bound."
+      "notes": "Metered API session with no reliable cost telemetry; no dollar figure is estimated or invented. Excluded from lower bound; infrastructure work does not fabricate a cost."
     }
   ]
 }

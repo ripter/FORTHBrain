@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "ripter/FORTHBrain",
+  "remote": "origin",
+  "expected_remote_urls": [
+    "git@github.com:ripter/FORTHBrain.git",
+    "https://github.com/ripter/FORTHBrain.git",
+    "ssh://git@github.com/ripter/FORTHBrain.git"
+  ],
+  "candidate_branch_patterns": [
+    "main",
+    "development/*",
+    "release/*"
+  ],
+  "protected_untracked": [
+    {
+      "path": "experiments/012a-adversarial-public-review:",
+      "expected_files": 12,
+      "sha256_fingerprint": "e9405ad17a48192cb8a941f8e01d4e82717e5c74972b13b8e6852136bc224128",
+      "note": "Pre-existing owner-supplied untracked adversarial-review staging directory; preserved, never staged or included in releases."
+    }
+  ],
+  "author": {
+    "name": "Chris Richards",
+    "email": "121869+ripter@users.noreply.github.com"
+  },
+  "release_notes": {
+    "full": "docs/releases/{version}.md",
+    "github": "docs/releases/github-release-{version}.md",
+    "evidence": "docs/releases/{version}.evidence.json"
+  },
+  "version_surfaces": [
+    "README.md",
+    "site/index.html",
+    "site/README.md"
+  ],
+  "workflows": {
+    "pages": ".github/workflows/deploy-pages.yml",
+    "release": ".github/workflows/create-github-release.yml"
+  },
+  "pinned_actions": {
+    "checkout": "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09",
+    "configure_pages": "45bfe0192ca1faeb007ade9deae92b16b8254a0d",
+    "upload_pages_artifact": "fc324d3547104276b827a68afc52ff2a11cc49c9",
+    "deploy_pages": "368f82528645a54fb793d4d04e342629a3f51346"
+  },
+  "validators": [
+    {
+      "name": "publication",
+      "command": [
+        "python3",
+        "tools/release/validate_publication.py",
+        "--version",
+        "{version}",
+        "--candidate",
+        "{candidate}"
+      ]
+    },
+    {
+      "name": "site",
+      "command": [
+        "python3",
+        "tools/release/validate_site.py"
+      ]
+    }
+  ],
+  "production_paths": [
+    "src/",
+    "architectures/",
+    "backends/",
+    "chat/",
+    "forthbrain.fs",
+    "cli.fs",
+    "server.fs",
+    "tools/cli/",
+    "tools/server/",
+    "tools/bench-pids.py",
+    "bench/",
+    "assets/",
+    "tests/",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "archive_milestones": {
+    "published_alpha1": "00cc7b73dc85ee37de948a1273708928ffdbb232",
+    "012a_completion": "dbbc816d83692989f4a8a9d7f6e1b51622c0f711",
+    "012b_completion": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+    "012c_completion": "cc808d004197e76ec23077a29c81604976ab3f74",
+    "012d_completion": "777688f64e6f66cbf54cd1753ab4fe618c598848",
+    "012e_completion": "8c67cf518db1219cbc5ad4b2c262355df53d7e9f"
+  },
+  "original_review_manifest": "experiments/012a-adversarial-public-review/evidence-manifest.json",
+  "immutable_refs": {
+    "refs/heads/release/v0.1.0-alpha.1": "00cc7b73dc85ee37de948a1273708928ffdbb232",
+    "refs/tags/v0.1.0-alpha.1": "24609968c5a12da944995e32b018a2608746b084",
+    "refs/tags/v0.1.0-alpha.1^{}": "00cc7b73dc85ee37de948a1273708928ffdbb232"
+  },
+  "privacy_audit_script": "experiments/011b-public-presentation/scripts/privacy-audit.py",
+  "privacy_scan_baseline": "8c67cf518db1219cbc5ad4b2c262355df53d7e9f",
+  "required_evidence_kinds": [
+    "unittest_results",
+    "raw_log",
+    "numerical_equivalence",
+    "qwen27b_parity",
+    "qwen27b_server",
+    "final_validation",
+    "archive_integrity"
+  ],
+  "site_url": "https://forthbrain.org/",
+  "github_url": "https://github.com/ripter/FORTHBrain"
+}

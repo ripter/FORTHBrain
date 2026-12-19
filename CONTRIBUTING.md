@@ -8,7 +8,7 @@ FORTHBrain welcomes both human contributors and AI-assisted contributions, provi
 
 - **Small documentation, typo, or link fixes:** Keep it lightweight—verify affected links/commands locally and open a focused PR or issue on [GitHub](https://github.com/ripter/FORTHBrain). No heavy experiment directory is required.
 - **Security reports:** Never post suspected vulnerabilities in public issues; follow [`SECURITY.md`](SECURITY.md).
-- **Official website:** [https://forthbrain.org](https://forthbrain.org) (deployed from approved release branches via GitHub Pages).
+- **Official website:** [https://forthbrain.org](https://forthbrain.org) (deployed from official `v*` version tags via GitHub Pages; release process in [`docs/releasing.md`](docs/releasing.md)).
 - **Code, kernel, numerical contract, or benchmark changes:** Follow the bounded experiment and verification discipline below.
 
 ---

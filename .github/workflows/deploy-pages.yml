@@ -2,9 +2,8 @@ name: Deploy FORTHBrain Website to GitHub Pages
 
 on:
   push:
-    branches:
-      - release/v0.1.0-alpha.1
-      - release/v0.1.0-alpha.2
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -19,69 +18,32 @@ concurrency:
 jobs:
   validate_and_stage:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/release/v0.1.0-alpha.1' || github.ref == 'refs/heads/release/v0.1.0-alpha.2' || startsWith(github.ref, 'refs/heads/release/v')
     steps:
-      - name: Checkout repository
+      - name: Checkout exact tagged commit
         # actions/checkout v5.1.0 (node24 runtime; Node 20 was removed from runners 2026-09-23)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Validate semantic-version tag, exact commit, release notes, and latest release
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 tools/release/workflow_validate.py \
+            --mode pages \
+            --tag "$RELEASE_TAG" \
+            --ref "$GITHUB_REF" \
+            --ref-type "$GITHUB_REF_TYPE" \
+            --repo "$GITHUB_WORKSPACE" \
+            --expected-sha "$GITHUB_SHA" \
+            --require-latest
 
       - name: Validate static website artifact
-        shell: python3 {0}
-        run: |
-          import json
-          import re
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          site = Path("site")
-          required_pages = [
-              "index.html",
-              "benchmarks.html",
-              "programmable.html",
-              "architecture.html",
-              "ai-development.html",
-              "history.html",
-              "faq.html",
-              "styles.css",
-              "config.js",
-              "data/development-costs.json",
-          ]
-          for rel in required_pages:
-              p = site / rel
-              assert p.is_file(), f"Missing required site file: {p}"
-
-          docs_costs = json.loads(Path("docs/development-costs.json").read_text(encoding="utf-8"))
-          site_costs = json.loads((site / "data" / "development-costs.json").read_text(encoding="utf-8"))
-          assert docs_costs == site_costs, "site/data/development-costs.json differs from docs/development-costs.json"
-
-          for svg in sorted(site.rglob("*.svg")):
-              ET.parse(svg)
-
-          allowed_exts = {".html", ".css", ".js", ".json", ".svg", ".png", ".ico", ".md"}
-          for fp in sorted(site.rglob("*")):
-              if fp.is_dir():
-                  continue
-              assert fp.suffix in allowed_exts, f"Unexpected file type in site/: {fp}"
-
-          for html in sorted(site.glob("*.html")):
-              txt = html.read_text(encoding="utf-8")
-              low = txt.lower()
-              assert "gmail.com" not in low, f"Personal email string found in {html}"
-              # Detect real developer home paths (/Users/<name>) while allowing the
-              # anonymized placeholder form /Users/<user> used in documentation.
-              assert not re.search(r"/users/[a-z0-9]", low), f"Developer home path found in {html}"
-              assert "google-analytics" not in low and "googletagmanager" not in low and "fonts.googleapis.com" not in low, (
-                  f"Disallowed external script/font reference in {html}"
-              )
-              for m in re.finditer(r'(?:src|href|srcset)="([^"]+)"', txt):
-                  target = m.group(1).strip()
-                  if target.startswith(("http://", "https://", "#")):
-                      continue
-                  rel_target = target.split("#", 1)[0]
-                  if rel_target:
-                      assert (html.parent / rel_target).exists(), f"Missing asset/route {target} referenced by {html}"
-
-          print("Static site validation passed.")
+        run: python3 tools/release/validate_site.py
 
       - name: Setup Pages
         # actions/configure-pages v6.0.0 (node24 runtime)

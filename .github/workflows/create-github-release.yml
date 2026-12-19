@@ -1,0 +1,53 @@
+name: Create FORTHBrain GitHub Release from Version Tag
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-releases
+  cancel-in-progress: false
+
+jobs:
+  create_release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact tagged commit
+        # actions/checkout v5.1.0 (node24 runtime)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Validate semantic-version tag, exact commit, and release notes
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 tools/release/workflow_validate.py \
+            --mode release \
+            --tag "$RELEASE_TAG" \
+            --ref "$GITHUB_REF" \
+            --ref-type "$GITHUB_REF_TYPE" \
+            --repo "$GITHUB_WORKSPACE" \
+            --expected-sha "$GITHUB_SHA"
+
+      - name: Create GitHub Release idempotently from matching release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 tools/release/github_release.py \
+            --tag "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --notes-file "docs/releases/github-release-$RELEASE_TAG.md"

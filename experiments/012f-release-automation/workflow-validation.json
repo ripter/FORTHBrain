@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012F",
+  "workflow_policy_errors": [],
+  "all_passed": true,
+  "files": {
+    "pages": {
+      "path": ".github/workflows/deploy-pages.yml",
+      "yaml_syntax": "pass",
+      "trigger": {
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_tags": [
+          "v*"
+        ],
+        "push_branches": false,
+        "push_other_filters": []
+      },
+      "contains_hardcoded_release_branch": true
+    },
+    "release": {
+      "path": ".github/workflows/create-github-release.yml",
+      "yaml_syntax": "pass",
+      "trigger": {
+        "events": [
+          "push",
+          "workflow_dispatch"
+        ],
+        "push_tags": [
+          "v*"
+        ],
+        "push_branches": false,
+        "push_other_filters": []
+      },
+      "contains_hardcoded_release_branch": false
+    }
+  },
+  "pinned_actions_preserved": {
+    "checkout": true,
+    "configure_pages": true,
+    "upload_pages_artifact": true,
+    "deploy_pages": true
+  },
+  "checkout_pin_in_release_workflow": true,
+  "pages_site_only_artifact": true,
+  "notes": "YAML syntax was parsed with Ruby stdlib YAML when available; structural/pin/trigger checks come from tools/release/workflow_config.py. Authoritative GitHub documentation consulted for tag triggers, environment Deployment branches and tags (Ref type Tag), concurrency, and gh release create --verify-tag/--prerelease."
+}

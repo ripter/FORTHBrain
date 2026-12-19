@@ -178,6 +178,52 @@ Before loading large models or beginning timing measurements:
   `build/tmp/<assignment-id>/pids/` using `tools/bench-pids.py` and verify zero
   live owned records remain at completion.
 
+## Automated tag-based release process
+
+Added by `012F` (`docs/releasing.md` has the complete policy and owner
+quick-start):
+
+- Permanent refs: `main` is latest integrated development; `development/*` is
+  feature work; `research/*` is experimental research; `release/*` is optional
+  preparation/maintenance (not required for website deployment); `v*` semantic
+  version tags are official immutable releases.
+- Supported tags are `vMAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]` with SemVer 2.0
+  validation and precedence (never lexicographic sorting). Published tags must
+  never be moved, deleted, or reused by release automation.
+- Use `make release-check VERSION=...` (read-only preflight) and
+  `make release VERSION=...` (owner-authorized publication) from the verified
+  checked-out candidate (`main`, `development/*`, or `release/*`). Never create
+  release branches or manually modify per-version GitHub Actions/environment
+  rules; deployment workflows trigger only on `v*` tags.
+- `make release` repeats all preflight checks, fast-forwards local `main`,
+  creates an annotated tag at the exact validated candidate commit, and
+  atomically pushes only `main` + the new tag. Never use force-push, rebase/
+  rewrite history, blanket staging, tag replacement, or automatic deletion of
+  branches/tags. On failed atomic push, follow the printed recovery instructions
+  and retain the local tag; do not silently delete/replace it.
+- Required per-release materials: matching `docs/releases/<VERSION>.md`,
+  `docs/releases/github-release-<VERSION>.md`, and
+  `docs/releases/<VERSION>.evidence.json` (validated content commit, production
+  scope, and applicable validation evidence). Update active release materials,
+  release notes, and the cost ledger consistently when preparing a release.
+- Required checks include semantic version/precedence, clean tree, unexpected
+  untracked blocking while the documented protected untracked directory remains
+  preserved/untouched, verified intended remote, fast-forwardable local/remote
+  `main`, privacy-compliant author identity, publication validators, evidence
+  scope with no production-code changes after recorded validation, historical
+  archive integrity, privacy, and tag-configured workflows. Historical archives
+  are never rewritten; archives are authoritative only through new additive
+  errata/assignments.
+- Distinguish release readiness (preflight pass), publication (atomic push
+  succeeded), and hosted deployment (asynchronous Pages/Release workflow
+  success and visible website/version). Do not claim hosted deployment succeeded
+  without verifying it; `make release-status VERSION=...` is optional and
+  read-only.
+- Focused release-infrastructure tests live under `tools/release/tests/` and
+  must use disposable local repositories and a local bare remote, never the
+  production remote. Do not initiate production publication/deployment during
+  infrastructure preparation assignments.
+
 ## Safety
 
 Never perform broad destructive cleanup merely to achieve a clean Git status.
