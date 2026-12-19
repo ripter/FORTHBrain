@@ -1,6 +1,6 @@
 # Building a Forth Neural Computer with Multiple AI Models: Process, Failures, and Verification
 
-> **Status:** Pre-publication article draft (**do not publish until the owner publication push and website deployment are live**). Ready-to-post copy lives in [`ready-to-post/ai-assisted-development-article.md`](ready-to-post/ai-assisted-development-article.md).
+> **Status: HISTORICAL `v0.1.0-alpha.1` DRAFT — RETIRED, DO NOT PUBLISH.** Retained as a record of alpha.1 preparation; current alpha.2 copy lives in [`ready-to-post/ai-assisted-development-article.md`](ready-to-post/ai-assisted-development-article.md). The `expf` wording and `375/375` mixed-suite label below are corrected; current model inventory and expenditure live in `AI-DEVELOPMENT.md` and `docs/development-costs.md`.
 
 **Author:** Chris Richards (Project Owner)  
 **Scope:** Engineering methodology, model roles, verification discipline, costs, and documented failures behind FORTHBrain (`v0.1.0-alpha.1`)  
@@ -55,7 +55,7 @@ An AI reviewer agreeing with an AI implementer proves nothing on its own. FORTHB
 - **Exact mathematical oracles:** Python `fractions.Fraction` and high-precision `decimal.Decimal` references (`R001`) plus IEEE-754 NumPy checks (`009I.6.R`).
 - **Contracted parity & negative injections:** Fault-injection tests proving validation harnesses actually catch sign flips, lane swaps, and NaN/overflow edge cases (`008D`, `009I.6.R`).
 - **Pinned independent competitors:** Byte-for-byte token and logit comparisons against pinned `llama.cpp` `fe14cad5` compiled from source with `GGML_METAL=OFF`.
-- **Clean-checkout & regression gating:** Isolated worktree builds (`011A`) and a `375/375` broad regression suite.
+- **Clean-checkout & regression gating:** Isolated worktree builds (`011A`) and a `375/375` mixed broad regression suite (`011A`: Forth fixtures, synthetic oracle gates, incumbent-equivalence checks, and Python/llama.cpp comparisons in one count — not 375 independent model validations).
 
 ---
 
@@ -67,7 +67,7 @@ Preserving genuine failures is what turns AI-assisted logs into real engineering
 2. **Negative autotuning result (`009`):** `src/autotune.fs` worked mechanically, yet selected a profile `~20.5%` slower than static native defaults—archived as a negative result rather than hidden.
 3. **Host-contaminated benchmark (`009I.5C` -> `009I.5C.R`):** A reported `1.471×` batched GEMM speedup vanished to `1.036×` when MiniMax-M4 ran an isolated verification (`009I.5C.R`), proving host workload contamination and tightening pre/post host-snapshot rules.
 4. **Misdiagnosed server crashes (`010B` -> `010B.1`):** DeepSeek's initial `010B` HTTP server crashed after one request and blamed Gforth `libcc`/mmap bugs. Takeover assignment `010B.1` traced the crashes to Forth `FILE*`/integer-`fd` confusion and reversed stack arguments, empirically disproved the claimed Gforth quirks, and built the reliable POSIX `fd` transport.
-5. **Fixed-thread benchmark bias & wording traps (`009I.6.R2` -> `011A`):** Local `Qwen4-35B-A3B` flagged that comparing FORTHBrain vs. `llama.cpp` only at 10 threads understated `llama.cpp`'s 12–16 thread performance, exposed inconsistent decode denominators (`4.27` vs. `3.74` tok/s), and caught inaccurate "vectorized" wording on scalar `libm expf` loops. Experiment `011A` resolved all three with a `{8, 10, 12, 16}` sweep and `benchmark-convention-errata.md`.
+5. **Fixed-thread benchmark bias & wording traps (`009I.6.R2` -> `011A`):** Local `Qwen4-35B-A3B` flagged that comparing FORTHBrain vs. `llama.cpp` only at 10 threads understated `llama.cpp`'s 12–16 thread performance, exposed inconsistent decode denominators (`4.27` vs. `3.74` tok/s), and caught inaccurate "vectorized" wording on scalar binary64 system `exp` calls per element. Experiment `011A` resolved all three with a `{8, 10, 12, 16}` sweep and `benchmark-convention-errata.md`.
 
 ---
 
@@ -75,10 +75,10 @@ Preserving genuine failures is what turns AI-assisted logs into real engineering
 
 AI-assisted development is not free, and incomplete accounting must never masquerade as a total:
 
-- **Documented metered AI API lower bound (`2026-12-14`):** At least **`$305.99` USD** (`$86.45` USD confirmed in archived pre-`008` metadata + `$219.54` USD tracked since `008E`, `$215.43 + $2.56 + $1.55`).
+- **Documented metered AI API lower bound (`2026-12-14`):** At least **`$307.04` USD** (`$86.45` USD confirmed in archived pre-`008` metadata + `$220.59` USD tracked since `008E`, `$215.43 + $2.56 + $1.55 + $1.05`).
 - **Domain registration (`2026-12-14`, kept separate from AI expenditure):** **`$67.40` USD** (`forthbrain.org`, Namecheap 5-year registration: `$66.40` + `$1.00` ICANN fee; domain privacy `$0.00`).
-- **Combined documented subtotal:** **`$373.39` USD**.
-- **What is excluded:** Unrecorded API gaps (`008`–`008D`, `009I.6.R`), subscription plans (Antigravity / Gemini), local inference (`Qwen4-35B-A3B`), Apple M3 Max hardware, electricity, and extensive human engineering hours.
+- **Combined documented subtotal:** **`$374.44` USD**.
+- **What is excluded:** Unrecorded API gaps (`008`–`008D`, `009I.6.R`), subscription plans (Antigravity / Gemini, including the subscription-based December 2026 adversarial review), local inference (`Qwen4-35B-A3B`), Apple M3 Max hardware, electricity, and extensive human engineering hours.
 
 ### Limitations of the Methodology
 

@@ -15,7 +15,7 @@ On Apple M3 Max (CPU, Qwen3.8-27B, ctx=4096), opt-in FORTHBrain (`--gemm r002 --
 Why Forth? Because the engine, GGUF loader, tokenizer, HTTP/SSE server, POSIX worker pool, and even the ARM64 NEON/SDOT instruction encoders live in small, inspectable Forth modules. Zero-build portable Forth works out of the box; no llama.cpp dependency.
 
 ### Post 4 — Programmable Neural Computation
-Most engines only let you submit prompts. FORTHBrain lets you swap DEFER neural ops mid-session, inspect SwiGLU activations with 0 differing logit bytes, inject controlled interventions, and restore baseline behavior bit-for-bit. (All in the REPL or embeddable API.)
+Most engines only let you submit prompts. FORTHBrain lets you swap DEFER neural ops mid-session, inspect SwiGLU activations with 0 differing logit bytes, inject controlled interventions, and restore the captured baseline logit buffer bit-for-bit (within documented task-frame limits; not sentiment-specific neurons). (All in the REPL or embeddable API.)
 
 ### Post 5 — SillyTavern & Server Compatibility
 FORTHBrain includes a standalone OpenAI-compatible HTTP/SSE server (`server.fs`) tested with curl and SillyTavern v1.19.1. It supports streaming, exact-prefix KV/SSM reuse across turns, disconnect cancellation, and fail-closed HTTP 400 checks on unsupported params.
@@ -24,7 +24,7 @@ FORTHBrain includes a standalone OpenAI-compatible HTTP/SSE server (`server.fs`)
 I am publishing FORTHBrain with full AI transparency. I directed the architecture, Forth design, constraints, and testing; models across Gemini 4, DeepSeek V4, GPT-6.1/6.2, MiniMax-M4, and local Qwen4 handled coding, oracles, native kernels, and skeptical audits.
 
 ### Post 7 — Development Expenditure & Limitations
-I'm also publishing a cost ledger: at least $305.99 in documented metered AI API spend ($86.45 pre-008 + $219.54 since 008E, incl. independent review) plus $67.40 for 5yr domain registration ($373.39 subtotal), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time.
+I'm also publishing a cost ledger: at least $307.04 in documented metered AI API spend ($86.45 pre-008 + $220.59 since 008E, incl. the 011D independent review and 011E OpenRouter DeepSeek charge) plus $67.40 for 5yr domain registration ($374.44 subtotal), excluding unrecorded gaps, subscriptions, local compute, hardware, and human time.
 
 ### Post 8 — Preserving the Full Development History
 Instead of polishing a clean snapshot, I kept the genuine experiment archive: failed autotuning, retracted activation overclaims, host-contaminated benchmarks caught by reviewers, and handed-off bugs. Honest errata matter more than tidy marketing.
