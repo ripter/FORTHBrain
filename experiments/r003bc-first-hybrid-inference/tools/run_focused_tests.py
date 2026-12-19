@@ -92,6 +92,11 @@ def main() -> int:
         destination.symlink_to(library)
 
     run("bridge", EXP / "forth/bridge-test.fs", markers=("R003BC_BRIDGE_TEST_OK",))
+    run("projection-adversarial", EXP / "forth/projection-bench.fs",
+        extra={"R003_NEURAL_TEST": "1", "R003_NEURAL_CSV": "1",
+               "R003_NEURAL_REPEATS": "2", "R003_ADVERSARIAL": "1",
+               "R003_METAL_KERNEL": "q8_0_projection_fused2"},
+        markers=("R003A_NEURAL_OK",))
     run("backend-switch", EXP / "forth/backend-test.fs",
         markers=("R003BC_BACKEND_TEST_OK",))
     run("dispatch-state", EXP / "forth/failure-state-test.fs", backend="metal",

@@ -1,0 +1,50 @@
+# command=["/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/experiments/r003bc-first-hybrid-inference/forth/projection-bench.fs"]
+# backend=None
+# injected_env={"R003_NEURAL_TEST": "1", "R003_NEURAL_CSV": "1", "R003_NEURAL_REPEATS": "2", "R003_ADVERSARIAL": "1", "R003_METAL_KERNEL": "q8_0_projection_fused2"}
+=== R003.B/C Q8_0 neural projection (single/eight-worker CPU comparisons) ===
+{
+  "current_allocated_bytes" : 475136,
+  "highest_apple_gpu_family" : 9,
+  "location" : 0,
+  "low_power" : false,
+  "max_buffer_length" : 86586540032,
+  "max_threads_per_threadgroup" : {
+    "depth" : 1024,
+    "height" : 1024,
+    "width" : 1024
+  },
+  "msl_binary64_scalar_supported" : false,
+  "name" : "Apple M3 Max",
+  "recommended_max_working_set_bytes" : 115448725504,
+  "registry_id" : 4294968818,
+  "removable" : false,
+  "unified_memory" : true
+}
+Q8_0 MSL compile=519us pipeline=428us
+R003NEURAL_STARTUP,519,428
+Persistent native CPU workers=8
+--- synthetic-control M=64 K=256 B=1 repeats=2
+GPU allocation=17us; weight+Q8 host->shared=3us
+Portable binary64 reference (untimed warmup plus one timed call)=28us
+R003NEURAL_CASE,synthetic-control,64,256,1,17408,28,17,3
+R003NEURAL,synthetic-control,0,64,256,1,1,3,0.015666 ,0.006334 ,0.219125 ,0.241125 ,0.0226249976549298 ,0,245,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,46,0,0,0
+R003NEURAL,synthetic-control,1,64,256,1,0,1,0.006375 ,0.003917 ,0.62275 ,0.633042 ,0.0249999866355211 ,0,635,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,46,0,0,0
+Mean native-CPU 0.0005 ms | pool-CPU 0.002 ms | GPU command 0.4370835 ms | GPU execution 0.0238124921452254 ms | GPU e2e+read 0.44 ms
+Speedup native/GPU-command=0.00114394617962014 native/GPU-e2e=0.00113636363636364 
+GPU vs binary64-reference: max-abs=0.000000119209289550781 max-rel=0.000000119209289550781 | native vs reference max-abs=0.000000119209289550781 
+R003NEURAL_SUMMARY,synthetic-control,0.5 ,2. ,437.0835 ,23.8124921452254 ,440. 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003NEURAL_TEST,synthetic-control,64,256,1,0
+--- synthetic-control M=64 K=256 B=2 repeats=2
+GPU allocation=35us; weight+Q8 host->shared=2us
+Portable binary64 reference (untimed warmup plus one timed call)=57us
+R003NEURAL_CASE,synthetic-control,64,256,2,17408,57,35,2
+R003NEURAL,synthetic-control,0,64,256,2,3,8,0.014834 ,0.003 ,0.595458 ,0.613292 ,0.0408749911002815 ,1,617,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,86,0,0,0
+R003NEURAL,synthetic-control,1,64,256,2,0,1,0.004167 ,0.002667 ,0.229083 ,0.235917 ,0.0374999945051968 ,0,237,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,86,0,0,0
+Mean native-CPU 0.0015 ms | pool-CPU 0.0045 ms | GPU command 0.4246045 ms | GPU execution 0.0391874928027391 ms | GPU e2e+read 0.427 ms
+Speedup native/GPU-command=0.00353269925306962 native/GPU-e2e=0.00351288056206089 
+GPU vs binary64-reference: max-abs=0.000000119209289550781 max-rel=0.000000119209289550781 | native vs reference max-abs=0.000000119209289550781 
+R003NEURAL_SUMMARY,synthetic-control,1.5 ,4.5 ,424.6045 ,39.1874928027391 ,427. 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003NEURAL_TEST,synthetic-control,64,256,2,0
+R003A_NEURAL_OK

@@ -22,7 +22,7 @@ PROBE_ENV = $(RUN_ENV) R003_BACKEND="$(BACKEND)" R003_MAX_NEW="$(MAX_NEW)" \
 	R003_RUNS="$(RUNS)" R003_RELOAD="$(RELOAD)" R003_SAMPLER="$(SAMPLER)" \
 	R003_PROMPT="$(PROMPT)" R003_LOGITS="$(LOGITS)"
 
-.PHONY: metal-build metal-chat inference-probe projection-bench projection-control test clean-own
+.PHONY: metal-build metal-chat inference-probe projection-bench projection-control projection-measure model-measure server-test test verify-archives verify-processes clean-own
 metal-build: $(METAL_LIB) $(NATIVE_SENTINEL)
 	@mkdir -p "$(BUILD)/cache" "$(BUILD)/pids" "$(LIBDIR)/models"
 	@if [ -n "$(MODEL)" ] && [ -f "$(MODEL)" ]; then \
@@ -63,9 +63,23 @@ projection-control: metal-build
 		R003_NEURAL_MODE=all R003_NEURAL_CSV=1 R003_METAL_KERNEL=q8_0_projection \
 		$(GFORTH) $(EXP_DIR)/forth/projection-bench.fs
 
-test: metal-build
-	cd "$(ROOT)" && $(PROBE_ENV) R003_BACKEND=metal R003_MAX_NEW=2 \
-		$(GFORTH) $(EXP_DIR)/forth/backend-test.fs
+projection-measure: metal-build
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_projection_benchmarks.py
 
-clean-own:
-	$(PYTHON) $(ROOT)/tools/bench-pids.py verify "$(BUILD)/pids"
+model-measure: metal-build
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_model_benchmarks.py
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_model_benchmarks.py --native-r002-only
+
+server-test: metal-build
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_server_test.py
+
+test: metal-build
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_focused_tests.py
+
+verify-archives:
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/verify_archives.py
+
+verify-processes:
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/verify_processes.py
+
+clean-own: verify-processes

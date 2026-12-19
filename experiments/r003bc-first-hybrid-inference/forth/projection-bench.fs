@@ -15,6 +15,7 @@ require ../../../tests/test-paths.fs
 s" R003_NEURAL_REPEATS" 3 env-int-or Value configured-repeats
 s" R003_CPU_WORKERS" 8 env-int-or Value configured-cpu-workers
 s" R003_NEURAL_TEST" 0 env-int-or Value neural-test-mode
+s" R003_ADVERSARIAL" 0 env-int-or Value neural-adversarial
 s" R003_NEURAL_CSV" 1 env-int-or Value neural-csv
 
 : neural-mode$ ( -- address length )
@@ -31,6 +32,7 @@ s" R003_NEURAL_CSV" 1 env-int-or Value neural-csv
 0 Value label-a  0 Value label-u
 0 Value scalar-us  0 Value allocation-us  0 Value upload-us
 0 Value exact-values  0 Value invalid-values
+0 Value gpu-invalid-values  0 Value native-invalid-values  0 Value pool-invalid-values
 0 Value repeat-errors  0 Value canary-errors  0 Value failures
 Create handles 3 cells allot
 Create parameters 16 allot
@@ -72,7 +74,7 @@ FVariable sum-execution-us  FVariable sum-e2e-us
 
 : startup ( -- )
   metal-open to queue to device
-  ." === R003.B/C Q8_0 neural projection (single-thread CPU comparisons) ===" cr
+  ." === R003.B/C Q8_0 neural projection (single/eight-worker CPU comparisons) ===" cr
   device metal-device-info type cr
   s" experiments/r003bc-first-hybrid-inference/metal/kernels.metal"
   load-shader to source-z
@@ -102,6 +104,27 @@ FVariable sum-execution-us  FVariable sum-e2e-us
     i 13 mod 1+ s>f 1000e f/ f>f16 block u16!
     32 0 ?do
       i 5 * j 3 * + 17 mod 8 - block 2 + i + c!
+    loop
+  loop ;
+
+: adversarial-scale ( block-index -- binary16-bits )
+  5 mod case
+    0 of $0000 endof  \ exact zero
+    1 of $0001 endof  \ smallest positive subnormal
+    2 of $1400 endof  \ small normal
+    3 of $9400 endof  \ negative small normal (adversarial but finite)
+    4 of $1c00 endof  \ second small normal
+  endcase ;
+
+\ Fill valid finite Q8_0 bytes with scale and signed-int8 edge cases.
+\ ( address block-count salt -- ); no F32/FP stack effect.
+: fill-q8-adversarial ( address blocks salt -- )
+  { address blocks salt }
+  blocks 0 ?do
+    address i 34 * + { block }
+    i salt + adversarial-scale block u16!
+    32 0 ?do
+      i 5 * j 3 * + salt + 255 mod 128 - block 2 + i + c!
     loop
   loop ;
 
@@ -154,6 +177,10 @@ FVariable sum-execution-us  FVariable sum-e2e-us
   output-bytes allocate throw to output-first
   input-f32 nb nk * fill-activations
   input-f32 input-q8 nb nk quantize-f32>q8_0-batch-default
+  neural-adversarial if
+    weight-host nm nk 32 / * 0 fill-q8-adversarial
+    input-q8 nb nk 32 / * 1 fill-q8-adversarial
+  then
   utime drop to started
   weight-host g-weight fbm-buffer-contents weight-bytes move
   input-q8 g-input fbm-buffer-contents input-q8-bytes move
@@ -187,6 +214,15 @@ FVariable sum-execution-us  FVariable sum-e2e-us
 : retrieve-output ( destination -- )
   g-output fbm-buffer-contents swap output-bytes move ;
 
+\ Standalone finite check (this harness does not load the server math helpers).
+\ ( F: r -- flag ); rejects both NaN and infinities without external libraries.
+: neural-finite? ( F: r -- flag )
+  fdup fdup f= if
+    fabs 1e300 f<
+  else
+    fdrop false
+  then ;
+
 : compare-pair ( reference actual count -- )
   { reference actual count }
   0e maximum-absolute f!  0e maximum-relative f!
@@ -195,7 +231,7 @@ FVariable sum-execution-us  FVariable sum-e2e-us
     reference i 4 * + l@ actual i 4 * + l@ = if exact-values 1+ to exact-values then
     reference i 4 * + sf@ { F: expected }
     actual i 4 * + sf@ { F: actual-value }
-    expected expected f<> actual-value actual-value f<> or if
+    expected neural-finite? 0= actual-value neural-finite? 0= or if
       invalid-values 1+ to invalid-values
     else
       expected actual-value f- fabs
@@ -306,12 +342,16 @@ FVariable sum-execution-us  FVariable sum-e2e-us
     output-scalar output-gpu nb nm * compare-pair
     maximum-absolute f@ gpu-maximum-absolute f!
     maximum-relative f@ gpu-maximum-relative f!
+    invalid-values to gpu-invalid-values
     output-scalar output-native nb nm * compare-pair
     maximum-absolute f@ native-maximum-absolute f!
     maximum-relative f@ native-maximum-relative f!
+    invalid-values to native-invalid-values
     output-scalar output-pool nb nm * compare-pair
     maximum-absolute f@ pool-maximum-absolute f!
     maximum-relative f@ pool-maximum-relative f!
+    invalid-values to pool-invalid-values
+    gpu-invalid-values native-invalid-values + pool-invalid-values + to invalid-values
     check-repeatability check-canary
     native-us s>f sum-native-us f@ f+ sum-native-us f!
     pool-us s>f sum-pool-us f@ f+ sum-pool-us f!
