@@ -1,0 +1,66 @@
+# R003.B/C experimental Metal projection and hybrid inference.
+EXP_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+ROOT := $(abspath $(EXP_DIR)/../..)
+BUILD := $(ROOT)/build/tmp/r003bc
+LIBDIR := $(ROOT)/build
+METAL_LIB := $(LIBDIR)/libforthbrain_metal.dylib
+NATIVE_SENTINEL := $(LIBDIR)/libforth_elementwise.dylib
+GFORTH ?= $(shell command -v gforth-fast 2>/dev/null || command -v gforth 2>/dev/null || echo "$(HOME)/local/gforth-1.0.2/bin/gforth-fast")
+CLANG ?= clang
+PYTHON ?= python3
+MODEL ?= $(wildcard $(HOME)/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf)
+BACKEND ?= metal
+MAX_NEW ?= 4
+RUNS ?= 1
+RELOAD ?= 0
+SAMPLER ?= greedy
+PROMPT ?= The capital of France is
+LOGITS ?=
+RUN_ENV = XDG_CACHE_HOME="$(BUILD)/cache" FORTHBRAIN_LIBDIR="$(LIBDIR)" \
+	FORTHBRAIN_QWEN35_08B="$(MODEL)" FORTHBRAIN_MODELS_DIR="$(dir $(MODEL))"
+PROBE_ENV = $(RUN_ENV) R003_BACKEND="$(BACKEND)" R003_MAX_NEW="$(MAX_NEW)" \
+	R003_RUNS="$(RUNS)" R003_RELOAD="$(RELOAD)" R003_SAMPLER="$(SAMPLER)" \
+	R003_PROMPT="$(PROMPT)" R003_LOGITS="$(LOGITS)"
+
+.PHONY: metal-build metal-chat inference-probe projection-bench projection-control test clean-own
+metal-build: $(METAL_LIB) $(NATIVE_SENTINEL)
+	@mkdir -p "$(BUILD)/cache" "$(BUILD)/pids"
+	@echo "Metal and native CPU libraries are ready in $(LIBDIR)"
+
+$(METAL_LIB): $(EXP_DIR)/metal/bridge.m
+	@mkdir -p "$(LIBDIR)" "$(BUILD)/cache"
+	$(CLANG) -dynamiclib -fobjc-arc -fmodules -Wall -Wextra -Werror \
+		-mmacosx-version-min=11.0 -framework Foundation -framework Metal \
+		-framework CoreFoundation -install_name "$(METAL_LIB)" -o "$(METAL_LIB)" "$<"
+
+$(NATIVE_SENTINEL): $(ROOT)/bench/build-engine.sh
+	cd "$(ROOT)" && FORTHBRAIN_GFORTH="$(GFORTH)" sh bench/build-engine.sh
+
+metal-chat: metal-build
+	@XDG_CACHE_HOME="$(BUILD)/cache" $(ROOT)/tools/cli/ensure-gforth-libcc.sh
+	cd "$(ROOT)" && $(RUN_ENV) FORTHBRAIN_CONFIG=metal FORTHBRAIN_STATS=1 \
+		$(GFORTH) $(EXP_DIR)/forth/chat.fs
+
+inference-probe: metal-build
+	@mkdir -p "$(BUILD)"
+	@XDG_CACHE_HOME="$(BUILD)/cache" $(ROOT)/tools/cli/ensure-gforth-libcc.sh
+	cd "$(ROOT)" && $(PROBE_ENV) $(GFORTH) $(EXP_DIR)/forth/inference-probe.fs
+
+projection-bench: metal-build
+	@XDG_CACHE_HOME="$(BUILD)/cache" $(ROOT)/tools/cli/ensure-gforth-libcc.sh
+	cd "$(ROOT)" && $(RUN_ENV) R003_NEURAL_REPEATS="$${R003_NEURAL_REPEATS:-5}" \
+		R003_NEURAL_MODE=all R003_NEURAL_CSV=1 R003_METAL_KERNEL=q8_0_projection_simd \
+		$(GFORTH) $(EXP_DIR)/forth/projection-bench.fs
+
+projection-control: metal-build
+	@XDG_CACHE_HOME="$(BUILD)/cache" $(ROOT)/tools/cli/ensure-gforth-libcc.sh
+	cd "$(ROOT)" && $(RUN_ENV) R003_NEURAL_REPEATS="$${R003_NEURAL_REPEATS:-5}" \
+		R003_NEURAL_MODE=all R003_NEURAL_CSV=1 R003_METAL_KERNEL=q8_0_projection \
+		$(GFORTH) $(EXP_DIR)/forth/projection-bench.fs
+
+test: metal-build
+	cd "$(ROOT)" && $(PROBE_ENV) R003_BACKEND=metal R003_MAX_NEW=2 \
+		$(GFORTH) $(EXP_DIR)/forth/backend-test.fs
+
+clean-own:
+	$(PYTHON) $(ROOT)/tools/bench-pids.py verify "$(BUILD)/pids"
