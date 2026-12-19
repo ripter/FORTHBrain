@@ -7,10 +7,11 @@ require metal.fs
 Create handles 3 cells allot
 Create parameters 4 allot
 
-: release-buffer ( handle -- ) dup if fbm-release then ;
+: release-object ( handle -- ) dup if fbm-release then ;
+: release-buffer ( handle -- ) dup if fbm-buffer-release then ;
 : cleanup ( -- )
-  pipeline release-buffer  0 to pipeline
-  library release-buffer  0 to library
+  pipeline release-object  0 to pipeline
+  library release-object  0 to library
   output release-buffer  0 to output
   rhs release-buffer  0 to rhs
   lhs release-buffer  0 to lhs

@@ -10,9 +10,12 @@ c-library fb-r003-metal
 \c extern void fbm_release(void *);
 \c extern int fbm_device_info_json(void *, char *, uint64_t);
 \c extern void *fbm_buffer_create(void *, uint64_t, char *, uint64_t);
+\c extern void fbm_buffer_release(void *);
+\c extern uint64_t fbm_live_buffer_count(void);
 \c extern void *fbm_buffer_contents(void *);
 \c extern uint64_t fbm_buffer_length(void *);
 \c extern uint64_t fbm_buffer_allocated_size(void *);
+\c extern uint64_t fbm_device_current_allocated_size(void *);
 \c extern void *fbm_library_create(void *, const char *, uint64_t, char *, uint64_t);
 \c extern void *fbm_pipeline_create(void *, void *, const char *, char *, uint64_t);
 \c extern uint64_t fbm_pipeline_max_threads(void *);
@@ -25,9 +28,12 @@ c-function fbm-queue-create        fbm_queue_create        a a u -- a
 c-function fbm-release             fbm_release             a -- void
 c-function fbm-device-info-json    fbm_device_info_json    a a u -- n
 c-function fbm-buffer-create       fbm_buffer_create       a u a u -- a
+c-function fbm-buffer-release      fbm_buffer_release      a -- void
+c-function fbm-live-buffer-count   fbm_live_buffer_count   -- u
 c-function fbm-buffer-contents     fbm_buffer_contents     a -- a
 c-function fbm-buffer-length       fbm_buffer_length       a -- u
 c-function fbm-buffer-allocated-size fbm_buffer_allocated_size a -- u
+c-function fbm-device-current-allocated-size fbm_device_current_allocated_size a -- u
 c-function fbm-library-create      fbm_library_create      a a u a u -- a
 c-function fbm-pipeline-create     fbm_pipeline_create     a a a a u -- a
 c-function fbm-pipeline-max-threads fbm_pipeline_max_threads a -- u

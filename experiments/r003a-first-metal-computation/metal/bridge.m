@@ -9,6 +9,7 @@
 #import <Metal/Metal.h>
 #import <CoreFoundation/CoreFoundation.h>
 #import <stdint.h>
+#import <stdatomic.h>
 #import <stdio.h>
 #import <string.h>
 #import <time.h>
@@ -27,6 +28,9 @@ static void fbm_clear_error(char *dst, uint64_t capacity) {
 static uint64_t fbm_now_ns(void) {
     return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
 }
+
+// Explicit ownership evidence independent of MTLDevice allocator pooling.
+static _Atomic(uint64_t) fbm_live_buffers = 0;
 
 void *fbm_device_create(char *error, uint64_t error_capacity) {
     fbm_clear_error(error, error_capacity);
@@ -144,8 +148,23 @@ void *fbm_buffer_create(void *device_handle, uint64_t length,
                           @"newBufferWithLength returned nil");
             return NULL;
         }
-        return (__bridge_retained void *)buffer;
+        void *handle = (__bridge_retained void *)buffer;
+        atomic_fetch_add_explicit(&fbm_live_buffers, 1, memory_order_relaxed);
+        return handle;
     }
+}
+
+void fbm_buffer_release(void *handle) {
+    if (!handle) return;
+    @autoreleasepool {
+        id object = (__bridge_transfer id)handle;
+        (void)object;
+        atomic_fetch_sub_explicit(&fbm_live_buffers, 1, memory_order_relaxed);
+    }
+}
+
+uint64_t fbm_live_buffer_count(void) {
+    return atomic_load_explicit(&fbm_live_buffers, memory_order_relaxed);
 }
 
 void *fbm_buffer_contents(void *buffer_handle) {
@@ -161,6 +180,11 @@ uint64_t fbm_buffer_length(void *buffer_handle) {
 uint64_t fbm_buffer_allocated_size(void *buffer_handle) {
     id<MTLBuffer> buffer = (__bridge id<MTLBuffer>)buffer_handle;
     return buffer ? (uint64_t)buffer.allocatedSize : 0;
+}
+
+uint64_t fbm_device_current_allocated_size(void *device_handle) {
+    id<MTLDevice> device = (__bridge id<MTLDevice>)device_handle;
+    return device ? (uint64_t)device.currentAllocatedSize : 0;
 }
 
 void *fbm_library_create(void *device_handle, const char *source,
