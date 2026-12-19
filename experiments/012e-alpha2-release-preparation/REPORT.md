@@ -6,7 +6,8 @@
 |---|---|
 | Branch | `development/012-adversarial-review-remediation` |
 | Starting commit | `777688f64e6f66cbf54cd1753ab4fe618c598848` (verified ancestry: `00cc7b7` alpha.1 → `dbbc816` 012A → `b661e97` 012B → `cc808d0` 012C → `777688f` 012D) |
-| Final commit | commit containing this finalized report; local release candidate branch `release/v0.1.0-alpha.2` points here |
+| Milestone 4 content commit | `538a53b0e5be31954578bc9f4d5ab64db26ba410` |
+| Final commit | evidence-closeout commit containing this finalized report; local release candidate branch `release/v0.1.0-alpha.2` points here |
 | Runtime model | DeepSeek Flash Latest (`~deepseek/deepseek-flash-latest`) via OpenRouter/OpenCode (session runtime model; not Claude/Anthropic) |
 | Subagents / local advisors | none |
 | Budget / telemetry | no reliable session-cost telemetry exposed by the harness; no session cost estimated or invented. Owner-confirmed prior assignment metered charges ($1.69 `012C` closeout, $2.54 `012D`) are reconciled in the ledger; `012E` remains an `unknown` metered row. |
@@ -104,7 +105,7 @@ Committed as `9b2bcbd7d0bd7a7f292efeb4187b183575852d8c`.
 
 ## 4. Milestone 4 — Alpha.2 release preparation
 
-Committed as `{{M4_COMMIT}}`.
+Committed as `538a53b0e5be31954578bc9f4d5ab64db26ba410` (content); final report/validation evidence closeout is the commit containing this report.
 
 - Updated README, website pages (`site/index.html`, `benchmarks.html`,
   `programmable.html`, `architecture.html`, `ai-development.html`, `history.html`,
@@ -150,9 +151,9 @@ Committed as `{{M4_COMMIT}}`.
 ## 5. Final validation
 
 - `probes/validate_012e_release.py` → `final-validation.json`:
-  {{FINAL_VALIDATION}}
+  **all 9 checks passed** (`all_passed: true`): `archive_integrity`, `production_source_unchanged`, `links_and_site`, `privacy_new_material`, `cost_ledger_arithmetic`, `benchmark_wording_and_arithmetic`, `announcements_and_release_notes`, `workflow_and_preflight`, `validation_evidence`. Validated content commit `538a53b0e5be31954578bc9f4d5ab64db26ba410`; final evidence commit only updates this report and the validation/archive records.
 - `probes/archive_integrity.py` → `archive-integrity.json`:
-  {{ARCHIVE_INTEGRITY}}
+  historical milestone trees checked `2,662` (alpha.1), `2,677` (012A), `2,685` (012B), `2,744` (012C implementation), `2,772` (012C completion), `2,825` (012D completion) paths; zero mismatches except the documented 100%-identical rename `focused-test-results.json` → `focused-regression-results.json` inside 012C's own intermediate archive commit `517d3f4` (012D documented; 012C completion and later are zero-mismatch); all ten original adversarial-review documents match the 012A manifest digests; protected 12-file colon staging directory fingerprint `e9405ad1…24128` unchanged; `main`, `release/v0.1.0-alpha.1`, and annotated tag `v0.1.0-alpha.1` remain at `00cc7b73dc85ee37de948a1273708928ffdbb232` with tag object `24609968…`.
 - `final-claims-validation.md` records the final claim-family checks (benchmarks,
   memory scope, activation scope, costs, release notes, announcement limits,
   links/assets, workflow, privacy, historical integrity).
