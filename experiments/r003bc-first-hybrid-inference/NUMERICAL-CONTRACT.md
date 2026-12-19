@@ -53,7 +53,8 @@ substitute for the vector gates. A failed gate is reported, not relaxed.
 ## Failure and lifecycle rules
 
 No GPU result is copied into neural output after a dispatch error. Initialization
-failures release partial Metal resources before model-load cleanup. Unsupported
-Q8 shapes route explicitly to the saved CPU op and increment a fallback counter;
-other tensor types never enter the Metal op. Model close releases weight,
+failures release partial Metal resources before model-load cleanup. Invalid Q8
+shapes are rejected with a clear diagnostic before output mutation; other tensor
+types and all unsupported operations never enter the Metal op and stay on CPU.
+Model close releases weight,
 scratch, pipeline, library, queue and device handles before GGUF unmapping.

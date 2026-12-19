@@ -3,8 +3,8 @@
 \ Forth retains model execution, operation selection and all scheduling. The
 \ Objective-C bridge only owns MTL objects and dispatches the grid selected
 \ here. Immutable GGUF weights are copied once into shared MTLBuffers and are
-\ independent of conversation/KV state. Unsupported shapes use the saved CPU
-\ operation; GPU errors throw before any output is copied into neural state.
+\ independent of conversation/KV state. Invalid Q8 shapes are rejected clearly;
+\ every non-Q8 operation stays on CPU. GPU errors throw before output commit.
 \
 \ Public selection: fb-use-metal ( -- ), normally via --backend metal.
 \ Public statistics: metal-device$, metal-stats-reset, metal-stats ( -- ).
@@ -26,8 +26,6 @@ s" experiments/r003bc-first-hybrid-inference/forth/metal.fs" arch-source-abs inc
 0 Value mt-output-cap
 0 Value mt-input-bytes
 0 Value mt-output-bytes
-0 Value mt-cpu-gemv-xt
-0 Value mt-cpu-gemm-xt
 Variable metal-backend-active 0 metal-backend-active !
 Variable mt-ready 0 mt-ready !
 Variable mt-weight-gen 0 mt-weight-gen !
@@ -173,15 +171,13 @@ Variable mt-gpu-exec-us 0 mt-gpu-exec-us !
   3 mt-time-us mt-gpu-command-us +!
   4 mt-time-us mt-gpu-exec-us +! ;
 
-\ Common projection. cpu-xt is the native operation saved before Metal binding.
-\ ( W X Y B M K cpu-xt -- ), F: --. GPU completion and output retrieval are
-\ synchronous. Any bridge/MSL error throws before Y is modified.
-: mt-project ( W X Y B M K cpu-xt -- )
-  { W X Y B M K cpu-xt | weight }
+\ Common projection ( W X Y B M K -- ), F: --. GPU completion and output
+\ retrieval are synchronous. Any bridge/MSL error throws before Y is modified.
+: mt-project ( W X Y B M K -- )
+  { W X Y B M K | weight }
   B 0= M 0= or if exit then
   K 0> K 31 and 0= and 0= if
-    1 mt-cpu-q8-calls +!
-    W X Y B M K cpu-xt execute exit
+    s" metal: Q8_0 K must be a positive multiple of 32" exception throw
   then
   mt-ready @ 0= if s" metal: backend is not initialized" exception throw then
   mt-check-brain
@@ -205,11 +201,11 @@ Variable mt-gpu-exec-us 0 mt-gpu-exec-us !
 \ Separate wrappers keep exact stack effects explicit.
 : (metal-gemv) ( W X Y M K -- )
   { W X Y M K }
-  W X Y 1 M K mt-cpu-gemv-xt mt-project ;
+  W X Y 1 M K mt-project ;
 
 : (metal-gemm) ( W X Y B M K -- )
   { W X Y B M K }
-  W X Y B M K mt-cpu-gemm-xt mt-project ;
+  W X Y B M K mt-project ;
 
 : mt-publish-experimental-contract ( -- )
   kernel-contract-q8 ['] (metal-gemv) ['] (metal-gemm) ['] (metal-gemm)
@@ -231,8 +227,6 @@ Variable mt-gpu-exec-us 0 mt-gpu-exec-us !
     s" metal: native CPU backend required for unsupported operations" exception throw
   then
   mt-open
-  action-of op-matvec-q8_0 to mt-cpu-gemv-xt
-  action-of op-matmul-q8_0 to mt-cpu-gemm-xt
   ['] (metal-gemv) is op-matvec-q8_0
   ['] (metal-gemm) is op-matmul-q8_0
   mt-publish-experimental-contract

@@ -193,6 +193,9 @@ Create cli-qwen27-buf 512 allot
   cli-menu-clear
   cli-style-reset ;
 : cli-execution ( -- )
+  fb-config @ 3 = if
+    cli-style-ok ." METAL / experimental hybrid" cli-style-reset exit
+  then
   fb-execution-kind case
     0 of cli-style-warn ." PORTABLE / CPU" cli-style-reset endof
     2 of cli-style-ok   ." NATIVE / NEON"  cli-style-reset endof
@@ -499,6 +502,16 @@ Create cli-qwen27-buf 512 allot
   ."  decode_rate=" cli-decode-rate
   ."  engine_total=" fb-last-total-us cli-.secs
   ."  stop=" cli-stop-kind$ type
+  fb-config @ 3 = if cr
+    ."   metal: device=" fb-gpu-device$ type
+    ."  gpu_q8_calls=" fb-gpu-projection-calls cli-dec.
+    ."  cpu_q8_fallbacks=" fb-cpu-q8-projection-calls cli-dec. cr
+    ."   gpu_execution=" fb-gpu-execution-us cli-.secs
+    ."  gpu_command=" fb-gpu-command-us cli-.secs
+    ."  gpu_submit=" fb-gpu-submission-us cli-.secs
+    ."  gpu_wait=" fb-gpu-wait-us cli-.secs
+    ."  weight_buffers=" fb-gpu-weight-buffers cli-dec.
+  then
   cli-style-reset cr ;
 
 : (cli-load-with) ( a n open-xt -- )

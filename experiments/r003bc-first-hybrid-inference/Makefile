@@ -24,7 +24,10 @@ PROBE_ENV = $(RUN_ENV) R003_BACKEND="$(BACKEND)" R003_MAX_NEW="$(MAX_NEW)" \
 
 .PHONY: metal-build metal-chat inference-probe projection-bench projection-control test clean-own
 metal-build: $(METAL_LIB) $(NATIVE_SENTINEL)
-	@mkdir -p "$(BUILD)/cache" "$(BUILD)/pids"
+	@mkdir -p "$(BUILD)/cache" "$(BUILD)/pids" "$(LIBDIR)/models"
+	@if [ -n "$(MODEL)" ] && [ -f "$(MODEL)" ]; then \
+		ln -sfn "$(abspath $(MODEL))" "$(LIBDIR)/models/Qwen3.5-0.8B-UD-Q8_K_XL.gguf"; \
+	fi
 	@echo "Metal and native CPU libraries are ready in $(LIBDIR)"
 
 $(METAL_LIB): $(EXP_DIR)/metal/bridge.m
@@ -39,6 +42,8 @@ $(NATIVE_SENTINEL): $(ROOT)/bench/build-engine.sh
 metal-chat: metal-build
 	@XDG_CACHE_HOME="$(BUILD)/cache" $(ROOT)/tools/cli/ensure-gforth-libcc.sh
 	cd "$(ROOT)" && $(RUN_ENV) FORTHBRAIN_CONFIG=metal FORTHBRAIN_STATS=1 \
+		FORTHBRAIN_WORKERS="$${FORTHBRAIN_WORKERS:-8}" \
+		FORTHBRAIN_BATCH_SIZE="$${FORTHBRAIN_BATCH_SIZE:-8}" \
 		$(GFORTH) $(EXP_DIR)/forth/chat.fs
 
 inference-probe: metal-build

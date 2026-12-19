@@ -1,0 +1,281 @@
+{
+  "port": 50292,
+  "command": [
+    "/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/tools/server/run-server.sh",
+    "--model",
+    "qwen35-0.8b",
+    "--backend",
+    "metal",
+    "--workers",
+    "8",
+    "--batch",
+    "8",
+    "--context",
+    "512",
+    "--port",
+    "50292",
+    "--temperature",
+    "0",
+    "--log-stats"
+  ],
+  "tests": {
+    "health": {
+      "status": "ok",
+      "ready": true,
+      "model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 512,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "metal-experimental-hybrid",
+        "strict": 0,
+        "gemm": "incumbent",
+        "elem": "incumbent",
+        "chat_serializer": "qwen35-0.8b",
+        "engine_bytes": 32802816
+      },
+      "server": {
+        "uptime_s": 0,
+        "address": "127.0.0.1",
+        "port": 50292
+      }
+    },
+    "greedy_repeat": {
+      "first": {
+        "id": "chatcmpl-3b0c00000000",
+        "object": "chat.completion",
+        "created": 1797707763,
+        "model": "qwen35-0.8b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "The capital of France"
+            },
+            "finish_reason": "length"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 17,
+          "completion_tokens": 4,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "reuse-disabled",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 17,
+          "context_used": 20,
+          "prefill_us": 724908,
+          "decode_us": 116204,
+          "ttft_us": 725838,
+          "total_us": 841112,
+          "exec": "metal-experimental-hybrid",
+          "workers": 8,
+          "batch_effective": 1
+        }
+      },
+      "second": {
+        "id": "chatcmpl-13fd00000001",
+        "object": "chat.completion",
+        "created": 1797707764,
+        "model": "qwen35-0.8b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "The capital of France"
+            },
+            "finish_reason": "length"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 17,
+          "completion_tokens": 4,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "reuse-disabled",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 17,
+          "context_used": 20,
+          "prefill_us": 574331,
+          "decode_us": 117014,
+          "ttft_us": 575163,
+          "total_us": 691345,
+          "exec": "metal-experimental-hybrid",
+          "workers": 8,
+          "batch_effective": 1
+        }
+      },
+      "identical": true
+    },
+    "seeded_repeat": {
+      "first": {
+        "id": "chatcmpl-a32700000002",
+        "object": "chat.completion",
+        "created": 1797707765,
+        "model": "qwen35-0.8b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "The capital of France"
+            },
+            "finish_reason": "length"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 17,
+          "completion_tokens": 4,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "reuse-disabled",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 17,
+          "context_used": 20,
+          "prefill_us": 572844,
+          "decode_us": 118681,
+          "ttft_us": 573935,
+          "total_us": 691525,
+          "exec": "metal-experimental-hybrid",
+          "workers": 8,
+          "batch_effective": 1
+        }
+      },
+      "second": {
+        "id": "chatcmpl-333900000003",
+        "object": "chat.completion",
+        "created": 1797707765,
+        "model": "qwen35-0.8b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "The capital of France"
+            },
+            "finish_reason": "length"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 17,
+          "completion_tokens": 4,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "x_fb": {
+          "replayed": true,
+          "replay_reason": "reuse-disabled",
+          "reused_tokens": 0,
+          "new_prompt_tokens": 17,
+          "context_used": 20,
+          "prefill_us": 573057,
+          "decode_us": 117877,
+          "ttft_us": 574130,
+          "total_us": 690934,
+          "exec": "metal-experimental-hybrid",
+          "workers": 8,
+          "batch_effective": 1
+        }
+      },
+      "identical": true
+    },
+    "streaming": {
+      "events": [
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"T\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"h\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"e\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\" \"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"c\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"p\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"i\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"t\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"l\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\" \"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"o\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"f\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\" \"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"F\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"r\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"n\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"c\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"e\"},\"finish_reason\":null}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}",
+        "{\"id\":\"chatcmpl-c0e300000004\",\"object\":\"chat.completion.chunk\",\"created\":1797707766,\"model\":\"qwen35-0.8b\",\"choices\":[],\"usage\":{\"prompt_tokens\":17,\"completion_tokens\":4,\"total_tokens\":21,\"prompt_tokens_details\":{\"cached_tokens\":0}},\"x_fb\":{\"replayed\":true,\"replay_reason\":\"reuse-disabled\",\"reused_tokens\":0,\"new_prompt_tokens\":17,\"context_used\":20,\"prefill_us\":574890,\"decode_us\":118017,\"ttft_us\":575736,\"total_us\":692907,\"exec\":\"metal-experimental-hybrid\",\"workers\":8,\"batch_effective\":1}}",
+        "[DONE]"
+      ],
+      "ok": true
+    },
+    "cancelled_first_event": "data: {\"id\":\"chatcmpl-55f900000005\",\"object\":\"chat.completion.chunk\",\"created\":1797707767,\"model\":\"qwen35-0.8b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"finish_reason\":null}]}",
+    "health_after_cancel": {
+      "status": "ok",
+      "ready": true,
+      "model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 512,
+          "max_supported": 32768,
+          "used": 17
+        },
+        "backend": "precision",
+        "execution": "metal-experimental-hybrid",
+        "strict": 0,
+        "gemm": "incumbent",
+        "elem": "incumbent",
+        "chat_serializer": "qwen35-0.8b",
+        "engine_bytes": 32802816
+      },
+      "server": {
+        "uptime_s": 4,
+        "address": "127.0.0.1",
+        "port": 50292
+      }
+    }
+  },
+  "ok": true
+}
