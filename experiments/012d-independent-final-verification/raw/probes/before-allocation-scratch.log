@@ -1,0 +1,23 @@
+dlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+
+tests/allocation-012c.fs:16:22: warning: redefined allocate
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:32:9: warning: original location
+tests/allocation-012c.fs:20:13: warning: redefined free
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/kernel/memory.fs:39:9: warning: original locationdlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+
+tests/allocation-012c.fs:25:62: warning: redefined chat-build-alloc
+src/chat-session.fs:640:3: warning: original locationdlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfsocket.so' (no such file)
+
+in file included from *args*:1:1: 
+tests/allocation-012c.fs:55:1: error: incomplete sampler storage
+>>>allocations<<< bye
+Backtrace:
+src/sampler.fs:114:24:                   0 $107C2A410 perform 
+tests/allocation-012c.fs:29:30:          1 $107C8A640 sampler-ensure-cap 
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2:  2 $107B86CD8 execute  [catch frame]
+tests/allocation-012c.fs:32:39:          3 $107C8A700 perform 
+tests/allocation-012c.fs:50:46:          4 $107C8AE00 scratch-case 
+                                         5 $1 
+                                         6 $4 scratch boundary/code/acquired/released/cap 1 -7112 0 0 16 
+

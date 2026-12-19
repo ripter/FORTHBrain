@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012D",
+  "scope": "Independent verification of the archived 012C numerical evidence and an independent HEAD-epoch reproduction on the two small models. No 27B inference was performed.",
+  "models": {
+    "smollm2": {
+      "file": "SmolLM2-135M-Instruct-Q4_0.gguf",
+      "bytes": 91893088,
+      "sha256": "bcc3af2849ad6095af57e9b5cd43775256efdc66e306acb529172f92d0c04b03",
+      "full_fp32_logits_per_vector": 49152,
+      "bytes_per_vector": 196608
+    },
+    "qwen35_08b": {
+      "file": "Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "bytes": 1186443520,
+      "sha256": "167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805",
+      "pinned_in": "tests/qwen35_generation_ref.py (SMALL_SHA256 / SMALL_BYTES)",
+      "digest_verified_by_012d": true,
+      "full_fp32_logits_per_vector": 248320,
+      "bytes_per_vector": 993280
+    },
+    "qwen38_27b": {
+      "file": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "bytes": 31457991680,
+      "size_verified_by_012d": true,
+      "sha256_recorded_by_012a": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377",
+      "sha256_recomputed_by_012d": false,
+      "note": "A full rehash of the 31.46 GB file was not performed; the 012A register already records the same limitation."
+    }
+  },
+  "archived_012c_direct_engine_pairs": {
+    "baseline_revision": "b661e97204ec6fcd0fd4b25917cc95a8d9e5f4b4",
+    "candidate_revision": "4415d725c8c61caddcd14b6e903d4911bfc4ee68",
+    "pairs": 24,
+    "protected_captures": "build/tmp/012c/{model}-{mode}-{before,after}.bin (preserved, not archived)",
+    "verified_by_012d": {
+      "probe": "probes/verify_captures.py",
+      "result_file": "capture-verification.json",
+      "pairs_verified": 24,
+      "per_phase_digest_matches": 48,
+      "byte_identical_pairs": 24,
+      "bytes_per_revision": 14278656,
+      "bytes_compared_total": 28557312,
+      "phase_order": ["prefill", "decode", "continuation", "edit"],
+      "phase_sizes_bytes": {"smollm2": 196608, "qwen08b": 993280}
+    },
+    "configuration": "fresh process per revision/model/mode; one worker, batch one, greedy, capacity 32, state reuse enabled; same generated library bytes and model file",
+    "production_bindings": "probes/parity.fs calls fb-load, fb-generate-tokens, fb-generate-tokens-incremental, fb-use-native/fb-use-portable, fb-sampler-greedy, fb-set-state-reuse directly (no test double)",
+    "committed_decode_steps": "state counters from raw/parity.log: prefill used=2 sampled=0; decode used=3 sampled=2 (one committed forward); continuation used=5 reused=3; edit used=5 with full replay; identical in both revisions and in the 012D HEAD reproduction",
+    "boundary_limits": "last direct-probe position index is 4, not capacity 32"
+  },
+  "independent_head_reproduction": {
+    "probe": "probes/head_parity.py",
+    "result_file": "head-parity-reproduction.json",
+    "purpose": "012C's candidate revision (4415d72) predates the later production changes (CLI prompt lifetime, cold-load stack fixes, strict-server stack preservation, accept-loop guard). This run repeats the same measurement at the evidence head.",
+    "runs": [
+      {"model": "smollm2", "mode": "native", "exit_status": 0, "phases_matching_archived_candidate": 4},
+      {"model": "qwen35_08b", "mode": "native", "exit_status": 0, "phases_matching_archived_candidate": 4}
+    ],
+    "all_verified": true,
+    "interpretation": "Complete logits at all four sequential stages are unchanged at HEAD relative to both revisions of the 012C pair, so the post-4415d72 production changes are non-numerical for these paths."
+  },
+  "independent_head_suite_evidence": {
+    "source": "the 012D broad regression run (raw/broad-012d.log), evidence directories under raw/broad-evidence/",
+    "010b2_streaming": {
+      "model": "qwen35-0.8b",
+      "logits_bytes": 993280,
+      "paths_compared": ["direct engine", "server stream", "post-cancellation recovery"],
+      "sha256_all_three": "6375bf291c7b32bae3005e17f263b7ab3ddd3cd08a97ba2567c33d880fe6a50e",
+      "token_ids_all_three": [19, 17, 248046],
+      "max_abs_diff": 0.0,
+      "exact_bitwise_identical": true
+    },
+    "010b3_reuse": {
+      "model": "qwen35-0.8b",
+      "cases": 10,
+      "used_positions_by_case": {
+        "cont_t2": 52, "cont_t5": 131, "edit_hist": 58, "shortened": 29, "regen": 29,
+        "alt_conv": 48, "stop_single": 49, "stop_multi": 49, "post_cancel": 58, "strict_cont": 52
+      },
+      "max_abs_diff": 0.0,
+      "exact_bitwise_identical": true,
+      "note": "each case compares an API request with incremental state reuse against a fresh-state full replay of the same tokens"
+    },
+    "byte_identical_to_archived_012c_copies": true,
+    "comparison": "the 012D run's 010b2 and 010b3 numerical-equivalence-results.json are JSON-identical to experiments/012c-adversarial-runtime-remediation/raw/010b2-final and 010b3-final"
+  },
+  "token_accounting": {
+    "note": "raw/broad-evidence/010b3/token-accounting-validation.json shows why completion_tokens cannot be substituted for committed forwards",
+    "context_capacity_vs_use": "raw/broad-evidence/010b3/context-capacity-validation.json separates allocated capacity from exercised positions"
+  },
+  "not_performed": [
+    "Qwen3.8-27B model load, ordinary server generation, committed decode step, seeded or greedy inference, incremental continuation, rejected-request recovery, or complete-logit equivalence. Deferred: two owner-operated inference servers were resident and swap was 40.7 GiB of 42.0 GiB in use with 30% system-free memory.",
+    "27B reference-vs-candidate logit comparison (012C never ran one; the 012B/012C evidence is small-model only).",
+    "Long-position (multi-thousand-token) parity.",
+    "Independent recomputation of the 27B file digest."
+  ],
+  "outstanding_27b_validation": {
+    "state": "outstanding",
+    "exact_follow_up_command": "with FORTHBRAIN_QWEN38_27B set to the real file and a host free of the owner services: python3 -m unittest discover -s tests -p 'test_batched_prefill_009i4d.py' -k qwen27b -v  (a skipped result is not validation)",
+    "already_restored_without_loading": "tests.test_qwen27b_compatibility_009i1 (9 methods) and tests.test_009hr1_remediation.Test009HR1Forth.test_04_27b_selection_metadata_only_after_graduation (1 method) pass with the 27B file present (raw/27b-metadata-009i1.log, raw/27b-metadata-009hr1.log); swap and memory-free percentage were unchanged across the run"
+  }
+}

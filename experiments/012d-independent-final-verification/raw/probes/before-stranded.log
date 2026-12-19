@@ -1,0 +1,20 @@
+dlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgflibc.so' (no such file)
+dlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfpthread.so' (no such file)
+dlopen(<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so, 0x0009): tried: '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file), '<repo>/build/tmp/012d/repro-before-cache/gforth/arm64/libcc-tmp/.libs/libgfmmap.so' (no such file)
+
+in file included from *args*:1:1: 
+experiments/012d-independent-final-verification/probes/stranded-load.fs:33:1: error: engine: load a Brain first
+>>>check-stranded<<< bye
+Backtrace:
+src/brain.fs:51:83:                      0 $106BEEC28 perform 
+forthbrain.fs:345:9:                     1 $106C356F0 brain-open 
+forthbrain.fs:384:22:                    2 $106C35B68 (fb-open) 
+experiments/012d-independent-final-verification/probes/stranded-load.fs:15:63:  3 $106C37220 fb-load-swap 
+<home>/local/gforth-1.0.2/share/gforth/1.0.2/except.fs:81:2:  4 $106B72CD8 execute  [catch frame]
+experiments/012d-independent-final-verification/probes/stranded-load.fs:26:17:  5 $106C375A0 perform -7111 error #-7111
+after interrupted load: ready=0 mapped=-1 map-addr=4421648384 logits=0 
+interrupted delta=0 0 
+-2077 brain: a Brain is already open (close first)
+after retry: ready=0 mapped=-1 
+retry delta=0 0 
+

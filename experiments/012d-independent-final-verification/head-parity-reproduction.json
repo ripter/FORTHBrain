@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012D",
+  "purpose": "close the candidate-revision gap: 012C's paired evidence compares b661e97 with 4415d72, while production source changed again before the evidence head",
+  "probe": "experiments/012c-adversarial-runtime-remediation/probes/parity.fs",
+  "configuration": "same as 012C: fresh process, one worker, batch one, greedy, capacity 32, state reuse enabled",
+  "results": [
+    {
+      "model": "smollm2",
+      "mode": "native",
+      "exit_status": 0,
+      "state_lines": [
+        "prefill used=2 sampled=0 reused=0 replay=-1 ",
+        "decode used=3 sampled=2 reused=0 replay=-1 ",
+        "continuation used=5 sampled=2 reused=3 replay=0 ",
+        "edit used=5 sampled=2 reused=0 replay=-1 "
+      ],
+      "capture": "build/tmp/012d/head-smollm2-native.bin",
+      "capture_bytes": 786432,
+      "consumed_bytes": 786432,
+      "phases": [
+        {
+          "phase": "prefill",
+          "bytes": 196608,
+          "archived_candidate_sha256": "5280f6fed78965355eea46bd5a5ffc8f7de6146b21b709e0db7cbece59499ddd",
+          "archived_baseline_sha256": "5280f6fed78965355eea46bd5a5ffc8f7de6146b21b709e0db7cbece59499ddd",
+          "head_sha256": "5280f6fed78965355eea46bd5a5ffc8f7de6146b21b709e0db7cbece59499ddd",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        },
+        {
+          "phase": "decode",
+          "bytes": 196608,
+          "archived_candidate_sha256": "99d9f22d9e5644103b60e1d0eeaf6609b893960ebc937d6a11c5ecb4e0056212",
+          "archived_baseline_sha256": "99d9f22d9e5644103b60e1d0eeaf6609b893960ebc937d6a11c5ecb4e0056212",
+          "head_sha256": "99d9f22d9e5644103b60e1d0eeaf6609b893960ebc937d6a11c5ecb4e0056212",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        },
+        {
+          "phase": "continuation",
+          "bytes": 196608,
+          "archived_candidate_sha256": "db7939613ed4cf39626aa3f5498e32dd32977bc0b8a2e386ad65ce54a6dc9d39",
+          "archived_baseline_sha256": "db7939613ed4cf39626aa3f5498e32dd32977bc0b8a2e386ad65ce54a6dc9d39",
+          "head_sha256": "db7939613ed4cf39626aa3f5498e32dd32977bc0b8a2e386ad65ce54a6dc9d39",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        },
+        {
+          "phase": "edit",
+          "bytes": 196608,
+          "archived_candidate_sha256": "6fcedf71712e538aab958fa1c43d07e16cbd4573b528870978c37e84affd04d7",
+          "archived_baseline_sha256": "6fcedf71712e538aab958fa1c43d07e16cbd4573b528870978c37e84affd04d7",
+          "head_sha256": "6fcedf71712e538aab958fa1c43d07e16cbd4573b528870978c37e84affd04d7",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        }
+      ],
+      "all_phases_match_candidate": true
+    },
+    {
+      "model": "qwen08b",
+      "mode": "native",
+      "exit_status": 0,
+      "state_lines": [
+        "prefill used=2 sampled=0 reused=0 replay=-1 ",
+        "decode used=3 sampled=2 reused=0 replay=-1 ",
+        "continuation used=5 sampled=2 reused=3 replay=0 ",
+        "edit used=5 sampled=2 reused=0 replay=-1 "
+      ],
+      "capture": "build/tmp/012d/head-qwen08b-native.bin",
+      "capture_bytes": 3973120,
+      "consumed_bytes": 3973120,
+      "phases": [
+        {
+          "phase": "prefill",
+          "bytes": 993280,
+          "archived_candidate_sha256": "99275ebe517a5727ac0c2ab98cfe3744af65e9c8b77eaae1060bc8ae50f5c615",
+          "archived_baseline_sha256": "99275ebe517a5727ac0c2ab98cfe3744af65e9c8b77eaae1060bc8ae50f5c615",
+          "head_sha256": "99275ebe517a5727ac0c2ab98cfe3744af65e9c8b77eaae1060bc8ae50f5c615",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        },
+        {
+          "phase": "decode",
+          "bytes": 993280,
+          "archived_candidate_sha256": "8aec568111e291bf1b0bbb5607e0d4bd651463ef28d22361d56e66c7c87e627e",
+          "archived_baseline_sha256": "8aec568111e291bf1b0bbb5607e0d4bd651463ef28d22361d56e66c7c87e627e",
+          "head_sha256": "8aec568111e291bf1b0bbb5607e0d4bd651463ef28d22361d56e66c7c87e627e",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        },
+        {
+          "phase": "continuation",
+          "bytes": 993280,
+          "archived_candidate_sha256": "adaec509a7f7d9d1b1d14bcb85daccae742cbeca40a165fc17dbf2556b31b43f",
+          "archived_baseline_sha256": "adaec509a7f7d9d1b1d14bcb85daccae742cbeca40a165fc17dbf2556b31b43f",
+          "head_sha256": "adaec509a7f7d9d1b1d14bcb85daccae742cbeca40a165fc17dbf2556b31b43f",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        },
+        {
+          "phase": "edit",
+          "bytes": 993280,
+          "archived_candidate_sha256": "04748c522b645f1f2386e155f2927be53216328e9c68abd28ce7a139e6714957",
+          "archived_baseline_sha256": "04748c522b645f1f2386e155f2927be53216328e9c68abd28ce7a139e6714957",
+          "head_sha256": "04748c522b645f1f2386e155f2927be53216328e9c68abd28ce7a139e6714957",
+          "head_matches_archived_candidate": true,
+          "head_matches_archived_baseline": true
+        }
+      ],
+      "all_phases_match_candidate": true
+    }
+  ],
+  "all_verified": true
+}

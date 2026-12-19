@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012D",
+  "log": "build/tmp/012d/broad.log",
+  "command": "python3 -m unittest discover -s tests -p 'test_*.py' -v",
+  "environment": {
+    "gforth": "gforth-fast -> gforth-fast-1.0.2-arm64 (gforth 1.0.2 arm64)",
+    "TERM": "xterm-256color",
+    "OPENBLAS_NUM_THREADS": 1,
+    "FORTHBRAIN_LIBDIR": "<repo>/build (native libraries present)",
+    "XDG_CACHE_HOME": "copy of build/gforth-cache-009 under build/tmp/012d/cache",
+    "models": {
+      "smollm2": "91,893,088 B sha256 bcc3af28\u202604b03",
+      "qwen35_08b": "1,186,443,520 B sha256 167183ae\u20262805 (matches pinned SMALL_SHA256)",
+      "qwen38_27b": "not configured for the broad run (see regression-coverage-analysis.md)"
+    },
+    "reference_tools": "build/llama-capture-qwen35, llama-bench-qwen35, llama-generate-qwen35, llama-capture-block, llama-capture-model, llama-capture-tok-gen present; build/pinned-llama-build/bin holds the pinned GGML/llama libraries"
+  },
+  "unittest_ran_line": "Ran 350 tests in 2470.432s",
+  "duration_seconds": 2470.432,
+  "unittest_status_line": "OK (skipped=40)",
+  "exit_status": 0,
+  "rows_counted_by_unittest": 350,
+  "rows_parsed": 350,
+  "passed": 314,
+  "failed": 0,
+  "errors": 0,
+  "method_level_skips": 36,
+  "class_setup_skips": [
+    {
+      "class": "test_chat_sessions_009g1.TestChatSessions009G1",
+      "detail": "skipped 'missing GGUF <repo>/build/tmp/012d/not-configured-27b.gguf'"
+    },
+    {
+      "class": "test_qwen27b_compatibility_009i1.Test009I1",
+      "detail": "skipped '27B target not present'"
+    },
+    {
+      "class": "test_qwen27b_q8_recurrent_009i2a2.TestQwen27bQ8Recurrent009i2a2",
+      "detail": "skipped '27B target, capture binary, or gforth missing'"
+    },
+    {
+      "class": "test_qwen_foundations_009d.TestQwenFoundations009D",
+      "detail": "skipped 'Qwen reference model missing: <repo>/build/tmp/012d/not-configured-27b.gguf'"
+    }
+  ],
+  "methods_held_out_by_class_skips": {
+    "by_module": {
+      "tests/test_chat_sessions_009g1.py": 8,
+      "tests/test_qwen27b_compatibility_009i1.py": 9,
+      "tests/test_qwen27b_q8_recurrent_009i2a2.py": 6,
+      "tests/test_qwen_foundations_009d.py": 7
+    },
+    "total": 30
+  },
+  "discovered": 380,
+  "not_exercised_total": 66,
+  "skip_reasons": {
+    "skipped '27B inspection model not present'": 2,
+    "skipped 'local Qwen3.8-27B Brain required'": 4,
+    "skipped 'Qwen3.8-27B model not present'": 7,
+    "skipped 'Qwen reference model not present'": 1,
+    "skipped 'target Brain or pinned capture tool missing'": 20,
+    "skipped 'local Qwen Brains required'": 1,
+    "skipped 'Qwen3.8-27B read-only inspection model not present'": 1
+  },
+  "fail_rows": [],
+  "note": "A zero exit status with 66 discovered methods not exercised is not a fully passing regression suite; it is a passing run of the subset whose prerequisites were available.",
+  "independent_discovery_at_head": {
+    "discovered_methods": 380,
+    "import_errors": 0
+  },
+  "bounded_27b_prerequisite_restoration": {
+    "reason": "the Qwen3.8-27B file exists locally (31,457,991,680 bytes), so the gate is host memory, not a missing artifact",
+    "configuration": "FORTHBRAIN_QWEN38_27B set to the real file; only metadata / small-slice tests run; no model was loaded",
+    "host_before": "swap 41984M total / 40684.62M used; system-wide memory free 30%; two owner-operated inference processes resident",
+    "host_after": "swap 41984M total / 40684.62M used; system-wide memory free 30% (unchanged)",
+    "runs": [
+      {
+        "target": "tests.test_qwen27b_compatibility_009i1",
+        "methods": 9,
+        "result": "OK",
+        "seconds": 10.281,
+        "log": "raw/27b-metadata-009i1.log"
+      },
+      {
+        "target": "tests.test_009hr1_remediation.Test009HR1Forth.test_04_27b_selection_metadata_only_after_graduation",
+        "methods": 1,
+        "result": "OK",
+        "seconds": 0.067,
+        "log": "raw/27b-metadata-009hr1.log"
+      }
+    ],
+    "methods_newly_exercised": 10,
+    "remaining_not_exercised": 56,
+    "remaining_all_require": "an actual 27B load or a 27B capture-binary run (26B Brain-required methods, 20 27B block-execution/BF16 methods, 3 class-held groups of 8+7+6 methods, 3 inspection methods whose bodies may load or sweep tensors)"
+  },
+  "comparison_with_012c_final_run": {
+    "012c_log": "experiments/012c-adversarial-runtime-remediation/raw/broad-final.log",
+    "012c_seconds": 1829.615,
+    "012d_seconds": 2470.432,
+    "counts_identical": true,
+    "note": "passed/failed/errors/method-skips/class-skips/discovered/not-exercised are identical; the 012D run was slower on a host with higher memory pressure (swap 40.7/42.0 GiB used and two owner inference processes, versus 25.5 GiB and one process at 012C start). No timing claim is made."
+  },
+  "raw_log": "raw/broad-012d.log",
+  "host_evidence": "raw/host-27b-metadata.json"
+}

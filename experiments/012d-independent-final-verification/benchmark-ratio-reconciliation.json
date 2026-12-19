@@ -1,0 +1,542 @@
+{
+  "schema_version": "1.0.0",
+  "assignment": "012D",
+  "question": "Do the review's pooled worst-case ratios (1.721/1.571/1.408/1.392) and the 012B recalculation (1.79/1.58/1.47/1.45) measure the same quantity?",
+  "sources": {
+    "stage1_screen": {
+      "path": "experiments/011a-public-release-engineering/logs/cpu-bench-stage1.log",
+      "sha256": "b41d74d88182f632cb831c00c784e54ae8f7d0be09bf516bae4c59ec633798a6",
+      "timed_rows": 48
+    },
+    "stage2_confirmation": {
+      "path": "experiments/011a-public-release-engineering/logs/cpu-bench-stage2.log",
+      "sha256": "d03cb8a4ce178628c07fd22e1ad2f4589096d7539e1f059f2ed35cdc6b3c9b12",
+      "timed_rows": 80
+    },
+    "digests_match_012b_record": true
+  },
+  "published_sets": {
+    "review_012a": {
+      "prefill_W3": 1.721,
+      "prefill_CARD": 1.571,
+      "decode_W3": 1.408,
+      "decode_CARD": 1.392,
+      "source": "experiments/012a-adversarial-public-review/REPORT.md:147; research_notes/performance.md:43",
+      "quoted_pairs_us": {
+        "prefill_W3": "4934266/2866645",
+        "prefill_CARD": "15920241/10134588",
+        "decode_W3": "2556898/1815758",
+        "decode_CARD": "2557804/1837518"
+      }
+    },
+    "recalculation_012b": {
+      "prefill_W3": 1.79,
+      "prefill_CARD": 1.58,
+      "decode_W3": 1.47,
+      "decode_CARD": 1.45,
+      "source": "experiments/012b-adversarial-claims-remediation/public-claims-correction-matrix.md:107; docs/benchmarks.md:38"
+    }
+  },
+  "recomputed": {
+    "stage2_confirmation": {
+      "W3.prefill_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum prefill_us) divided by slowest single FORTHBrain row (maximum prefill_us); no per-cell aggregation",
+          "llama_fastest_us": 4934266,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16 rep=2",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=16 prompt=W3 rep=2 np=55 gen=8 fwd_calls=7 prefill_us=4934266 ttft_us=4934530 decode_fwd_us=2886768 decode_us=2888894 sample_us=2123 total_us=7823160 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 2866645,
+          "forthbrain_slowest_cell": "forthbrain nt=10 rep=4",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=10 batch=8 prompt=W3 rep=4 np=55 gen=8 fwd_calls=7 prefill_us=2866645 ttft_us=2867528 decode_fwd_us=1815758 decode_us=1822918 sample_us=7145 total_us=4689563 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.7213,
+          "ratio_4dp": "1.7213"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median prefill_us) divided by slowest FORTHBrain cell median (maximum median prefill_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16",
+          "llama_fastest_median_us": 5081899,
+          "llama_cell_n": 5,
+          "forthbrain_slowest_cell": "forthbrain nt=10",
+          "forthbrain_slowest_median_us": 2834519,
+          "forthbrain_cell_n": 5,
+          "ratio": 1.7929,
+          "ratio_4dp": "1.7929"
+        }
+      },
+      "W3.decode_fwd_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_fwd_us) divided by slowest single FORTHBrain row (maximum decode_fwd_us); no per-cell aggregation",
+          "llama_fastest_us": 2556898,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=3",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=W3 rep=3 np=55 gen=8 fwd_calls=7 prefill_us=5843903 ttft_us=5844167 decode_fwd_us=2556898 decode_us=2559011 sample_us=2109 total_us=8402914 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 1815758,
+          "forthbrain_slowest_cell": "forthbrain nt=10 rep=4",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=10 batch=8 prompt=W3 rep=4 np=55 gen=8 fwd_calls=7 prefill_us=2866645 ttft_us=2867528 decode_fwd_us=1815758 decode_us=1822918 sample_us=7145 total_us=4689563 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.4082,
+          "ratio_4dp": "1.4082"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_fwd_us) divided by slowest FORTHBrain cell median (maximum median decode_fwd_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2560315,
+          "llama_cell_n": 5,
+          "forthbrain_slowest_cell": "forthbrain nt=12",
+          "forthbrain_slowest_median_us": 1744179,
+          "forthbrain_cell_n": 5,
+          "ratio": 1.4679,
+          "ratio_4dp": "1.4679"
+        }
+      },
+      "W3.decode_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_us) divided by slowest single FORTHBrain row (maximum decode_us); no per-cell aggregation",
+          "llama_fastest_us": 2559011,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=3",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=W3 rep=3 np=55 gen=8 fwd_calls=7 prefill_us=5843903 ttft_us=5844167 decode_fwd_us=2556898 decode_us=2559011 sample_us=2109 total_us=8402914 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 1822918,
+          "forthbrain_slowest_cell": "forthbrain nt=10 rep=4",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=10 batch=8 prompt=W3 rep=4 np=55 gen=8 fwd_calls=7 prefill_us=2866645 ttft_us=2867528 decode_fwd_us=1815758 decode_us=1822918 sample_us=7145 total_us=4689563 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.4038,
+          "ratio_4dp": "1.4038"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_us) divided by slowest FORTHBrain cell median (maximum median decode_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2562433,
+          "llama_cell_n": 5,
+          "forthbrain_slowest_cell": "forthbrain nt=12",
+          "forthbrain_slowest_median_us": 1751320,
+          "forthbrain_cell_n": 5,
+          "ratio": 1.4631,
+          "ratio_4dp": "1.4631"
+        }
+      },
+      "CARD.prefill_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum prefill_us) divided by slowest single FORTHBrain row (maximum prefill_us); no per-cell aggregation",
+          "llama_fastest_us": 15920241,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=16 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=15920241 ttft_us=15920505 decode_fwd_us=2715561 decode_us=2717679 sample_us=2115 total_us=18637920 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 10134588,
+          "forthbrain_slowest_cell": "forthbrain nt=10 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=10 batch=8 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=10134588 ttft_us=10135471 decode_fwd_us=1832852 decode_us=1840032 sample_us=7169 total_us=11974620 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.5709,
+          "ratio_4dp": "1.5709"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median prefill_us) divided by slowest FORTHBrain cell median (maximum median prefill_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16",
+          "llama_fastest_median_us": 15974274,
+          "llama_cell_n": 5,
+          "forthbrain_slowest_cell": "forthbrain nt=10",
+          "forthbrain_slowest_median_us": 10106196,
+          "forthbrain_cell_n": 5,
+          "ratio": 1.5806,
+          "ratio_4dp": "1.5806"
+        }
+      },
+      "CARD.decode_fwd_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_fwd_us) divided by slowest single FORTHBrain row (maximum decode_fwd_us); no per-cell aggregation",
+          "llama_fastest_us": 2557804,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=18072168 ttft_us=18072432 decode_fwd_us=2557804 decode_us=2559948 sample_us=2139 total_us=20632116 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 1837518,
+          "forthbrain_slowest_cell": "forthbrain nt=10 rep=0",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=10 batch=8 prompt=CARD rep=0 np=185 gen=8 fwd_calls=7 prefill_us=10081898 ttft_us=10082806 decode_fwd_us=1837518 decode_us=1844686 sample_us=7157 total_us=11926584 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.392,
+          "ratio_4dp": "1.3920"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_fwd_us) divided by slowest FORTHBrain cell median (maximum median decode_fwd_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2561055,
+          "llama_cell_n": 5,
+          "forthbrain_slowest_cell": "forthbrain nt=12",
+          "forthbrain_slowest_median_us": 1765473,
+          "forthbrain_cell_n": 5,
+          "ratio": 1.4506,
+          "ratio_4dp": "1.4506"
+        }
+      },
+      "CARD.decode_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_us) divided by slowest single FORTHBrain row (maximum decode_us); no per-cell aggregation",
+          "llama_fastest_us": 2559948,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=18072168 ttft_us=18072432 decode_fwd_us=2557804 decode_us=2559948 sample_us=2139 total_us=20632116 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 1844686,
+          "forthbrain_slowest_cell": "forthbrain nt=10 rep=0",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=10 batch=8 prompt=CARD rep=0 np=185 gen=8 fwd_calls=7 prefill_us=10081898 ttft_us=10082806 decode_fwd_us=1837518 decode_us=1844686 sample_us=7157 total_us=11926584 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.3877,
+          "ratio_4dp": "1.3877"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_us) divided by slowest FORTHBrain cell median (maximum median decode_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2563171,
+          "llama_cell_n": 5,
+          "forthbrain_slowest_cell": "forthbrain nt=12",
+          "forthbrain_slowest_median_us": 1772639,
+          "forthbrain_cell_n": 5,
+          "ratio": 1.446,
+          "ratio_4dp": "1.4460"
+        }
+      }
+    },
+    "stage1_screen": {
+      "W3.prefill_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum prefill_us) divided by slowest single FORTHBrain row (maximum prefill_us); no per-cell aggregation",
+          "llama_fastest_us": 5046921,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=16 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=5046921 ttft_us=5047184 decode_fwd_us=3002554 decode_us=3004665 sample_us=2107 total_us=8051586 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 3983895,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=3983895 ttft_us=3984816 decode_fwd_us=2002946 decode_us=2010612 sample_us=7651 total_us=5994507 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.2668,
+          "ratio_4dp": "1.2668"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median prefill_us) divided by slowest FORTHBrain cell median (maximum median prefill_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16",
+          "llama_fastest_median_us": 5053807.5,
+          "llama_cell_n": 2,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 3979528.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.27,
+          "ratio_4dp": "1.2700"
+        }
+      },
+      "W3.decode_fwd_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_fwd_us) divided by slowest single FORTHBrain row (maximum decode_fwd_us); no per-cell aggregation",
+          "llama_fastest_us": 2564955,
+          "llama_fastest_cell": "llama_cpp_repack0 nt=12 rep=0",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=0 nt=12 prompt=W3 rep=0 np=55 gen=8 fwd_calls=7 prefill_us=7331827 ttft_us=7332096 decode_fwd_us=2564955 decode_us=2567087 sample_us=2129 total_us=9898914 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 2002946,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=3983895 ttft_us=3984816 decode_fwd_us=2002946 decode_us=2010612 sample_us=7651 total_us=5994507 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.2806,
+          "ratio_4dp": "1.2806"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_fwd_us) divided by slowest FORTHBrain cell median (maximum median decode_fwd_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2570172.5,
+          "llama_cell_n": 2,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2001666.0,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.284,
+          "ratio_4dp": "1.2840"
+        }
+      },
+      "W3.decode_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_us) divided by slowest single FORTHBrain row (maximum decode_us); no per-cell aggregation",
+          "llama_fastest_us": 2567087,
+          "llama_fastest_cell": "llama_cpp_repack0 nt=12 rep=0",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=0 nt=12 prompt=W3 rep=0 np=55 gen=8 fwd_calls=7 prefill_us=7331827 ttft_us=7332096 decode_fwd_us=2564955 decode_us=2567087 sample_us=2129 total_us=9898914 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 2010612,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=3983895 ttft_us=3984816 decode_fwd_us=2002946 decode_us=2010612 sample_us=7651 total_us=5994507 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.2768,
+          "ratio_4dp": "1.2768"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_us) divided by slowest FORTHBrain cell median (maximum median decode_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2572287.5,
+          "llama_cell_n": 2,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2009185.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2803,
+          "ratio_4dp": "1.2803"
+        }
+      },
+      "CARD.prefill_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum prefill_us) divided by slowest single FORTHBrain row (maximum prefill_us); no per-cell aggregation",
+          "llama_fastest_us": 15933681,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=16 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=15933681 ttft_us=15933949 decode_fwd_us=3021782 decode_us=3023898 sample_us=2114 total_us=18957579 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 13899563,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=13899563 ttft_us=13900477 decode_fwd_us=2020993 decode_us=2028343 sample_us=7339 total_us=15927906 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.1463,
+          "ratio_4dp": "1.1463"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median prefill_us) divided by slowest FORTHBrain cell median (maximum median prefill_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16",
+          "llama_fastest_median_us": 16003854.5,
+          "llama_cell_n": 2,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 13762497.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.1629,
+          "ratio_4dp": "1.1629"
+        }
+      },
+      "CARD.decode_fwd_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_fwd_us) divided by slowest single FORTHBrain row (maximum decode_fwd_us); no per-cell aggregation",
+          "llama_fastest_us": 2554945,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=18544660 ttft_us=18544923 decode_fwd_us=2554945 decode_us=2557067 sample_us=2111 total_us=21101728 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 2024812,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=0",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=CARD rep=0 np=185 gen=8 fwd_calls=7 prefill_us=13625432 ttft_us=13626343 decode_fwd_us=2024812 decode_us=2032093 sample_us=7269 total_us=15657525 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.2618,
+          "ratio_4dp": "1.2618"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_fwd_us) divided by slowest FORTHBrain cell median (maximum median decode_fwd_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2556011.5,
+          "llama_cell_n": 2,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2022902.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2635,
+          "ratio_4dp": "1.2635"
+        }
+      },
+      "CARD.decode_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_us) divided by slowest single FORTHBrain row (maximum decode_us); no per-cell aggregation",
+          "llama_fastest_us": 2557067,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=18544660 ttft_us=18544923 decode_fwd_us=2554945 decode_us=2557067 sample_us=2111 total_us=21101728 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 2032093,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=0",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=CARD rep=0 np=185 gen=8 fwd_calls=7 prefill_us=13625432 ttft_us=13626343 decode_fwd_us=2024812 decode_us=2032093 sample_us=7269 total_us=15657525 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.2583,
+          "ratio_4dp": "1.2583"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_us) divided by slowest FORTHBrain cell median (maximum median decode_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2558130.5,
+          "llama_cell_n": 2,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2030218.0,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.26,
+          "ratio_4dp": "1.2600"
+        }
+      }
+    },
+    "stage1+stage2_pooled": {
+      "W3.prefill_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum prefill_us) divided by slowest single FORTHBrain row (maximum prefill_us); no per-cell aggregation",
+          "llama_fastest_us": 4934266,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16 rep=2",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=16 prompt=W3 rep=2 np=55 gen=8 fwd_calls=7 prefill_us=4934266 ttft_us=4934530 decode_fwd_us=2886768 decode_us=2888894 sample_us=2123 total_us=7823160 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 3983895,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=3983895 ttft_us=3984816 decode_fwd_us=2002946 decode_us=2010612 sample_us=7651 total_us=5994507 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.2386,
+          "ratio_4dp": "1.2386"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median prefill_us) divided by slowest FORTHBrain cell median (maximum median prefill_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16",
+          "llama_fastest_median_us": 5060694,
+          "llama_cell_n": 7,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 3979528.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2717,
+          "ratio_4dp": "1.2717"
+        }
+      },
+      "W3.decode_fwd_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_fwd_us) divided by slowest single FORTHBrain row (maximum decode_fwd_us); no per-cell aggregation",
+          "llama_fastest_us": 2556898,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=3",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=W3 rep=3 np=55 gen=8 fwd_calls=7 prefill_us=5843903 ttft_us=5844167 decode_fwd_us=2556898 decode_us=2559011 sample_us=2109 total_us=8402914 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 2002946,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=3983895 ttft_us=3984816 decode_fwd_us=2002946 decode_us=2010612 sample_us=7651 total_us=5994507 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.2766,
+          "ratio_4dp": "1.2766"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_fwd_us) divided by slowest FORTHBrain cell median (maximum median decode_fwd_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2562838,
+          "llama_cell_n": 7,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2001666.0,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2804,
+          "ratio_4dp": "1.2804"
+        }
+      },
+      "W3.decode_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_us) divided by slowest single FORTHBrain row (maximum decode_us); no per-cell aggregation",
+          "llama_fastest_us": 2559011,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=3",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=W3 rep=3 np=55 gen=8 fwd_calls=7 prefill_us=5843903 ttft_us=5844167 decode_fwd_us=2556898 decode_us=2559011 sample_us=2109 total_us=8402914 ids=9,256,2972,10327,7428,770,20675,92217",
+          "forthbrain_slowest_us": 2010612,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=W3 rep=1 np=55 gen=8 fwd_calls=7 prefill_us=3983895 ttft_us=3984816 decode_fwd_us=2002946 decode_us=2010612 sample_us=7651 total_us=5994507 ids=9,256,2972,10327,7428,770,20675,92217",
+          "ratio": 1.2728,
+          "ratio_4dp": "1.2728"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_us) divided by slowest FORTHBrain cell median (maximum median decode_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2564966,
+          "llama_cell_n": 7,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2009185.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2766,
+          "ratio_4dp": "1.2766"
+        }
+      },
+      "CARD.prefill_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum prefill_us) divided by slowest single FORTHBrain row (maximum prefill_us); no per-cell aggregation",
+          "llama_fastest_us": 15920241,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=16 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=15920241 ttft_us=15920505 decode_fwd_us=2715561 decode_us=2717679 sample_us=2115 total_us=18637920 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 13899563,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=1",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=13899563 ttft_us=13900477 decode_fwd_us=2020993 decode_us=2028343 sample_us=7339 total_us=15927906 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.1454,
+          "ratio_4dp": "1.1454"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median prefill_us) divided by slowest FORTHBrain cell median (maximum median prefill_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=16",
+          "llama_fastest_median_us": 15974274,
+          "llama_cell_n": 7,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 13762497.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.1607,
+          "ratio_4dp": "1.1607"
+        }
+      },
+      "CARD.decode_fwd_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_fwd_us) divided by slowest single FORTHBrain row (maximum decode_fwd_us); no per-cell aggregation",
+          "llama_fastest_us": 2554945,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=18544660 ttft_us=18544923 decode_fwd_us=2554945 decode_us=2557067 sample_us=2111 total_us=21101728 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 2024812,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=0",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=CARD rep=0 np=185 gen=8 fwd_calls=7 prefill_us=13625432 ttft_us=13626343 decode_fwd_us=2024812 decode_us=2032093 sample_us=7269 total_us=15657525 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.2618,
+          "ratio_4dp": "1.2618"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_fwd_us) divided by slowest FORTHBrain cell median (maximum median decode_fwd_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2558520,
+          "llama_cell_n": 7,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2022902.5,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2648,
+          "ratio_4dp": "1.2648"
+        }
+      },
+      "CARD.decode_us": {
+        "row_extremes": {
+          "definition": "fastest single llama.cpp row (minimum decode_us) divided by slowest single FORTHBrain row (maximum decode_us); no per-cell aggregation",
+          "llama_fastest_us": 2557067,
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12 rep=1",
+          "llama_fastest_line": "BENCH engine=llama_cpp repack=1 nt=12 prompt=CARD rep=1 np=185 gen=8 fwd_calls=7 prefill_us=18544660 ttft_us=18544923 decode_fwd_us=2554945 decode_us=2557067 sample_us=2111 total_us=21101728 ids=15771,49942,13,561,6331,369,8751,694",
+          "forthbrain_slowest_us": 2032093,
+          "forthbrain_slowest_cell": "forthbrain nt=16 rep=0",
+          "forthbrain_slowest_line": "BENCH engine=forthbrain cfg=r002_elem_native nt=16 batch=8 prompt=CARD rep=0 np=185 gen=8 fwd_calls=7 prefill_us=13625432 ttft_us=13626343 decode_fwd_us=2024812 decode_us=2032093 sample_us=7269 total_us=15657525 ids=15771,49942,13,561,6331,369,8751,694",
+          "ratio": 1.2583,
+          "ratio_4dp": "1.2583"
+        },
+        "median_extremes": {
+          "definition": "fastest llama.cpp cell median (minimum median decode_us) divided by slowest FORTHBrain cell median (maximum median decode_us)",
+          "llama_fastest_cell": "llama_cpp_repack1 nt=12",
+          "llama_fastest_median_us": 2560637,
+          "llama_cell_n": 7,
+          "forthbrain_slowest_cell": "forthbrain nt=16",
+          "forthbrain_slowest_median_us": 2030218.0,
+          "forthbrain_cell_n": 2,
+          "ratio": 1.2613,
+          "ratio_4dp": "1.2613"
+        }
+      }
+    },
+    "stage2_confirmation_best_per_engine_repack1": {
+      "W3.prefill_us": {
+        "definition": "published headline basis: rate ratio of best FORTHBrain cell median prefill_us over best llama.cpp repack=1 cell median prefill_us, i.e. llama duration / FORTHBrain duration",
+        "forthbrain_best_cell": "forthbrain nt=12",
+        "forthbrain_best_median_us": 2691507,
+        "llama_best_cell": "llama_cpp_repack1 nt=16",
+        "llama_best_median_us": 5081899,
+        "rate_ratio": 1.8881,
+        "rate_ratio_4dp": "1.8881",
+        "duration_ratio_F_over_L": 0.5296
+      },
+      "W3.decode_fwd_us": {
+        "definition": "published headline basis: rate ratio of best FORTHBrain cell median decode_fwd_us over best llama.cpp repack=1 cell median decode_fwd_us, i.e. llama duration / FORTHBrain duration",
+        "forthbrain_best_cell": "forthbrain nt=10",
+        "forthbrain_best_median_us": 1730822,
+        "llama_best_cell": "llama_cpp_repack1 nt=12",
+        "llama_best_median_us": 2560315,
+        "rate_ratio": 1.4792,
+        "rate_ratio_4dp": "1.4792",
+        "duration_ratio_F_over_L": 0.676
+      },
+      "W3.decode_us": {
+        "definition": "published headline basis: rate ratio of best FORTHBrain cell median decode_us over best llama.cpp repack=1 cell median decode_us, i.e. llama duration / FORTHBrain duration",
+        "forthbrain_best_cell": "forthbrain nt=10",
+        "forthbrain_best_median_us": 1738052,
+        "llama_best_cell": "llama_cpp_repack1 nt=12",
+        "llama_best_median_us": 2562433,
+        "rate_ratio": 1.4743,
+        "rate_ratio_4dp": "1.4743",
+        "duration_ratio_F_over_L": 0.6783
+      },
+      "CARD.prefill_us": {
+        "definition": "published headline basis: rate ratio of best FORTHBrain cell median prefill_us over best llama.cpp repack=1 cell median prefill_us, i.e. llama duration / FORTHBrain duration",
+        "forthbrain_best_cell": "forthbrain nt=12",
+        "forthbrain_best_median_us": 9611084,
+        "llama_best_cell": "llama_cpp_repack1 nt=16",
+        "llama_best_median_us": 15974274,
+        "rate_ratio": 1.6621,
+        "rate_ratio_4dp": "1.6621",
+        "duration_ratio_F_over_L": 0.6017
+      },
+      "CARD.decode_fwd_us": {
+        "definition": "published headline basis: rate ratio of best FORTHBrain cell median decode_fwd_us over best llama.cpp repack=1 cell median decode_fwd_us, i.e. llama duration / FORTHBrain duration",
+        "forthbrain_best_cell": "forthbrain nt=10",
+        "forthbrain_best_median_us": 1748053,
+        "llama_best_cell": "llama_cpp_repack1 nt=12",
+        "llama_best_median_us": 2561055,
+        "rate_ratio": 1.4651,
+        "rate_ratio_4dp": "1.4651",
+        "duration_ratio_F_over_L": 0.6826
+      },
+      "CARD.decode_us": {
+        "definition": "published headline basis: rate ratio of best FORTHBrain cell median decode_us over best llama.cpp repack=1 cell median decode_us, i.e. llama duration / FORTHBrain duration",
+        "forthbrain_best_cell": "forthbrain nt=10",
+        "forthbrain_best_median_us": 1755259,
+        "llama_best_cell": "llama_cpp_repack1 nt=12",
+        "llama_best_median_us": 2563171,
+        "rate_ratio": 1.4603,
+        "rate_ratio_4dp": "1.4603",
+        "duration_ratio_F_over_L": 0.6848
+      }
+    }
+  }
+}
