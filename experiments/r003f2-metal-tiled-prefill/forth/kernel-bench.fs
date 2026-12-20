@@ -23,7 +23,7 @@ require metal.fs
   find-name ?dup if name>interpret execute then ;
 
 \ Kernel descriptor table
-11 constant N-KERNS
+14 constant N-KERNS
 0  constant K-B1
 1  constant K-F2-T8-R4
 2  constant K-F2-S32-R1
@@ -35,6 +35,9 @@ require metal.fs
 8  constant K-T8-TG-2D
 9  constant K-T8-TG-2D-B32
 10 constant K-SGMM-F32-EXP
+11 constant K-T8-R4-B8
+12 constant K-T8-R8-B4
+13 constant K-T8-R4-B16
 
 Create k-pipes N-KERNS cells allot
 Create k-names N-KERNS 2 * cells allot
@@ -123,6 +126,18 @@ Variable lcg-s 123456789 lcg-s !
     endof
     K-SGMM-F32-EXP of
       M 31 + 32 / 128 *   B 15 + 16 /
+    endof
+    K-T8-R4-B8 of
+      tx 2 / to rpt
+      M rpt + 1- rpt / tx *   B 7 + 8 /
+    endof
+    K-T8-R8-B4 of
+      tx to rpt
+      M rpt + 1- rpt / tx *   B 3 + 4 /
+    endof
+    K-T8-R4-B16 of
+      tx 2 / to rpt
+      M rpt + 1- rpt / tx *   B 15 + 16 /
     endof
     M B
   endcase ;
@@ -291,6 +306,20 @@ Variable lcg-s 123456789 lcg-s !
   ta tu na nu woff M K B K-T8-R2-B8 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-R4-B4 64  warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-R4-B4 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B8 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B8 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R8-B4 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R8-B4 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B16 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B16 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B4 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B4 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B8 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B8 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R8-B4 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R8-B4 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B16 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B16 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-TG-R1-B16 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-TG-R1-B16 256 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-TG-2D 256 warm reps bench-gpu-case
@@ -318,6 +347,14 @@ Variable lcg-s 123456789 lcg-s !
   ta tu na nu woff M K B K-T8-R1-B8 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-R1-B16 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-R2-B8 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B4 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B4 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B8 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B8 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R8-B4 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R8-B4 128 warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B16 64  warm reps bench-gpu-case
+  ta tu na nu woff M K B K-T8-R4-B16 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-TG-R1-B16 128 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-TG-2D 256 warm reps bench-gpu-case
   ta tu na nu woff M K B K-T8-TG-2D-B32 256 warm reps bench-gpu-case
@@ -354,6 +391,9 @@ Variable lcg-s 123456789 lcg-s !
   s" f2_t8_tg_2d"     K-T8-TG-2D     k-name!  s" q8_0_projection_fused2_t8_tg_2d"    K-T8-TG-2D     try-load-pipe
   s" f2_t8_tg_2d_b32" K-T8-TG-2D-B32 k-name!  s" q8_0_projection_fused2_t8_tg_2d_b32" K-T8-TG-2D-B32 try-load-pipe
   s" sgmm_f32_exp"    K-SGMM-F32-EXP k-name!  s" q8_0_projection_sgmm_f32_exp"       K-SGMM-F32-EXP try-load-pipe
+  s" f2_t8_r4_b8"     K-T8-R4-B8     k-name!  s" q8_0_projection_fused2_t8_r4_b8"    K-T8-R4-B8     try-load-pipe
+  s" f2_t8_r8_b4"     K-T8-R8-B4     k-name!  s" q8_0_projection_fused2_t8_r8_b4"    K-T8-R8-B4     try-load-pipe
+  s" f2_t8_r4_b16"    K-T8-R4-B16    k-name!  s" q8_0_projection_fused2_t8_r4_b16"   K-T8-R4-B16    try-load-pipe
 
   2097152 to kb-max-x
   8388608 to kb-max-y
@@ -455,7 +495,7 @@ Variable lcg-s 123456789 lcg-s !
     ta tu s" blk.0.ffn_gate.weight"    warm reps run-08b-tensor-full
     ta tu s" blk.0.ffn_down.weight"    warm reps run-08b-tensor-full
     ta tu s" blk.3.attn_output.weight" warm reps run-08b-tensor-full
-    ta tu s" blk.3.attn_k.weight"      warm reps run-08b-tensor-full
+    ta tu s" blk.0.ssm_out.weight"     warm reps run-08b-tensor-full
   then
 
   cleanup-metal-kb

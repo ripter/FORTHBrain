@@ -308,6 +308,7 @@ def main() -> int:
     exact_kerns = {
         "b1", "f2_t8_r4", "f2_s32_r1",
         "f2_t8_r1_b8", "f2_t8_r1_b16", "f2_t8_r2_b8", "f2_t8_r4_b4",
+        "f2_t8_r4_b8", "f2_t8_r8_b4", "f2_t8_r4_b16",
         "f2_t8_tg_r1_b16", "f2_t8_tg_2d", "f2_t8_tg_2d_b32",
     }
     exact_rows = [g for g in summary["gpu"] if g["kern"] in exact_kerns]

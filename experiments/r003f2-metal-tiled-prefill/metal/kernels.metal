@@ -1902,3 +1902,427 @@ kernel void q8_0_projection_sgmm_f32_exp(device const uchar *weights [[buffer(0)
         }
     }
 }
+
+
+// ---------------------------------------------------------------------------
+// R003.F.2 Round-2 Candidate 9: `f2_t8_r4_b8`
+// Exact fused2, 8 threads per 4 rows x 8 tokens (32 accs, 2.67 FMA/load).
+// 8x weight reuse + 4x activation reuse in registers, ZERO threadgroup barriers.
+// Dispatch: gx = ((M + tx/2 - 1) / (tx/2)) * tx, gy = (B + 7) / 8, ty = 1.
+// ---------------------------------------------------------------------------
+kernel void q8_0_projection_fused2_t8_r4_b8(device const uchar *weights [[buffer(0)]],
+                                            device const uchar *input [[buffer(1)]],
+                                            device float *output [[buffer(2)]],
+                                            constant Q8ProjectionParams &p [[buffer(3)]],
+                                            uint2 gid [[thread_position_in_grid]]) {
+    const uint row0 = (gid.x >> 3) * 4;
+    const uint b0 = gid.y * 8;
+    const uint count = (b0 < p.batch) ? min(8u, p.batch - b0) : 0u;
+    const uint sub8 = gid.x & 7;
+    const uint parity = sub8 >> 2;
+    const uint sub = sub8 & 3;
+    const bool v0 = (row0 < p.rows);
+    const bool v1 = (row0 + 1 < p.rows);
+    const bool v2 = (row0 + 2 < p.rows);
+    const bool v3 = (row0 + 3 < p.rows);
+    const uint blocks = p.cols / 32;
+    const ulong row_bytes = (ulong)blocks * 34;
+    device const uchar *w0 = weights + (ulong)(v0 ? row0 : 0) * row_bytes;
+    device const uchar *w1 = weights + (ulong)(v1 ? (row0 + 1) : 0) * row_bytes;
+    device const uchar *w2 = weights + (ulong)(v2 ? (row0 + 2) : 0) * row_bytes;
+    device const uchar *w3 = weights + (ulong)(v3 ? (row0 + 3) : 0) * row_bytes;
+    device const uchar *input_base = input + (ulong)b0 * row_bytes;
+
+    float a0[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    float a1[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    float a2[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    float a3[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+
+    if (v0) {
+        if (count == 8) {
+            for (uint block = 0; block + 1 < blocks; block += 2) {
+                const ulong off = (ulong)(block + parity) * 34;
+                const float ws0 = q8_0_scale_h(w0 + off);
+                short4 wa0, wb0;
+                short4 wa1 = short4(0), wb1 = short4(0);
+                short4 wa2 = short4(0), wb2 = short4(0);
+                short4 wa3 = short4(0), wb3 = short4(0);
+                q8_0_unpack_sub_w(w0 + off, sub, wa0, wb0);
+                float ws1 = 0.0f, ws2 = 0.0f, ws3 = 0.0f;
+                if (v1) { ws1 = q8_0_scale_h(w1 + off); q8_0_unpack_sub_w(w1 + off, sub, wa1, wb1); }
+                if (v2) { ws2 = q8_0_scale_h(w2 + off); q8_0_unpack_sub_w(w2 + off, sub, wa2, wb2); }
+                if (v3) { ws3 = q8_0_scale_h(w3 + off); q8_0_unpack_sub_w(w3 + off, sub, wa3, wb3); }
+#pragma unroll
+                for (uint b = 0; b < 8; ++b) {
+                    device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+                    const float xs = q8_0_scale_h(xb);
+                    char4 xa, xb4;
+                    q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+                    a0[b] = fma((float)q8_0_dot8_s4_c4(wa0, wb0, xa, xb4), ws0 * xs, a0[b]);
+                    if (v1) a1[b] = fma((float)q8_0_dot8_s4_c4(wa1, wb1, xa, xb4), ws1 * xs, a1[b]);
+                    if (v2) a2[b] = fma((float)q8_0_dot8_s4_c4(wa2, wb2, xa, xb4), ws2 * xs, a2[b]);
+                    if (v3) a3[b] = fma((float)q8_0_dot8_s4_c4(wa3, wb3, xa, xb4), ws3 * xs, a3[b]);
+                }
+            }
+        } else {
+            for (uint block = 0; block + 1 < blocks; block += 2) {
+                const ulong off = (ulong)(block + parity) * 34;
+                const float ws0 = q8_0_scale_h(w0 + off);
+                short4 wa0, wb0;
+                short4 wa1 = short4(0), wb1 = short4(0);
+                short4 wa2 = short4(0), wb2 = short4(0);
+                short4 wa3 = short4(0), wb3 = short4(0);
+                q8_0_unpack_sub_w(w0 + off, sub, wa0, wb0);
+                float ws1 = 0.0f, ws2 = 0.0f, ws3 = 0.0f;
+                if (v1) { ws1 = q8_0_scale_h(w1 + off); q8_0_unpack_sub_w(w1 + off, sub, wa1, wb1); }
+                if (v2) { ws2 = q8_0_scale_h(w2 + off); q8_0_unpack_sub_w(w2 + off, sub, wa2, wb2); }
+                if (v3) { ws3 = q8_0_scale_h(w3 + off); q8_0_unpack_sub_w(w3 + off, sub, wa3, wb3); }
+                for (uint b = 0; b < count; ++b) {
+                    device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+                    const float xs = q8_0_scale_h(xb);
+                    char4 xa, xb4;
+                    q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+                    a0[b] = fma((float)q8_0_dot8_s4_c4(wa0, wb0, xa, xb4), ws0 * xs, a0[b]);
+                    if (v1) a1[b] = fma((float)q8_0_dot8_s4_c4(wa1, wb1, xa, xb4), ws1 * xs, a1[b]);
+                    if (v2) a2[b] = fma((float)q8_0_dot8_s4_c4(wa2, wb2, xa, xb4), ws2 * xs, a2[b]);
+                    if (v3) a3[b] = fma((float)q8_0_dot8_s4_c4(wa3, wb3, xa, xb4), ws3 * xs, a3[b]);
+                }
+            }
+        }
+    }
+#pragma unroll
+    for (uint b = 0; b < 8; ++b) {
+        const float o0 = simd_shuffle_xor(a0[b], 4);
+        const float o1 = simd_shuffle_xor(a1[b], 4);
+        const float o2 = simd_shuffle_xor(a2[b], 4);
+        const float o3 = simd_shuffle_xor(a3[b], 4);
+        if (parity == 0) { a0[b] += o0; a1[b] += o1; a2[b] += o2; a3[b] += o3; }
+    }
+    if (parity == 0 && v0 && (blocks & 1)) {
+        const ulong off = (ulong)(blocks - 1) * 34;
+        const float ws0 = q8_0_scale_h(w0 + off);
+        short4 wa0, wb0;
+        short4 wa1 = short4(0), wb1 = short4(0);
+        short4 wa2 = short4(0), wb2 = short4(0);
+        short4 wa3 = short4(0), wb3 = short4(0);
+        q8_0_unpack_sub_w(w0 + off, sub, wa0, wb0);
+        float ws1 = 0.0f, ws2 = 0.0f, ws3 = 0.0f;
+        if (v1) { ws1 = q8_0_scale_h(w1 + off); q8_0_unpack_sub_w(w1 + off, sub, wa1, wb1); }
+        if (v2) { ws2 = q8_0_scale_h(w2 + off); q8_0_unpack_sub_w(w2 + off, sub, wa2, wb2); }
+        if (v3) { ws3 = q8_0_scale_h(w3 + off); q8_0_unpack_sub_w(w3 + off, sub, wa3, wb3); }
+        for (uint b = 0; b < count; ++b) {
+            device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+            const float xs = q8_0_scale_h(xb);
+            char4 xa, xb4;
+            q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+            a0[b] = fma((float)q8_0_dot8_s4_c4(wa0, wb0, xa, xb4), ws0 * xs, a0[b]);
+            if (v1) a1[b] = fma((float)q8_0_dot8_s4_c4(wa1, wb1, xa, xb4), ws1 * xs, a1[b]);
+            if (v2) a2[b] = fma((float)q8_0_dot8_s4_c4(wa2, wb2, xa, xb4), ws2 * xs, a2[b]);
+            if (v3) a3[b] = fma((float)q8_0_dot8_s4_c4(wa3, wb3, xa, xb4), ws3 * xs, a3[b]);
+        }
+    }
+#pragma unroll
+    for (uint b = 0; b < 8; ++b) {
+        const float p1_0 = simd_shuffle_xor(a0[b], 1);
+        const float p1_1 = simd_shuffle_xor(a1[b], 1);
+        const float p1_2 = simd_shuffle_xor(a2[b], 1);
+        const float p1_3 = simd_shuffle_xor(a3[b], 1);
+        if (sub == 0 || sub == 2) { a0[b] += p1_0; a1[b] += p1_1; a2[b] += p1_2; a3[b] += p1_3; }
+        const float p2_0 = simd_shuffle_xor(a0[b], 2);
+        const float p2_1 = simd_shuffle_xor(a1[b], 2);
+        const float p2_2 = simd_shuffle_xor(a2[b], 2);
+        const float p2_3 = simd_shuffle_xor(a3[b], 2);
+        if (sub8 == 0 && b < count) {
+            const ulong base = (ulong)(b0 + b) * p.rows + row0;
+            if (v0) output[base]     = a0[b] + p2_0;
+            if (v1) output[base + 1] = a1[b] + p2_1;
+            if (v2) output[base + 2] = a2[b] + p2_2;
+            if (v3) output[base + 3] = a3[b] + p2_3;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// R003.F.2 Round-2 Candidate 10: `f2_t8_r8_b4`
+// Exact fused2, 8 threads per 8 rows x 4 tokens (32 accs, 2.67 FMA/load).
+// 4x weight reuse + 8x activation reuse in registers, ZERO threadgroup barriers.
+// Dispatch: gx = ((M + tx - 1) / tx) * tx, gy = (B + 3) / 4, ty = 1.
+// ---------------------------------------------------------------------------
+kernel void q8_0_projection_fused2_t8_r8_b4(device const uchar *weights [[buffer(0)]],
+                                            device const uchar *input [[buffer(1)]],
+                                            device float *output [[buffer(2)]],
+                                            constant Q8ProjectionParams &p [[buffer(3)]],
+                                            uint2 gid [[thread_position_in_grid]]) {
+    const uint row0 = (gid.x >> 3) * 8;
+    const uint b0 = gid.y * 4;
+    const uint count = (b0 < p.batch) ? min(4u, p.batch - b0) : 0u;
+    const uint sub8 = gid.x & 7;
+    const uint parity = sub8 >> 2;
+    const uint sub = sub8 & 3;
+    const uint blocks = p.cols / 32;
+    const ulong row_bytes = (ulong)blocks * 34;
+
+    bool valid[8];
+    device const uchar *wp[8];
+#pragma unroll
+    for (uint r = 0; r < 8; ++r) {
+        valid[r] = (row0 + r < p.rows);
+        wp[r] = weights + (ulong)(valid[r] ? (row0 + r) : 0) * row_bytes;
+    }
+    device const uchar *input_base = input + (ulong)b0 * row_bytes;
+
+    float a[8][4];
+#pragma unroll
+    for (uint r = 0; r < 8; ++r) {
+#pragma unroll
+        for (uint b = 0; b < 4; ++b) a[r][b] = 0.0f;
+    }
+
+    if (valid[0]) {
+        if (count == 4) {
+            for (uint block = 0; block + 1 < blocks; block += 2) {
+                const ulong off = (ulong)(block + parity) * 34;
+                float ws[8];
+                short4 wa[8], wb[8];
+#pragma unroll
+                for (uint r = 0; r < 8; ++r) {
+                    if (valid[r]) {
+                        ws[r] = q8_0_scale_h(wp[r] + off);
+                        q8_0_unpack_sub_w(wp[r] + off, sub, wa[r], wb[r]);
+                    } else {
+                        ws[r] = 0.0f;
+                        wa[r] = short4(0);
+                        wb[r] = short4(0);
+                    }
+                }
+#pragma unroll
+                for (uint b = 0; b < 4; ++b) {
+                    device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+                    const float xs = q8_0_scale_h(xb);
+                    char4 xa, xb4;
+                    q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+#pragma unroll
+                    for (uint r = 0; r < 8; ++r) {
+                        if (valid[r]) {
+                            a[r][b] = fma((float)q8_0_dot8_s4_c4(wa[r], wb[r], xa, xb4), ws[r] * xs, a[r][b]);
+                        }
+                    }
+                }
+            }
+        } else {
+            for (uint block = 0; block + 1 < blocks; block += 2) {
+                const ulong off = (ulong)(block + parity) * 34;
+                float ws[8];
+                short4 wa[8], wb[8];
+#pragma unroll
+                for (uint r = 0; r < 8; ++r) {
+                    if (valid[r]) {
+                        ws[r] = q8_0_scale_h(wp[r] + off);
+                        q8_0_unpack_sub_w(wp[r] + off, sub, wa[r], wb[r]);
+                    } else {
+                        ws[r] = 0.0f;
+                        wa[r] = short4(0);
+                        wb[r] = short4(0);
+                    }
+                }
+                for (uint b = 0; b < count; ++b) {
+                    device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+                    const float xs = q8_0_scale_h(xb);
+                    char4 xa, xb4;
+                    q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+#pragma unroll
+                    for (uint r = 0; r < 8; ++r) {
+                        if (valid[r]) {
+                            a[r][b] = fma((float)q8_0_dot8_s4_c4(wa[r], wb[r], xa, xb4), ws[r] * xs, a[r][b]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+#pragma unroll
+    for (uint r = 0; r < 8; ++r) {
+#pragma unroll
+        for (uint b = 0; b < 4; ++b) {
+            const float ov = simd_shuffle_xor(a[r][b], 4);
+            if (parity == 0) a[r][b] += ov;
+        }
+    }
+    if (parity == 0 && valid[0] && (blocks & 1)) {
+        const ulong off = (ulong)(blocks - 1) * 34;
+        float ws[8];
+        short4 wa[8], wb[8];
+#pragma unroll
+        for (uint r = 0; r < 8; ++r) {
+            if (valid[r]) {
+                ws[r] = q8_0_scale_h(wp[r] + off);
+                q8_0_unpack_sub_w(wp[r] + off, sub, wa[r], wb[r]);
+            } else {
+                ws[r] = 0.0f;
+                wa[r] = short4(0);
+                wb[r] = short4(0);
+            }
+        }
+        for (uint b = 0; b < count; ++b) {
+            device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+            const float xs = q8_0_scale_h(xb);
+            char4 xa, xb4;
+            q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+#pragma unroll
+            for (uint r = 0; r < 8; ++r) {
+                if (valid[r]) {
+                    a[r][b] = fma((float)q8_0_dot8_s4_c4(wa[r], wb[r], xa, xb4), ws[r] * xs, a[r][b]);
+                }
+            }
+        }
+    }
+#pragma unroll
+    for (uint r = 0; r < 8; ++r) {
+#pragma unroll
+        for (uint b = 0; b < 4; ++b) {
+            const float p1 = simd_shuffle_xor(a[r][b], 1);
+            if (sub == 0 || sub == 2) a[r][b] += p1;
+            const float p2 = simd_shuffle_xor(a[r][b], 2);
+            if (sub8 == 0 && valid[r] && b < count) {
+                output[(ulong)(b0 + b) * p.rows + (row0 + r)] = a[r][b] + p2;
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// R003.F.2 Round-2 Candidate 11: `f2_t8_r4_b16`
+// Exact fused2, 8 threads per 4 rows x 16 tokens (64 accs, 3.20 FMA/load).
+// 16x weight reuse + 4x activation reuse in registers, ZERO threadgroup barriers.
+// Dispatch: gx = ((M + tx/2 - 1) / (tx/2)) * tx, gy = (B + 15) / 16, ty = 1.
+// ---------------------------------------------------------------------------
+kernel void q8_0_projection_fused2_t8_r4_b16(device const uchar *weights [[buffer(0)]],
+                                             device const uchar *input [[buffer(1)]],
+                                             device float *output [[buffer(2)]],
+                                             constant Q8ProjectionParams &p [[buffer(3)]],
+                                             uint2 gid [[thread_position_in_grid]]) {
+    const uint row0 = (gid.x >> 3) * 4;
+    const uint b0 = gid.y * 16;
+    const uint count = (b0 < p.batch) ? min(16u, p.batch - b0) : 0u;
+    const uint sub8 = gid.x & 7;
+    const uint parity = sub8 >> 2;
+    const uint sub = sub8 & 3;
+    const bool v0 = (row0 < p.rows);
+    const bool v1 = (row0 + 1 < p.rows);
+    const bool v2 = (row0 + 2 < p.rows);
+    const bool v3 = (row0 + 3 < p.rows);
+    const uint blocks = p.cols / 32;
+    const ulong row_bytes = (ulong)blocks * 34;
+    device const uchar *w0 = weights + (ulong)(v0 ? row0 : 0) * row_bytes;
+    device const uchar *w1 = weights + (ulong)(v1 ? (row0 + 1) : 0) * row_bytes;
+    device const uchar *w2 = weights + (ulong)(v2 ? (row0 + 2) : 0) * row_bytes;
+    device const uchar *w3 = weights + (ulong)(v3 ? (row0 + 3) : 0) * row_bytes;
+    device const uchar *input_base = input + (ulong)b0 * row_bytes;
+
+    float a0[16], a1[16], a2[16], a3[16];
+#pragma unroll
+    for (uint b = 0; b < 16; ++b) { a0[b] = 0.0f; a1[b] = 0.0f; a2[b] = 0.0f; a3[b] = 0.0f; }
+
+    if (v0) {
+        if (count == 16) {
+            for (uint block = 0; block + 1 < blocks; block += 2) {
+                const ulong off = (ulong)(block + parity) * 34;
+                const float ws0 = q8_0_scale_h(w0 + off);
+                short4 wa0, wb0;
+                short4 wa1 = short4(0), wb1 = short4(0);
+                short4 wa2 = short4(0), wb2 = short4(0);
+                short4 wa3 = short4(0), wb3 = short4(0);
+                q8_0_unpack_sub_w(w0 + off, sub, wa0, wb0);
+                float ws1 = 0.0f, ws2 = 0.0f, ws3 = 0.0f;
+                if (v1) { ws1 = q8_0_scale_h(w1 + off); q8_0_unpack_sub_w(w1 + off, sub, wa1, wb1); }
+                if (v2) { ws2 = q8_0_scale_h(w2 + off); q8_0_unpack_sub_w(w2 + off, sub, wa2, wb2); }
+                if (v3) { ws3 = q8_0_scale_h(w3 + off); q8_0_unpack_sub_w(w3 + off, sub, wa3, wb3); }
+#pragma unroll
+                for (uint b = 0; b < 16; ++b) {
+                    device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+                    const float xs = q8_0_scale_h(xb);
+                    char4 xa, xb4;
+                    q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+                    a0[b] = fma((float)q8_0_dot8_s4_c4(wa0, wb0, xa, xb4), ws0 * xs, a0[b]);
+                    if (v1) a1[b] = fma((float)q8_0_dot8_s4_c4(wa1, wb1, xa, xb4), ws1 * xs, a1[b]);
+                    if (v2) a2[b] = fma((float)q8_0_dot8_s4_c4(wa2, wb2, xa, xb4), ws2 * xs, a2[b]);
+                    if (v3) a3[b] = fma((float)q8_0_dot8_s4_c4(wa3, wb3, xa, xb4), ws3 * xs, a3[b]);
+                }
+            }
+        } else {
+            for (uint block = 0; block + 1 < blocks; block += 2) {
+                const ulong off = (ulong)(block + parity) * 34;
+                const float ws0 = q8_0_scale_h(w0 + off);
+                short4 wa0, wb0;
+                short4 wa1 = short4(0), wb1 = short4(0);
+                short4 wa2 = short4(0), wb2 = short4(0);
+                short4 wa3 = short4(0), wb3 = short4(0);
+                q8_0_unpack_sub_w(w0 + off, sub, wa0, wb0);
+                float ws1 = 0.0f, ws2 = 0.0f, ws3 = 0.0f;
+                if (v1) { ws1 = q8_0_scale_h(w1 + off); q8_0_unpack_sub_w(w1 + off, sub, wa1, wb1); }
+                if (v2) { ws2 = q8_0_scale_h(w2 + off); q8_0_unpack_sub_w(w2 + off, sub, wa2, wb2); }
+                if (v3) { ws3 = q8_0_scale_h(w3 + off); q8_0_unpack_sub_w(w3 + off, sub, wa3, wb3); }
+                for (uint b = 0; b < count; ++b) {
+                    device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+                    const float xs = q8_0_scale_h(xb);
+                    char4 xa, xb4;
+                    q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+                    a0[b] = fma((float)q8_0_dot8_s4_c4(wa0, wb0, xa, xb4), ws0 * xs, a0[b]);
+                    if (v1) a1[b] = fma((float)q8_0_dot8_s4_c4(wa1, wb1, xa, xb4), ws1 * xs, a1[b]);
+                    if (v2) a2[b] = fma((float)q8_0_dot8_s4_c4(wa2, wb2, xa, xb4), ws2 * xs, a2[b]);
+                    if (v3) a3[b] = fma((float)q8_0_dot8_s4_c4(wa3, wb3, xa, xb4), ws3 * xs, a3[b]);
+                }
+            }
+        }
+    }
+#pragma unroll
+    for (uint b = 0; b < 16; ++b) {
+        const float o0 = simd_shuffle_xor(a0[b], 4);
+        const float o1 = simd_shuffle_xor(a1[b], 4);
+        const float o2 = simd_shuffle_xor(a2[b], 4);
+        const float o3 = simd_shuffle_xor(a3[b], 4);
+        if (parity == 0) { a0[b] += o0; a1[b] += o1; a2[b] += o2; a3[b] += o3; }
+    }
+    if (parity == 0 && v0 && (blocks & 1)) {
+        const ulong off = (ulong)(blocks - 1) * 34;
+        const float ws0 = q8_0_scale_h(w0 + off);
+        short4 wa0, wb0;
+        short4 wa1 = short4(0), wb1 = short4(0);
+        short4 wa2 = short4(0), wb2 = short4(0);
+        short4 wa3 = short4(0), wb3 = short4(0);
+        q8_0_unpack_sub_w(w0 + off, sub, wa0, wb0);
+        float ws1 = 0.0f, ws2 = 0.0f, ws3 = 0.0f;
+        if (v1) { ws1 = q8_0_scale_h(w1 + off); q8_0_unpack_sub_w(w1 + off, sub, wa1, wb1); }
+        if (v2) { ws2 = q8_0_scale_h(w2 + off); q8_0_unpack_sub_w(w2 + off, sub, wa2, wb2); }
+        if (v3) { ws3 = q8_0_scale_h(w3 + off); q8_0_unpack_sub_w(w3 + off, sub, wa3, wb3); }
+        for (uint b = 0; b < count; ++b) {
+            device const uchar *xb = input_base + (ulong)b * row_bytes + off;
+            const float xs = q8_0_scale_h(xb);
+            char4 xa, xb4;
+            q8_0_unpack_sub_x_c4(xb, sub, xa, xb4);
+            a0[b] = fma((float)q8_0_dot8_s4_c4(wa0, wb0, xa, xb4), ws0 * xs, a0[b]);
+            if (v1) a1[b] = fma((float)q8_0_dot8_s4_c4(wa1, wb1, xa, xb4), ws1 * xs, a1[b]);
+            if (v2) a2[b] = fma((float)q8_0_dot8_s4_c4(wa2, wb2, xa, xb4), ws2 * xs, a2[b]);
+            if (v3) a3[b] = fma((float)q8_0_dot8_s4_c4(wa3, wb3, xa, xb4), ws3 * xs, a3[b]);
+        }
+    }
+#pragma unroll
+    for (uint b = 0; b < 16; ++b) {
+        const float p1_0 = simd_shuffle_xor(a0[b], 1);
+        const float p1_1 = simd_shuffle_xor(a1[b], 1);
+        const float p1_2 = simd_shuffle_xor(a2[b], 1);
+        const float p1_3 = simd_shuffle_xor(a3[b], 1);
+        if (sub == 0 || sub == 2) { a0[b] += p1_0; a1[b] += p1_1; a2[b] += p1_2; a3[b] += p1_3; }
+        const float p2_0 = simd_shuffle_xor(a0[b], 2);
+        const float p2_1 = simd_shuffle_xor(a1[b], 2);
+        const float p2_2 = simd_shuffle_xor(a2[b], 2);
+        const float p2_3 = simd_shuffle_xor(a3[b], 2);
+        if (sub8 == 0 && b < count) {
+            const ulong base = (ulong)(b0 + b) * p.rows + row0;
+            if (v0) output[base]     = a0[b] + p2_0;
+            if (v1) output[base + 1] = a1[b] + p2_1;
+            if (v2) output[base + 2] = a2[b] + p2_2;
+            if (v3) output[base + 3] = a3[b] + p2_3;
+        }
+    }
+}
