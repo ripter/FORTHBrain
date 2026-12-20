@@ -64,4 +64,4 @@ metal-chat: metal-build
 
 metal-compare: metal-build
 	@mkdir -p "$(BUILD)/pids" "$(CACHE)"
-	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_27b_benchmark.py --quick
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_benchmarks.py --models 27b --reps 1 --max-new 16

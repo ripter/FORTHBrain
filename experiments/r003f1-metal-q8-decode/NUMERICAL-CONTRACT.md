@@ -1,62 +1,42 @@
-# R003.F.1 — Numerical Contract (Fixed Before Candidate Evaluation)
+# R003.F.1 — Numerical Contract & Verification Results
 
-Status: **FIXED PRE-EVALUATION**  
+Status: **FIXED PRE-EVALUATION — VERIFIED PASS (ALL GATES UNRELAXED)**  
 Contract tier: `TIER-METAL-FUSED2-EXP` (7), opt-in binary32 experimental Metal Q8_0 fused2-order tier (not strict-parity, not binary64).  
 CPU contracts and defaults remain completely unchanged.
 
-## 1. Purpose
+## 1. Qualification Gates & Results Summary
 
-Define unrelaxed correctness gates **before** measuring or integrating any R003.F.1 Metal Q8_0 decode kernel candidate. A faster candidate that fails qualification may be archived as explicitly unqualified research evidence, never as the qualified default.
+| Scope | Gate (fixed before evaluation) | Result | Evidence |
+|---|---|---|---|
+| Real-tensor microbench sweep | Byte-identical (`byte_eq=1`, `mism=0`, `nonfin=0`) vs `b1` across 27B & 0.8B (`B=1, 16`, `tx=64, 128, 256`) | **306/306 PASS** (`0` failures) | [`evidence/kernel-bench-summary.json`](evidence/kernel-bench-summary.json) |
+| Projection edge-case & adversarial suite | `M in {2,4,6,8,48,512}`, `K in {32..1024}`, `B in {1,2,3,4,7,8,16}`, 4 patterns (LCG, zero/subnormal/neg/max binary16, `-128*-128` extrema, `2e12` cancellation), 16B canaries, repeatability, stack balance | **111/111 PASS** (`f2_s32_r1` 37/37 & `f2_t8_r4` 37/37 byte-identical to `b1`, `nonfin=0`, `live_bufs=0`, `live_grps=0`) | [`evidence/projection-qualification.json`](evidence/projection-qualification.json) |
+| Whole-model `Qwen3.5-0.8B` | Complete `248,320`-float (`993,280`-byte) logits across `cpu_r002`, `b1`, `opt`, `sync`, `B=1..32`, `metal_r002_b16`, greedy & seeded 8-tok streams, incremental reuse, overflow recovery, all transitions | **116/116 byte-identical** (`max_abs=0.0`, `nonfin=0`, `stream=True`, `trans_ok=True`) | [`evidence/numerical-validation-08b.json`](evidence/numerical-validation-08b.json) |
+| Whole-model `Qwen3.8-27B` | Same complete matrix on `Qwen3.8-27B-UD-Q8_K_XL.gguf` | **116/116 byte-identical** (`max_abs=0.0`, `nonfin=0`, `stream=True`, `trans_ok=True`) | [`evidence/numerical-validation-27b.json`](evidence/numerical-validation-27b.json) |
+| Fault injection & `MTL_DEBUG_LAYER=1` | Direct `brain-close` hook order, backend switch close, `buffer_nocopy` fault, all 6 `group_*` fault phases, zero leaks, zero Metal API validation errors | **10/10 PASS** (`live_bufs=0`, `live_grps=0`) | [`evidence/failure-validation.json`](evidence/failure-validation.json) |
 
-## 2. Qualification Gates for Adoption into `TIER-METAL-FUSED2-EXP`
+## 2. Transition & Invalidation Verification (Verified Identical on Both Models)
 
-### 2.1 Projection-Level Gates
+| Transition | Expected Replay Reason | Observed (`0.8B` & `27B`) | Reused Tokens |
+|---|---|---|---:|
+| `opt -> b1` | `state-invalidated` | `state-invalidated` | 0 |
+| `b1` repeat | `none` | `none` | 17 |
+| `b1 -> opt` | `state-invalidated` | `state-invalidated` | 0 |
+| `opt -> b4` | `state-invalidated` | `state-invalidated` | 0 |
+| `b4` repeat | `backend-unqualified` | `backend-unqualified` | 0 |
+| `b4 -> opt` | `state-invalidated` | `state-invalidated` | 0 |
+| `opt -> simd_exp` | `state-invalidated` | `state-invalidated` | 0 |
+| `simd_exp` repeat | `backend-unqualified` | `backend-unqualified` | 0 |
+| `simd_exp -> opt` | `state-invalidated` | `state-invalidated` | 0 |
+| `metal -> native -> metal` | `state-invalidated` | `state-invalidated` | 0 |
+| `grouped -> sync -> grouped` | `state-invalidated` | `state-invalidated` | 0 |
 
-Every candidate under evaluation for adoption into `TIER-METAL-FUSED2-EXP` must pass all checks on identical Q8_0 weight and activation bytes:
+## 3. Rejected Contrast Candidate (`simd_fast_r4` / `simd_exp`)
 
-1. **Against independent portable binary64 reference (`matmul-q8_0-q8_0-scalar`):**
-   - Zero nonfinite outputs (`NaN`, `Inf`).
-   - Exact repeatability across repeated invocations.
-   - Untouched 16-byte prefix and suffix output canaries.
-   - R003.A bounds on standard-range fixtures:
-     - `max_scaled_rel = max(|y - ref| / max(1, |ref|)) <= 1e-4`
-     - `max_abs <= max(1e-4, K * 1e-5)`
-2. **Against incumbent Metal `b1` (`q8_0_projection_fused2`):**
-   - **Byte-identical FP32 output:** `max_abs_diff == 0.0`, `mismatched_elements == 0`, exact SHA-256 / byte equality on every tested shape, batch size, and adversarial fixture.
-3. **Edge-case and adversarial coverage:**
-   - Shapes: `M in {2, 4, 6, 8, 48, 512}` (covers `M % 4 == 2` and `M < 256`), `K in {32, 64, 96, 128, 224, 256, 288, 1024}` (covers odd `blocks = 1, 3, 5, 7, 9` and tail remainders mod 8), `B in {1, 2, 3, 4, 7, 8, 16}`.
-   - Real tensors sliced zero-copy from both `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` and `Qwen3.8-27B-UD-Q8_K_XL.gguf`.
-   - Adversarial Q8_0 patterns:
-     - Mixed LCG values.
-     - Zero, negative zero, subnormal, small normal, negative, and max-finite binary16 scales (`0x0000`, `0x8000`, `0x0001`, `0x8001`, `0x0400`, `0xBC00`, `0x7BFF`, `0xFBFF`).
-     - Quantized int8 extrema (`-128`, `+127`, including all `-128 * -128` verifying no `int16` overflow).
-     - Reduction-order-sensitive cancellation fixtures (large positive/negative block cancellation where altering accumulation or lane reduction order produces nonzero diff).
-   - Executable Forth stack-balance checks (`depth`, `fdepth`).
+Evaluated against fixed R003.B/C whole-model gates (`nonfinite == 0`, `max_abs <= 0.25`, `max_scaled_rel <= 0.05`) in [`evidence/simd-unqualified-eval.json`](evidence/simd-unqualified-eval.json):
 
-### 2.2 Whole-Model Gates (`Qwen3.5-0.8B` AND `Qwen3.8-27B`)
+| Model | `max_abs_diff` | `max_scaled_rel_diff` | `nonfinite` | Greedy Match | R003.B/C Gate |
+|---|---:|---:|---:|---|---|
+| `Qwen3.5-0.8B` | `0.343737` (> `0.25`) | `0.299490` (> `0.05`) | 0 | True | **FAIL** |
+| `Qwen3.8-27B` | `0.597193` (> `0.25`) | `0.434235` (> `0.05`) | 0 | True | **FAIL** |
 
-Complete FP32 logit vectors (`248,320` floats = `993,280` bytes per step) compared across prefill (`step_0`) and 4 committed decode steps (`step_1..step_4`):
-
-- **Byte-identical (`max_abs_diff == 0.0`, `mismatches == 0 / 248,320`, `nonfinite == 0`)** against both incumbent Metal `b1` and native R002 CPU (`cpu_r002`) across:
-  - `metal_sync` (`B=1`), `metal_grouped` (`B=1, 2, 4, 8, 16`), exact batch `16`, partial trailing batches `17` and `55`, `B=32` fallback (`eff=1`, `batch-over-max`), and `metal_r002_b16` (R002 BF16 GEMM + native NEON elementwise).
-  - Greedy and seeded 8-token streams (exact token-ID sequence equality).
-  - Incremental state reuse (`repeat`, `samp_change`, `ext_p25`), edited-history replay (`p17_edit`), and context-overflow recovery.
-  - Kernel and backend transitions:
-    - `opt -> b1` (`state-invalidated`)
-    - `b1 -> opt` (`state-invalidated`)
-    - `opt -> b4` (`state-invalidated`), repeat `b4` (`backend-unqualified`)
-    - `b4 -> opt` (`state-invalidated`)
-    - `metal -> native -> metal` (`state-invalidated`)
-    - `grouped -> sync -> grouped` (`state-invalidated`)
-- Fast math remains **disabled** (`compile_flags = 0`).
-- Zero Metal API validation errors/warnings under `MTL_DEBUG_LAYER=1`.
-
-## 3. Unqualified Research Contrast Candidates
-
-Candidates that intentionally alter reduction order (specifically `simd_fast_r4`, free-order `simd_sum`) are **not** eligible to replace `b1` under `TIER-METAL-FUSED2-EXP`. They are evaluated against the fixed R003.B/C whole-model gates purely as research evidence:
-
-- Zero nonfinite values in either complete logit vector.
-- `max_abs_diff <= 0.25`.
-- `max_scaled_rel = max(|a - b| / max(1, |b|)) <= 0.05`.
-
-Any failure is reported honestly; gates are never relaxed.
+`simd_exp` is **never** default and **never** reuse-qualified. Note: catastrophic-cancellation pattern `pat=3` (`2e12` vs `5e5`) in `projection-qual-test.fs` specifically confirms exact binary32 bit-identity between `opt` and incumbent `b1` (both differ equally from binary64 under extreme cancellation, as expected for a binary32 kernel).

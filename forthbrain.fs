@@ -262,10 +262,12 @@ fb-init-batch-env
       then
     endof
     3 of
-      s" apple-arm64" backend-load 0= if
-        s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
+      s" gemv.q4_0.q8_0" backend-has-op? 0= if
+        s" apple-arm64" backend-load 0= if
+          s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
+        then
       then
-      s" experiments/r003e-metal-qwen27b/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003f1-metal-q8-decode/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -524,6 +526,8 @@ fb-init-batch-env
   s" metal-device$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-mode$ ( -- a u )
   s" metal-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-kernel$ ( -- a u )
+  s" metal-kernel$" find-name ?dup if name>interpret execute else s" none" then ;
 
 : fb-ops-summary ( -- ) fb-loaded? if arch-ops-summary then ;
 : fb-info ( -- )
