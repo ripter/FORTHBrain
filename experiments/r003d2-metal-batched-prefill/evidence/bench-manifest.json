@@ -1,0 +1,401 @@
+{
+  "ok": true,
+  "quick": false,
+  "model": "/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "context": 1024,
+  "reps": 3,
+  "max_new": 16,
+  "runs_per_process": 2,
+  "prompts": {
+    "short17": "CPU and GPU have different execution costs. CPU and GPU have different execution costs. ",
+    "medium55": "In Forth, the programmer controls memory layout, stack discipline, and scheduling explicitly without hidden runtime abstractions. When pairing a Forth CPU controller with a Metal GPU backend, reducing synchronization boundaries allows independent projections to execute together in a single command buffer while keeping numerical contracts unchanged.",
+    "card185": "<|im_start|>system\nYou are Captain Mira Vance, a veteran astrogator aboard the independent survey vessel Meridian. You speak concisely, favor concrete engineering tradeoffs over speculation, and keep an accurate mental log of fuel reserves, thruster wear, and orbital windows. Never break character. When asked for recommendations, provide two actionable options with clear risks and resource estimates.\n<|im_end|>\n<|im_start|>user\nWe just picked up a faint beacon from the derelict relay orbiting Europa's outer shelf. Our delta-v margin is twelve percent above return minimum, and the secondary coolant loop has been drifting warm since Jupiter perijove. Should we alter course to inspect the relay now, or maintain trajectory for Ganymede and report the coordinates? Keep your assessment brief and grounded in our current ship state.\n<|im_end|>\n<|im_start|>assistant\n",
+    "long512": "Systems architecture review notes for a Forth-controlled hybrid inference engine on Apple Silicon.\n\n1. Control plane and separation of concerns:\nThe host Forth runtime owns model loading, memory mapping, tensor validation, numerical contract selection, prompt batching eligibility, command-buffer grouping boundaries, async CPU/GPU overlap placement, error recovery, and resource release. The Objective-C Metal bridge remains a minimal platform interoperability layer exposing explicit handles for device, queue, shared buffers, library compilation, pipeline creation, single dispatch, and grouped command-buffer lifecycle. No neural scheduling policy or model execution state lives inside Objective-C.\n\n2. Numerical contracts and safety:\nCPU backends retain their existing binary64 portable scalar, GGML, FUSED2, and strict-parity qualification contracts without modification. Experimental binary32 Metal Q8_0 projections are registered under a separate opt-in contract tier (TIER-METAL-FUSED2-EXP) requiring an explicit profile flag, even matrix row counts, K as a positive multiple of 32, and batch sizes within the qualified ceiling. Requests exceeding max-b fall back cleanly at the prefill batch gate rather than silently dropping checks or altering arithmetic. TIER-EXPERIMENTAL remains permanently un-qualifiable and ineligible for batching.\n\n3. Memory and concurrency discipline:\nImmutable GGUF Q8_0 weight tensors are copied once into persistent shared Metal buffers keyed by brain generation, weight address, and shape. Mutable activation scratch buffers are pre-allocated and reused across projections with 256-byte sub-buffer alignment so consecutive ops sharing an input activation upload those bytes only once per command buffer. Every error or abort path drains any committed GPU command buffer before releasing handles or returning control, and invalidates affected recurrent and KV state so partial results can never silently feed subsequent tokens.\n\n4. Scheduling across hybrid blocks:\nQwen3.5 combines Gated DeltaNet recurrent layers with periodic causal full-attention layers. Linear projections across prompt tokens can execute together as batched Q8_0 matrices, whereas depthwise convolution history updates, recurrent delta-rule state transitions, per-head RMSNorm, NEOX RoPE, KV cache writes, and causal grouped-query attention must advance strictly in causal token order. By overlapping independent Q8_0 GPU command buffers with CPU F16 projections within the same block, CPU and GPU work execute concurrently while preserving exact output ordering.\n\n5. Measurement methodology:\nBenchmarks alternate configurations sequentially inside a controlled single-repository workspace with identical model bytes, context capacity, worker count, sampler settings, and generation budgets. Summarize the key architectural tradeoffs in two sentences."
+  },
+  "entries": [
+    {
+      "config": "native-r002",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 0,
+      "log": "evidence/bench-short17-native-r002-r0.log",
+      "wall_ms": 640.2027499862015
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 0,
+      "log": "evidence/bench-short17-metal-grouped-seq-r0.log",
+      "wall_ms": 2069.8455419624224
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 0,
+      "log": "evidence/bench-short17-metal-grouped-b8-r0.log",
+      "wall_ms": 1392.1203750069253
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 0,
+      "log": "evidence/bench-short17-metal-grouped-b16-r0.log",
+      "wall_ms": 1347.129000001587
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 1,
+      "log": "evidence/bench-short17-metal-grouped-seq-r1.log",
+      "wall_ms": 1957.2539170039818
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 1,
+      "log": "evidence/bench-short17-metal-grouped-b8-r1.log",
+      "wall_ms": 1380.1454579806887
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 1,
+      "log": "evidence/bench-short17-metal-grouped-b16-r1.log",
+      "wall_ms": 1370.2630419866182
+    },
+    {
+      "config": "native-r002",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 1,
+      "log": "evidence/bench-short17-native-r002-r1.log",
+      "wall_ms": 634.4624169869348
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 2,
+      "log": "evidence/bench-short17-metal-grouped-b8-r2.log",
+      "wall_ms": 1391.8010840425268
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 2,
+      "log": "evidence/bench-short17-metal-grouped-b16-r2.log",
+      "wall_ms": 1347.411791968625
+    },
+    {
+      "config": "native-r002",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 2,
+      "log": "evidence/bench-short17-native-r002-r2.log",
+      "wall_ms": 634.6557919750921
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "short17",
+      "prompt_tokens": 17,
+      "rep": 2,
+      "log": "evidence/bench-short17-metal-grouped-seq-r2.log",
+      "wall_ms": 1987.0654590195045
+    },
+    {
+      "config": "native-r002",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 0,
+      "log": "evidence/bench-medium55-native-r002-r0.log",
+      "wall_ms": 901.7239999957383
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 0,
+      "log": "evidence/bench-medium55-metal-grouped-seq-r0.log",
+      "wall_ms": 3835.4932090151124
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 0,
+      "log": "evidence/bench-medium55-metal-grouped-b8-r0.log",
+      "wall_ms": 1838.6034169816412
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 0,
+      "log": "evidence/bench-medium55-metal-grouped-b16-r0.log",
+      "wall_ms": 1734.2517499928363
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 1,
+      "log": "evidence/bench-medium55-metal-grouped-seq-r1.log",
+      "wall_ms": 3853.682042041328
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 1,
+      "log": "evidence/bench-medium55-metal-grouped-b8-r1.log",
+      "wall_ms": 1825.3160419990309
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 1,
+      "log": "evidence/bench-medium55-metal-grouped-b16-r1.log",
+      "wall_ms": 1858.3050419692881
+    },
+    {
+      "config": "native-r002",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 1,
+      "log": "evidence/bench-medium55-native-r002-r1.log",
+      "wall_ms": 898.4459170023911
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 2,
+      "log": "evidence/bench-medium55-metal-grouped-b8-r2.log",
+      "wall_ms": 1833.7089580018073
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 2,
+      "log": "evidence/bench-medium55-metal-grouped-b16-r2.log",
+      "wall_ms": 1727.3707910208032
+    },
+    {
+      "config": "native-r002",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 2,
+      "log": "evidence/bench-medium55-native-r002-r2.log",
+      "wall_ms": 895.8820410189219
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "medium55",
+      "prompt_tokens": 55,
+      "rep": 2,
+      "log": "evidence/bench-medium55-metal-grouped-seq-r2.log",
+      "wall_ms": 3856.985457998235
+    },
+    {
+      "config": "native-r002",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 0,
+      "log": "evidence/bench-card185-native-r002-r0.log",
+      "wall_ms": 1927.9216669965535
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 0,
+      "log": "evidence/bench-card185-metal-grouped-seq-r0.log",
+      "wall_ms": 10682.310042029712
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 0,
+      "log": "evidence/bench-card185-metal-grouped-b8-r0.log",
+      "wall_ms": 3583.4097500192
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 0,
+      "log": "evidence/bench-card185-metal-grouped-b16-r0.log",
+      "wall_ms": 3230.2232500514947
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 1,
+      "log": "evidence/bench-card185-metal-grouped-seq-r1.log",
+      "wall_ms": 10694.08620899776
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 1,
+      "log": "evidence/bench-card185-metal-grouped-b8-r1.log",
+      "wall_ms": 3562.8660829970613
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 1,
+      "log": "evidence/bench-card185-metal-grouped-b16-r1.log",
+      "wall_ms": 3396.0305840009823
+    },
+    {
+      "config": "native-r002",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 1,
+      "log": "evidence/bench-card185-native-r002-r1.log",
+      "wall_ms": 1966.1222500144504
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 2,
+      "log": "evidence/bench-card185-metal-grouped-b8-r2.log",
+      "wall_ms": 3585.246083966922
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 2,
+      "log": "evidence/bench-card185-metal-grouped-b16-r2.log",
+      "wall_ms": 3223.1580410152674
+    },
+    {
+      "config": "native-r002",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 2,
+      "log": "evidence/bench-card185-native-r002-r2.log",
+      "wall_ms": 1993.5487500042655
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "card185",
+      "prompt_tokens": 191,
+      "rep": 2,
+      "log": "evidence/bench-card185-metal-grouped-seq-r2.log",
+      "wall_ms": 10796.827082987875
+    },
+    {
+      "config": "native-r002",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 0,
+      "log": "evidence/bench-long512-native-r002-r0.log",
+      "wall_ms": 5136.594667041209
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 0,
+      "log": "evidence/bench-long512-metal-grouped-seq-r0.log",
+      "wall_ms": 28562.57533299504
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 0,
+      "log": "evidence/bench-long512-metal-grouped-b8-r0.log",
+      "wall_ms": 8962.391374981962
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 0,
+      "log": "evidence/bench-long512-metal-grouped-b16-r0.log",
+      "wall_ms": 7674.621291982476
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 1,
+      "log": "evidence/bench-long512-metal-grouped-seq-r1.log",
+      "wall_ms": 28599.05683400575
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 1,
+      "log": "evidence/bench-long512-metal-grouped-b8-r1.log",
+      "wall_ms": 8969.602250028402
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 1,
+      "log": "evidence/bench-long512-metal-grouped-b16-r1.log",
+      "wall_ms": 7715.124583046418
+    },
+    {
+      "config": "native-r002",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 1,
+      "log": "evidence/bench-long512-native-r002-r1.log",
+      "wall_ms": 5109.953875013161
+    },
+    {
+      "config": "metal-grouped-b8",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 2,
+      "log": "evidence/bench-long512-metal-grouped-b8-r2.log",
+      "wall_ms": 8814.446416974533
+    },
+    {
+      "config": "metal-grouped-b16",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 2,
+      "log": "evidence/bench-long512-metal-grouped-b16-r2.log",
+      "wall_ms": 7878.661290975288
+    },
+    {
+      "config": "native-r002",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 2,
+      "log": "evidence/bench-long512-native-r002-r2.log",
+      "wall_ms": 5204.533415962942
+    },
+    {
+      "config": "metal-grouped-seq",
+      "prompt": "long512",
+      "prompt_tokens": 538,
+      "rep": 2,
+      "log": "evidence/bench-long512-metal-grouped-seq-r2.log",
+      "wall_ms": 28688.184916973114
+    }
+  ]
+}

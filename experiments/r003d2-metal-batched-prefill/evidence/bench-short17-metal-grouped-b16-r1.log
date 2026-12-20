@@ -1,0 +1,35 @@
+# config=metal-grouped-b16 backend=metal mode=grouped batch=16 r002=0 prompt=short17 rep=1 max_new=16 runs=2 context=1024 wall_ms=1370.263
+# cmd=["/usr/bin/time", "-l", "/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003d2-metal-batched-prefill/forth/inference-probe.fs"]
+# model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+# prompt_file=/Users/chrisrichards/dev/FORTHBrain-public/build/tmp/r003d2/prompts/short17.txt
+R003_STARTUP_US=109932
+R003_MODEL=Qwen3.5-0.8B
+R003_DEVICE=Apple M3 Max
+R003_MODE=grouped
+R003_KERNEL=b1
+R003_MEASURE backend=metal mode=grouped kernel=b1 sampler=greedy native_elem=1 native_r002=0 run=0 context=1024 prompt_tokens=17 generated=16 prefill_us=186987 decode_us=454739 ttft_us=187896 total_us=641726 req_batch=16 eff_batch=16 batch_fb=none gemv_calls=1488 gemm_calls=93 tok_projections=2976 projections=1581 dispatches=1581 cmd_buffers=1156 commits=1156 sync_waits=1156 grouped_cmds=374 overlapped_cmds=357 input_uploads=1156 cpu_q8_fallbacks=0 gpu_exec_us=113735 gpu_command_us=355560 gpu_submit_us=8077 gpu_wait_us=347460 weight_buffers=93 weight_bytes=374341632
+ids=16,13,13540,321,21966,599,2086,10993,6829,13,220,17,13,13540,321,21966
+R003_MEASURE backend=metal mode=grouped kernel=b1 sampler=greedy native_elem=1 native_r002=0 run=1 context=1024 prompt_tokens=17 generated=16 prefill_us=105487 decode_us=468538 ttft_us=106481 total_us=574025 req_batch=16 eff_batch=16 batch_fb=none gemv_calls=2976 gemm_calls=186 tok_projections=5952 projections=3162 dispatches=3162 cmd_buffers=2312 commits=2312 sync_waits=2312 grouped_cmds=748 overlapped_cmds=714 input_uploads=2312 cpu_q8_fallbacks=0 gpu_exec_us=228230 gpu_command_us=699712 gpu_submit_us=16573 gpu_wait_us=683021 weight_buffers=93 weight_bytes=374341632
+ids=16,13,13540,321,21966,599,2086,10993,6829,13,220,17,13,13540,321,21966
+R003_GPU_LIVE_BUFFERS=0
+R003_GPU_LIVE_GROUPS=0
+R003_STACK depth=0 fdepth=0
+R003_INFERENCE_OK backend=metal
+        1.36 real         3.50 user         0.35 sys
+          1635631104  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              102947  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               28815  involuntary context switches
+         60208917582  instructions retired
+         13382565203  cycles elapsed
+           608241464  peak memory footprint

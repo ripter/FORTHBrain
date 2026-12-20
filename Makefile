@@ -23,7 +23,7 @@ endef
 
 # R003.D.2 experimental targets; ordinary CPU builds and startup do not load Metal.
 METAL_MODE ?= grouped
-METAL_BATCH ?= 8
+METAL_BATCH ?= 16
 metal-build:
 	@$(MAKE) -C experiments/r003d2-metal-batched-prefill metal-build
 

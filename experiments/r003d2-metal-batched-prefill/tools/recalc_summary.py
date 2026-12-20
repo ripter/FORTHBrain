@@ -33,7 +33,8 @@ def main() -> int:
         p = ent["prompt"]
         c = ent["config"]
         parsed = parse_log(EXP / ent["log"])
-        w = parsed["runs"][1]  # warm run 1
+        r0 = parsed["runs"][0]  # warmup run 0 (counters are cumulative per process)
+        w = parsed["runs"][1]   # warm measured run 1
         pt = int(w["prompt_tokens"])
         gen = int(w["generated"])
         prefill_us = int(w["prefill_us"])
@@ -42,12 +43,13 @@ def main() -> int:
         total_us = int(w["total_us"])
         committed_gen = max(0, gen - 1)
         token_counts[p] = pt
-        # Verify zero skipped projections for Metal configs
+        delta = lambda k: int(w[k]) - int(r0[k])
+        # Verify zero skipped projections for Metal configs (delta for warm run 1)
         if w["backend"] == "metal":
             expected_tokp = 93 * (pt + committed_gen)
-            actual_tokp = int(w["tok_projections"])
+            actual_tokp = delta("tok_projections")
             assert actual_tokp == expected_tokp, (
-                f"{ent['log']}: tok_projections={actual_tokp} != expected {expected_tokp}"
+                f"{ent['log']}: delta tok_projections={actual_tokp} != expected {expected_tokp}"
             )
         row = {
             "prompt_tokens": pt,
@@ -62,19 +64,19 @@ def main() -> int:
             "req_batch": int(w["req_batch"]),
             "eff_batch": int(w["eff_batch"]),
             "batch_fb": w["batch_fb"],
-            "gemv_calls": int(w["gemv_calls"]),
-            "gemm_calls": int(w["gemm_calls"]),
-            "tok_projections": int(w["tok_projections"]),
-            "projections": int(w["projections"]),
-            "dispatches": int(w["dispatches"]),
-            "cmd_buffers": int(w["cmd_buffers"]),
-            "sync_waits": int(w["sync_waits"]),
-            "grouped_cmds": int(w["grouped_cmds"]),
-            "overlapped_cmds": int(w["overlapped_cmds"]),
-            "input_uploads": int(w["input_uploads"]),
-            "gpu_exec_ms": int(w["gpu_exec_us"]) / 1000.0,
-            "gpu_command_ms": int(w["gpu_command_us"]) / 1000.0,
-            "gpu_wait_ms": int(w["gpu_wait_us"]) / 1000.0,
+            "gemv_calls": delta("gemv_calls"),
+            "gemm_calls": delta("gemm_calls"),
+            "tok_projections": delta("tok_projections"),
+            "projections": delta("projections"),
+            "dispatches": delta("dispatches"),
+            "cmd_buffers": delta("cmd_buffers"),
+            "sync_waits": delta("sync_waits"),
+            "grouped_cmds": delta("grouped_cmds"),
+            "overlapped_cmds": delta("overlapped_cmds"),
+            "input_uploads": delta("input_uploads"),
+            "gpu_exec_ms": delta("gpu_exec_us") / 1000.0,
+            "gpu_command_ms": delta("gpu_command_us") / 1000.0,
+            "gpu_wait_ms": delta("gpu_wait_us") / 1000.0,
             "ids": parsed["ids"][-1] if parsed["ids"] else "",
         }
         grouped.setdefault(p, {}).setdefault(c, []).append(row)
