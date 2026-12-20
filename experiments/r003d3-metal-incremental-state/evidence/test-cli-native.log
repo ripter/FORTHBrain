@@ -1,0 +1,31 @@
+FORTHBrain Metal chat (batched prefill + incremental state reuse)
+Experimental binary32 Q8_0 projections (TIER-METAL-FUSED2-EXP); all other operations remain on CPU.
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  exec=3  params=unknown quant=f32=133 f16=94 q8_0=93  work=70582272 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: METAL / experimental hybrid  workers: 8   batch: 16 
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, mode=grouped, batch=16, reuse=on, serializer=qwen35-0.8b)
+GPU device: Apple M3 Max
+Note: native qwen35-0.8b serializer strips <think> blocks from historical assistant turns; multi-turn prompts replay cleanly.
+      For prefix-preserving multi-turn reuse: make metal-chat METAL_CHAT_SERIALIZER=qwen38-27b FORTHBRAIN_THINKING=off FORTHBRAIN_PRESERVE=on
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> /max-tokens 6 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=6 
+fb> Hello! prompt: 14 tokens
+
+Hello! How can I help
+stats: prompt_tokens=14 reused=0 new_prompt=14 replay=full(empty-state) batch=14/16
+  tokenize=0.0000s prefill=0.23s prefill_rate=61.37/s ttft=0.23s
+  generated=6 decode=0.18s decode_rate=27.03/s engine_total=0.41s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped projections=558 gemm=93 gemv=465 tok_proj=1767 dispatches=558 cmd_buffers=408 commits=408 sync_waits=408 cpu_q8_fallbacks=0
+  gpu_execution=0.06s gpu_command=0.14s gpu_submit=0.0052s gpu_wait=0.13s grouped=132 overlapped=126 weight_buffers=93
+fb> /reuse off state_reuse: off
+fb> Hello again! prompt: 33 tokens
+
+Hello again! It's great
+stats: prompt_tokens=33 reused=0 new_prompt=33 replay=full(reuse-disabled) batch=16/16
+  tokenize=0.0000s prefill=0.42s prefill_rate=78.18/s ttft=0.42s
+  generated=6 decode=0.19s decode_rate=26.37/s engine_total=0.61s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped projections=744 gemm=186 gemv=558 tok_proj=3534 dispatches=744 cmd_buffers=544 commits=544 sync_waits=544 cpu_q8_fallbacks=0
+  gpu_execution=0.10s gpu_command=0.19s gpu_submit=0.0073s gpu_wait=0.18s grouped=176 overlapped=168 weight_buffers=93
+fb> /quit unloaded
