@@ -1,0 +1,35 @@
+# config=metal-grouped-b16 backend=metal mode=grouped batch=16 r002=0 prompt=medium55 rep=0 max_new=16 runs=2 context=1024 wall_ms=1734.252
+# cmd=["/usr/bin/time", "-l", "/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003d2-metal-batched-prefill/forth/inference-probe.fs"]
+# model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+# prompt_file=/Users/chrisrichards/dev/FORTHBrain-public/build/tmp/r003d2/prompts/medium55.txt
+R003_STARTUP_US=110306
+R003_MODEL=Qwen3.5-0.8B
+R003_DEVICE=Apple M3 Max
+R003_MODE=grouped
+R003_KERNEL=b1
+R003_MEASURE backend=metal mode=grouped kernel=b1 sampler=greedy native_elem=1 native_r002=0 run=0 context=1024 prompt_tokens=55 generated=16 prefill_us=368943 decode_us=454221 ttft_us=369885 total_us=823164 req_batch=16 eff_batch=16 batch_fb=none gemv_calls=1395 gemm_calls=372 tok_projections=6510 projections=1767 dispatches=1767 cmd_buffers=1292 commits=1292 sync_waits=1292 grouped_cmds=418 overlapped_cmds=399 input_uploads=1292 cpu_q8_fallbacks=0 gpu_exec_us=156959 gpu_command_us=412557 gpu_submit_us=10280 gpu_wait_us=402233 weight_buffers=93 weight_bytes=374341632
+ids=1061,5313,19468,10727,14835,10993,314,6150,8806,1680,430,2099,8427,11,1332,279
+R003_MEASURE backend=metal mode=grouped kernel=b1 sampler=greedy native_elem=1 native_r002=0 run=1 context=1024 prompt_tokens=55 generated=16 prefill_us=288898 decode_us=465762 ttft_us=289799 total_us=754660 req_batch=16 eff_batch=16 batch_fb=none gemv_calls=2790 gemm_calls=744 tok_projections=13020 projections=3534 dispatches=3534 cmd_buffers=2584 commits=2584 sync_waits=2584 grouped_cmds=836 overlapped_cmds=798 input_uploads=2584 cpu_q8_fallbacks=0 gpu_exec_us=303289 gpu_command_us=817444 gpu_submit_us=19375 gpu_wait_us=797989 weight_buffers=93 weight_bytes=374341632
+ids=1061,5313,19468,10727,14835,10993,314,6150,8806,1680,430,2099,8427,11,1332,279
+R003_GPU_LIVE_BUFFERS=0
+R003_GPU_LIVE_GROUPS=0
+R003_STACK depth=0 fdepth=0
+R003_INFERENCE_OK backend=metal
+        1.72 real         5.28 user         0.39 sys
+          1636564992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              102992  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               33877  involuntary context switches
+         94262294273  instructions retired
+         19770439555  cycles elapsed
+           609224576  peak memory footprint

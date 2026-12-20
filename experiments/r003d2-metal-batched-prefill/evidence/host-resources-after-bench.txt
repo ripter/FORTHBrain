@@ -1,0 +1,27 @@
+$ date -u
+Sun Dec 20 16:34:07 UTC 2026
+
+$ sysctl vm.swapusage
+vm.swapusage: total = 34816.00M  used = 33834.06M  free = 981.94M  (encrypted)
+
+$ vm_stat
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                  2676179.
+Pages active:                                1653001.
+Pages inactive:                              1818825.
+Pages speculative:                             28920.
+Pages throttled:                                   0.
+Pages wired down:                             295061.
+Pages purgeable:                               75378.
+"Translation faults":                     2349531904.
+Pages copy-on-write:                        81728501.
+Pages zero filled:                        2786515251.
+Pages reactivated:                          20016697.
+Pages purged:                                8976848.
+File-backed pages:                           1733968.
+Anonymous pages:                             1766778.
+
+$ ps -axo pid,rss,comm,args
+88613  20272 llama-server     llama-server -m /Users/chrisrichards/dev/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf --alias smolswarm-9b --jinja --no-mmproj -ngl 999 -fa on -ctk q8_0 -ctv q8_0 -c 262144 -np 4 --ctx-checkpoints 4 --host 127.0.0.1 --port 8081
+95315  22176 uv               uv run acestep --port 7860 --server-name 127.0.0.1 --language en --config_path acestep-v15-xl-turbo --lm_model_path acestep-5Hz-lm-4B --init_service true --backend mlx
+95316 1492656 /opt/homebrew/Ce /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python /Users/chrisrichards/dev/ACE-Step-1.5/.venv/bin/acestep --port 7860 --server-name 127.0.0.1 --language en --config_path acestep-v15-xl-turbo --lm_model_path acestep-5Hz-lm-4B --init_service true --backend mlx

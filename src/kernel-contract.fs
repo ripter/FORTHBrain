@@ -13,6 +13,7 @@ s" kernel-contract-q8" find-name 0= [IF]
 4 constant TIER-ALT-BINARY64  \ different binary64 reduction tree; worker-invariant
 5 constant TIER-ALT-ROWLOOP   \ matches the rowloop sibling, not fused2
 6 constant TIER-EXPERIMENTAL  \ unverified
+7 constant TIER-METAL-FUSED2-EXP \ opt-in experimental binary32 Metal Q8_0 fused2-order
 
 \ --- Record layout (architecture section 2.1 + 009I.5A.1 actual-binding cells)
 \  0  gemv-xt        op-level single-call GEMV token
@@ -102,6 +103,7 @@ $5A15A1 constant CONTRACT-LAYOUT-MAGIC
 16 constant GATE-FAIL-F32-MM
 17 constant GATE-FAIL-RAW-TIER
 18 constant GATE-FAIL-SINGLE-TIER
+19 constant GATE-FAIL-MAX-B
 
 Variable contract-gate-fail-rec  0 contract-gate-fail-rec !
 Variable contract-gate-fail-code GATE-FAIL-NONE contract-gate-fail-code !
@@ -131,6 +133,7 @@ Variable contract-gate-fail-code GATE-FAIL-NONE contract-gate-fail-code !
     GATE-FAIL-F32-MM       of s" op-matmul-f32 is not the portable default" endof
     GATE-FAIL-RAW-TIER     of s" raw GEMM tier does not match the record" endof
     GATE-FAIL-SINGLE-TIER  of s" inline GEMM tier does not match the record" endof
+    GATE-FAIL-MAX-B        of s" requested batch exceeds contract max-b" endof
     drop s" unknown" exit
   endcase ;
 : contract-rec-label ( rec -- a u )
@@ -176,10 +179,13 @@ Variable contract-qualification-count 0 contract-qualification-count !
     drop 1+
   repeat
   drop TIER-NONE ;
+: contract-tier-qualifiable? ( tier -- flag )
+  dup TIER-SCALAR >= over TIER-ALT-ROWLOOP <= and
+  swap TIER-METAL-FUSED2-EXP = or ;
 : contract-qualify-kernel ( rec role xt tier -- )
   { rec role xt tier }
   rec 0= xt 0= or role CONTRACT-INLINE u> or
-  tier TIER-NONE = or tier TIER-EXPERIMENTAL u>= or
+  tier contract-tier-qualifiable? 0= or
   if s" contract: invalid numerical qualification" exception throw then
   rec role xt contract-kernel-tier dup tier = if drop exit then
   TIER-NONE <> if s" contract: conflicting numerical qualification" exception throw then
@@ -336,15 +342,21 @@ Variable contract-forwarder-count 0 contract-forwarder-count !
   then
   tier kernel-contract-profile ! ;
 : contract-profile-active? ( tier -- flag ) kernel-contract-profile @ = ;
+: contract-clear-metal-profile ( -- )
+  TIER-METAL-FUSED2-EXP contract-profile-active? if contract-profile-clear then ;
 
 \ --- static eligibility core (batch gate) ----------------------------------------
-\ Requires an explicit profile for TIER-ALT-ROWLOOP; TIER-EXPERIMENTAL never passes.
+\ Requires an explicit profile for TIER-ALT-ROWLOOP and TIER-METAL-FUSED2-EXP;
+\ TIER-EXPERIMENTAL never passes.
 : contract-tier-eligible? ( tier -- flag )
   { tier }
   tier TIER-SCALAR = tier TIER-GGML = or tier TIER-FUSED2 = or tier TIER-ALT-BINARY64 = or if
     true exit
   then
   tier TIER-ALT-ROWLOOP = kernel-contract-profile @ TIER-ALT-ROWLOOP = and if
+    true exit
+  then
+  tier TIER-METAL-FUSED2-EXP = kernel-contract-profile @ TIER-METAL-FUSED2-EXP = and if
     true exit
   then
   false ;

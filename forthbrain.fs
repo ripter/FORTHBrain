@@ -243,6 +243,7 @@ fb-init-batch-env
   dup 3 <> if
     s" mt-group-abort" fb-run-word? drop
     s" mt-uninstall-group-hooks" fb-run-word? drop
+    s" contract-clear-metal-profile" fb-run-word? drop
   then
   case
     1 of s" forthbrain-use-portable" fb-run-word? drop endof
@@ -262,7 +263,7 @@ fb-init-batch-env
       s" apple-arm64" backend-load 0= if
         s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
       then
-      s" experiments/r003d1-metal-command-grouping/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003d2-metal-batched-prefill/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -479,6 +480,9 @@ fb-init-batch-env
 : fb-backend-variable-or-zero ( name-a name-u -- n )
   find-name ?dup if name>interpret execute @ else 0 then ;
 : fb-gpu-projection-calls ( -- n ) s" mt-gpu-calls" fb-backend-variable-or-zero ;
+: fb-gpu-gemv-calls ( -- n ) s" mt-gemv-calls" fb-backend-variable-or-zero ;
+: fb-gpu-gemm-calls ( -- n ) s" mt-gemm-calls" fb-backend-variable-or-zero ;
+: fb-gpu-token-projections ( -- n ) s" mt-gpu-token-projections" fb-backend-variable-or-zero ;
 : fb-gpu-dispatches ( -- n ) s" mt-gpu-dispatches" fb-backend-variable-or-zero ;
 : fb-gpu-cmd-buffers ( -- n ) s" mt-cmd-buffers" fb-backend-variable-or-zero ;
 : fb-gpu-cmd-commits ( -- n ) s" mt-cmd-commits" fb-backend-variable-or-zero ;

@@ -1,0 +1,101 @@
+{
+  "grouped_b8": {
+    "mode": "grouped",
+    "batch": 8,
+    "port": 50980,
+    "log": "evidence/server-metal-grouped-b8.log",
+    "health": {
+      "status": "ok",
+      "ready": true,
+      "model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 8,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 512,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "metal-experimental-hybrid",
+        "strict": 0,
+        "gemm": "incumbent",
+        "elem": "incumbent",
+        "chat_serializer": "qwen35-0.8b",
+        "engine_bytes": 32802816
+      },
+      "server": {
+        "uptime_s": 0,
+        "address": "127.0.0.1",
+        "port": 50980
+      }
+    },
+    "models": [
+      "qwen35-0.8b"
+    ],
+    "greedy_reply": "The capital of France is **",
+    "seeded_reply": "The capital of France is **",
+    "sse_ok": true,
+    "cancel_recovery_ok": true,
+    "stats_sample": "[stats] id=chatcmpl-e7e200000000 stream=0 finish=length prompt=17 reused=0 new=17 batch=8 prefill_ms=283.3 prompt_tps=60.0 ttft_ms=284.2 gen=6 gen_tps=36.9 replay=reuse-disabled ctx=22/512 metal_mode=grouped batch_fb=none gpu_total_q8_calls=744 gpu_gemm=186 gpu_gemv=558 gpu_tok_proj=2046 gpu_dispatches=744 gpu_cmd_buffers=544 gpu_sync_waits=544 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=76.3 gpu_total_command_ms=203.2 gpu_total_submit_ms=4.3 gpu_total_wait_ms=198.9",
+    "ok": true
+  },
+  "sync_b1": {
+    "mode": "sync",
+    "batch": 1,
+    "port": 50991,
+    "log": "evidence/server-metal-sync-b1.log",
+    "health": {
+      "status": "ok",
+      "ready": true,
+      "model": {
+        "id": "qwen35-0.8b",
+        "config": "qwen35-0.8b",
+        "architecture": "qwen35",
+        "name": "Qwen3.5-0.8B",
+        "support_class": "supported",
+        "quant": "f32=133 f16=94 q8_0=93 ",
+        "limitations": "validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers",
+        "params": 0,
+        "workers": 8,
+        "batch_size": 1,
+        "context": {
+          "model_metadata": 262144,
+          "allocated_capacity": 512,
+          "max_supported": 32768,
+          "used": 0
+        },
+        "backend": "precision",
+        "execution": "metal-experimental-hybrid",
+        "strict": 0,
+        "gemm": "incumbent",
+        "elem": "incumbent",
+        "chat_serializer": "qwen35-0.8b",
+        "engine_bytes": 32802816
+      },
+      "server": {
+        "uptime_s": 0,
+        "address": "127.0.0.1",
+        "port": 50991
+      }
+    },
+    "models": [
+      "qwen35-0.8b"
+    ],
+    "greedy_reply": "The capital of France is **",
+    "seeded_reply": "The capital of France is **",
+    "sse_ok": true,
+    "cancel_recovery_ok": true,
+    "stats_sample": "[stats] id=chatcmpl-604300000000 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=658.7 prompt_tps=25.8 ttft_ms=659.5 gen=6 gen_tps=30.6 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=2046 gpu_gemm=0 gpu_gemv=2046 gpu_tok_proj=2046 gpu_dispatches=2046 gpu_cmd_buffers=2046 gpu_sync_waits=2046 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=132.4 gpu_total_command_ms=574.7 gpu_total_submit_ms=12.7 gpu_total_wait_ms=562.0",
+    "ok": true
+  },
+  "ok": true
+}

@@ -1,0 +1,22 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.5-0.8B (qwen35-0.8b)
+  support: supported
+  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+  model id: qwen35-0.8b
+  listening: http://127.0.0.1:50991 
+  backend: metal-experimental-hybrid  profile: precision  workers: 8   batch: 1   GPU device: Apple M3 Max  mode: sync  state reuse: disabled
+  Metal scope: Q8_0 projections on GPU; all other operations on CPU; prefill is sequential
+
+  request stats: on
+  context capacity: 512  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 32802816 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-604300000000 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=658.7 prompt_tps=25.8 ttft_ms=659.5 gen=6 gen_tps=30.6 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=2046 gpu_gemm=0 gpu_gemv=2046 gpu_tok_proj=2046 gpu_dispatches=2046 gpu_cmd_buffers=2046 gpu_sync_waits=2046 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=132.4 gpu_total_command_ms=574.7 gpu_total_submit_ms=12.7 gpu_total_wait_ms=562.0
+[stats] id=chatcmpl-6cc400000001 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=557.4 prompt_tps=30.4 ttft_ms=558.3 gen=6 gen_tps=30.9 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=4092 gpu_gemm=0 gpu_gemv=4092 gpu_tok_proj=4092 gpu_dispatches=4092 gpu_cmd_buffers=4092 gpu_sync_waits=4092 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=253.1 gpu_total_command_ms=1118.3 gpu_total_submit_ms=24.9 gpu_total_wait_ms=1093.5
+[stats] id=chatcmpl-e53300000002 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=549.8 prompt_tps=30.9 ttft_ms=550.9 gen=6 gen_tps=30.5 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=6138 gpu_gemm=0 gpu_gemv=6138 gpu_tok_proj=6138 gpu_dispatches=6138 gpu_cmd_buffers=6138 gpu_sync_waits=6138 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=371.0 gpu_total_command_ms=1655.4 gpu_total_submit_ms=37.4 gpu_total_wait_ms=1618.1
+[stats] id=chatcmpl-49ee00000003 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=607.1 prompt_tps=28.0 ttft_ms=608.2 gen=6 gen_tps=25.1 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=8184 gpu_gemm=0 gpu_gemv=8184 gpu_tok_proj=8184 gpu_dispatches=8184 gpu_cmd_buffers=8184 gpu_sync_waits=8184 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=586.6 gpu_total_command_ms=2294.4 gpu_total_submit_ms=50.0 gpu_total_wait_ms=2244.5
+[stats] id=chatcmpl-33d100000004 stream=1 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=556.3 prompt_tps=30.5 ttft_ms=557.2 gen=6 gen_tps=30.8 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=10230 gpu_gemm=0 gpu_gemv=10230 gpu_tok_proj=10230 gpu_dispatches=10230 gpu_cmd_buffers=10230 gpu_sync_waits=10230 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=706.7 gpu_total_command_ms=2837.9 gpu_total_submit_ms=61.8 gpu_total_wait_ms=2776.4
+[stats] id=chatcmpl-ab7c00000005 stream=1 finish=cancelled prompt=17 reused=0 new=17 batch=1 prefill_ms=561.5 prompt_tps=30.2 ttft_ms=562.4 gen=1 gen_tps=1025.6 replay=reuse-disabled ctx=17/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=11811 gpu_gemm=0 gpu_gemv=11811 gpu_tok_proj=11811 gpu_dispatches=11811 gpu_cmd_buffers=11811 gpu_sync_waits=11811 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=800.3 gpu_total_command_ms=3259.8 gpu_total_submit_ms=71.1 gpu_total_wait_ms=3188.9
+[stats] id=chatcmpl-418000000006 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=537.2 prompt_tps=31.6 ttft_ms=538.1 gen=6 gen_tps=30.8 replay=reuse-disabled ctx=22/512 metal_mode=sync batch_fb=batch-size-1 gpu_total_q8_calls=13857 gpu_gemm=0 gpu_gemv=13857 gpu_tok_proj=13857 gpu_dispatches=13857 gpu_cmd_buffers=13857 gpu_sync_waits=13857 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=916.7 gpu_total_command_ms=3788.4 gpu_total_submit_ms=84.0 gpu_total_wait_ms=3704.8
+server shutdown complete

@@ -1,0 +1,35 @@
+# config=metal-grouped-b16 backend=metal mode=grouped batch=16 r002=0 prompt=long512 rep=2 max_new=16 runs=2 context=1024 wall_ms=7878.661
+# cmd=["/usr/bin/time", "-l", "/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003d2-metal-batched-prefill/forth/inference-probe.fs"]
+# model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+# prompt_file=/Users/chrisrichards/dev/FORTHBrain-public/build/tmp/r003d2/prompts/long512.txt
+R003_STARTUP_US=109353
+R003_MODEL=Qwen3.5-0.8B
+R003_DEVICE=Apple M3 Max
+R003_MODE=grouped
+R003_KERNEL=b1
+R003_MEASURE backend=metal mode=grouped kernel=b1 sampler=greedy native_elem=1 native_r002=0 run=0 context=1024 prompt_tokens=538 generated=16 prefill_us=3350597 decode_us=487132 ttft_us=3351538 total_us=3837729 req_batch=16 eff_batch=16 batch_fb=none gemv_calls=1395 gemm_calls=3162 tok_projections=51429 projections=4557 dispatches=4557 cmd_buffers=3332 commits=3332 sync_waits=3332 grouped_cmds=1078 overlapped_cmds=1029 input_uploads=3332 cpu_q8_fallbacks=0 gpu_exec_us=785556 gpu_command_us=1419496 gpu_submit_us=23839 gpu_wait_us=1395605 weight_buffers=93 weight_bytes=374341632
+ids=271,248068,271,248069,271,760,17120,43195,4603,7077,33625,4954,12939,321,49835,4779
+R003_MEASURE backend=metal mode=grouped kernel=b1 sampler=greedy native_elem=1 native_r002=0 run=1 context=1024 prompt_tokens=538 generated=16 prefill_us=3398429 decode_us=487426 ttft_us=3399317 total_us=3885855 req_batch=16 eff_batch=16 batch_fb=none gemv_calls=2790 gemm_calls=6324 tok_projections=102858 projections=9114 dispatches=9114 cmd_buffers=6664 commits=6664 sync_waits=6664 grouped_cmds=2156 overlapped_cmds=2058 input_uploads=6664 cpu_q8_fallbacks=0 gpu_exec_us=1697569 gpu_command_us=2944936 gpu_submit_us=47736 gpu_wait_us=2897060 weight_buffers=93 weight_bytes=374341632
+ids=271,248068,271,248069,271,760,17120,43195,4603,7077,33625,4954,12939,321,49835,4779
+R003_GPU_LIVE_BUFFERS=0
+R003_GPU_LIVE_GROUPS=0
+R003_STACK depth=0 fdepth=0
+R003_INFERENCE_OK backend=metal
+        7.86 real        29.29 user         1.08 sys
+          1648590848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              103709  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              134570  involuntary context switches
+        546128982413  instructions retired
+        105986992413  cycles elapsed
+           621234024  peak memory footprint

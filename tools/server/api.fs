@@ -1346,7 +1346,11 @@ Variable cfg-arg-pushed?
   ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r
   cfg-backend @ 3 = if
     ."  metal_mode=" fb-gpu-mode$ type
+    ."  batch_fb=" fb-last-batch-fallback$ type
     ."  gpu_total_q8_calls=" fb-gpu-projection-calls 0 .r
+    ."  gpu_gemm=" fb-gpu-gemm-calls 0 .r
+    ."  gpu_gemv=" fb-gpu-gemv-calls 0 .r
+    ."  gpu_tok_proj=" fb-gpu-token-projections 0 .r
     ."  gpu_dispatches=" fb-gpu-dispatches 0 .r
     ."  gpu_cmd_buffers=" fb-gpu-cmd-buffers 0 .r
     ."  gpu_sync_waits=" fb-gpu-sync-waits 0 .r
