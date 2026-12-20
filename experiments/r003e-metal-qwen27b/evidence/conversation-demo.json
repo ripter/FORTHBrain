@@ -1,0 +1,224 @@
+{
+  "command": [
+    "/Users/chrisrichards/dev/FORTHBrain-public/tools/server/run-server.sh",
+    "--model",
+    "qwen38-27b",
+    "--backend",
+    "metal",
+    "--workers",
+    "10",
+    "--batch",
+    "16",
+    "--context",
+    "4096",
+    "--thinking",
+    "off",
+    "--preserve",
+    "on",
+    "--gemm",
+    "r002",
+    "--elem",
+    "native",
+    "--port",
+    "18632",
+    "--log-stats"
+  ],
+  "port": 18632,
+  "turns": [
+    {
+      "turn": 1,
+      "user": "Remember the codeword AMBER-7. Acknowledge briefly.",
+      "reply": "Acknowledged.",
+      "client_ttfc_ms": 7291.65,
+      "client_total_ms": 8110.18,
+      "usage": {
+        "prompt_tokens": 48,
+        "completion_tokens": 4,
+        "total_tokens": 52,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "x_fb": {
+        "replayed": true,
+        "replay_reason": "state-invalidated",
+        "reused_tokens": 0,
+        "new_prompt_tokens": 48,
+        "context_used": 51,
+        "prefill_us": 7290048,
+        "decode_us": 819411,
+        "ttft_us": 7291009,
+        "total_us": 8109459,
+        "exec": "metal-experimental-hybrid",
+        "workers": 10,
+        "batch_effective": 16,
+        "metal_mode": "grouped",
+        "gpu_projections": 2688,
+        "gpu_gemm_calls": 1344,
+        "gpu_gemv_calls": 1344,
+        "gpu_token_projections": 22848,
+        "gpu_dispatches": 2688,
+        "gpu_cmd_buffers": 1440,
+        "gpu_sync_waits": 1440,
+        "gpu_execution_us": 3907880,
+        "gpu_wait_us": 6929185
+      }
+    },
+    {
+      "turn": 2,
+      "user": "Why does zero-copy mmap wrapping help a 27B model on unified memory?",
+      "reply": "It eliminates redundant data copies between host and device memory, reducing latency and bandwidth overhead. This allows the large model weights to reside directly in unified memory, maximizing effective capacity and throughput.",
+      "client_ttfc_ms": 3060.38,
+      "client_total_ms": 12477.02,
+      "usage": {
+        "prompt_tokens": 82,
+        "completion_tokens": 37,
+        "total_tokens": 119,
+        "prompt_tokens_details": {
+          "cached_tokens": 51
+        }
+      },
+      "x_fb": {
+        "replayed": false,
+        "replay_reason": "none",
+        "reused_tokens": 51,
+        "new_prompt_tokens": 31,
+        "context_used": 118,
+        "prefill_us": 3058544,
+        "decode_us": 9417523,
+        "ttft_us": 3059549,
+        "total_us": 12476067,
+        "exec": "metal-experimental-hybrid",
+        "workers": 10,
+        "batch_effective": 16,
+        "metal_mode": "grouped",
+        "gpu_projections": 17024,
+        "gpu_gemm_calls": 896,
+        "gpu_gemv_calls": 16128,
+        "gpu_token_projections": 30016,
+        "gpu_dispatches": 17024,
+        "gpu_cmd_buffers": 9120,
+        "gpu_sync_waits": 9120,
+        "gpu_execution_us": 7080747,
+        "gpu_wait_us": 9470209
+      }
+    },
+    {
+      "turn": 3,
+      "user": "What was the codeword from my first message?",
+      "reply": "The codeword was AMBER-7.",
+      "client_ttfc_ms": 2560.28,
+      "client_total_ms": 5175.89,
+      "usage": {
+        "prompt_tokens": 143,
+        "completion_tokens": 11,
+        "total_tokens": 154,
+        "prompt_tokens_details": {
+          "cached_tokens": 118
+        }
+      },
+      "x_fb": {
+        "replayed": false,
+        "replay_reason": "none",
+        "reused_tokens": 118,
+        "new_prompt_tokens": 25,
+        "context_used": 153,
+        "prefill_us": 2558271,
+        "decode_us": 2616557,
+        "ttft_us": 2559305,
+        "total_us": 5174828,
+        "exec": "metal-experimental-hybrid",
+        "workers": 10,
+        "batch_effective": 16,
+        "metal_mode": "grouped",
+        "gpu_projections": 5376,
+        "gpu_gemm_calls": 896,
+        "gpu_gemv_calls": 4480,
+        "gpu_token_projections": 15680,
+        "gpu_dispatches": 5376,
+        "gpu_cmd_buffers": 2880,
+        "gpu_sync_waits": 2880,
+        "gpu_execution_us": 3133636,
+        "gpu_wait_us": 3921999
+      }
+    }
+  ],
+  "health": {
+    "status": "ok",
+    "ready": true,
+    "model": {
+      "id": "qwen38-27b",
+      "config": "qwen35-27b",
+      "architecture": "qwen35",
+      "name": "Qwen3.8-27B",
+      "support_class": "supported",
+      "quant": "f32=360 q8_0=453 bf16=53 ",
+      "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded",
+      "params": 0,
+      "workers": 10,
+      "batch_size": 16,
+      "state_reuse": true,
+      "context": {
+        "model_metadata": 262144,
+        "allocated_capacity": 4096,
+        "max_supported": 32768,
+        "used": 0
+      },
+      "backend": "precision",
+      "execution": "metal-experimental-hybrid",
+      "strict": 0,
+      "gemm": "r002",
+      "elem": "native",
+      "chat_serializer": "qwen38-27b",
+      "engine_bytes": 693886976
+    },
+    "server": {
+      "uptime_s": 0,
+      "address": "127.0.0.1",
+      "port": 18632
+    }
+  },
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "qwen38-27b",
+        "object": "model",
+        "created": 1797794813,
+        "owned_by": "FORTHBrain",
+        "config": "qwen35-27b",
+        "support_class": "supported",
+        "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded"
+      }
+    ]
+  },
+  "cancel_recovery": {
+    "aborted_after_chunks": 3,
+    "recovery_reply": "Acknowledged.",
+    "recovery_x_fb": {
+      "replayed": true,
+      "replay_reason": "state-invalidated",
+      "reused_tokens": 0,
+      "new_prompt_tokens": 48,
+      "context_used": 51,
+      "prefill_us": 5113720,
+      "decode_us": 763195,
+      "ttft_us": 5114630,
+      "total_us": 5876915,
+      "exec": "metal-experimental-hybrid",
+      "workers": 10,
+      "batch_effective": 16,
+      "metal_mode": "grouped",
+      "gpu_projections": 2688,
+      "gpu_gemm_calls": 1344,
+      "gpu_gemv_calls": 1344,
+      "gpu_token_projections": 22848,
+      "gpu_dispatches": 2688,
+      "gpu_cmd_buffers": 1440,
+      "gpu_sync_waits": 1440,
+      "gpu_execution_us": 3840070,
+      "gpu_wait_us": 4740875
+    },
+    "ok": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "ready": true,
+  "model": {
+    "id": "qwen38-27b",
+    "config": "qwen35-27b",
+    "architecture": "qwen35",
+    "name": "Qwen3.8-27B",
+    "support_class": "supported",
+    "quant": "f32=360 q8_0=453 bf16=53 ",
+    "limitations": "text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded",
+    "params": 0,
+    "workers": 10,
+    "batch_size": 16,
+    "state_reuse": true,
+    "context": {
+      "model_metadata": 262144,
+      "allocated_capacity": 4096,
+      "max_supported": 32768,
+      "used": 0
+    },
+    "backend": "precision",
+    "execution": "metal-experimental-hybrid",
+    "strict": 0,
+    "gemm": "incumbent",
+    "elem": "incumbent",
+    "chat_serializer": "qwen38-27b",
+    "engine_bytes": 693886976
+  },
+  "server": {
+    "uptime_s": 0,
+    "address": "127.0.0.1",
+    "port": 18632
+  }
+}
