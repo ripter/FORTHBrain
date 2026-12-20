@@ -1345,7 +1345,11 @@ Variable cfg-arg-pushed?
   ."  replay=" fb-last-replay-reason$ type
   ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r
   cfg-backend @ 3 = if
+    ."  metal_mode=" fb-gpu-mode$ type
     ."  gpu_total_q8_calls=" fb-gpu-projection-calls 0 .r
+    ."  gpu_dispatches=" fb-gpu-dispatches 0 .r
+    ."  gpu_cmd_buffers=" fb-gpu-cmd-buffers 0 .r
+    ."  gpu_sync_waits=" fb-gpu-sync-waits 0 .r
     ."  cpu_total_q8_fallbacks=" fb-cpu-q8-projection-calls 0 .r
     ."  gpu_total_exec_ms=" fb-gpu-execution-us api-print-ms1
     ."  gpu_total_command_ms=" fb-gpu-command-us api-print-ms1
@@ -1942,7 +1946,7 @@ Variable api-lfd
   ."   workers: " fb-worker-count .
   ."   batch: " fb-batch-size .
   cfg-backend @ 3 = if
-    ."   GPU device: " fb-gpu-device$ type ."   state reuse: disabled" cr
+    ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type ."   state reuse: disabled" cr
     ."   Metal scope: Q8_0 projections on GPU; all other operations on CPU; prefill is sequential" cr
   then
   cfg-strict @ ?dup if ."   strict: " . then

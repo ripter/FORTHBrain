@@ -504,12 +504,19 @@ Create cli-qwen27-buf 512 allot
   ."  stop=" cli-stop-kind$ type
   fb-config @ 3 = if cr
     ."   metal: device=" fb-gpu-device$ type
-    ."  gpu_q8_calls=" fb-gpu-projection-calls cli-dec.
+    ."  mode=" fb-gpu-mode$ type
+    ."  projections=" fb-gpu-projection-calls cli-dec.
+    ."  dispatches=" fb-gpu-dispatches cli-dec.
+    ."  cmd_buffers=" fb-gpu-cmd-buffers cli-dec.
+    ."  commits=" fb-gpu-cmd-commits cli-dec.
+    ."  sync_waits=" fb-gpu-sync-waits cli-dec.
     ."  cpu_q8_fallbacks=" fb-cpu-q8-projection-calls cli-dec. cr
     ."   gpu_execution=" fb-gpu-execution-us cli-.secs
     ."  gpu_command=" fb-gpu-command-us cli-.secs
     ."  gpu_submit=" fb-gpu-submission-us cli-.secs
     ."  gpu_wait=" fb-gpu-wait-us cli-.secs
+    ."  grouped=" fb-gpu-grouped-cmds cli-dec.
+    ."  overlapped=" fb-gpu-overlapped-cmds cli-dec.
     ."  weight_buffers=" fb-gpu-weight-buffers cli-dec.
   then
   cli-style-reset cr ;

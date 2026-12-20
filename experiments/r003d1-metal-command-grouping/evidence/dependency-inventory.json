@@ -1,0 +1,1061 @@
+{
+  "model": "/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+  "total_layers": 24,
+  "total_tensors": 320,
+  "per_forward_pass": {
+    "q8_projections": 93,
+    "gpu_dispatches": 93,
+    "sync_cmd_buffers": 93,
+    "grouped_cmd_buffers": 68,
+    "grouped_commits": 68,
+    "grouped_sync_waits": 68,
+    "multi_dispatch_groups": 22,
+    "async_overlapped_groups": 21,
+    "sync_single_barriers": 25,
+    "sync_input_uploads": 93,
+    "grouped_input_uploads": 68,
+    "groups_qkv_3": 3,
+    "groups_ffn_2": 19
+  },
+  "savings_per_forward_pass": {
+    "cmd_buffers_eliminated": 25,
+    "cmd_buffer_reduction_pct": 26.88,
+    "input_uploads_eliminated": 25
+  },
+  "projected_18_forward_passes": {
+    "mathematical_projections": 1674,
+    "gpu_dispatches": 1674,
+    "sync_cmd_buffers": 1674,
+    "grouped_cmd_buffers": 1224,
+    "sync_waits_eliminated": 450,
+    "overlapped_groups": 378
+  },
+  "layers": [
+    {
+      "layer": 0,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 1,
+      "kind": "gated_deltanet",
+      "q8_projections": 1,
+      "grouped_cmd_buffers": 1,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        }
+      ]
+    },
+    {
+      "layer": 2,
+      "kind": "gated_deltanet",
+      "q8_projections": 1,
+      "grouped_cmd_buffers": 1,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        }
+      ]
+    },
+    {
+      "layer": 3,
+      "kind": "full_attention",
+      "q8_projections": 2,
+      "grouped_cmd_buffers": 2,
+      "groups": [
+        {
+          "stage": "attn_v_async",
+          "gpu_ops": [
+            "attn_v.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_q (F16)",
+            "Q/gate split",
+            "Q RMSNorm",
+            "attn_k (F16)",
+            "K RMSNorm",
+            "Q/K RoPE"
+          ],
+          "shared_input": "q35-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35-write-kv"
+        },
+        {
+          "stage": "attn_output",
+          "gpu_ops": [
+            "attn_output.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-gated",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 4,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 5,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 6,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 7,
+      "kind": "full_attention",
+      "q8_projections": 7,
+      "grouped_cmd_buffers": 4,
+      "groups": [
+        {
+          "stage": "attn_qkv",
+          "gpu_ops": [
+            "attn_q.weight",
+            "attn_k.weight",
+            "attn_v.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-xnorm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "per-head Q/K RMSNorm + RoPE + KV write"
+        },
+        {
+          "stage": "attn_output",
+          "gpu_ops": [
+            "attn_output.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-gated",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 8,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 9,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 10,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 11,
+      "kind": "full_attention",
+      "q8_projections": 7,
+      "grouped_cmd_buffers": 4,
+      "groups": [
+        {
+          "stage": "attn_qkv",
+          "gpu_ops": [
+            "attn_q.weight",
+            "attn_k.weight",
+            "attn_v.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-xnorm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "per-head Q/K RMSNorm + RoPE + KV write"
+        },
+        {
+          "stage": "attn_output",
+          "gpu_ops": [
+            "attn_output.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-gated",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 12,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 13,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 14,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 15,
+      "kind": "full_attention",
+      "q8_projections": 2,
+      "grouped_cmd_buffers": 2,
+      "groups": [
+        {
+          "stage": "attn_v_async",
+          "gpu_ops": [
+            "attn_v.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_q (F16)",
+            "Q/gate split",
+            "Q RMSNorm",
+            "attn_k (F16)",
+            "K RMSNorm",
+            "Q/K RoPE"
+          ],
+          "shared_input": "q35-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35-write-kv"
+        },
+        {
+          "stage": "attn_output",
+          "gpu_ops": [
+            "attn_output.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-gated",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 16,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 17,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 18,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 19,
+      "kind": "full_attention",
+      "q8_projections": 7,
+      "grouped_cmd_buffers": 4,
+      "groups": [
+        {
+          "stage": "attn_qkv",
+          "gpu_ops": [
+            "attn_q.weight",
+            "attn_k.weight",
+            "attn_v.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-xnorm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "per-head Q/K RMSNorm + RoPE + KV write"
+        },
+        {
+          "stage": "attn_output",
+          "gpu_ops": [
+            "attn_output.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-gated",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 20,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 21,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 22,
+      "kind": "gated_deltanet",
+      "q8_projections": 4,
+      "grouped_cmd_buffers": 3,
+      "groups": [
+        {
+          "stage": "gdn_pre_proj",
+          "gpu_ops": [
+            "attn_qkv.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_gate.weight",
+            "ssm_beta.weight",
+            "ssm_alpha.weight",
+            "q35r-sigmoid",
+            "q35r-gate"
+          ],
+          "shared_input": "q35r-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35r-conv-step"
+        },
+        {
+          "stage": "ffn_up_gate",
+          "gpu_ops": [
+            "ffn_up.weight",
+            "ffn_gate.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "post_attention_norm",
+          "classification": "multi_dispatch_group",
+          "wait_before": "op-silu-mul"
+        },
+        {
+          "stage": "ffn_down",
+          "gpu_ops": [
+            "ffn_down.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "swiglu",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    },
+    {
+      "layer": 23,
+      "kind": "full_attention",
+      "q8_projections": 2,
+      "grouped_cmd_buffers": 2,
+      "groups": [
+        {
+          "stage": "attn_v_async",
+          "gpu_ops": [
+            "attn_v.weight"
+          ],
+          "cpu_overlap_ops": [
+            "attn_q (F16)",
+            "Q/gate split",
+            "Q RMSNorm",
+            "attn_k (F16)",
+            "K RMSNorm",
+            "Q/K RoPE"
+          ],
+          "shared_input": "q35-b-xnorm",
+          "classification": "async_cpu_overlap",
+          "wait_before": "q35-write-kv"
+        },
+        {
+          "stage": "attn_output",
+          "gpu_ops": [
+            "attn_output.weight"
+          ],
+          "cpu_overlap_ops": [],
+          "shared_input": "q35-b-gated",
+          "classification": "sync_barrier",
+          "wait_before": "residual op-vec-add"
+        }
+      ]
+    }
+  ]
+}
