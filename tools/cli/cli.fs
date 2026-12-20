@@ -326,10 +326,42 @@ Create cli-qwen27-buf 512 allot
   cli-free-id-bufs
   cli-assistant-reset
   cli-style-muted ." unloaded" cli-style-reset cr ;
+\ Apply optional explicit serializer settings from environment variables.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+: cli-apply-serializer-env ( -- )
+  s" FORTHBRAIN_THINKING" getenv { ta tu }
+  tu 0> if
+    ta tu s" off" str= ta tu s" 0" str= or if
+      CHAT-CAP-THINKING chat-capability? if 0 CHAT-SET-THINKING chat-setting! then
+    else
+      ta tu s" on" str= ta tu s" 1" str= or if
+        CHAT-CAP-THINKING chat-capability? if 1 CHAT-SET-THINKING chat-setting! then
+      then
+    then
+  then
+  s" FORTHBRAIN_PRESERVE" getenv { pa pu }
+  pu 0> if
+    pa pu s" off" str= pa pu s" 0" str= or if
+      CHAT-CAP-PRESERVE chat-capability? if 0 CHAT-SET-PRESERVE chat-setting! then
+    else
+      pa pu s" on" str= pa pu s" 1" str= or if
+        CHAT-CAP-PRESERVE chat-capability? if 1 CHAT-SET-PRESERVE chat-setting! then
+      then
+    then
+  then ;
+
 : cli-chat-select ( -- )
+  s" FORTHBRAIN_CHAT_SERIALIZER" getenv dup 0> if
+    chat-select-id if chat-init then
+    cli-apply-serializer-env
+    exit
+  then
+  2drop
   fb-chat-template dup 0= if 2drop exit then
   ['] chat-select-template catch ?dup if throw then
-  if chat-init then ;
+  if chat-init then
+  cli-apply-serializer-env ;
 \ --- Optional terminal progress and performance statistics -----------------
 \ All rendering lives here; the engine only emits generic (phase done total)
 \ callbacks. Disabled progress installs no engine callback at all.
@@ -505,21 +537,21 @@ Create cli-qwen27-buf 512 allot
   fb-config @ 3 = if cr
     ."   metal: device=" fb-gpu-device$ type
     ."  mode=" fb-gpu-mode$ type
-    ."  projections=" fb-gpu-projection-calls cli-dec.
-    ."  gemm=" fb-gpu-gemm-calls cli-dec.
-    ."  gemv=" fb-gpu-gemv-calls cli-dec.
-    ."  tok_proj=" fb-gpu-token-projections cli-dec.
-    ."  dispatches=" fb-gpu-dispatches cli-dec.
-    ."  cmd_buffers=" fb-gpu-cmd-buffers cli-dec.
-    ."  commits=" fb-gpu-cmd-commits cli-dec.
-    ."  sync_waits=" fb-gpu-sync-waits cli-dec.
+    ."  projections=" fb-last-gpu-projection-calls cli-dec.
+    ."  gemm=" fb-last-gpu-gemm-calls cli-dec.
+    ."  gemv=" fb-last-gpu-gemv-calls cli-dec.
+    ."  tok_proj=" fb-last-gpu-token-projections cli-dec.
+    ."  dispatches=" fb-last-gpu-dispatches cli-dec.
+    ."  cmd_buffers=" fb-last-gpu-cmd-buffers cli-dec.
+    ."  commits=" fb-last-gpu-cmd-commits cli-dec.
+    ."  sync_waits=" fb-last-gpu-sync-waits cli-dec.
     ."  cpu_q8_fallbacks=" fb-cpu-q8-projection-calls cli-dec. cr
-    ."   gpu_execution=" fb-gpu-execution-us cli-.secs
-    ."  gpu_command=" fb-gpu-command-us cli-.secs
-    ."  gpu_submit=" fb-gpu-submission-us cli-.secs
-    ."  gpu_wait=" fb-gpu-wait-us cli-.secs
-    ."  grouped=" fb-gpu-grouped-cmds cli-dec.
-    ."  overlapped=" fb-gpu-overlapped-cmds cli-dec.
+    ."   gpu_execution=" fb-last-gpu-execution-us cli-.secs
+    ."  gpu_command=" fb-last-gpu-command-us cli-.secs
+    ."  gpu_submit=" fb-last-gpu-submission-us cli-.secs
+    ."  gpu_wait=" fb-last-gpu-wait-us cli-.secs
+    ."  grouped=" fb-last-gpu-grouped-cmds cli-dec.
+    ."  overlapped=" fb-last-gpu-overlapped-cmds cli-dec.
     ."  weight_buffers=" fb-gpu-weight-buffers cli-dec.
   then
   cli-style-reset cr ;

@@ -32,4 +32,42 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
   dup ARCH-BATCH-FB-OVER-MAX-B   = if drop s" batch-over-max"  exit then
   drop s" unknown" ;
 
+\ --- R003.D.3 generic backend state-compatibility & request-stats hooks ------
+\ Portable CPU defaults keep src/ hardware-agnostic and Metal-free. Backends
+\ with asynchronous queues or experimental numerical policies override these
+\ hooks while active and restore defaults via `op-backend-hooks-reset`.
+
+\ Default backend state-quiescence predicate.
+\   Data stack:  ( -- flag )
+\   FP stack:    ( -- )
+: op-backend-state-ok-default ( -- flag ) true ;
+
+\ Default backend execution-identity token (0 = stock CPU execution policy).
+\   Data stack:  ( -- u )
+\   FP stack:    ( -- )
+: op-backend-exec-id-default ( -- u ) 0 ;
+
+\ Default incremental-reuse eligibility predicate.
+\   Data stack:  ( -- flag )
+\   FP stack:    ( -- )
+: op-backend-reuse-ok-default ( -- flag ) true ;
+
+Defer op-backend-state-ok? ( -- flag )
+Defer op-backend-exec-id   ( -- u )
+Defer op-backend-reuse-ok? ( -- flag )
+Defer op-backend-req-begin ( -- )
+Defer op-backend-req-end   ( -- )
+
+\ Reset all backend state-compatibility and request-stats hooks to CPU defaults.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+: op-backend-hooks-reset ( -- )
+  ['] op-backend-state-ok-default is op-backend-state-ok?
+  ['] op-backend-exec-id-default  is op-backend-exec-id
+  ['] op-backend-reuse-ok-default is op-backend-reuse-ok?
+  ['] noop is op-backend-req-begin
+  ['] noop is op-backend-req-end ;
+
+op-backend-hooks-reset
+
 [THEN]

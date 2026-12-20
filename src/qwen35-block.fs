@@ -47,6 +47,7 @@ require quantize.fs
 require f16.fs
 require bf16.fs
 require batch-ops.fs
+require batch-config.fs
 require attn-cached.fs
 [defined] brain-open? [IF] [ELSE] require brain.fs [THEN]
 
@@ -442,7 +443,7 @@ Variable q35b-bytes     0 q35b-bytes !
 : q35-t0 ( -- u ) q35-prof-on @ if utime drop else 0 then ;
 : q35-t+ ( t0 var -- ) q35-prof-on @ if utime drop rot - swap +! else 2drop then ;
 
-Create q35-sig 12 cells allot
+Create q35-sig 13 cells allot
 
 : q35-snapshot ( -- )
   brain-map-addr @          q35-sig 0 cells + !
@@ -456,7 +457,8 @@ Create q35-sig 12 cells allot
   action-of op-bf16-prepare q35-sig 8 cells + !
   action-of op-sigmoid-mul  q35-sig 9 cells + !
   action-of op-vec-add      q35-sig 10 cells + !
-  action-of op-proj-group-begin q35-sig 11 cells + ! ;
+  action-of op-proj-group-begin q35-sig 11 cells + !
+  op-backend-exec-id        q35-sig 12 cells + ! ;
 
 : q35-sig-matches? ( -- flag )
   brain-map-addr @          q35-sig 0 cells + @ <> if false exit then
@@ -471,10 +473,11 @@ Create q35-sig 12 cells allot
   action-of op-sigmoid-mul  q35-sig 9 cells + @ <> if false exit then
   action-of op-vec-add      q35-sig 10 cells + @ <> if false exit then
   action-of op-proj-group-begin q35-sig 11 cells + @ <> if false exit then
+  op-backend-exec-id        q35-sig 12 cells + @ <> if false exit then
   true ;
 
 : q35-kv-valid? ( -- flag )
-  q35-kv-valid @ 0<> q35-sig-matches? and ;
+  q35-kv-valid @ 0<> q35-sig-matches? and op-backend-state-ok? and ;
 
 : ?q35-ready ( -- )
   ?brain-open

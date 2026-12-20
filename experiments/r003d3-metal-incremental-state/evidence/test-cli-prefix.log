@@ -1,0 +1,37 @@
+FORTHBrain Metal chat (batched prefill + incremental state reuse)
+Experimental binary32 Q8_0 projections (TIER-METAL-FUSED2-EXP); all other operations remain on CPU.
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  exec=3  params=unknown quant=f32=133 f16=94 q8_0=93  work=70582272 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: METAL / experimental hybrid  workers: 8   batch: 16 
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, mode=grouped, batch=16, reuse=on, serializer=qwen38-27b)
+GPU device: Apple M3 Max
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> /max-tokens 6 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=6 
+fb> Remember the color emerald. prompt: 18 tokens
+
+I can't change the color
+stats: prompt_tokens=18 reused=0 new_prompt=18 replay=full(empty-state) batch=16/16
+  tokenize=0.0000s prefill=0.23s prefill_rate=78.94/s ttft=0.23s
+  generated=6 decode=0.15s decode_rate=33.16/s engine_total=0.38s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped projections=651 gemm=186 gemv=465 tok_proj=2139 dispatches=651 cmd_buffers=476 commits=476 sync_waits=476 cpu_q8_fallbacks=0
+  gpu_execution=0.06s gpu_command=0.16s gpu_submit=0.0042s gpu_wait=0.15s grouped=154 overlapped=147 weight_buffers=93
+fb> What color did I say? prompt: 44 tokens
+
+I don't have the ability
+stats: prompt_tokens=44 reused=23 new_prompt=21 replay=incremental batch=16/16
+  tokenize=0.0001s prefill=0.25s prefill_rate=84.71/s ttft=0.25s
+  generated=6 decode=0.20s decode_rate=24.89/s engine_total=0.45s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped projections=651 gemm=186 gemv=465 tok_proj=2418 dispatches=651 cmd_buffers=476 commits=476 sync_waits=476 cpu_q8_fallbacks=0
+  gpu_execution=0.08s gpu_command=0.16s gpu_submit=0.0065s gpu_wait=0.15s grouped=154 overlapped=147 weight_buffers=93
+fb> /reuse off state_reuse: off
+fb> Repeat the color. prompt: 68 tokens
+
+I can't change the color
+stats: prompt_tokens=68 reused=0 new_prompt=68 replay=full(reuse-disabled) batch=16/16
+  tokenize=0.0001s prefill=0.81s prefill_rate=83.78/s ttft=0.81s
+  generated=6 decode=0.19s decode_rate=26.36/s engine_total=1.00s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped projections=930 gemm=465 gemv=465 tok_proj=6789 dispatches=930 cmd_buffers=680 commits=680 sync_waits=680 cpu_q8_fallbacks=0
+  gpu_execution=0.17s gpu_command=0.29s gpu_submit=0.0098s gpu_wait=0.28s grouped=220 overlapped=210 weight_buffers=93
+fb> /quit unloaded

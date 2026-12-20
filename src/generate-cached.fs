@@ -57,6 +57,7 @@ Variable cgen-total-us       0 cgen-total-us !
 6 constant CGEN-REPLAY-PREFIX-MISMATCH
 7 constant CGEN-REPLAY-LOGITS-STALE
 8 constant CGEN-REPLAY-HOOK-CHANGED
+9 constant CGEN-REPLAY-BACKEND-UNQUALIFIED
 
 Variable cgen-reuse-on          1 cgen-reuse-on !
 Variable cgen-reused-tokens     0 cgen-reused-tokens !
@@ -80,7 +81,8 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   dup CGEN-REPLAY-POS0            = if drop s" nonzero-pos0"       exit then
   dup CGEN-REPLAY-PREFIX-MISMATCH = if drop s" prefix-mismatch"    exit then
   dup CGEN-REPLAY-LOGITS-STALE    = if drop s" logits-unavailable" exit then
-  dup CGEN-REPLAY-HOOK-CHANGED    = if drop s" hook-changed"       exit then
+  dup CGEN-REPLAY-HOOK-CHANGED        = if drop s" hook-changed"        exit then
+  dup CGEN-REPLAY-BACKEND-UNQUALIFIED = if drop s" backend-unqualified" exit then
   drop s" unknown" ;
 
 : cgen-cur-lm-head ( -- xt|0 )
@@ -254,7 +256,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   ['] arch-prefill catch ?dup if
     >r 2drop drop
     arch-invalidate cgen-clear-logits-valid
-    cgen-forget-pending  0 cgen-busy !
+    cgen-forget-pending op-backend-req-end 0 cgen-busy !
     r> throw
   then ;
 
@@ -262,7 +264,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   ['] (cgen-decode-loop) catch ?dup if
     >r 2drop
     arch-invalidate cgen-clear-logits-valid
-    cgen-forget-pending  0 cgen-busy !
+    cgen-forget-pending op-backend-req-end 0 cgen-busy !
     r> throw
   then ;
 
@@ -270,7 +272,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   false ['] (cgen-decode-loop) catch ?dup if
     >r 2drop
     arch-invalidate cgen-clear-logits-valid
-    0 cgen-busy !
+    op-backend-req-end 0 cgen-busy !
     r> throw
   then ;
 
@@ -297,6 +299,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   init-ids np maxn (cgen-validate-gen-args)
 
   1 cgen-busy !
+  op-backend-req-begin
   cgen-clear-logits-valid
   arch-reset
   cgen-snapshot-hooks
@@ -318,6 +321,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   utime drop t-decode0 - cgen-decode-us !
   utime drop t-all0 - cgen-total-us !
   ng 0> if cgen-prefill-us @ cgen-step-us @ + cgen-ttft-us ! else cgen-prefill-us @ cgen-ttft-us ! then
+  op-backend-req-end
   0 cgen-busy !
   ng ;
 
@@ -332,6 +336,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   { init-ids np | hist hlen }
   cgen-reuse-on @ 0= if 0 CGEN-REPLAY-DISABLED exit then
   arch-cache-valid? 0= if 0 CGEN-REPLAY-INVALID exit then
+  op-backend-reuse-ok? 0= if 0 CGEN-REPLAY-BACKEND-UNQUALIFIED exit then
   arch-context-pos0 0<> if 0 CGEN-REPLAY-POS0 exit then
   arch-context-history to hlen to hist
   hlen arch-context-used <> if 0 CGEN-REPLAY-INVALID exit then
@@ -360,6 +365,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   np reused - to new-np
 
   1 cgen-busy !
+  op-backend-req-begin
   cgen-forget-pending
   np cgen-prompt-len !
   reused cgen-reused-tokens !
@@ -394,6 +400,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   utime drop t-decode0 - cgen-decode-us !
   utime drop t-all0 - cgen-total-us !
   ng 0> if cgen-prefill-us @ cgen-step-us @ + cgen-ttft-us ! else cgen-prefill-us @ cgen-ttft-us ! then
+  op-backend-req-end
   0 cgen-busy !
   ng ;
 
@@ -419,6 +426,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   then
   arch-context-used maxn + arch-context-capacity > if s" cgen: continuation exceeds KV cache capacity" exception throw then
   1 cgen-busy !
+  op-backend-req-begin
   0 cgen-reused-tokens !  0 cgen-new-prompt-tokens !
   0 arch-last-eff-batch !  ARCH-BATCH-FB-ZERO-TOKENS arch-last-batch-fb !
   0 cgen-full-replay !  CGEN-REPLAY-NONE cgen-replay-reason !
@@ -429,6 +437,7 @@ Variable cgen-saved-layer-hook  0 cgen-saved-layer-hook !
   cgen-total-us @ cgen-decode-us !
   0 cgen-prefill-us !  0 cgen-encode-us !
   cgen-n-gen @ 0> if cgen-step-us @ cgen-ttft-us ! else 0 cgen-ttft-us ! then
+  op-backend-req-end
   0 cgen-busy !
   cgen-n-gen @ ;
 

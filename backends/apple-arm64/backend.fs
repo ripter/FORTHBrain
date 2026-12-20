@@ -91,6 +91,10 @@ s" ../../src/r002-gemm-native.fs" included
 
 s" (forthbrain-bind-native-single)" find-name 0= [IF]
 : (forthbrain-bind-native-single) ( -- )
+  s" mt-group-abort" find-name ?dup if name>interpret catch drop then
+  s" mt-uninstall-group-hooks" find-name ?dup if name>interpret execute then
+  op-backend-hooks-reset
+  s" metal-backend-active" find-name ?dup if 0 swap name>interpret execute ! then
   contract-clear-metal-profile
   model-use-native
   s" attn-use-neon-stages" find-name ?dup if name>interpret execute then
