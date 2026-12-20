@@ -1,0 +1,34 @@
+# config=metal-sync backend=metal mode=sync r002=0 prompt=medium55 rep=2 max_new=16 runs=2 wall_ms=4721.842
+# cmd=["/usr/bin/time", "-l", "/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003d1-metal-command-grouping/forth/inference-probe.fs"]
+# model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+# prompt_text="In Forth, the programmer controls memory layout, stack discipline, and scheduling explicitly without hidden runtime abstractions. When pairing a Forth CPU controller with a Metal GPU backend, reducing synchronization boundaries allows independent projections to execute together in a single command buffer while keeping numerical contracts unchanged."
+R003_STARTUP_US=109835
+R003_MODEL=Qwen3.5-0.8B
+R003_DEVICE=Apple M3 Max
+R003_MODE=sync
+R003_MEASURE backend=metal mode=sync sampler=greedy native_elem=1 native_r002=0 run=0 prompt_tokens=55 generated=16 prefill_us=1717655 decode_us=570351 ttft_us=1718595 total_us=2288006 batch=1 projections=6510 dispatches=6510 cmd_buffers=6510 commits=6510 sync_waits=6510 grouped_cmds=0 overlapped_cmds=0 input_uploads=6510 cpu_q8_fallbacks=0 gpu_exec_us=384996 gpu_command_us=1750898 gpu_submit_us=41084 gpu_wait_us=1710042 weight_buffers=93 weight_bytes=374341632
+ids=1061,5313,19468,10727,14835,10993,314,6150,8806,1680,430,2099,8427,11,1332,279
+R003_MEASURE backend=metal mode=sync sampler=greedy native_elem=1 native_r002=0 run=1 prompt_tokens=55 generated=16 prefill_us=1701782 decode_us=575395 ttft_us=1702710 total_us=2277177 batch=1 projections=13020 dispatches=13020 cmd_buffers=13020 commits=13020 sync_waits=13020 grouped_cmds=0 overlapped_cmds=0 input_uploads=13020 cpu_q8_fallbacks=0 gpu_exec_us=767999 gpu_command_us=3499094 gpu_submit_us=81530 gpu_wait_us=3417799 weight_buffers=93 weight_bytes=374341632
+ids=1061,5313,19468,10727,14835,10993,314,6150,8806,1680,430,2099,8427,11,1332,279
+R003_GPU_LIVE_BUFFERS=0
+R003_GPU_LIVE_GROUPS=0
+R003_STACK depth=0 fdepth=0
+R003_INFERENCE_OK backend=metal
+        4.71 real         7.83 user         1.05 sys
+          1634582528  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              102824  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              116189  involuntary context switches
+        133088974461  instructions retired
+         30079108725  cycles elapsed
+           607569720  peak memory footprint
