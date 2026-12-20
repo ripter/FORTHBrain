@@ -104,8 +104,8 @@ Defer q35m-layer-hook ( addr n layer -- )
   rec CONTRACT-RAW rec contract-gemm-raw-xt @     q35m-sig-kernel
   rec CONTRACT-INLINE rec contract-gemm-single-xt @ q35m-sig-kernel ;
 
-\ Four scalar cells, 36 token/target pairs, and three 25-cell family records.
-4 36 2 * + 3 25 * + cells constant /q35m-sig
+\ Five scalar cells, 42 token/target pairs, and three 25-cell family records.
+5 42 2 * + 3 25 * + cells constant /q35m-sig
 Create q35m-sig /q35m-sig allot
 Create q35m-cur-sig /q35m-sig allot
 
@@ -114,6 +114,7 @@ Create q35m-cur-sig /q35m-sig allot
   brain-gen-id @                  q35m-sig-cell
   pool-partition-compat-nw        q35m-sig-cell
   kernel-contract-profile @       q35m-sig-cell
+  op-backend-exec-id              q35m-sig-cell
   action-of op-rmsnorm            q35m-sig-xt
   action-of op-silu-mul           q35m-sig-xt
   action-of op-attn-cached        q35m-sig-xt
@@ -150,6 +151,12 @@ Create q35m-cur-sig /q35m-sig allot
   pool-bf16-gemm-kernel @         q35m-sig-xt
   pool-partition-identity         q35m-sig-xt
   action-of op-proj-group-begin   q35m-sig-xt
+  action-of op-proj-group-commit  q35m-sig-xt
+  action-of op-proj-group-wait    q35m-sig-xt
+  action-of op-proj-group-abort   q35m-sig-xt
+  action-of op-backend-state-ok?  q35m-sig-xt
+  action-of op-backend-exec-id    q35m-sig-xt
+  action-of op-backend-reuse-ok?  q35m-sig-xt
   kernel-contract-q8              q35m-sig-family
   kernel-contract-f16             q35m-sig-family
   kernel-contract-bf16            q35m-sig-family ;
@@ -181,6 +188,7 @@ Create q35m-cur-sig /q35m-sig allot
 
 : q35m-valid? ( -- flag )
   q35m-ready? q35m-valid @ 0<> and q35m-sig-matches? and
+  op-backend-state-ok? and
   q35-kv-valid? and q35r-valid? and q35m-lengths-consistent? and ;
 
 : ?q35m-ready ( -- )
@@ -518,6 +526,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 
 : q35m-reset ( -- )
   ?q35m-ready
+  ['] op-proj-group-abort catch drop
   0 q35r-len !  -1 q35r-last-pos !
   0 q35m-len-v !  0 q35m-pos0-v !
   q35-kv-reset
@@ -552,6 +561,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   q35m-reset ;
 
 : q35m-invalidate ( -- )
+  ['] op-proj-group-abort catch drop
   0 q35m-valid !
   0 q35-kv-valid !
   0 q35r-valid ! ;
@@ -900,6 +910,8 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   ['] noop is op-proj-group-commit
   ['] noop is op-proj-group-wait
   ['] noop is op-proj-group-abort
+  op-backend-hooks-reset
+  s" metal-backend-active" find-name ?dup if 0 swap name>interpret execute ! then
   contract-clear-metal-profile
   0 native-backend-active !
   ['] quantize-f32>q8_0-scalar  is op-quant-q8_0

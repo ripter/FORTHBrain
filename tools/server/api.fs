@@ -221,7 +221,7 @@ Create api-model-buf 512 allot
   endcase
   cfg-workers @ fb-set-workers
   cfg-batch @ fb-set-batch-size
-  cfg-backend @ 3 = if 0 else cfg-reuse @ then fb-set-state-reuse ;
+  cfg-reuse @ fb-set-state-reuse ;
 
 : api-apply-profile ( -- )
   \ the precision/reference profiles exist for Qwen Brains only
@@ -922,6 +922,7 @@ Variable cp-seed
   s" params" json-key fb-model-params s>d json-put-int
   s" workers" json-key fb-worker-count s>d json-put-int
   s" batch_size" json-key fb-batch-size s>d json-put-int
+  s" state_reuse" json-key fb-state-reuse? json-put-bool
   s" context" json-key
   json-begin-obj
   s" model_metadata" json-key fb-model-context s>d json-put-int
@@ -1342,11 +1343,22 @@ Variable cfg-arg-pushed?
   ."  ttft_ms=" fb-last-ttft-us api-print-ms1
   ."  gen=" fb-last-token-count 0 .r
   ."  gen_tps=" fb-last-token-count fb-last-decode-us api-print-rate1
+  ."  decode_tps=" fb-last-token-count 1- 0 max fb-last-decode-us api-print-rate1
+  ."  total_ms=" fb-last-total-us api-print-ms1
   ."  replay=" fb-last-replay-reason$ type
   ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r
   cfg-backend @ 3 = if
     ."  metal_mode=" fb-gpu-mode$ type
     ."  batch_fb=" fb-last-batch-fallback$ type
+    ."  gpu_req_q8_calls=" fb-last-gpu-projection-calls 0 .r
+    ."  gpu_req_gemm=" fb-last-gpu-gemm-calls 0 .r
+    ."  gpu_req_gemv=" fb-last-gpu-gemv-calls 0 .r
+    ."  gpu_req_tok_proj=" fb-last-gpu-token-projections 0 .r
+    ."  gpu_req_dispatches=" fb-last-gpu-dispatches 0 .r
+    ."  gpu_req_cmd_buffers=" fb-last-gpu-cmd-buffers 0 .r
+    ."  gpu_req_sync_waits=" fb-last-gpu-sync-waits 0 .r
+    ."  gpu_req_exec_ms=" fb-last-gpu-execution-us api-print-ms1
+    ."  gpu_req_wait_ms=" fb-last-gpu-wait-us api-print-ms1
     ."  gpu_total_q8_calls=" fb-gpu-projection-calls 0 .r
     ."  gpu_gemm=" fb-gpu-gemm-calls 0 .r
     ."  gpu_gemv=" fb-gpu-gemv-calls 0 .r
@@ -1432,6 +1444,18 @@ Variable cfg-arg-pushed?
   s" exec" json-key api-backend-name$ json-put-str
   s" workers" json-key fb-worker-count s>d json-put-int
   s" batch_effective" json-key fb-last-effective-batch s>d json-put-int
+  cfg-backend @ 3 = if
+    s" metal_mode" json-key fb-gpu-mode$ json-put-str
+    s" gpu_projections" json-key fb-last-gpu-projection-calls s>d json-put-int
+    s" gpu_gemm_calls" json-key fb-last-gpu-gemm-calls s>d json-put-int
+    s" gpu_gemv_calls" json-key fb-last-gpu-gemv-calls s>d json-put-int
+    s" gpu_token_projections" json-key fb-last-gpu-token-projections s>d json-put-int
+    s" gpu_dispatches" json-key fb-last-gpu-dispatches s>d json-put-int
+    s" gpu_cmd_buffers" json-key fb-last-gpu-cmd-buffers s>d json-put-int
+    s" gpu_sync_waits" json-key fb-last-gpu-sync-waits s>d json-put-int
+    s" gpu_execution_us" json-key fb-last-gpu-execution-us s>d json-put-int
+    s" gpu_wait_us" json-key fb-last-gpu-wait-us s>d json-put-int
+  then
   json-end ;
 
 : gq-sse-usage-chunk ( fd -- ok? )
@@ -1950,8 +1974,9 @@ Variable api-lfd
   ."   workers: " fb-worker-count .
   ."   batch: " fb-batch-size .
   cfg-backend @ 3 = if
-    ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type ."   state reuse: disabled" cr
-    ."   Metal scope: Q8_0 projections on GPU; all other operations on CPU; prefill is sequential" cr
+    ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
+    ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
+    ."   Metal scope: Q8_0 projections on GPU (TIER-METAL-FUSED2-EXP, qualified B=1..16); all other operations on CPU" cr
   then
   cfg-strict @ ?dup if ."   strict: " . then
   cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then

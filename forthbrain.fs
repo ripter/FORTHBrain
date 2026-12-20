@@ -63,7 +63,7 @@
 \   fb-continue                    ( max-new -- n-gen )
 \   fb-generate-text               ( text-a text-u max-new -- n-gen )
 \   fb-set-state-reuse             ( flag -- )
-\   fb-state-reuse?                ( -- flag ) forced off in Metal configuration
+\   fb-state-reuse?                ( -- flag )
 \   fb-set-emit ( xt -- )                  xt: ( addr len -- )
 \   fb-set-token-hook ( xt -- )            xt: ( tok-id step -- stop? )
 \   fb-set-stream ( flag -- )
@@ -243,6 +243,8 @@ fb-init-batch-env
   dup 3 <> if
     s" mt-group-abort" fb-run-word? drop
     s" mt-uninstall-group-hooks" fb-run-word? drop
+    op-backend-hooks-reset
+    s" metal-backend-active" find-name ?dup if 0 swap name>interpret execute ! then
     s" contract-clear-metal-profile" fb-run-word? drop
   then
   case
@@ -263,11 +265,10 @@ fb-init-batch-env
       s" apple-arm64" backend-load 0= if
         s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
       then
-      s" experiments/r003d2-metal-batched-prefill/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003d3-metal-incremental-state/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
-      0 cgen-reuse-on !
     endof
     (fb-apply-native-workers) 0= if
       s" apple-arm64" backend-load drop
@@ -438,9 +439,6 @@ fb-init-batch-env
 
 : fb-set-state-reuse ( flag -- )
   ?fb-configurable
-  dup 0<> fb-config @ 3 = and if
-    s" metal: incremental state reuse is disabled for the experimental binary32 configuration" exception throw
-  then
   0<> if 1 else 0 then cgen-reuse-on ! ;
 : fb-state-reuse? ( -- flag ) cgen-reuse-on @ 0<> ;
 
@@ -497,6 +495,22 @@ fb-init-batch-env
 : fb-gpu-submission-us ( -- n )
   s" mt-gpu-encode-us" fb-backend-variable-or-zero
   s" mt-gpu-commit-us" fb-backend-variable-or-zero + ;
+: fb-last-gpu-projection-calls ( -- n ) s" mt-req-gpu-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-gemv-calls ( -- n ) s" mt-req-gemv-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-gemm-calls ( -- n ) s" mt-req-gemm-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-token-projections ( -- n ) s" mt-req-tok-proj" fb-backend-variable-or-zero ;
+: fb-last-gpu-dispatches ( -- n ) s" mt-req-dispatches" fb-backend-variable-or-zero ;
+: fb-last-gpu-cmd-buffers ( -- n ) s" mt-req-cmd-buffers" fb-backend-variable-or-zero ;
+: fb-last-gpu-cmd-commits ( -- n ) s" mt-req-cmd-commits" fb-backend-variable-or-zero ;
+: fb-last-gpu-sync-waits ( -- n ) s" mt-req-sync-waits" fb-backend-variable-or-zero ;
+: fb-last-gpu-grouped-cmds ( -- n ) s" mt-req-grouped-cmds" fb-backend-variable-or-zero ;
+: fb-last-gpu-overlapped-cmds ( -- n ) s" mt-req-overlapped-cmds" fb-backend-variable-or-zero ;
+: fb-last-gpu-execution-us ( -- n ) s" mt-req-exec-us" fb-backend-variable-or-zero ;
+: fb-last-gpu-command-us ( -- n ) s" mt-req-command-us" fb-backend-variable-or-zero ;
+: fb-last-gpu-wait-us ( -- n ) s" mt-req-wait-us" fb-backend-variable-or-zero ;
+: fb-last-gpu-submission-us ( -- n )
+  s" mt-req-encode-us" fb-backend-variable-or-zero
+  s" mt-req-commit-us" fb-backend-variable-or-zero + ;
 : fb-gpu-weight-buffers ( -- n ) s" mt-weight-count" fb-backend-variable-or-zero ;
 : fb-gpu-weight-bytes ( -- n ) s" mt-weight-bytes" fb-backend-variable-or-zero ;
 : fb-gpu-live-buffers ( -- n )

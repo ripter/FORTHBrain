@@ -285,7 +285,7 @@ Variable q35r-rtids-gen -1 q35r-rtids-gen !
 \ ---------------------------------------------------------------------------
 \ Validity signature, allocation, lifecycle
 \ ---------------------------------------------------------------------------
-Create q35r-sig 17 cells allot
+Create q35r-sig 18 cells allot
 
 : q35r-snapshot ( -- )
   brain-map-addr @           q35r-sig 0 cells + !
@@ -304,7 +304,8 @@ Create q35r-sig 17 cells allot
   action-of op-ssm-sigmoid   q35r-sig 13 cells + !
   action-of op-ssm-gate      q35r-sig 14 cells + !
   action-of op-vec-add       q35r-sig 15 cells + !
-  action-of op-proj-group-begin q35r-sig 16 cells + ! ;
+  action-of op-proj-group-begin q35r-sig 16 cells + !
+  op-backend-exec-id         q35r-sig 17 cells + ! ;
 
 : q35r-sig-matches? ( -- flag )
   brain-map-addr @           q35r-sig 0 cells + @ <> if false exit then
@@ -324,9 +325,10 @@ Create q35r-sig 17 cells allot
   action-of op-ssm-gate      q35r-sig 14 cells + @ <> if false exit then
   action-of op-vec-add       q35r-sig 15 cells + @ <> if false exit then
   action-of op-proj-group-begin q35r-sig 16 cells + @ <> if false exit then
+  op-backend-exec-id         q35r-sig 17 cells + @ <> if false exit then
   true ;
 
-: q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and ;
+: q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and op-backend-state-ok? and ;
 
 : ?q35r-ready ( -- )
   ?brain-open
