@@ -267,7 +267,7 @@ fb-init-batch-env
           s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
         then
       then
-      s" experiments/r003f1-metal-q8-decode/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003f2-metal-tiled-prefill/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then

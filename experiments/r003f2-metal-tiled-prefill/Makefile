@@ -29,7 +29,7 @@ RUN_ENV = TMPDIR="$(BUILD)" XDG_CACHE_HOME="$(CACHE)" FORTHBRAIN_LIBDIR="$(LIBDI
 	FORTHBRAIN_METAL_WEIGHT_MODE="$(METAL_WEIGHT_MODE)" \
 	FORTHBRAIN_METAL_KERNEL="$(METAL_KERNEL)"
 
-.PHONY: metal-build
+.PHONY: metal-build metal-chat metal-compare
 metal-build: $(METAL_LIB) $(NATIVE_SENTINEL)
 	@mkdir -p "$(BUILD)/pids" "$(CACHE)" "$(LIBDIR)/models"
 	@if [ -n "$(MODEL)" ] && [ -f "$(MODEL)" ]; then \
@@ -48,3 +48,20 @@ $(METAL_LIB): $(EXP_DIR)/metal/bridge.m
 
 $(NATIVE_SENTINEL): $(ROOT)/bench/build-engine.sh
 	cd "$(ROOT)" && FORTHBRAIN_GFORTH="$(GFORTH)" sh bench/build-engine.sh
+
+metal-chat: metal-build
+	@TMPDIR="$(BUILD)" XDG_CACHE_HOME="$(CACHE)" $(ROOT)/tools/cli/ensure-gforth-libcc.sh
+	cd "$(ROOT)" && $(RUN_ENV) FORTHBRAIN_CONFIG=metal FORTHBRAIN_STATS=1 \
+		FORTHBRAIN_MODEL="$(METAL_MODEL)" \
+		FORTHBRAIN_WORKERS="$(METAL_WORKERS)" \
+		FORTHBRAIN_BATCH_SIZE="$(METAL_BATCH)" \
+		FORTHBRAIN_CONTEXT="$(METAL_CONTEXT)" \
+		FORTHBRAIN_STATE_REUSE="$(METAL_REUSE)" \
+		$(if $(strip $(METAL_CHAT_SERIALIZER)),FORTHBRAIN_CHAT_SERIALIZER="$(strip $(METAL_CHAT_SERIALIZER))",) \
+		$(if $(strip $(METAL_GEMM)),FORTHBRAIN_GEMM="$(strip $(METAL_GEMM))",) \
+		$(if $(strip $(METAL_ELEM)),FORTHBRAIN_ELEM="$(strip $(METAL_ELEM))",) \
+		$(GFORTH) $(EXP_DIR)/forth/chat.fs
+
+metal-compare: metal-build
+	@mkdir -p "$(BUILD)/pids" "$(CACHE)"
+	cd "$(ROOT)" && $(PYTHON) $(EXP_DIR)/tools/run_benchmarks.py --models 27b --reps 1 --max-new 16

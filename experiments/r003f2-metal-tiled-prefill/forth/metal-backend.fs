@@ -40,9 +40,9 @@ s" experiments/r003f2-metal-tiled-prefill/forth/metal.fs" arch-source-abs includ
 
 1024    constant MT-MAX-WEIGHTS
 8       constant MT-GROUP-MAX-OPS
-524288  constant MT-DEFAULT-INPUT-CAP
-4194304 constant MT-DEFAULT-OUTPUT-CAP
-16      constant MT-MAX-QUALIFIED-BATCH
+1048576 constant MT-DEFAULT-INPUT-CAP
+8388608 constant MT-DEFAULT-OUTPUT-CAP
+32      constant MT-MAX-QUALIFIED-BATCH
 
 0 constant MT-KERN-B1
 1 constant MT-KERN-B4
