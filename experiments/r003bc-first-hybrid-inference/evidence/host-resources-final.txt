@@ -1,0 +1,74 @@
+UTC 2026-12-19T19:23:55.488888+00:00
+
+$ sysctl hw.memsize vm.swapusage
+hw.memsize: 137438953472
+vm.swapusage: total = 35840.00M  used = 34560.88M  free = 1279.12M  (encrypted)
+
+
+$ memory_pressure
+The system has 137438953472 (8388608 pages with a page size of 16384).
+
+Stats: 
+Pages free: 3021572 
+Pages purgeable: 57616 
+Pages purged: 6376659 
+
+Swap I/O:
+Swapins: 9876631 
+Swapouts: 14719497 
+
+Page Q counts:
+Pages active: 1488474 
+Pages inactive: 1675423 
+Pages speculative: 58731 
+Pages throttled: 0 
+Pages wired down: 300560 
+
+Compressor Stats:
+Pages used by compressor: 1767582 
+Pages decompressed: 56954488 
+Pages compressed: 295518417 
+
+File I/O:
+Pageins: 35636032 
+Pageouts: 3594 
+
+System-wide memory free percentage: 75%
+
+
+$ vm_stat
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                  3021709.
+Pages active:                                1488353.
+Pages inactive:                              1675424.
+Pages speculative:                             58731.
+Pages throttled:                                   0.
+Pages wired down:                             300543.
+Pages purgeable:                               57618.
+"Translation faults":                     1953995368.
+Pages copy-on-write:                        57814509.
+Pages zero filled:                        2415151348.
+Pages reactivated:                          19095063.
+Pages purged:                                6376659.
+File-backed pages:                           1439781.
+Anonymous pages:                             1782727.
+Pages stored in compressor:                  1888472.
+Pages occupied by compressor:                1767582.
+Decompressions:                             56954488.
+Compressions:                              295518417.
+Pageins:                                    35636034.
+Pageouts:                                       3594.
+Swapins:                                     9876631.
+Swapouts:                                   14719497.
+
+
+$ uptime
+14:23  up 2 days,  6:36, 7 users, load averages: 1.76 2.45 4.99
+
+
+$ pmset -g thermlog
+unavailable: Command '['pmset', '-g', 'thermlog']' timed out after 20 seconds
+
+
+$ ps -axo pid,rss,pcpu,comm,args
+88613 100144   0.1 llama-server     llama-server -m /Users/chrisrichards/dev/SmolSwarm-9B-GGUF/SmolSwarm-9B-Q8_0.gguf --alias smolswarm-9b --jinja --no-mmproj -ngl 999 -fa on -ctk q8_0 -ctv q8_0 -c 262144 -np 4 --ctx-checkpoints 4 --host 127.0.0.1 --port 8081

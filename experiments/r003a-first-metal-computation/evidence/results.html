@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R003.A measured Forth-controlled Metal results</title>
+<style>body{font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;max-width:1400px;margin:2rem auto;padding:0 1rem;color:#17202a}
+h1{margin-bottom:.2rem}table{border-collapse:collapse;width:100%;margin:1rem 0 2rem}th,td{padding:.5rem;border-bottom:1px solid #ddd;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#f2f5f7}small{color:#52616f}.note{background:#edf5f2;border-left:4px solid #287d67;padding:1rem}.bars td{padding:.2rem .5rem .8rem}.bars span{display:inline-block;width:100px;font-size:12px}.track{display:inline-block;width:45%;height:9px;background:#eee}i{display:block;height:9px}.cpu{background:#dc8b36}.gpu{background:#3478c8}code{background:#f3f3f3;padding:.15rem .3rem}</style>
+<h1>FORTHBrain R003.A — measured Metal computation</h1>
+<p>Actual device: <strong>Apple M3 Max</strong>. Static, dependency-free rendering of raw Forth measurements; no simulated activity or placeholder values.</p>
+<div class="note"><strong>Timing classes:</strong> Per-case medians of raw repetitions. GPU command=encode+commit+blocking wait CPU total; GPU execution is the overlapping MTLCommandBuffer timestamp interval; e2e adds Forth shared-memory retrieval. CPU and GPU used identical input bytes.<br>
+<strong>Numerical contract:</strong> CPU portable references accumulate in binary64. Metal shaders accumulate in binary32. Q8_0 native CPU is the existing single-thread Forth-authored ARM64 path. No strict-parity claim.</div>
+<h2>Vector, dot, dense GEMV, dense batched GEMM</h2><table><thead><tr><th>Measured workload</th><th>Forth CPU median ms</th>
+<th>GPU execution median ms</th><th>GPU command median ms</th><th>GPU e2e+read median ms</th>
+<th>CPU/GPU command</th><th>CPU/GPU e2e</th><th>Max abs</th><th>Max rel</th></tr></thead>
+<tbody><tr><td><strong>dense_batched_gemm</strong><br>
+<small>M=64 K=256 N=32 B=2; n=7</small></td>
+<td>15.620000</td><td>0.207875</td>
+<td>0.830416</td><td>0.837000</td>
+<td>18.810×</td><td>18.662×</td>
+<td>6.26e-07</td><td>6.26e-07</td></tr>
+<tr class="bars"><td colspan="9"><span>Forth CPU</span><div class="track"><i class="cpu" style="width:100.00%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:5.32%"></i></div></td></tr><tr><td><strong>dense_gemv</strong><br>
+<small>M=64 K=256 N=32 B=2; n=7</small></td>
+<td>0.295000</td><td>0.081833</td>
+<td>0.271958</td><td>0.274000</td>
+<td>1.085×</td><td>1.077×</td>
+<td>8.34e-07</td><td>5.93e-07</td></tr>
+<tr class="bars"><td colspan="9"><span>Forth CPU</span><div class="track"><i class="cpu" style="width:100.00%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:92.19%"></i></div></td></tr><tr><td><strong>dot_product</strong><br>
+<small>M=64 K=256 N=32 B=2; n=7</small></td>
+<td>0.238000</td><td>0.052750</td>
+<td>0.293042</td><td>0.298000</td>
+<td>0.812×</td><td>0.799×</td>
+<td>1.43e-06</td><td>2.68e-07</td></tr>
+<tr class="bars"><td colspan="9"><span>Forth CPU</span><div class="track"><i class="cpu" style="width:81.22%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr><tr><td><strong>vector_add</strong><br>
+<small>M=64 K=256 N=32 B=2; n=7</small></td>
+<td>0.188000</td><td>0.010375</td>
+<td>0.573541</td><td>0.583000</td>
+<td>0.328×</td><td>0.322×</td>
+<td>0</td><td>0</td></tr>
+<tr class="bars"><td colspan="9"><span>Forth CPU</span><div class="track"><i class="cpu" style="width:32.78%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr></tbody></table>
+<h2>Q8_0 neural projection</h2><table><thead><tr><th>Measured workload</th><th>Native CPU median ms</th>
+<th>GPU execution median ms</th><th>GPU command median ms</th><th>GPU e2e+read median ms</th>
+<th>CPU/GPU command</th><th>CPU/GPU e2e</th><th>Max abs</th><th>Max rel</th></tr></thead>
+<tbody><tr><td><strong>real-0.8B-ffn-gate</strong><br>
+<small>M=3584 K=1024 B=1; n=3</small></td>
+<td>0.143000</td><td>0.216750</td>
+<td>0.441083</td><td>0.445000</td>
+<td>0.324×</td><td>0.321×</td>
+<td>4.47e-08</td><td>4.47e-08</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:32.42%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr><tr><td><strong>real-0.8B-ffn-gate</strong><br>
+<small>M=3584 K=1024 B=2; n=3</small></td>
+<td>0.173000</td><td>0.340083</td>
+<td>0.560375</td><td>0.572000</td>
+<td>0.309×</td><td>0.302×</td>
+<td>4.47e-08</td><td>4.47e-08</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:30.87%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr><tr><td><strong>real-0.8B-ffn-gate</strong><br>
+<small>M=3584 K=1024 B=4; n=3</small></td>
+<td>0.285000</td><td>0.174667</td>
+<td>0.740000</td><td>0.749000</td>
+<td>0.385×</td><td>0.381×</td>
+<td>5.96e-08</td><td>5.96e-08</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:38.51%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr><tr><td><strong>real-0.8B-ffn-gate</strong><br>
+<small>M=3584 K=1024 B=8; n=3</small></td>
+<td>0.565000</td><td>0.209125</td>
+<td>0.387333</td><td>0.408000</td>
+<td>1.459×</td><td>1.385×</td>
+<td>5.96e-08</td><td>5.96e-08</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:100.00%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:68.55%"></i></div></td></tr><tr><td><strong>synthetic-27B-attn-gate-shape</strong><br>
+<small>M=6144 K=5120 B=1; n=3</small></td>
+<td>1.478000</td><td>0.587458</td>
+<td>0.750917</td><td>0.756000</td>
+<td>1.968×</td><td>1.955×</td>
+<td>1.49e-07</td><td>1.49e-07</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:100.00%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:50.81%"></i></div></td></tr><tr><td><strong>synthetic-27B-attn-gate-shape</strong><br>
+<small>M=6144 K=5120 B=4; n=3</small></td>
+<td>2.831000</td><td>1.056250</td>
+<td>1.466083</td><td>1.477000</td>
+<td>1.931×</td><td>1.917×</td>
+<td>1.56e-07</td><td>1.56e-07</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:100.00%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:51.79%"></i></div></td></tr><tr><td><strong>synthetic-control</strong><br>
+<small>M=64 K=256 B=1; n=3</small></td>
+<td>0.002000</td><td>0.071875</td>
+<td>0.302833</td><td>0.307000</td>
+<td>0.007×</td><td>0.007×</td>
+<td>1.49e-08</td><td>1.49e-08</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:0.66%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr><tr><td><strong>synthetic-control</strong><br>
+<small>M=64 K=256 B=2; n=3</small></td>
+<td>0.001000</td><td>0.068250</td>
+<td>0.256667</td><td>0.262000</td>
+<td>0.004×</td><td>0.004×</td>
+<td>1.49e-08</td><td>1.49e-08</td></tr>
+<tr class="bars"><td colspan="9"><span>Native CPU</span><div class="track"><i class="cpu" style="width:0.50%"></i></div>
+<span>GPU command</span><div class="track"><i class="gpu" style="width:100.00%"></i></div></td></tr></tbody></table>
+<h2>Reproduce</h2><p><code>make -C experiments/r003a-first-metal-computation measure REPEATS=7</code><br>
+<code>make -C experiments/r003a-first-metal-computation neural-measure NEURAL_REPEATS=3</code><br>
+<code>make -C experiments/r003a-first-metal-computation html</code></p>
+<p>Raw SHA-256:<br>measurements-m2.log: <code>3777ad85da011d1227432546ba5c3ccc3e284a1e2ffeef2e9e144aec683279c4</code><br>measurements-neural.log: <code>2ed80bbae0990af53153233cd88595104583c47f2056e7856b4c8a6fb33ec126</code></p>
+<p>Derived per-repetition records and summaries: <code>evidence/results.json</code>. Raw logs remain authoritative.</p>
+</html>

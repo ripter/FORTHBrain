@@ -51,7 +51,7 @@ Variable cfg-port
 Variable cfg-context
 Variable cfg-workers
 Variable cfg-batch
-Variable cfg-backend          \ 0 auto 1 portable 2 native
+Variable cfg-backend          \ 0 auto 1 portable 2 native 3 experimental Metal
 Variable cfg-strict           \ 0 off, 1 single, N pool
 Variable cfg-gemm             \ 0 incumbent, 1 r002
 Variable cfg-elem             \ 0 incumbent, 1 native
@@ -216,11 +216,12 @@ Create api-model-buf 512 allot
   cfg-backend @ case
     1 of fb-use-portable endof
     2 of fb-use-native endof
+    3 of fb-use-metal endof
     fb-use-auto
   endcase
   cfg-workers @ fb-set-workers
   cfg-batch @ fb-set-batch-size
-  cfg-reuse @ fb-set-state-reuse ;
+  cfg-backend @ 3 = if 0 else cfg-reuse @ then fb-set-state-reuse ;
 
 : api-apply-profile ( -- )
   \ the precision/reference profiles exist for Qwen Brains only
@@ -895,6 +896,7 @@ Variable cp-seed
   utime drop cfg-start-us @ - 1000000 / ;
 
 : api-backend-name$ ( -- a u )
+  fb-config @ 3 = if s" metal-experimental-hybrid" exit then
   fb-execution-kind
   dup 2 = if drop s" native" exit then
   dup 1 = if drop s" native" exit then
@@ -1052,6 +1054,9 @@ Variable cp-seed
   s" FORTHBRAIN_BACKEND" s" native" cfg-env-str-eq if
     2 cfg-backend !
   then
+  s" FORTHBRAIN_BACKEND" s" metal" cfg-env-str-eq if
+    3 cfg-backend !
+  then
   s" FORTHBRAIN_PROFILE" s" reference" cfg-env-str-eq if
     1 cfg-profile !
   then
@@ -1167,7 +1172,8 @@ Variable cfg-arg-pushed?
     v vn s" auto" str= if 0 cfg-backend ! exit then
     v vn s" portable" str= if 1 cfg-backend ! exit then
     v vn s" native" str= if 2 cfg-backend ! exit then
-    s" server: invalid backend (auto|portable|native)" exception throw
+    v vn s" metal" str= if 3 cfg-backend ! exit then
+    s" server: invalid backend (auto|portable|native|metal)" exception throw
   then
   a u s" --profile" str= if
     cfg-arg-value to vn to v
@@ -1337,7 +1343,15 @@ Variable cfg-arg-pushed?
   ."  gen=" fb-last-token-count 0 .r
   ."  gen_tps=" fb-last-token-count fb-last-decode-us api-print-rate1
   ."  replay=" fb-last-replay-reason$ type
-  ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r cr
+  ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r
+  cfg-backend @ 3 = if
+    ."  gpu_total_q8_calls=" fb-gpu-projection-calls 0 .r
+    ."  cpu_total_q8_fallbacks=" fb-cpu-q8-projection-calls 0 .r
+    ."  gpu_total_exec_ms=" fb-gpu-execution-us api-print-ms1
+    ."  gpu_total_command_ms=" fb-gpu-command-us api-print-ms1
+    ."  gpu_total_submit_ms=" fb-gpu-submission-us api-print-ms1
+    ."  gpu_total_wait_ms=" fb-gpu-wait-us api-print-ms1
+  then cr
   stdout flush-file drop ;
 
 \ tail flush for streaming: deliver the unflushed window (stop-trimmed)
@@ -1927,6 +1941,10 @@ Variable api-lfd
   ."   profile: " fb-profile$ type
   ."   workers: " fb-worker-count .
   ."   batch: " fb-batch-size .
+  cfg-backend @ 3 = if
+    ."   GPU device: " fb-gpu-device$ type ."   state reuse: disabled" cr
+    ."   Metal scope: Q8_0 projections on GPU; all other operations on CPU; prefill is sequential" cr
+  then
   cfg-strict @ ?dup if ."   strict: " . then
   cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then
   cfg-elem @ 0<> if ."   elem: " api-elem-name$ type then cr

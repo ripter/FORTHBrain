@@ -19,7 +19,14 @@ define require_version
 	fi
 endef
 
-.PHONY: release-check release release-status
+.PHONY: release-check release release-status metal-build metal-chat
+
+# R003.B/C experimental target; ordinary CPU builds and startup do not load Metal.
+metal-build:
+	@$(MAKE) -C experiments/r003bc-first-hybrid-inference metal-build
+
+metal-chat:
+	@$(MAKE) -C experiments/r003bc-first-hybrid-inference metal-chat
 
 release-check:
 	$(require_version)

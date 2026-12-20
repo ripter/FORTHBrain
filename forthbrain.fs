@@ -37,6 +37,7 @@
 \ Execution configuration:
 \   fb-use-portable ( -- )
 \   fb-use-native ( -- )                   requires a compatible native backend
+\   fb-use-metal ( -- )                    R003.B/C experimental Qwen 0.8B hybrid
 \   fb-use-auto ( -- )
 \   fb-use-precision ( -- )                Qwen; restores configured backend
 \   fb-use-reference ( -- )                Qwen; requires portable execution
@@ -62,7 +63,7 @@
 \   fb-continue                    ( max-new -- n-gen )
 \   fb-generate-text               ( text-a text-u max-new -- n-gen )
 \   fb-set-state-reuse             ( flag -- )
-\   fb-state-reuse?                ( -- flag )
+\   fb-state-reuse?                ( -- flag ) forced off in Metal configuration
 \   fb-set-emit ( xt -- )                  xt: ( addr len -- )
 \   fb-set-token-hook ( xt -- )            xt: ( tok-id step -- stop? )
 \   fb-set-stream ( flag -- )
@@ -115,7 +116,10 @@ require src/generate-cached.fs
 require src/backends.fs
 require src/progress.fs
 
-Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
+Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native 3=Metal (R003.B/C)
+: fb-backend-release-none ( -- ) ;
+Defer fb-backend-release ( -- ) \ model-specific GPU/resource cleanup hook
+' fb-backend-release-none is fb-backend-release
 : fb-init-config-env ( -- )
   s" FORTHBRAIN_PORTABLE_CORE" getenv dup 0> if
     s" 1" str= if 1 fb-config ! exit then
@@ -125,6 +129,7 @@ Variable fb-config 0 fb-config !   \ 0=auto 1=portable 2=native
   s" FORTHBRAIN_CONFIG" getenv dup 0= if 2drop exit then
   2dup s" portable" str= if 2drop 1 fb-config ! exit then
   2dup s" native"   str= if 2drop 2 fb-config ! exit then
+  2dup s" metal"    str= if 2drop 3 fb-config ! exit then
   2drop ;
 fb-init-config-env
 Variable fb-workers 1 fb-workers !
@@ -249,6 +254,16 @@ fb-init-batch-env
         s" native backend unavailable; use fb-use-portable" exception throw
       then
     endof
+    3 of
+      s" apple-arm64" backend-load 0= if
+        s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
+      then
+      s" experiments/r003bc-first-hybrid-inference/forth/metal-backend.fs" arch-source-abs included
+      s" forthbrain-use-metal" fb-run-word? 0= if
+        s" metal: backend selection word missing" exception throw
+      then
+      0 cgen-reuse-on !
+    endof
     (fb-apply-native-workers) 0= if
       s" apple-arm64" backend-load drop
       (fb-apply-native-workers) 0= if
@@ -269,6 +284,7 @@ fb-init-batch-env
   config fb-config ! ;
 : fb-use-portable ( -- ) 1 fb-select-backend ;
 : fb-use-native ( -- ) 2 fb-select-backend ;
+: fb-use-metal ( -- ) 3 fb-select-backend ;
 : fb-use-auto ( -- ) 0 fb-select-backend ;
 : fb-set-workers ( nw -- )
   { nw }
@@ -325,6 +341,7 @@ fb-init-batch-env
   fb-ready @ 0= if exit then
   cgen-free
   s" pool-destroy" fb-run-word? drop
+  fb-backend-release
   fb-reference-profile @ if
     arch-use-precision
     false fb-reference-profile !
@@ -362,6 +379,7 @@ fb-init-batch-env
     { errc } 2drop
     0 fb-ready ! false fb-experimental-27b ! fb-model-info-reset
     s" pool-destroy" ['] fb-run-word? catch if 2drop else drop then
+    ['] fb-backend-release catch drop
     ['] brain-close catch drop
     errc throw
   then ;
@@ -415,6 +433,9 @@ fb-init-batch-env
 
 : fb-set-state-reuse ( flag -- )
   ?fb-configurable
+  dup 0<> fb-config @ 3 = and if
+    s" metal: incremental state reuse is disabled for the experimental binary32 configuration" exception throw
+  then
   0<> if 1 else 0 then cgen-reuse-on ! ;
 : fb-state-reuse? ( -- flag ) cgen-reuse-on @ 0<> ;
 
@@ -448,6 +469,25 @@ fb-init-batch-env
 : fb-sampler-greedy ( -- ) sampler-use-greedy ;
 : fb-sampler-prob ( top-k -- ) ( F: temp top-p -- ) sampler-use-prob ;
 : fb-seed ( u64 -- ) sampler-seed ;
+
+\ Optional backend counters; zero/no-device when Metal was never selected.
+\ The dynamic lookup keeps portable startup independent of the Metal bridge.
+: fb-backend-variable-or-zero ( name-a name-u -- n )
+  find-name ?dup if name>interpret execute @ else 0 then ;
+: fb-gpu-projection-calls ( -- n ) s" mt-gpu-calls" fb-backend-variable-or-zero ;
+: fb-cpu-q8-projection-calls ( -- n ) s" mt-cpu-q8-calls" fb-backend-variable-or-zero ;
+: fb-gpu-execution-us ( -- n ) s" mt-gpu-exec-us" fb-backend-variable-or-zero ;
+: fb-gpu-command-us ( -- n ) s" mt-gpu-command-us" fb-backend-variable-or-zero ;
+: fb-gpu-wait-us ( -- n ) s" mt-gpu-wait-us" fb-backend-variable-or-zero ;
+: fb-gpu-submission-us ( -- n )
+  s" mt-gpu-encode-us" fb-backend-variable-or-zero
+  s" mt-gpu-commit-us" fb-backend-variable-or-zero + ;
+: fb-gpu-weight-buffers ( -- n ) s" mt-weight-count" fb-backend-variable-or-zero ;
+: fb-gpu-weight-bytes ( -- n ) s" mt-weight-bytes" fb-backend-variable-or-zero ;
+: fb-gpu-live-buffers ( -- n )
+  s" fbm-live-buffer-count" find-name ?dup if name>interpret execute else 0 then ;
+: fb-gpu-device$ ( -- a u )
+  s" metal-device$" find-name ?dup if name>interpret execute else s" none" then ;
 
 : fb-ops-summary ( -- ) fb-loaded? if arch-ops-summary then ;
 : fb-info ( -- )

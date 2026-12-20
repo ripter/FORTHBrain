@@ -1,0 +1,23 @@
+# command=["/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/tools/server/run-server.sh", "--model", "qwen35-0.8b", "--backend", "metal", "--workers", "8", "--batch", "8", "--context", "512", "--port", "50292", "--temperature", "0", "--log-stats"]
+dlopen(/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003bc/cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so, 0x0009): tried: '/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003bc/cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003bc/cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file), '/Users/chrisrichards/dev/.worktrees/FORTHBrain/r003/build/tmp/r003bc/cache/gforth/arm64/libcc-tmp/.libs/libgffb-server-sig.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-server-sig.so' (no such file)
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.5-0.8B (qwen35-0.8b)
+  support: supported
+  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+  model id: qwen35-0.8b
+  listening: http://127.0.0.1:50292 
+  backend: metal-experimental-hybrid  profile: precision  workers: 8   batch: 8   GPU device: Apple M3 Max  state reuse: disabled
+
+  request stats: on
+  context capacity: 512  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 32802816 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-3b0c00000000 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=724.9 prompt_tps=23.4 ttft_ms=725.8 gen=4 gen_tps=34.4 replay=reuse-disabled ctx=20/512 gpu_total_q8_calls=1860 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=125.8 gpu_total_command_ms=542.6 gpu_total_submit_ms=11.6 gpu_total_wait_ms=531.2
+[stats] id=chatcmpl-13fd00000001 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=574.3 prompt_tps=29.5 ttft_ms=575.2 gen=4 gen_tps=34.1 replay=reuse-disabled ctx=20/512 gpu_total_q8_calls=3720 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=235.5 gpu_total_command_ms=1037.5 gpu_total_submit_ms=21.9 gpu_total_wait_ms=1015.8
+[stats] id=chatcmpl-a32700000002 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=572.8 prompt_tps=29.6 ttft_ms=573.9 gen=4 gen_tps=33.7 replay=reuse-disabled ctx=20/512 gpu_total_q8_calls=5580 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=345.7 gpu_total_command_ms=1530.6 gpu_total_submit_ms=31.9 gpu_total_wait_ms=1499.1
+[stats] id=chatcmpl-333900000003 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=573.1 prompt_tps=29.6 ttft_ms=574.1 gen=4 gen_tps=33.9 replay=reuse-disabled ctx=20/512 gpu_total_q8_calls=7440 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=455.4 gpu_total_command_ms=2023.2 gpu_total_submit_ms=41.9 gpu_total_wait_ms=1981.9
+[stats] id=chatcmpl-c0e300000004 stream=1 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=574.9 prompt_tps=29.5 ttft_ms=575.7 gen=4 gen_tps=33.8 replay=reuse-disabled ctx=20/512 gpu_total_q8_calls=9300 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=565.6 gpu_total_command_ms=2517.7 gpu_total_submit_ms=52.2 gpu_total_wait_ms=2466.3
+[stats] id=chatcmpl-55f900000005 stream=1 finish=cancelled prompt=17 reused=0 new=17 batch=1 prefill_ms=563.4 prompt_tps=30.1 ttft_ms=564.3 gen=1 gen_tps=1091.7 replay=reuse-disabled ctx=17/512 gpu_total_q8_calls=10881 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=659.9 gpu_total_command_ms=2942.0 gpu_total_submit_ms=61.0 gpu_total_wait_ms=2881.9
+server shutdown complete
