@@ -1,0 +1,17 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.5-0.8B (qwen35-0.8b)
+  support: supported
+  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+  model id: qwen35-0.8b
+  listening: http://127.0.0.1:63758 
+  backend: metal-experimental-hybrid  profile: precision  workers: 8   batch: 8   GPU device: Apple M3 Max  state reuse: disabled
+  Metal scope: Q8_0 projections on GPU; all other operations on CPU; prefill is sequential
+
+  request stats: on
+  context capacity: 512  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 32802816 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-63f600000000 stream=0 finish=stop prompt=18 reused=0 new=18 batch=1 prefill_ms=779.2 prompt_tps=23.0 ttft_ms=780.1 gen=3 gen_tps=39.3 replay=reuse-disabled ctx=20/512 gpu_total_q8_calls=1860 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=215.2 gpu_total_command_ms=615.1 gpu_total_submit_ms=12.3 gpu_total_wait_ms=602.8
+[stats] id=chatcmpl-74d200000001 stream=1 finish=length prompt=20 reused=0 new=20 batch=1 prefill_ms=649.1 prompt_tps=30.8 ttft_ms=649.9 gen=6 gen_tps=31.2 replay=reuse-disabled ctx=25/512 gpu_total_q8_calls=4185 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=350.4 gpu_total_command_ms=1224.1 gpu_total_submit_ms=24.9 gpu_total_wait_ms=1199.3
+server shutdown complete

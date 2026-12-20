@@ -1,0 +1,24 @@
+FORTHBrain Metal chat
+Experimental binary32 Q8_0 projections; all other operations remain on CPU.
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  exec=3  params=unknown quant=f32=133 f16=94 q8_0=93  work=70582272 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: METAL / experimental hybrid  workers: 8   batch: 8 
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid)
+GPU device: Apple M3 Max
+Incremental state reuse: disabled (full replay each turn)
+Greedy sampling is active. /temperature 0.8 enables seeded sampling; /quit exits.
+fb> Hello! What is 2+2? prompt: 21 tokens
+
+2 + 2 = **4**
+
+This is a fundamental concept in mathematics known as the **addition table**. It represents the total number of items when two groups of two items are combined.
+stats: prompt_tokens=21 reused=0 new_prompt=21 replay=full(reuse-disabled) batch=1/8(custom-op)
+  tokenize=0.0000s prefill=0.75s prefill_rate=27.84/s ttft=0.76s
+  generated=41 decode=1.53s decode_rate=26.07/s engine_total=2.29s stop=eog
+  metal: device=Apple M3 Max gpu_q8_calls=5673 cpu_q8_fallbacks=0
+  gpu_execution=0.33s gpu_command=1.52s gpu_submit=0.03s gpu_wait=1.49s weight_buffers=93
+fb> /quit unloaded
+
+--- STDERR ---

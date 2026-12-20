@@ -1,0 +1,74 @@
+# command=["/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast", "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003bc-first-hybrid-inference/forth/projection-bench.fs"]
+# backend=native
+# injected_env={"R003_NEURAL_TEST": "1", "R003_NEURAL_CSV": "1", "R003_NEURAL_REPEATS": "2", "R003_ADVERSARIAL": "1", "R003_METAL_KERNEL": "q8_0_projection_fused2"}
+=== R003.B/C Q8_0 neural projection (single/eight-worker CPU comparisons) ===
+{
+  "current_allocated_bytes" : 475136,
+  "highest_apple_gpu_family" : 9,
+  "location" : 0,
+  "low_power" : false,
+  "max_buffer_length" : 86586540032,
+  "max_threads_per_threadgroup" : {
+    "depth" : 1024,
+    "height" : 1024,
+    "width" : 1024
+  },
+  "msl_binary64_scalar_supported" : false,
+  "name" : "Apple M3 Max",
+  "recommended_max_working_set_bytes" : 115448725504,
+  "registry_id" : 4294968818,
+  "removable" : false,
+  "unified_memory" : true
+}
+Q8_0 MSL compile=580us pipeline=539us
+R003NEURAL_STARTUP,580,539
+Persistent native CPU workers=8
+--- synthetic-control M=64 K=256 B=1 repeats=2
+GPU allocation=22us; weight+Q8 host->shared=4us
+Portable binary64 reference (untimed warmup plus one timed call)=34us
+R003NEURAL_CASE,synthetic-control,64,256,1,17408,34,22,4
+R003NEURAL,synthetic-control,0,64,256,1,1,3,0.011458 ,0.005042 ,0.253042 ,0.269542 ,0.0392083311453462 ,1,275,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,46,0,0,0
+R003NEURAL,synthetic-control,1,64,256,1,0,2,0.007625 ,0.004292 ,0.255708 ,0.267625 ,0.0381249992642552 ,1,272,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,46,0,0,0
+Mean native-CPU 0.0005 ms | pool-CPU 0.0025 ms | GPU command 0.2685835 ms | GPU execution 0.0386666652048007 ms | GPU e2e+read 0.2735 ms
+Speedup native/GPU-command=0.00186161845385141 native/GPU-e2e=0.00182815356489945 
+GPU vs binary64-reference: max-abs=0.000000119209289550781 max-rel=0.000000119209289550781 | native vs reference max-abs=0.000000119209289550781 
+R003NEURAL_SUMMARY,synthetic-control,0.5 ,2.5 ,268.5835 ,38.6666652048007 ,273.5 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003NEURAL_TEST,synthetic-control,64,256,1,0
+--- synthetic-control M=64 K=256 B=2 repeats=2
+GPU allocation=23us; weight+Q8 host->shared=3us
+Portable binary64 reference (untimed warmup plus one timed call)=62us
+R003NEURAL_CASE,synthetic-control,64,256,2,17408,62,23,3
+R003NEURAL,synthetic-control,0,64,256,2,1,1,0.00475 ,0.003 ,0.229125 ,0.236875 ,0.0373749935533851 ,0,239,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,86,0,0,0
+R003NEURAL,synthetic-control,1,64,256,2,1,0,0.00325 ,0.002292 ,0.238875 ,0.244417 ,0.0228749995585531 ,0,246,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,0.000000119209289550781 ,86,0,0,0
+Mean native-CPU 0.001 ms | pool-CPU 0.0005 ms | GPU command 0.240646 ms | GPU execution 0.0301249965559691 ms | GPU e2e+read 0.2425 ms
+Speedup native/GPU-command=0.0041554814956409 native/GPU-e2e=0.00412371134020619 
+GPU vs binary64-reference: max-abs=0.000000119209289550781 max-rel=0.000000119209289550781 | native vs reference max-abs=0.000000119209289550781 
+R003NEURAL_SUMMARY,synthetic-control,1. ,0.5 ,240.646 ,30.1249965559691 ,242.5 
+Case result: PASS repeat=0 canary=0 invalid=0
+R003NEURAL_TEST,synthetic-control,64,256,2,0
+R003A_NEURAL_OK
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4q8-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4q8-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_q4q8.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemv-q4q8-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemv-q4q8-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_gemv_q4q8.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q8_0-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q8_0-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_q8_0.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-q4_1-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-q4_1-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_q4_1.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-quantize-native-v2.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-quantize-native-v2.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_quantize.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-f16-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-f16-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-f16-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-f16-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-f16-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-f16-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-f16-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-f16-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_f16.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-bf16-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-bf16-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-bf16-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-bf16-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-bf16-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-bf16-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-bf16-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-bf16-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_bf16.dylib' which was built for newer version 27.3
+dlopen(/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemm-native.so, 0x0009): tried: '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemm-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemm-native.so' (no such file), '/Users/chrisrichards/dev/FORTHBrain-public/build/cache/gforth/arm64/libcc-tmp/.libs/libgffb-gemm-native.so' (no such file)
+dlopen(/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemm-native.so, 0x0009): tried: '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemm-native.so' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemm-native.so' (no such file), '/Users/chrisrichards/local/gforth-1.0.2/lib/gforth/1.0.2/arm64/libcc-named/libgffb-gemm-native.so' (no such file)
+ld: warning: building for macOS-11.0, but linking with dylib 'build/libforth_gemm.dylib' which was built for newer version 27.3

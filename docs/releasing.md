@@ -96,10 +96,10 @@ repeats immediately before publishing):
 - semantic-version validation/absence as a local or remote tag and appropriate
   precedence relative to existing tags;
 - eligible branch and unambiguous committed candidate; clean tracked/staged
-  working tree; unexpected untracked files block publication, while the
-  explicitly documented protected untracked directory
-  (`experiments/012a-adversarial-public-review:/`) is fingerprint-verified,
-  preserved, and never staged/pushed;
+  working tree; unexpected untracked files block publication (the previously
+  protected untracked duplicate directory
+  `experiments/012a-adversarial-public-review:/` was fingerprint-verified
+  byte-identical to the tracked review archive and removed during H002);
 - verified remote URL is the intended public `ripter/FORTHBrain` repository;
   refreshed remote references; both local and remote `main` can fast-forward to
   the candidate; published/immutable references intact; latest published tag is
@@ -112,8 +112,8 @@ repeats immediately before publishing):
   `validate_site.py`), correctly scoped evidence and proof that no production
   path in the manifest scope changed after the recorded validation commit;
 - historical archive integrity, original adversarial-review manifest digests,
-  protected untracked fingerprint, publication privacy checks, and tag-only
-  workflow configuration for the requested tag.
+  publication privacy checks, and tag-only workflow configuration for the
+  requested tag.
 
 `make release` then:
 

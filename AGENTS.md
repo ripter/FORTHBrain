@@ -84,46 +84,61 @@ history rewrite that destroyed the audit trail.
 
 ## Canonical repository
 
-`~/dev/FORTHBrain/` is the authoritative development repository (`main`).
+`~/dev/FORTHBrain-public/` is the sole active FORTHBrain development repository
+(`main` is the authoritative integration branch).
 
-## Worktrees
+All FORTHBrain development, research experiments, tests, temporary scripts,
+generated source, images, build products, caches, benchmark logs, numerical
+captures, test fixtures, PID records, checkpoints, and disposable test
+repositories must live inside `~/dev/FORTHBrain-public/`.
 
-All new FORTHBrain worktrees must be created under:
+The historical private repository `~/dev/FORTHBrain/` is a preserved archive,
+not an active development workspace. Do not import private historical Git
+objects into the public repository's publishable history, and do not delete the
+historical archive without explicit owner authorization.
 
-`~/dev/.worktrees/FORTHBrain/<assignment-id>/`
+## Single-repository development workflow
 
-Assignment identifiers are lowercase (examples: `r001`, `r002`, `r003`).
-Agents must not create additional FORTHBrain repositories or worktrees directly
-under `~/dev/` or arbitrary filesystem locations without explicit authorization.
+Routine parallel worktree-based development is discontinued (H002). Do not
+create new Git worktrees, independent clones, forks, external research
+directories, or external temporary project directories without explicit owner
+authorization.
 
-## Temporary files
+1. Begin from current local `main`.
+2. Create an appropriate branch (`feature/<name>`, `fix/<name>`, or
+   `research/<name>`). Do not create a separate branch or worktree for every
+   minor subtask.
+3. Implement and validate the assignment directly inside
+   `~/dev/FORTHBrain-public/`.
+4. Commit completed changes and meaningful evidence.
+5. Merge validated feature/fix branches into local `main` using ordinary Git
+   merge operations. Research branches not yet suitable for integration may
+   remain unmerged.
+6. Begin the next assignment from local `main`.
+7. Publish only through the separately authorized tag-based release process.
 
-Place temporary project-specific scripts, data, images, logs and captures
-under:
+## Repository-relative layout and temporary files
 
-`build/tmp/<assignment-id>/`
+Use the following repository-relative layout (`build/` is gitignored):
 
-relative to the current checkout. Do not scatter temporary artifacts throughout
-the repository, home directory, desktop, unrelated project directories or
-arbitrary agent workspace locations.
+- `experiments/` — permanent scientific evidence and experiment archives.
+- `assets/` — repository assets and visualizations.
+- `build/tmp/<assignment-id>/` — disposable assignment scratch, scripts, data,
+  images, logs, captures, checkpoints, and `pids/`.
+- `build/cache/` — shared reproducible tool caches (for example Gforth libcc).
+- `build/retained/` — unique local material retained during housekeeping that
+  is not yet appropriate for publication, with a documented inventory/manifest.
 
-If an external tool requires system temporary storage, use a uniquely named
-temporary directory and clean it up when safe.
+Verify `build/` remains excluded by `.gitignore` before placing temporary,
+cache, or retained material there. Where controllable, set `TMPDIR` inside
+`build/tmp/<assignment-id>/` and `XDG_CACHE_HOME` inside `build/cache/` so
+project-generated scratch stays confined inside the canonical repository. Do
+not redirect system-wide settings or unrelated applications. If macOS, Gforth,
+the coding harness, or another external tool necessarily creates system-managed
+artifacts outside the repository, document that limitation rather than creating
+additional project-specific external scratch directories.
 
-## Isolation
-
-Each worktree owns its own:
-
-- Build output.
-- Temporary files.
-- Generated binaries.
-- Runtime caches.
-- Experimental captures.
-
-Do not share mutable build or scratch state across worktrees unless explicitly
-designed and authorized. Do not use the canonical repository's `build/tmp/`
-temporary area from an isolated research worktree; use the checkout-local
-`build/tmp/<assignment-id>/`.
+Do not move or duplicate the owner's GGUF model library (`~/dev/localGGUF/`).
 
 ## Permanent evidence
 
@@ -142,12 +157,12 @@ gitignored `build/tmp/`.
 
 Before completing an assignment, agents must:
 
+- Verify starting and final commits, branch topology, and clean workspace status.
 - Commit completed and tested work.
-- Identify temporary artifacts that can safely be removed.
-- Remove their own confirmed disposable temporary artifacts where appropriate.
-- Preserve useful evidence.
-- Report any remaining temporary artifacts requiring retention.
-- Report whether the worktree should remain active or can be retired.
+- Identify and remove confirmed disposable temporary artifacts under
+  `build/tmp/<assignment-id>/`.
+- Preserve useful evidence and document any retained local artifacts under
+  `build/retained/`.
 - Verify that no assignment-owned benchmark or capture processes remain
   running: benchmark and capture drivers record the PIDs they own under
   `build/tmp/<assignment-id>/pids/` (shared helpers in `tools/bench-pids.py`)
@@ -155,12 +170,17 @@ Before completing an assignment, agents must:
   command line + start time) before any termination; never terminate a
   process whose recorded identity does not match, and never touch unrelated
   user processes.
+- Confirm that no unauthorized external project directories, clones, or
+  worktrees were created.
+- Never assume that a previous housekeeping report proves current workspace
+  integrity; verify current Git state, worktree list, and directory layout.
 
-## Worktree retirement
+## Worktree policy (exceptional use only)
 
-Remove completed, inactive worktrees only after verifying that their committed
-history and all unique work are preserved. Retain research branches unless
-explicitly authorized otherwise. Use normal `git worktree remove` (not forced).
+If the owner ever explicitly authorizes a temporary worktree, retire it once
+its committed history and all unique untracked/ignored work are verified
+preserved, using ordinary non-forced `git worktree remove`. Retain research
+branches unless explicitly authorized otherwise.
 
 ## Host resource and process discipline
 

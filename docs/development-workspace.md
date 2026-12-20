@@ -1,143 +1,114 @@
 # FORTHBrain Development Workspaces
 
-This guide describes the FORTHBrain repository, worktree and temporary-artifact
-layout. It is the operational companion to the policies in `AGENTS.md`.
+This guide describes the FORTHBrain repository, branch workflow, and
+temporary-artifact layout established by H002. It is the operational companion
+to `AGENTS.md`.
 
 ## Canonical repository
 
 ```
-~/dev/FORTHBrain/
+~/dev/FORTHBrain-public/
 ```
 
-`main` is the authoritative development branch. Inspect any configured local
-remote explicitly with `git remote -v`; do not push without explicit owner
+`~/dev/FORTHBrain-public/` is the sole active FORTHBrain development
+repository. `main` is the authoritative integration branch. Inspect configured
+remotes explicitly with `git remote -v`; do not push without explicit owner
 authorization.
 
-## Worktrees
+Routine parallel worktree-based development is discontinued. Do not create new
+worktrees, independent clones, forks, external research directories, or
+external temporary project directories without explicit owner authorization.
 
-All FORTHBrain Git worktrees live under:
+The historical private repository `~/dev/FORTHBrain/` is a preserved archive,
+not an active development workspace. Do not import private historical Git
+objects into the public repository's publishable history, and do not delete the
+archive without explicit owner approval.
+
+## Branch workflow
+
+1. Begin from current local `main`.
+2. Create an appropriate branch:
+   - `feature/<name>` — planned feature or optimization work
+   - `fix/<name>` — bug fixes
+   - `research/<name>` — exploratory research (may remain unmerged)
+3. Implement and validate directly inside `~/dev/FORTHBrain-public/`.
+4. Commit completed changes and meaningful evidence.
+5. Merge validated feature/fix branches into local `main` via ordinary Git
+   merge operations.
+6. Begin the next assignment from local `main`.
+7. Publish only through the separately authorized tag-based release process
+   (`docs/releasing.md`).
+
+Do not create a separate branch or worktree for every minor subtask.
+
+## Repository-relative layout
 
 ```
-~/dev/.worktrees/FORTHBrain/<assignment-id>/
+FORTHBrain-public/
+├── experiments/          # Permanent scientific evidence & archives
+├── assets/               # Repository assets & visualizations
+└── build/                # Gitignored reproducible outputs, caches, scratch
+    ├── tmp/
+    │   └── <assignment-id>/
+    │       ├── pids/     # Owned process tracking (tools/bench-pids.py)
+    │       └── ...       # Disposable scripts, logs, captures, checkpoints
+    ├── cache/            # Shared tool caches (e.g. XDG_CACHE_HOME / libcc)
+    └── retained/         # Unique local material retained during housekeeping
+                          # (segregated from publishable Git history; manifested)
 ```
 
-Lowercase assignment identifiers, for example:
+Verify that `build/` remains excluded by `.gitignore` before placing temporary,
+cache, or retained artifacts there.
 
-```
-~/dev/.worktrees/FORTHBrain/r001/
-~/dev/.worktrees/FORTHBrain/r002/
-~/dev/.worktrees/FORTHBrain/r003/
-```
-
-### Create a worktree
+Where controllable, keep temporary and cache environment variables confined to
+the canonical repository:
 
 ```sh
-mkdir -p ~/dev/.worktrees/FORTHBrain
-cd ~/dev/FORTHBrain
-git worktree add -b <assignment-branch> ~/dev/.worktrees/FORTHBrain/<assignment-id> main
+export TMPDIR="$PWD/build/tmp/<assignment-id>"
+export XDG_CACHE_HOME="$PWD/build/cache"
 ```
 
-### Relocate a worktree
-
-```sh
-cd ~/dev/FORTHBrain
-git worktree move ~/dev/.worktrees/FORTHBrain/<old-id> ~/dev/.worktrees/FORTHBrain/<new-id>
-```
-
-Always use `git worktree move` (not a plain filesystem move). Verify after
-relocation:
-
-```sh
-git worktree list
-git -C ~/dev/.worktrees/FORTHBrain/<id> status
-git -C ~/dev/.worktrees/FORTHBrain/<id> rev-parse HEAD
-```
-
-### Retire a worktree
-
-Retire only when research is fully committed/archived, the branch is retained,
-no active process uses the worktree, and no unique work remains:
-
-```sh
-cd ~/dev/FORTHBrain
-git worktree remove ~/dev/.worktrees/FORTHBrain/<assignment-id>
-```
-
-Research branches are retained indefinitely; a research branch does not require
-a permanently checked-out worktree.
-
-## Current worktree state
-
-```
-$ git worktree list
-~/dev/FORTHBrain                 <main-tip> [main]
-~/dev/.worktrees/FORTHBrain/r002 0fc0338 [research/m3-max-optimization-r002]
-```
-
-- `main` @ canonical repository
-- `research/m3-max-optimization-r002` @ `~/dev/.worktrees/FORTHBrain/r002/`
-- `research/numerical-fidelity-r001` retained as a branch (worktree retired by H001)
-
-## Temporary artifacts
-
-Temporary project-specific scripts, data, images, logs, captures and scratch
-live under the current checkout's `build/`:
-
-```
-build/tmp/<assignment-id>/
-├── scripts/     # one-off investigation scripts
-├── data/        # intermediate data
-├── images/      # screenshots / generated images
-├── logs/        # temporary benchmark and diagnostic logs
-├── captures/    # intermediate captures
-└── scratch/     # disposable scratch
-```
-
-`build/` is gitignored. Each worktree owns its own `build/tmp/`; do not share
-mutable scratch across worktrees.
+Do not redirect system-wide settings or unrelated applications. External tools
+such as macOS, Gforth, or coding harnesses may necessarily create
+system-managed artifacts outside the repository; document those exceptions
+instead of creating additional project-specific external scratch directories.
 
 ## Permanent artifact locations
 
 | Artifact | Location |
 |----------|----------|
 | Reusable research evidence (reproduction scripts, validated kernels, reports, measurements) | `experiments/<assignment-id>/` |
-| Production tools with ongoing purpose | `tools/` (existing structure) |
+| Production tools with ongoing purpose | `tools/` |
 | Durable regression tests | `tests/` |
-| Model files | `~/dev/localGGUF/` (do not duplicate into worktrees) |
+| Model files | `~/dev/localGGUF/` (read-only; do not move or duplicate) |
 | Current user-facing documentation | `docs/` |
 | Historical experiment documentation | remains in its original archive |
-| Generated build artifacts / binaries / caches | `build/` (per existing conventions) |
+| Generated build artifacts / binaries / caches | `build/` |
+| Retained unique local artifacts not yet suitable for publication | `build/retained/` (with `MANIFEST.json`) |
 
-## Temporary artifact cleanup policy
+## Cleanup and assignment completion
 
-- One-off scripts, intermediate data, screenshots, captures, temporary
-  benchmarks and disposable diagnostics → `build/tmp/<assignment-id>/`.
+- Place disposable scripts, logs, captures, test fixtures, and checkpoints in
+  `build/tmp/<assignment-id>/`.
 - Promote reproducibility-critical evidence into `experiments/<assignment-id>/`
   before finishing.
-- Remove your own confirmed disposable temporary artifacts at assignment end.
-- Preserve ambiguous artifacts (e.g. in `build/tmp/<assignment-id>/quarantine/`)
-  rather than deleting.
-- Never run `git clean -fdx`, `git reset --hard`, or unqualified recursive deletes;
-  never delete unfamiliar untracked files or model weights.
+- Remove confirmed disposable temporary artifacts at assignment end.
+- Preserve uncertain or unique local material under `build/retained/` with a
+  documented manifest (never delete silently).
+- Never run `git clean -ffdx`, `git reset --hard`, or unqualified recursive
+  deletes; never delete unfamiliar untracked files or model weights.
+- Verify at completion: commits, branch topology, `git status`, `git worktree list`,
+  owned process cleanup (`build/tmp/<assignment-id>/pids/`), retained local
+  artifacts, and confirmation that no unauthorized external project directories
+  were created.
+- Never assume a previous housekeeping report proves current workspace
+  integrity.
 
-## Research archival requirements
+## Historical note
 
-Reproduction scripts, validated experimental kernel sources, research reports,
-summarized measurements and evidence required to reproduce published findings
-belong under `experiments/<assignment-id>/`. Do not store important research
-evidence exclusively in temporary storage.
-
-## Reporting remaining workspaces
-
-At assignment completion, report:
-
-- Which worktrees remain active and which were retired/relocated.
-- Research branches and tips.
-- Any remaining temporary artifacts and their retention requirement.
-- Whether the agent's worktree should remain active or be retired.
-
-## Recovery drafts
-
-`tests/qwen27b-exec-009i2b.fs` and `tests/qwen27b-generate-009i2b.fs` are
-recovery drafts that must remain byte-identical and untracked. Do not commit or
-modify them.
+Prior to H002 (December 2026), research worktrees were placed under
+`~/dev/.worktrees/FORTHBrain/<assignment-id>/` against `~/dev/FORTHBrain/`
+(for example `r001`, `r002`) and `~/dev/FORTHBrain-public/` (`r003`). H002
+verified and retired both remaining worktrees (`r002` and `r003`) via ordinary
+non-forced `git worktree remove`, retaining all research branches intact. See
+`experiments/h002-workspace-consolidation/REPORT.md` for the full record.
