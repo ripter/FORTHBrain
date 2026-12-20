@@ -1,0 +1,23 @@
+FORTHBrain Metal chat (experimental hybrid Q8_0 on GPU)
+Experimental binary32 Q8_0 projections (TIER-METAL-FUSED2-EXP, SIMD-group opt); all other operations remain on CPU.
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.8-27B arch=qwen35 config=qwen35-27b class=supported layers=64  width=5120  vocab=248320  context=262144  cache=0 /4096  exec=3  params=unknown quant=f32=360 q8_0=453 bf16=53  work=693886976 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded
+profile: precision  backend: METAL / experimental hybrid  workers: 10   batch: 16 
+note: Qwen3.8-27B active; large model — use /thinking off and small /max-tokens for faster turns.
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, model=qwen35-27b, mode=grouped, kernel=opt, weights=nocopy, batch=16, context=4096, reuse=on, serializer=qwen38-27b)
+GPU device: Apple M3 Max
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> Reply with OK only. prompt: 57 tokens
+
+We need to respond to user: "Reply with OK only." Final must be exactly OK. No extra.
+</think>
+
+OK
+stats: prompt_tokens=57 reused=0 new_prompt=57 replay=full(state-invalidated) batch=16/16
+  tokenize=0.0001s prefill=8.98s prefill_rate=6.35/s ttft=8.98s
+  generated=27 decode=6.16s decode_rate=4.22/s engine_total=15.14s stop=eog
+  metal: device=Apple M3 Max mode=grouped kernel=opt projections=13440 gemm=1792 gemv=11648 tok_proj=37184 dispatches=13440 cmd_buffers=7200 commits=7200 sync_waits=7200 cpu_q8_fallbacks=0
+  gpu_execution=6.21s gpu_command=10.76s gpu_submit=0.10s gpu_wait=10.66s grouped=3360 overlapped=0 weight_buffers=0
+fb> /quit unloaded

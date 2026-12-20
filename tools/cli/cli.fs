@@ -541,6 +541,7 @@ Create cli-qwen27-buf 512 allot
   fb-config @ 3 = if cr
     ."   metal: device=" fb-gpu-device$ type
     ."  mode=" fb-gpu-mode$ type
+    ."  kernel=" fb-gpu-kernel$ type
     ."  projections=" fb-last-gpu-projection-calls cli-dec.
     ."  gemm=" fb-last-gpu-gemm-calls cli-dec.
     ."  gemv=" fb-last-gpu-gemv-calls cli-dec.

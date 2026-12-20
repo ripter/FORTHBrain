@@ -1356,6 +1356,7 @@ Variable cfg-arg-pushed?
   ."  ctx=" fb-context-used 0 .r [char] / emit fb-context-capacity 0 .r
   cfg-backend @ 3 = if
     ."  metal_mode=" fb-gpu-mode$ type
+    ."  metal_kernel=" fb-gpu-kernel$ type
     ."  batch_fb=" fb-last-batch-fallback$ type
     ."  gpu_req_q8_calls=" fb-last-gpu-projection-calls 0 .r
     ."  gpu_req_gemm=" fb-last-gpu-gemm-calls 0 .r
@@ -1453,6 +1454,7 @@ Variable cfg-arg-pushed?
   s" batch_effective" json-key fb-last-effective-batch s>d json-put-int
   cfg-backend @ 3 = if
     s" metal_mode" json-key fb-gpu-mode$ json-put-str
+    s" metal_kernel" json-key fb-gpu-kernel$ json-put-str
     s" gpu_projections" json-key fb-last-gpu-projection-calls s>d json-put-int
     s" gpu_gemm_calls" json-key fb-last-gpu-gemm-calls s>d json-put-int
     s" gpu_gemv_calls" json-key fb-last-gpu-gemv-calls s>d json-put-int
@@ -1982,6 +1984,7 @@ Variable api-lfd
   ."   batch: " fb-batch-size .
   cfg-backend @ 3 = if
     ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
+    ."   kernel: " fb-gpu-kernel$ type
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
     ."   Metal scope: Q8_0 projections on GPU for qwen35-0.8b/qwen35-27b (TIER-METAL-FUSED2-EXP, qualified B=1..16, weights="
     fb-gpu-weight-mode$ type ." ); all other operations on CPU" cr

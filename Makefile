@@ -21,10 +21,11 @@ endef
 
 .PHONY: release-check release release-status metal-build metal-chat metal-compare
 
-# R003.E experimental targets; ordinary CPU builds and startup do not load Metal.
+# R003.F.1 experimental targets; ordinary CPU builds and startup do not load Metal.
 METAL_MODEL ?= qwen35-0.8b
 METAL_MODE ?= grouped
 METAL_WEIGHT_MODE ?= nocopy
+METAL_KERNEL ?= opt
 METAL_BATCH ?= 16
 METAL_WORKERS ?= 8
 METAL_CONTEXT ?= 2048
@@ -33,18 +34,19 @@ METAL_CHAT_SERIALIZER ?=
 METAL_GEMM ?=
 METAL_ELEM ?=
 metal-build:
-	@$(MAKE) -C experiments/r003e-metal-qwen27b metal-build
+	@$(MAKE) -C experiments/r003f1-metal-q8-decode metal-build
 
 metal-chat:
-	@$(MAKE) -C experiments/r003e-metal-qwen27b metal-chat \
+	@$(MAKE) -C experiments/r003f1-metal-q8-decode metal-chat \
 		METAL_MODEL="$(METAL_MODEL)" METAL_MODE="$(METAL_MODE)" \
-		METAL_WEIGHT_MODE="$(METAL_WEIGHT_MODE)" METAL_BATCH="$(METAL_BATCH)" \
+		METAL_WEIGHT_MODE="$(METAL_WEIGHT_MODE)" METAL_KERNEL="$(METAL_KERNEL)" \
+		METAL_BATCH="$(METAL_BATCH)" \
 		METAL_WORKERS="$(METAL_WORKERS)" METAL_CONTEXT="$(METAL_CONTEXT)" \
 		METAL_REUSE="$(METAL_REUSE)" METAL_CHAT_SERIALIZER="$(METAL_CHAT_SERIALIZER)" \
 		METAL_GEMM="$(METAL_GEMM)" METAL_ELEM="$(METAL_ELEM)"
 
 metal-compare:
-	@$(MAKE) -C experiments/r003e-metal-qwen27b metal-compare
+	@$(MAKE) -C experiments/r003f1-metal-q8-decode metal-compare
 
 release-check:
 	$(require_version)
