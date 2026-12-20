@@ -1,0 +1,41 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.5-0.8B (qwen35-0.8b)
+  support: supported
+  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+  model id: qwen35-0.8b
+  listening: http://127.0.0.1:51584 
+  backend: native  profile: precision  workers: 8   batch: 8   gemm: r002  elem: native
+  request stats: on
+  context capacity: 2048  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 70582272 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-721a00000000 stream=1 finish=length prompt=13 reused=0 new=13 batch=8 prefill_ms=145.9 prompt_tps=89.0 ttft_ms=146.9 gen=2 gen_tps=84.9 decode_tps=42.4 total_ms=169.5 replay=state-invalidated ctx=14/2048
+[stats] id=chatcmpl-0d4d00000001 stream=1 finish=length prompt=396 reused=0 new=396 batch=8 prefill_ms=1895.2 prompt_tps=208.9 ttft_ms=1896.2 gen=16 gen_tps=60.9 decode_tps=57.1 total_ms=2157.9 replay=prefix-mismatch ctx=411/2048
+[stats] id=chatcmpl-004700000002 stream=1 finish=length prompt=440 reused=411 new=29 batch=8 prefill_ms=148.4 prompt_tps=195.4 ttft_ms=149.3 gen=16 gen_tps=63.0 decode_tps=59.1 total_ms=402.0 replay=none ctx=455/2048
+[stats] id=chatcmpl-283400000003 stream=1 finish=length prompt=494 reused=455 new=39 batch=8 prefill_ms=257.1 prompt_tps=151.6 ttft_ms=258.1 gen=16 gen_tps=53.7 decode_tps=50.3 total_ms=555.0 replay=none ctx=509/2048
+[stats] id=chatcmpl-a5df00000004 stream=1 finish=length prompt=549 reused=509 new=40 batch=8 prefill_ms=243.7 prompt_tps=164.1 ttft_ms=244.7 gen=16 gen_tps=60.2 decode_tps=56.4 total_ms=509.2 replay=none ctx=564/2048
+[stats] id=chatcmpl-70d000000005 stream=1 finish=length prompt=596 reused=564 new=32 batch=8 prefill_ms=202.0 prompt_tps=158.3 ttft_ms=203.0 gen=16 gen_tps=67.4 decode_tps=63.2 total_ms=439.4 replay=none ctx=611/2048
+[stats] id=chatcmpl-2ae100000006 stream=1 finish=length prompt=467 reused=0 new=467 batch=8 prefill_ms=2628.6 prompt_tps=177.6 ttft_ms=2629.6 gen=16 gen_tps=61.3 decode_tps=57.5 total_ms=2889.4 replay=prefix-mismatch ctx=482/2048
+[stats] id=chatcmpl-44ab00000007 stream=1 finish=stop prompt=47 reused=0 new=47 batch=8 prefill_ms=163.7 prompt_tps=287.1 ttft_ms=164.6 gen=4 gen_tps=65.0 decode_tps=48.7 total_ms=225.2 replay=prefix-mismatch ctx=50/2048
+server shutdown complete
+
+--- /usr/bin/time -l stderr ---
+        7.66 real        42.85 user         1.36 sys
+          1262387200  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               90199  page reclaims
+                  53  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                1235  messages sent
+                  12  messages received
+                   7  signals received
+                  47  voluntary context switches
+              193112  involuntary context switches
+        736243817393  instructions retired
+        150800771431  cycles elapsed
+            74745104  peak memory footprint

@@ -1,0 +1,43 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.5-0.8B (qwen35-0.8b)
+  support: supported
+  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+  model id: qwen35-0.8b
+  listening: http://127.0.0.1:51808 
+  backend: metal-experimental-hybrid  profile: precision  workers: 8   batch: 16   GPU device: Apple M3 Max  mode: grouped  state reuse: off
+  Metal scope: Q8_0 projections on GPU (TIER-METAL-FUSED2-EXP, qualified B=1..16); all other operations on CPU
+
+  request stats: on
+  context capacity: 2048  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 70582272 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-09ab00000000 stream=1 finish=length prompt=13 reused=0 new=13 batch=13 prefill_ms=245.4 prompt_tps=52.9 ttft_ms=246.4 gen=2 gen_tps=49.4 decode_tps=24.7 total_ms=285.9 replay=reuse-disabled ctx=14/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=186 gpu_req_gemm=93 gpu_req_gemv=93 gpu_req_tok_proj=1302 gpu_req_dispatches=186 gpu_req_cmd_buffers=136 gpu_req_sync_waits=136 gpu_req_exec_ms=43.8 gpu_req_wait_ms=77.9 gpu_total_q8_calls=186 gpu_gemm=93 gpu_gemv=93 gpu_tok_proj=1302 gpu_dispatches=186 gpu_cmd_buffers=136 gpu_sync_waits=136 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=43.8 gpu_total_command_ms=80.3 gpu_total_submit_ms=2.4 gpu_total_wait_ms=77.9
+[stats] id=chatcmpl-6b5700000001 stream=1 finish=length prompt=396 reused=0 new=396 batch=16 prefill_ms=4701.9 prompt_tps=84.2 ttft_ms=4704.5 gen=16 gen_tps=27.6 decode_tps=25.9 total_ms=5280.0 replay=reuse-disabled ctx=411/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=3720 gpu_req_gemm=2325 gpu_req_gemv=1395 gpu_req_tok_proj=38223 gpu_req_dispatches=3720 gpu_req_cmd_buffers=2720 gpu_req_sync_waits=2720 gpu_req_exec_ms=839.3 gpu_req_wait_ms=1347.9 gpu_total_q8_calls=3906 gpu_gemm=2418 gpu_gemv=1488 gpu_tok_proj=39525 gpu_dispatches=3906 gpu_cmd_buffers=2856 gpu_sync_waits=2856 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=883.1 gpu_total_command_ms=1466.7 gpu_total_submit_ms=40.8 gpu_total_wait_ms=1425.8
+[stats] id=chatcmpl-017500000002 stream=1 finish=length prompt=440 reused=0 new=440 batch=16 prefill_ms=5352.2 prompt_tps=82.2 ttft_ms=5353.2 gen=16 gen_tps=31.3 decode_tps=29.3 total_ms=5863.3 replay=reuse-disabled ctx=455/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=3999 gpu_req_gemm=2604 gpu_req_gemv=1395 gpu_req_tok_proj=42315 gpu_req_dispatches=3999 gpu_req_cmd_buffers=2924 gpu_req_sync_waits=2924 gpu_req_exec_ms=931.4 gpu_req_wait_ms=1509.4 gpu_total_q8_calls=7905 gpu_gemm=5022 gpu_gemv=2883 gpu_tok_proj=81840 gpu_dispatches=7905 gpu_cmd_buffers=5780 gpu_sync_waits=5780 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=1814.5 gpu_total_command_ms=3015.5 gpu_total_submit_ms=80.1 gpu_total_wait_ms=2935.2
+[stats] id=chatcmpl-7e5e00000003 stream=1 finish=length prompt=494 reused=0 new=494 batch=16 prefill_ms=5755.7 prompt_tps=85.8 ttft_ms=5756.7 gen=16 gen_tps=27.4 decode_tps=25.7 total_ms=6338.3 replay=reuse-disabled ctx=509/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=4278 gpu_req_gemm=2883 gpu_req_gemv=1395 gpu_req_tok_proj=47337 gpu_req_dispatches=4278 gpu_req_cmd_buffers=3128 gpu_req_sync_waits=3128 gpu_req_exec_ms=1045.5 gpu_req_wait_ms=1643.0 gpu_total_q8_calls=12183 gpu_gemm=7905 gpu_gemv=4278 gpu_tok_proj=129177 gpu_dispatches=12183 gpu_cmd_buffers=8908 gpu_sync_waits=8908 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=2860.0 gpu_total_command_ms=4703.3 gpu_total_submit_ms=125.0 gpu_total_wait_ms=4578.2
+[stats] id=chatcmpl-3b1900000004 stream=1 finish=length prompt=549 reused=0 new=549 batch=16 prefill_ms=6507.3 prompt_tps=84.3 ttft_ms=6508.2 gen=16 gen_tps=27.3 decode_tps=25.6 total_ms=7091.3 replay=reuse-disabled ctx=564/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=4650 gpu_req_gemm=3255 gpu_req_gemv=1395 gpu_req_tok_proj=52452 gpu_req_dispatches=4650 gpu_req_cmd_buffers=3400 gpu_req_sync_waits=3400 gpu_req_exec_ms=1123.5 gpu_req_wait_ms=1790.9 gpu_total_q8_calls=16833 gpu_gemm=11160 gpu_gemv=5673 gpu_tok_proj=181629 gpu_dispatches=16833 gpu_cmd_buffers=12308 gpu_sync_waits=12308 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=3983.5 gpu_total_command_ms=6543.7 gpu_total_submit_ms=174.4 gpu_total_wait_ms=6369.2
+[stats] id=chatcmpl-761200000005 stream=1 finish=length prompt=596 reused=0 new=596 batch=16 prefill_ms=7320.3 prompt_tps=81.4 ttft_ms=7321.2 gen=16 gen_tps=29.2 decode_tps=27.4 total_ms=7866.9 replay=reuse-disabled ctx=611/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=4929 gpu_req_gemm=3534 gpu_req_gemv=1395 gpu_req_tok_proj=56823 gpu_req_dispatches=4929 gpu_req_cmd_buffers=3604 gpu_req_sync_waits=3604 gpu_req_exec_ms=1270.6 gpu_req_wait_ms=1989.3 gpu_total_q8_calls=21762 gpu_gemm=14694 gpu_gemv=7068 gpu_tok_proj=238452 gpu_dispatches=21762 gpu_cmd_buffers=15912 gpu_sync_waits=15912 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=5254.2 gpu_total_command_ms=8584.7 gpu_total_submit_ms=226.0 gpu_total_wait_ms=8358.5
+[stats] id=chatcmpl-86b600000006 stream=1 finish=length prompt=467 reused=0 new=467 batch=16 prefill_ms=5576.0 prompt_tps=83.7 ttft_ms=5577.0 gen=16 gen_tps=26.9 decode_tps=25.2 total_ms=6169.8 replay=reuse-disabled ctx=482/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=4185 gpu_req_gemm=2790 gpu_req_gemv=1395 gpu_req_tok_proj=44826 gpu_req_dispatches=4185 gpu_req_cmd_buffers=3060 gpu_req_sync_waits=3060 gpu_req_exec_ms=981.8 gpu_req_wait_ms=1555.6 gpu_total_q8_calls=25947 gpu_gemm=17484 gpu_gemv=8463 gpu_tok_proj=283278 gpu_dispatches=25947 gpu_cmd_buffers=18972 gpu_sync_waits=18972 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=6236.0 gpu_total_command_ms=10185.6 gpu_total_submit_ms=271.3 gpu_total_wait_ms=9914.0
+[stats] id=chatcmpl-ae6000000007 stream=1 finish=stop prompt=47 reused=0 new=47 batch=16 prefill_ms=545.7 prompt_tps=86.1 ttft_ms=546.6 gen=4 gen_tps=34.0 decode_tps=25.5 total_ms=663.2 replay=reuse-disabled ctx=50/2048 metal_mode=grouped batch_fb=none gpu_req_q8_calls=558 gpu_req_gemm=279 gpu_req_gemv=279 gpu_req_tok_proj=4650 gpu_req_dispatches=558 gpu_req_cmd_buffers=408 gpu_req_sync_waits=408 gpu_req_exec_ms=108.7 gpu_req_wait_ms=178.6 gpu_total_q8_calls=26505 gpu_gemm=17763 gpu_gemv=8742 gpu_tok_proj=287928 gpu_dispatches=26505 gpu_cmd_buffers=19380 gpu_sync_waits=19380 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=6344.8 gpu_total_command_ms=10369.7 gpu_total_submit_ms=276.8 gpu_total_wait_ms=10092.6
+server shutdown complete
+
+--- /usr/bin/time -l stderr ---
+       39.86 real       118.78 user         7.54 sys
+          1652097024  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              114027  page reclaims
+                  53  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                1235  messages sent
+                   9  messages received
+                   6  signals received
+                  45  voluntary context switches
+             1020793  involuntary context switches
+       1795704829282  instructions retired
+        396957670452  cycles elapsed
+           624691072  peak memory footprint
