@@ -302,6 +302,13 @@ Create api-model-buf 512 allot
       s" server: requested native elementwise kernels unavailable (native backend not built?)" exception throw
     then
     name>interpret execute
+  then
+  \ Re-overlay Metal Q8_0 ops if Metal backend was selected so --gemm r002 /
+  \ --elem native compose cleanly with Metal Q8_0 instead of overwriting it.
+  fb-config @ 3 = if
+    s" mt-overlay-q8" fb-run-word? 0= if
+      s" server: metal overlay word missing" exception throw
+    then
   then ;
 
 : api-apply-sampler-defaults ( -- )
@@ -1976,7 +1983,8 @@ Variable api-lfd
   cfg-backend @ 3 = if
     ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
-    ."   Metal scope: Q8_0 projections on GPU (TIER-METAL-FUSED2-EXP, qualified B=1..16); all other operations on CPU" cr
+    ."   Metal scope: Q8_0 projections on GPU for qwen35-0.8b/qwen35-27b (TIER-METAL-FUSED2-EXP, qualified B=1..16, weights="
+    fb-gpu-weight-mode$ type ." ); all other operations on CPU" cr
   then
   cfg-strict @ ?dup if ."   strict: " . then
   cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then

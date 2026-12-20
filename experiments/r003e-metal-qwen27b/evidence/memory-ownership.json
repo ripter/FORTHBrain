@@ -1,0 +1,186 @@
+{
+  "host_before": {
+    "swap": "vm.swapusage: total = 34816.00M  used = 33770.06M  free = 1045.94M  (encrypted)",
+    "vm_stat": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1959194.\nPages active:                                1970101.\nPages inactive:                              2196262.\nPages speculative:                               792.\nPages throttled:                                   0.\nPages wired down:                             294569.\nPages purgeable:                               47458.\n\"Translation faults\":                     2408131877.\nPages copy-on-write:                        94607180.\nPages zero filled:                        2819697768.\nPages reactivated:                          20391981.\nPages purged:                                9361448.\nFile-backed pages:                           2777523.\nAnonymous pages:                             1389632.\nPages stored in compressor:                  2161950.\nPages occupied by compressor:                1891424.\nDecompressions:                             57409478.\nCompressions:                              296200293.\nPageins:                                    46075248.\nPageouts:                                       3744.\nSwapins:                                     9946479.\nSwapouts:                                   14747854.",
+    "pressure": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 73%"
+  },
+  "host_after": {
+    "swap": "vm.swapusage: total = 34816.00M  used = 33770.06M  free = 1045.94M  (encrypted)",
+    "vm_stat": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    53251.\nPages active:                                2938231.\nPages inactive:                              2113332.\nPages speculative:                                69.\nPages throttled:                                   0.\nPages wired down:                            1316445.\nPages purgeable:                               20075.\n\"Translation faults\":                     2410545142.\nPages copy-on-write:                        96606561.\nPages zero filled:                        2819823891.\nPages reactivated:                          20477751.\nPages purged:                                9393560.\nFile-backed pages:                           2845110.\nAnonymous pages:                             2206522.\nPages stored in compressor:                  2161302.\nPages occupied by compressor:                1891014.\nDecompressions:                             57409516.\nCompressions:                              296200505.\nPageins:                                    46164670.\nPageouts:                                       3744.\nSwapins:                                     9946479.\nSwapouts:                                   14747854.",
+    "pressure": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 61%"
+  },
+  "results": [
+    {
+      "label": "08b-native",
+      "exit_code": 0,
+      "wall_s": 0.858,
+      "peak_rss_bytes": 1245020160,
+      "peak_rss_mib": 1187.34,
+      "metrics": {
+        "config": "qwen35-0.8b",
+        "backend": "native",
+        "weight_mode": "none",
+        "ctx": 2048,
+        "load_us": 88089,
+        "file_bytes": 1186443520,
+        "mapped_nocopy_bytes": 0,
+        "copied_weight_bytes": 0,
+        "copied_weight_count": 0,
+        "gpu_cur_alloc_bytes": 0,
+        "cpu_state_bytes": 70574080,
+        "cpu_scratch_bytes": 8192,
+        "cpu_block_scratch_bytes": 120544,
+        "cpu_rec_scratch_bytes": 242368,
+        "cpu_batch_scratch_bytes": 610304,
+        "populated_tokens": 16,
+        "ng": 1,
+        "gpu_proj": 0,
+        "live_bufs": 0,
+        "live_grps": 0,
+        "weight_upload_us": 0
+      },
+      "after_close": {
+        "live_bufs": 0,
+        "live_grps": 0
+      }
+    },
+    {
+      "label": "08b-metal-copy",
+      "exit_code": 0,
+      "wall_s": 0.35,
+      "peak_rss_bytes": 1635254272,
+      "peak_rss_mib": 1559.5,
+      "metrics": {
+        "config": "qwen35-0.8b",
+        "backend": "metal",
+        "weight_mode": "copy",
+        "ctx": 2048,
+        "load_us": 105455,
+        "file_bytes": 1186443520,
+        "mapped_nocopy_bytes": 0,
+        "copied_weight_bytes": 374341632,
+        "copied_weight_count": 93,
+        "gpu_cur_alloc_bytes": 379535360,
+        "cpu_state_bytes": 70574080,
+        "cpu_scratch_bytes": 8192,
+        "cpu_block_scratch_bytes": 120544,
+        "cpu_rec_scratch_bytes": 242368,
+        "cpu_batch_scratch_bytes": 1220608,
+        "populated_tokens": 16,
+        "ng": 1,
+        "gpu_proj": 93,
+        "live_bufs": 95,
+        "live_grps": 0,
+        "weight_upload_us": 48333
+      },
+      "after_close": {
+        "live_bufs": 0,
+        "live_grps": 0
+      }
+    },
+    {
+      "label": "08b-metal-nocopy",
+      "exit_code": 0,
+      "wall_s": 0.398,
+      "peak_rss_bytes": 871759872,
+      "peak_rss_mib": 831.38,
+      "metrics": {
+        "config": "qwen35-0.8b",
+        "backend": "metal",
+        "weight_mode": "nocopy",
+        "ctx": 2048,
+        "load_us": 104204,
+        "file_bytes": 1186443520,
+        "mapped_nocopy_bytes": 1186447360,
+        "copied_weight_bytes": 0,
+        "copied_weight_count": 0,
+        "gpu_cur_alloc_bytes": 1191641088,
+        "cpu_state_bytes": 70574080,
+        "cpu_scratch_bytes": 8192,
+        "cpu_block_scratch_bytes": 120544,
+        "cpu_rec_scratch_bytes": 242368,
+        "cpu_batch_scratch_bytes": 1220608,
+        "populated_tokens": 16,
+        "ng": 1,
+        "gpu_proj": 93,
+        "live_bufs": 3,
+        "live_grps": 0,
+        "weight_upload_us": 0
+      },
+      "after_close": {
+        "live_bufs": 0,
+        "live_grps": 0
+      }
+    },
+    {
+      "label": "27b-native",
+      "exit_code": 0,
+      "wall_s": 2.05,
+      "peak_rss_bytes": 29738188800,
+      "peak_rss_mib": 28360.55,
+      "metrics": {
+        "config": "qwen35-27b",
+        "backend": "native",
+        "weight_mode": "none",
+        "ctx": 4096,
+        "load_us": 217995,
+        "file_bytes": 31457991680,
+        "mapped_nocopy_bytes": 0,
+        "copied_weight_bytes": 0,
+        "copied_weight_count": 0,
+        "gpu_cur_alloc_bytes": 0,
+        "cpu_state_bytes": 693846016,
+        "cpu_scratch_bytes": 40960,
+        "cpu_block_scratch_bytes": 485440,
+        "cpu_rec_scratch_bytes": 650240,
+        "cpu_batch_scratch_bytes": 2477568,
+        "populated_tokens": 16,
+        "ng": 1,
+        "gpu_proj": 0,
+        "live_bufs": 0,
+        "live_grps": 0,
+        "weight_upload_us": 0
+      },
+      "after_close": {
+        "live_bufs": 0,
+        "live_grps": 0
+      }
+    },
+    {
+      "label": "27b-metal-nocopy",
+      "exit_code": 0,
+      "wall_s": 5.02,
+      "peak_rss_bytes": 5124882432,
+      "peak_rss_mib": 4887.47,
+      "metrics": {
+        "config": "qwen35-27b",
+        "backend": "metal",
+        "weight_mode": "nocopy",
+        "ctx": 4096,
+        "load_us": 252325,
+        "file_bytes": 31457991680,
+        "mapped_nocopy_bytes": 31458000896,
+        "copied_weight_bytes": 0,
+        "copied_weight_count": 0,
+        "gpu_cur_alloc_bytes": 31463194624,
+        "cpu_state_bytes": 693846016,
+        "cpu_scratch_bytes": 40960,
+        "cpu_block_scratch_bytes": 485440,
+        "cpu_rec_scratch_bytes": 650240,
+        "cpu_batch_scratch_bytes": 4955136,
+        "populated_tokens": 16,
+        "ng": 1,
+        "gpu_proj": 448,
+        "live_bufs": 3,
+        "live_grps": 0,
+        "weight_upload_us": 0
+      },
+      "after_close": {
+        "live_bufs": 0,
+        "live_grps": 0
+      }
+    }
+  ],
+  "calculated_27b_copy_additional_bytes": 24624660480,
+  "calculated_27b_copy_additional_gib": 22.934
+}
