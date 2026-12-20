@@ -1066,12 +1066,26 @@ Variable q35-fb-an
     q35-fb-d @ q35-eps f@ op-rmsnorm
   loop
 
-  \ 2. Batched QG, K, V projections (single weight sweep per matrix!)
+  \ 2. Batched QG, K, V projections (single weight sweep per matrix, grouped/overlapped)
   q35-bprep-reset
-  blk 2 s" attn_q.weight" q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
-  blk 3 s" attn_k.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
-  blk 4 s" attn_v.weight" q35-ftid q35b-norm
-  q35b-bufb q35b-cap @ q35-fb-kvdim @ * 4 * + B q35-gemm-shared
+  blk 2 s" attn_q.weight" q35-ftid brain-tensor-type 8 =
+  blk 3 s" attn_k.weight" q35-ftid brain-tensor-type 8 = or if
+    op-proj-group-begin
+    blk 2 s" attn_q.weight" q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
+    blk 3 s" attn_k.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
+    blk 4 s" attn_v.weight" q35-ftid q35b-norm
+    q35b-bufb q35b-cap @ q35-fb-kvdim @ * 4 * + B q35-gemm-shared
+    op-proj-group-commit
+    op-proj-group-wait
+  else
+    op-proj-group-begin
+    blk 4 s" attn_v.weight" q35-ftid q35b-norm
+    q35b-bufb q35b-cap @ q35-fb-kvdim @ * 4 * + B q35-gemm-shared
+    op-proj-group-commit
+    blk 2 s" attn_q.weight" q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
+    blk 3 s" attn_k.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
+    op-proj-group-wait
+  then
 
   \ 3. Causal per-token Q/K norm, RoPE, KV write, causal GQA, sigmoid gate -> q35b-bufc
   blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop q35-fb-qn !
@@ -1093,8 +1107,11 @@ Variable q35-fb-an
 
   \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
   q35-bprep-reset
+  op-proj-group-begin
   blk 9 s" ffn_up.weight"   q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
   blk 8 s" ffn_gate.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
+  op-proj-group-commit
+  op-proj-group-wait
   q35b-bufb q35b-bufa q35b-bufc B q35-fb-ff @ * op-silu-mul
   blk 10 s" ffn_down.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
   q35b-res q35b-norm out B q35-fb-d @ * op-vec-add ;
@@ -1104,6 +1121,7 @@ Variable q35-fb-an
   q35-kv-len-v @ q35-save-len !
   ['] q35-block-batch-inner catch ?dup if
     >r 2drop 2drop drop
+    ['] op-proj-group-abort catch drop
     q35-save-len @ q35-kv-len-v !
     0 q35-kv-valid !
     r> throw

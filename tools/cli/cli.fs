@@ -506,6 +506,9 @@ Create cli-qwen27-buf 512 allot
     ."   metal: device=" fb-gpu-device$ type
     ."  mode=" fb-gpu-mode$ type
     ."  projections=" fb-gpu-projection-calls cli-dec.
+    ."  gemm=" fb-gpu-gemm-calls cli-dec.
+    ."  gemv=" fb-gpu-gemv-calls cli-dec.
+    ."  tok_proj=" fb-gpu-token-projections cli-dec.
     ."  dispatches=" fb-gpu-dispatches cli-dec.
     ."  cmd_buffers=" fb-gpu-cmd-buffers cli-dec.
     ."  commits=" fb-gpu-cmd-commits cli-dec.

@@ -738,12 +738,29 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 \ returned false.
 : q35m-gate-diagnostic$ ( -- a u ) contract-gate-diagnostic$ ;
 
+: q35m-rec-max-b-ok? ( rec B -- flag )
+  swap contract-max-b @ dup 0<> if swap >= else 2drop true then ;
+
+: q35m-batch-max-b-ok? ( B -- flag )
+  { B }
+  kernel-contract-q8 B q35m-rec-max-b-ok? 0= if
+    kernel-contract-q8 GATE-FAIL-MAX-B pair-fail exit
+  then
+  kernel-contract-f16 B q35m-rec-max-b-ok? 0= if
+    kernel-contract-f16 GATE-FAIL-MAX-B pair-fail exit
+  then
+  kernel-contract-bf16 B q35m-rec-max-b-ok? 0= if
+    kernel-contract-bf16 GATE-FAIL-MAX-B pair-fail exit
+  then
+  true ;
+
 : q35m-batch-fallback-reason ( n -- reason )
   { n }
   arch-prefill-batch-cfg @ 1 <= if ARCH-BATCH-FB-SEQUENTIAL exit then
   n 1 <= if ARCH-BATCH-FB-SINGLE-TOKEN exit then
   q35m-hooks-active? if ARCH-BATCH-FB-HOOK-ACTIVE exit then
   q35m-ops-batch-compatible? 0= if ARCH-BATCH-FB-CUSTOM-OP exit then
+  arch-prefill-batch-cfg @ q35m-batch-max-b-ok? 0= if ARCH-BATCH-FB-OVER-MAX-B exit then
   ARCH-BATCH-FB-NONE ;
 
 \ Execute one multi-token chunk `ids[0..B-1]` (`B >= 2`) across all trunk layers.
@@ -883,6 +900,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   ['] noop is op-proj-group-commit
   ['] noop is op-proj-group-wait
   ['] noop is op-proj-group-abort
+  contract-clear-metal-profile
   0 native-backend-active !
   ['] quantize-f32>q8_0-scalar  is op-quant-q8_0
   ['] quantize-f32>q8_0-batch-default is op-quant-q8_0-batch

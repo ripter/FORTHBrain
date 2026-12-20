@@ -21,16 +21,17 @@ endef
 
 .PHONY: release-check release release-status metal-build metal-chat metal-compare
 
-# R003.D.1 experimental targets; ordinary CPU builds and startup do not load Metal.
+# R003.D.2 experimental targets; ordinary CPU builds and startup do not load Metal.
 METAL_MODE ?= grouped
+METAL_BATCH ?= 8
 metal-build:
-	@$(MAKE) -C experiments/r003d1-metal-command-grouping metal-build
+	@$(MAKE) -C experiments/r003d2-metal-batched-prefill metal-build
 
 metal-chat:
-	@$(MAKE) -C experiments/r003d1-metal-command-grouping metal-chat METAL_MODE="$(METAL_MODE)"
+	@$(MAKE) -C experiments/r003d2-metal-batched-prefill metal-chat METAL_MODE="$(METAL_MODE)" METAL_BATCH="$(METAL_BATCH)"
 
 metal-compare:
-	@$(MAKE) -C experiments/r003d1-metal-command-grouping metal-compare
+	@$(MAKE) -C experiments/r003d2-metal-batched-prefill metal-compare
 
 release-check:
 	$(require_version)

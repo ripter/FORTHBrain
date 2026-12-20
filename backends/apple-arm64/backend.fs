@@ -91,6 +91,7 @@ s" ../../src/r002-gemm-native.fs" included
 
 s" (forthbrain-bind-native-single)" find-name 0= [IF]
 : (forthbrain-bind-native-single) ( -- )
+  contract-clear-metal-profile
   model-use-native
   s" attn-use-neon-stages" find-name ?dup if name>interpret execute then
   s" quant.q8_0.f32"  s" op-quant-q8_0"   backend-activate-op drop

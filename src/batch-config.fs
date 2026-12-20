@@ -12,6 +12,7 @@ s" arch-prefill-batch-cfg" find-name 0= [IF]
 4 constant ARCH-BATCH-FB-UNSUPPORTED   \ architecture executes sequentially
 5 constant ARCH-BATCH-FB-HOOK-ACTIVE   \ activation observation/intervention hook active
 6 constant ARCH-BATCH-FB-CUSTOM-OP     \ custom single-token Defer op active
+7 constant ARCH-BATCH-FB-OVER-MAX-B    \ requested batch exceeds contract max-b
 
 Variable arch-prefill-batch-cfg  1 arch-prefill-batch-cfg !
 Variable arch-last-eff-batch     1 arch-last-eff-batch !
@@ -28,6 +29,7 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
   dup ARCH-BATCH-FB-UNSUPPORTED  = if drop s" arch-sequential" exit then
   dup ARCH-BATCH-FB-HOOK-ACTIVE  = if drop s" hook-active"     exit then
   dup ARCH-BATCH-FB-CUSTOM-OP    = if drop s" custom-op"       exit then
+  dup ARCH-BATCH-FB-OVER-MAX-B   = if drop s" batch-over-max"  exit then
   drop s" unknown" ;
 
 [THEN]

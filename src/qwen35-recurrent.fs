@@ -979,12 +979,36 @@ Variable q35r-bb-an
     d q35r-eps f@ op-rmsnorm
   loop
 
-  \ 2. Batched attn_qkv, attn_gate, ssm_beta, ssm_alpha projections
+  \ 2. Batched attn_qkv, attn_gate, ssm_beta, ssm_alpha projections (grouped/overlapped)
   q35-bprep-reset
-  blk 2 s" attn_qkv.weight"  q35r-rtid q35b-norm q35b-bufa  B q35-gemm-shared
-  blk 3 s" attn_gate.weight" q35r-rtid q35b-norm q35b-bufb  B q35-gemm-shared
-  blk 4 s" ssm_beta.weight"  q35r-rtid q35b-norm q35b-beta  B q35-gemm-shared
-  blk 5 s" ssm_alpha.weight" q35r-rtid q35b-norm q35b-alpha B q35-gemm-shared
+  op-proj-group-begin
+  blk 2 s" attn_qkv.weight"  q35r-rtid brain-tensor-type 8 = if
+    blk 2 s" attn_qkv.weight"  q35r-rtid q35b-norm q35b-bufa  B q35-gemm-shared
+  then
+  blk 3 s" attn_gate.weight" q35r-rtid brain-tensor-type 8 = if
+    blk 3 s" attn_gate.weight" q35r-rtid q35b-norm q35b-bufb  B q35-gemm-shared
+  then
+  blk 4 s" ssm_beta.weight"  q35r-rtid brain-tensor-type 8 = if
+    blk 4 s" ssm_beta.weight"  q35r-rtid q35b-norm q35b-beta  B q35-gemm-shared
+  then
+  blk 5 s" ssm_alpha.weight" q35r-rtid brain-tensor-type 8 = if
+    blk 5 s" ssm_alpha.weight" q35r-rtid q35b-norm q35b-alpha B q35-gemm-shared
+  then
+  op-proj-group-commit
+
+  blk 2 s" attn_qkv.weight"  q35r-rtid brain-tensor-type 8 <> if
+    blk 2 s" attn_qkv.weight"  q35r-rtid q35b-norm q35b-bufa  B q35-gemm-shared
+  then
+  blk 3 s" attn_gate.weight" q35r-rtid brain-tensor-type 8 <> if
+    blk 3 s" attn_gate.weight" q35r-rtid q35b-norm q35b-bufb  B q35-gemm-shared
+  then
+  blk 4 s" ssm_beta.weight"  q35r-rtid brain-tensor-type 8 <> if
+    blk 4 s" ssm_beta.weight"  q35r-rtid q35b-norm q35b-beta  B q35-gemm-shared
+  then
+  blk 5 s" ssm_alpha.weight" q35r-rtid brain-tensor-type 8 <> if
+    blk 5 s" ssm_alpha.weight" q35r-rtid q35b-norm q35b-alpha B q35-gemm-shared
+  then
+  op-proj-group-wait
 
   \ 3. Causal recurrent conv1d + DeltaNet state updates -> q35b-bufc [B, value_dim]
   blk 11 s" ssm_dt.bias"       q35r-rtid brain-tensor-data drop q35r-bb-dtb !
@@ -1008,8 +1032,11 @@ Variable q35r-bb-an
 
   \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
   q35-bprep-reset
+  op-proj-group-begin
   blk 8 s" ffn_up.weight"   q35r-rtid q35b-norm q35b-bufa B q35-gemm-shared
   blk 7 s" ffn_gate.weight" q35r-rtid q35b-norm q35b-bufb B q35-gemm-shared
+  op-proj-group-commit
+  op-proj-group-wait
   q35b-bufb q35b-bufa q35b-bufc B ff * op-silu-mul
   blk 9 s" ffn_down.weight" q35r-rtid q35b-bufc q35b-norm B q35-gemm
   q35b-res q35b-norm out B d * op-vec-add ;
@@ -1035,6 +1062,7 @@ Variable q35r-bb-blk 0 q35r-bb-blk !
   q35r-bb-in @ q35r-bb-out @ q35r-bb-cnt @ q35r-bb-blk @
   ['] q35r-block-batch-inner catch ?dup if
     >r 2drop 2drop
+    ['] op-proj-group-abort catch drop
     q35r-save-len @ q35r-len !
     q35r-save-pos @ q35r-last-pos !
     0 q35r-valid !
