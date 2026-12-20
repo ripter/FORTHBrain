@@ -21,6 +21,13 @@ Variable brain-map-addr  0 brain-map-addr !
 Variable brain-map-size  0 brain-map-size !
 Variable brain-open-us   0 brain-open-us !
 Variable brain-gen-id    0 brain-gen-id !
+\ Optional cleanup hook invoked strictly before munmap() releases the mapped
+\ GGUF region (e.g. so a GPU backend holding a no-copy buffer wrapper over the
+\ mapping drains in-flight work and releases its wrapper first). Default: noop.
+\   Data stack:  ( -- )
+\   FP stack:    ( -- )
+Defer brain-before-unmap ( -- )
+' noop is brain-before-unmap
 256 constant BRAIN-PATH-MAX
 Create brain-path-buf BRAIN-PATH-MAX allot
 Variable brain-path-len  0 brain-path-len !
@@ -32,6 +39,7 @@ Variable brain-path-len  0 brain-path-len !
   brain-open? 0= if s" brain: no Brain currently open" exception throw then ;
 
 : brain-unmap-close ( -- )
+  ['] brain-before-unmap catch drop
   brain-map-addr @ ?dup if
     brain-map-size @ munmap drop
     0 brain-map-addr !  0 brain-map-size !

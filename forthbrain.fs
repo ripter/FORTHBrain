@@ -37,7 +37,7 @@
 \ Execution configuration:
 \   fb-use-portable ( -- )
 \   fb-use-native ( -- )                   requires a compatible native backend
-\   fb-use-metal ( -- )                    R003.B/C experimental Qwen 0.8B hybrid
+\   fb-use-metal ( -- )                    R003.E experimental Qwen 0.8B/27B hybrid
 \   fb-use-auto ( -- )
 \   fb-use-precision ( -- )                Qwen; restores configured backend
 \   fb-use-reference ( -- )                Qwen; requires portable execution
@@ -265,7 +265,7 @@ fb-init-batch-env
       s" apple-arm64" backend-load 0= if
         s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
       then
-      s" experiments/r003d3-metal-incremental-state/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003e-metal-qwen27b/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -513,6 +513,9 @@ fb-init-batch-env
   s" mt-req-commit-us" fb-backend-variable-or-zero + ;
 : fb-gpu-weight-buffers ( -- n ) s" mt-weight-count" fb-backend-variable-or-zero ;
 : fb-gpu-weight-bytes ( -- n ) s" mt-weight-bytes" fb-backend-variable-or-zero ;
+: fb-gpu-mapped-bytes ( -- n ) s" mt-mapped-bytes" fb-backend-variable-or-zero ;
+: fb-gpu-weight-mode$ ( -- a u )
+  s" metal-weight-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-live-buffers ( -- n )
   s" fbm-live-buffer-count" find-name ?dup if name>interpret execute else 0 then ;
 : fb-gpu-live-groups ( -- n )

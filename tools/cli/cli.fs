@@ -102,7 +102,10 @@ Variable cli-interactive 0 cli-interactive !
     name>interpret
     nw 1 <= if execute else nw swap execute then
   then
-  cli-apply-elem ;
+  cli-apply-elem
+  fb-config @ 3 = if
+    s" mt-overlay-q8" find-name ?dup if name>interpret execute then
+  then ;
 
 : cli-apply-strict ( -- ) cli-apply-kernels ;
 Variable cli-tokenize-us 0 cli-tokenize-us !
@@ -186,6 +189,7 @@ Create cli-qwen27-buf 512 allot
   a n s" smollm2" str= if cli-smollm2-path exit then
   a n s" qwen35-0.8b" str= if cli-qwen-path exit then
   a n s" qwen35-27b" str= if cli-qwen27-path exit then
+  a n s" qwen38-27b" str= if cli-qwen27-path exit then
   a n ;
 : cli-xt-name$ ( xt -- c-addr u ) >name name>string ;
 : cli-error ( n -- ) error$ type ;
