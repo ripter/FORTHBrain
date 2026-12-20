@@ -285,7 +285,7 @@ Variable q35r-rtids-gen -1 q35r-rtids-gen !
 \ ---------------------------------------------------------------------------
 \ Validity signature, allocation, lifecycle
 \ ---------------------------------------------------------------------------
-Create q35r-sig 16 cells allot
+Create q35r-sig 17 cells allot
 
 : q35r-snapshot ( -- )
   brain-map-addr @           q35r-sig 0 cells + !
@@ -303,7 +303,8 @@ Create q35r-sig 16 cells allot
   action-of op-ssm-l2        q35r-sig 12 cells + !
   action-of op-ssm-sigmoid   q35r-sig 13 cells + !
   action-of op-ssm-gate      q35r-sig 14 cells + !
-  action-of op-vec-add       q35r-sig 15 cells + ! ;
+  action-of op-vec-add       q35r-sig 15 cells + !
+  action-of op-proj-group-begin q35r-sig 16 cells + ! ;
 
 : q35r-sig-matches? ( -- flag )
   brain-map-addr @           q35r-sig 0 cells + @ <> if false exit then
@@ -322,6 +323,7 @@ Create q35r-sig 16 cells allot
   action-of op-ssm-sigmoid   q35r-sig 13 cells + @ <> if false exit then
   action-of op-ssm-gate      q35r-sig 14 cells + @ <> if false exit then
   action-of op-vec-add       q35r-sig 15 cells + @ <> if false exit then
+  action-of op-proj-group-begin q35r-sig 16 cells + @ <> if false exit then
   true ;
 
 : q35r-valid? ( -- flag ) q35r-valid @ 0<> q35r-sig-matches? and ;
@@ -762,23 +764,64 @@ Create ssm-ggml-acc 64 allot
   q35r-b-xnorm d q35r-eps f@ op-rmsnorm
   t q35r-prof-norm-us q35r-t+
 
+  \ Group all Q8_0 pre-projections and commit asynchronously so GPU executes
+  \ concurrently with CPU F16 projections (attn_gate, ssm_beta, ssm_alpha) and,
+  \ when beta/alpha are not Q8_0, also with q35r-sigmoid and q35r-gate.
   q35r-t0 to t
   q35-prep-reset
-  blk 2 s" attn_qkv.weight"  q35r-rtid q35r-b-xnorm q35r-b-qkv   q35-gemv-shared
-  blk 3 s" attn_gate.weight" q35r-rtid q35r-b-xnorm q35r-b-z     q35-gemv-shared
-  blk 4 s" ssm_beta.weight"  q35r-rtid q35r-b-xnorm q35r-b-beta  q35-gemv-shared
-  blk 5 s" ssm_alpha.weight" q35r-rtid q35r-b-xnorm q35r-b-alpha q35-gemv-shared
+  op-proj-group-begin
+  blk 2 s" attn_qkv.weight"  q35r-rtid brain-tensor-type 8 = if
+    blk 2 s" attn_qkv.weight"  q35r-rtid q35r-b-xnorm q35r-b-qkv   q35-gemv-shared
+  then
+  blk 3 s" attn_gate.weight" q35r-rtid brain-tensor-type 8 = if
+    blk 3 s" attn_gate.weight" q35r-rtid q35r-b-xnorm q35r-b-z     q35-gemv-shared
+  then
+  blk 4 s" ssm_beta.weight"  q35r-rtid brain-tensor-type 8 = if
+    blk 4 s" ssm_beta.weight"  q35r-rtid q35r-b-xnorm q35r-b-beta  q35-gemv-shared
+  then
+  blk 5 s" ssm_alpha.weight" q35r-rtid brain-tensor-type 8 = if
+    blk 5 s" ssm_alpha.weight" q35r-rtid q35r-b-xnorm q35r-b-alpha q35-gemv-shared
+  then
+  op-proj-group-commit
+
+  blk 2 s" attn_qkv.weight"  q35r-rtid brain-tensor-type 8 <> if
+    blk 2 s" attn_qkv.weight"  q35r-rtid q35r-b-xnorm q35r-b-qkv   q35-gemv-shared
+  then
+  blk 3 s" attn_gate.weight" q35r-rtid brain-tensor-type 8 <> if
+    blk 3 s" attn_gate.weight" q35r-rtid q35r-b-xnorm q35r-b-z     q35-gemv-shared
+  then
+  blk 4 s" ssm_beta.weight"  q35r-rtid brain-tensor-type 8 <> if
+    blk 4 s" ssm_beta.weight"  q35r-rtid q35r-b-xnorm q35r-b-beta  q35-gemv-shared
+  then
+  blk 5 s" ssm_alpha.weight" q35r-rtid brain-tensor-type 8 <> if
+    blk 5 s" ssm_alpha.weight" q35r-rtid q35r-b-xnorm q35r-b-alpha q35-gemv-shared
+  then
   t q35r-prof-proj-us q35r-t+
 
-  q35r-t0 to t
-  q35r-b-beta q35r-n-v @ q35r-sigmoid
-  q35r-b-alpha
-  blk 11 s" ssm_dt.bias" q35r-rtid brain-tensor-data drop
-  blk 12 s" ssm_a"       q35r-rtid brain-tensor-data drop
-  q35r-b-g
-  q35r-n-v @
-  q35r-gate
-  t q35r-prof-gate-us q35r-t+
+  blk 4 s" ssm_beta.weight"  q35r-rtid brain-tensor-type 8 =
+  blk 5 s" ssm_alpha.weight" q35r-rtid brain-tensor-type 8 = or if
+    op-proj-group-wait
+    q35r-t0 to t
+    q35r-b-beta q35r-n-v @ q35r-sigmoid
+    q35r-b-alpha
+    blk 11 s" ssm_dt.bias" q35r-rtid brain-tensor-data drop
+    blk 12 s" ssm_a"       q35r-rtid brain-tensor-data drop
+    q35r-b-g
+    q35r-n-v @
+    q35r-gate
+    t q35r-prof-gate-us q35r-t+
+  else
+    q35r-t0 to t
+    q35r-b-beta q35r-n-v @ q35r-sigmoid
+    q35r-b-alpha
+    blk 11 s" ssm_dt.bias" q35r-rtid brain-tensor-data drop
+    blk 12 s" ssm_a"       q35r-rtid brain-tensor-data drop
+    q35r-b-g
+    q35r-n-v @
+    q35r-gate
+    t q35r-prof-gate-us q35r-t+
+    op-proj-group-wait
+  then
 
   q35r-t0 to t
   blk q35r-b-qkv q35r-conv-step
@@ -802,8 +845,11 @@ Create ssm-ggml-acc 64 allot
 
   q35r-t0 to t
   q35-prep-reset
+  op-proj-group-begin
   blk 8 s" ffn_up.weight"   q35r-rtid q35r-b-post q35r-b-up   q35-gemv-shared
   blk 7 s" ffn_gate.weight" q35r-rtid q35r-b-post q35r-b-gate q35-gemv-shared
+  op-proj-group-commit
+  op-proj-group-wait
   q35r-b-gate q35r-b-up q35r-b-swiglu ff op-silu-mul
   q35r-b-swiglu ff q35-ffn-act-hook
   blk 9 s" ffn_down.weight" q35r-rtid q35r-b-swiglu q35r-b-down q35-gemv
@@ -841,6 +887,7 @@ Variable q35r-t-blk 0 q35r-t-blk !
     \ Stack: inp out pos blk code. Preserve the original exception code
     \ while discarding the four restored arguments.
     >r 2drop 2drop
+    ['] op-proj-group-abort catch drop
     q35r-save-len @ q35r-len !
     q35r-save-pos @ q35r-last-pos !
     0 q35r-valid !

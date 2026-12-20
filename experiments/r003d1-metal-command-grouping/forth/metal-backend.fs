@@ -313,7 +313,7 @@ Variable mt-gpu-exec-us 0 mt-gpu-exec-us !
 : mt-group-flush-if-open ( -- )
   mt-grp-state @ 1 = if
     mt-group-commit
-    mt-grp-wait
+    mt-group-wait
     1 mt-grp-depth +! \ preserve caller's open group depth
   then ;
 

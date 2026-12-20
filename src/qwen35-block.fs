@@ -56,6 +56,18 @@ Defer q35-ffn-act-hook   ( addr n -- )
 ' 2drop is q35-attn-gate-hook
 ' 2drop is q35-ffn-act-hook
 
+\ --- Optional projection command-grouping hooks (R003.D.1; default: no-op) ---
+\ Forth backends may bind these to batch independent projections and/or overlap
+\ GPU execution with independent CPU projections.  CPU backends leave them noop.
+Defer op-proj-group-begin  ( -- )
+Defer op-proj-group-commit ( -- )
+Defer op-proj-group-wait   ( -- )
+Defer op-proj-group-abort  ( -- )
+' noop is op-proj-group-begin
+' noop is op-proj-group-commit
+' noop is op-proj-group-wait
+' noop is op-proj-group-abort
+
 \ ---------------------------------------------------------------------------
 \ Metadata and tensor validation
 \ ---------------------------------------------------------------------------
@@ -430,7 +442,7 @@ Variable q35b-bytes     0 q35b-bytes !
 : q35-t0 ( -- u ) q35-prof-on @ if utime drop else 0 then ;
 : q35-t+ ( t0 var -- ) q35-prof-on @ if utime drop rot - swap +! else 2drop then ;
 
-Create q35-sig 11 cells allot
+Create q35-sig 12 cells allot
 
 : q35-snapshot ( -- )
   brain-map-addr @          q35-sig 0 cells + !
@@ -443,7 +455,8 @@ Create q35-sig 11 cells allot
   action-of q35-ffn-act-hook q35-sig 7 cells + !
   action-of op-bf16-prepare q35-sig 8 cells + !
   action-of op-sigmoid-mul  q35-sig 9 cells + !
-  action-of op-vec-add      q35-sig 10 cells + ! ;
+  action-of op-vec-add      q35-sig 10 cells + !
+  action-of op-proj-group-begin q35-sig 11 cells + ! ;
 
 : q35-sig-matches? ( -- flag )
   brain-map-addr @          q35-sig 0 cells + @ <> if false exit then
@@ -457,6 +470,7 @@ Create q35-sig 11 cells allot
   action-of op-bf16-prepare q35-sig 8 cells + @ <> if false exit then
   action-of op-sigmoid-mul  q35-sig 9 cells + @ <> if false exit then
   action-of op-vec-add      q35-sig 10 cells + @ <> if false exit then
+  action-of op-proj-group-begin q35-sig 11 cells + @ <> if false exit then
   true ;
 
 : q35-kv-valid? ( -- flag )
@@ -824,52 +838,93 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   q35-hd @ { hd }
   \ Keep the locals frame small: Gforth's catch/throw can corrupt the
   \ exception value when a word with a large locals frame throws.
-  { | t }
+  { | t nw-ptr }
 
   q35-t0 to t
   inp blk 0 s" attn_norm.weight" q35-ftid brain-tensor-data drop
   q35-b-xnorm d q35-eps f@ op-rmsnorm
   t q35-prof-norm-us q35-t+
 
-  \ Q + gate projection (shares q35-b-xnorm with K and V below)
+  \ Q/K/V projections: when Q or K is Q8_0 (e.g. blk.7/11/19), group Q/K/V
+  \ into one command buffer.  When Q/K are CPU F16 and V is Q8_0 (blk.3/15/23),
+  \ enqueue+commit V first so GPU runs concurrently with CPU Q, split, Q norm,
+  \ K, K norm, and Q/K RoPE, then wait before KV write.
   q35-t0 to t
   q35-prep-reset
-  blk 2 s" attn_q.weight" q35-ftid q35-b-xnorm q35-b-qg q35-gemv-shared
-  t q35-prof-proj-us q35-t+
+  blk 2 s" attn_q.weight" q35-ftid brain-tensor-type 8 =
+  blk 3 s" attn_k.weight" q35-ftid brain-tensor-type 8 = or if
+    op-proj-group-begin
+    blk 2 s" attn_q.weight" q35-ftid q35-b-xnorm q35-b-qg q35-gemv-shared
+    blk 3 s" attn_k.weight" q35-ftid q35-b-xnorm q35-b-k q35-gemv-shared
+    blk 4 s" attn_v.weight" q35-ftid q35-b-xnorm q35-b-v q35-gemv-shared
+    op-proj-group-commit
+    op-proj-group-wait
+    t q35-prof-proj-us q35-t+
 
-  \ split per head: [q(hd), gate(hd)] interleaved
-  nh 0 ?do
-    q35-b-qg  i 2 * hd * 4 * +  q35-b-q  i hd * 4 * +  hd q35-copy
-    q35-b-qg  i 2 * hd * 4 * + hd 4 * +  q35-b-gate  i hd * 4 * +  hd q35-copy
-  loop
+    \ split per head: [q(hd), gate(hd)] interleaved
+    nh 0 ?do
+      q35-b-qg  i 2 * hd * 4 * +  q35-b-q  i hd * 4 * +  hd q35-copy
+      q35-b-qg  i 2 * hd * 4 * + hd 4 * +  q35-b-gate  i hd * 4 * +  hd q35-copy
+    loop
 
-  \ per-head Q RMSNorm
-  blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop { | nw-ptr } to nw-ptr
-  nh 0 ?do
-    q35-b-q i hd * 4 * +
-    nw-ptr
-    q35-b-q i hd * 4 * +
-    hd q35-eps f@ op-rmsnorm
-  loop
+    \ per-head Q RMSNorm
+    blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop to nw-ptr
+    nh 0 ?do
+      q35-b-q i hd * 4 * +
+      nw-ptr
+      q35-b-q i hd * 4 * +
+      hd q35-eps f@ op-rmsnorm
+    loop
 
-  \ K / V projections (reuse prepared q35-b-xnorm)
-  q35-t0 to t
-  blk 3 s" attn_k.weight" q35-ftid q35-b-xnorm q35-b-k q35-gemv-shared
-  blk 4 s" attn_v.weight" q35-ftid q35-b-xnorm q35-b-v q35-gemv-shared
-  t q35-prof-proj-us q35-t+
+    blk 7 s" attn_k_norm.weight" q35-ftid brain-tensor-data drop to nw-ptr
+    nkv 0 ?do
+      q35-b-k i hd * 4 * +
+      nw-ptr
+      q35-b-k i hd * 4 * +
+      hd q35-eps f@ op-rmsnorm
+    loop
 
-  blk 7 s" attn_k_norm.weight" q35-ftid brain-tensor-data drop to nw-ptr
-  nkv 0 ?do
-    q35-b-k i hd * 4 * +
-    nw-ptr
-    q35-b-k i hd * 4 * +
-    hd q35-eps f@ op-rmsnorm
-  loop
+    q35-t0 to t
+    q35-b-q  nh  hd pos q35-n-rot @ q35-rope-neox
+    q35-b-k  nkv hd pos q35-n-rot @ q35-rope-neox
+    t q35-prof-rope-us q35-t+
+  else
+    op-proj-group-begin
+    blk 4 s" attn_v.weight" q35-ftid q35-b-xnorm q35-b-v q35-gemv-shared
+    op-proj-group-commit
+    blk 2 s" attn_q.weight" q35-ftid q35-b-xnorm q35-b-qg q35-gemv-shared
+    blk 3 s" attn_k.weight" q35-ftid q35-b-xnorm q35-b-k q35-gemv-shared
+    t q35-prof-proj-us q35-t+
 
-  q35-t0 to t
-  q35-b-q  nh  hd pos q35-n-rot @ q35-rope-neox
-  q35-b-k  nkv hd pos q35-n-rot @ q35-rope-neox
-  t q35-prof-rope-us q35-t+
+    \ split per head: [q(hd), gate(hd)] interleaved
+    nh 0 ?do
+      q35-b-qg  i 2 * hd * 4 * +  q35-b-q  i hd * 4 * +  hd q35-copy
+      q35-b-qg  i 2 * hd * 4 * + hd 4 * +  q35-b-gate  i hd * 4 * +  hd q35-copy
+    loop
+
+    \ per-head Q RMSNorm
+    blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop to nw-ptr
+    nh 0 ?do
+      q35-b-q i hd * 4 * +
+      nw-ptr
+      q35-b-q i hd * 4 * +
+      hd q35-eps f@ op-rmsnorm
+    loop
+
+    blk 7 s" attn_k_norm.weight" q35-ftid brain-tensor-data drop to nw-ptr
+    nkv 0 ?do
+      q35-b-k i hd * 4 * +
+      nw-ptr
+      q35-b-k i hd * 4 * +
+      hd q35-eps f@ op-rmsnorm
+    loop
+
+    q35-t0 to t
+    q35-b-q  nh  hd pos q35-n-rot @ q35-rope-neox
+    q35-b-k  nkv hd pos q35-n-rot @ q35-rope-neox
+    t q35-prof-rope-us q35-t+
+    op-proj-group-wait
+  then
 
   q35-t0 to t
   blk pos q35-write-kv
@@ -897,8 +952,11 @@ Variable q35-cur-pos  -1 q35-cur-pos !
 
   q35-t0 to t
   q35-prep-reset
+  op-proj-group-begin
   blk 9 s" ffn_up.weight" q35-ftid q35-b-post q35-b-up q35-gemv-shared
   blk 8 s" ffn_gate.weight" q35-ftid q35-b-post q35-b-ffngate q35-gemv-shared
+  op-proj-group-commit
+  op-proj-group-wait
   q35-b-ffngate q35-b-up q35-b-swiglu ff op-silu-mul
   q35-b-swiglu ff q35-ffn-act-hook
   blk 10 s" ffn_down.weight" q35-ftid q35-b-swiglu q35-b-down q35-gemv
@@ -913,6 +971,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   ['] q35-block-inner catch ?dup if
     \ Stack: inp out pos blk code. Preserve the exception code.
     >r 2drop 2drop
+    ['] op-proj-group-abort catch drop
     q35-save-len @ q35-kv-len-v !
     0 q35-kv-valid !
     r> throw

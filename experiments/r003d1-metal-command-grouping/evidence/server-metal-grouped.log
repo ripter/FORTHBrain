@@ -1,0 +1,22 @@
+FORTHBrain OpenAI-compatible inference server
+  model: Qwen3.5-0.8B (qwen35-0.8b)
+  support: supported
+  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+  model id: qwen35-0.8b
+  listening: http://127.0.0.1:65219 
+  backend: metal-experimental-hybrid  profile: precision  workers: 8   batch: 8   GPU device: Apple M3 Max  mode: grouped  state reuse: disabled
+  Metal scope: Q8_0 projections on GPU; all other operations on CPU; prefill is sequential
+
+  request stats: on
+  context capacity: 512  (max supported: 32768 , model metadata: 262144 )
+  engine working set: 32802816 bytes
+ endpoints: GET /health, GET /v1/models, POST /v1/chat/completions
+ stop with SIGINT or SIGTERM
+[stats] id=chatcmpl-d76800000000 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=512.4 prompt_tps=33.1 ttft_ms=513.4 gen=6 gen_tps=38.9 replay=reuse-disabled ctx=22/512 metal_mode=grouped gpu_total_q8_calls=2046 gpu_dispatches=2046 gpu_cmd_buffers=1496 gpu_sync_waits=1496 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=118.9 gpu_total_command_ms=411.6 gpu_total_submit_ms=10.3 gpu_total_wait_ms=401.4
+[stats] id=chatcmpl-04f300000001 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=423.0 prompt_tps=40.1 ttft_ms=423.8 gen=6 gen_tps=38.4 replay=reuse-disabled ctx=22/512 metal_mode=grouped gpu_total_q8_calls=4092 gpu_dispatches=4092 gpu_cmd_buffers=2992 gpu_sync_waits=2992 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=229.9 gpu_total_command_ms=793.1 gpu_total_submit_ms=19.4 gpu_total_wait_ms=773.6
+[stats] id=chatcmpl-de6b00000002 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=431.2 prompt_tps=39.4 ttft_ms=432.3 gen=6 gen_tps=38.1 replay=reuse-disabled ctx=22/512 metal_mode=grouped gpu_total_q8_calls=6138 gpu_dispatches=6138 gpu_cmd_buffers=4488 gpu_sync_waits=4488 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=343.2 gpu_total_command_ms=1178.1 gpu_total_submit_ms=28.5 gpu_total_wait_ms=1149.5
+[stats] id=chatcmpl-db9700000003 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=431.6 prompt_tps=39.3 ttft_ms=432.6 gen=6 gen_tps=38.2 replay=reuse-disabled ctx=22/512 metal_mode=grouped gpu_total_q8_calls=8184 gpu_dispatches=8184 gpu_cmd_buffers=5984 gpu_sync_waits=5984 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=456.6 gpu_total_command_ms=1562.8 gpu_total_submit_ms=37.8 gpu_total_wait_ms=1524.8
+[stats] id=chatcmpl-d9d800000004 stream=1 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=430.7 prompt_tps=39.4 ttft_ms=431.6 gen=6 gen_tps=38.6 replay=reuse-disabled ctx=22/512 metal_mode=grouped gpu_total_q8_calls=10230 gpu_dispatches=10230 gpu_cmd_buffers=7480 gpu_sync_waits=7480 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=570.2 gpu_total_command_ms=1944.9 gpu_total_submit_ms=47.3 gpu_total_wait_ms=1897.4
+[stats] id=chatcmpl-cdb300000005 stream=1 finish=cancelled prompt=17 reused=0 new=17 batch=1 prefill_ms=431.0 prompt_tps=39.4 ttft_ms=431.9 gen=1 gen_tps=1055.9 replay=reuse-disabled ctx=17/512 metal_mode=grouped gpu_total_q8_calls=11811 gpu_dispatches=11811 gpu_cmd_buffers=8636 gpu_sync_waits=8636 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=658.0 gpu_total_command_ms=2238.7 gpu_total_submit_ms=54.6 gpu_total_wait_ms=2183.8
+[stats] id=chatcmpl-659e00000006 stream=0 finish=length prompt=17 reused=0 new=17 batch=1 prefill_ms=430.2 prompt_tps=39.5 ttft_ms=431.1 gen=6 gen_tps=38.7 replay=reuse-disabled ctx=22/512 metal_mode=grouped gpu_total_q8_calls=13857 gpu_dispatches=13857 gpu_cmd_buffers=10132 gpu_sync_waits=10132 cpu_total_q8_fallbacks=0 gpu_total_exec_ms=771.1 gpu_total_command_ms=2622.1 gpu_total_submit_ms=63.5 gpu_total_wait_ms=2558.2
+server shutdown complete

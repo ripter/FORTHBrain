@@ -104,8 +104,8 @@ Defer q35m-layer-hook ( addr n layer -- )
   rec CONTRACT-RAW rec contract-gemm-raw-xt @     q35m-sig-kernel
   rec CONTRACT-INLINE rec contract-gemm-single-xt @ q35m-sig-kernel ;
 
-\ Four scalar cells, 35 token/target pairs, and three 25-cell family records.
-4 35 2 * + 3 25 * + cells constant /q35m-sig
+\ Four scalar cells, 36 token/target pairs, and three 25-cell family records.
+4 36 2 * + 3 25 * + cells constant /q35m-sig
 Create q35m-sig /q35m-sig allot
 Create q35m-cur-sig /q35m-sig allot
 
@@ -149,6 +149,7 @@ Create q35m-cur-sig /q35m-sig allot
   pool-f16-gemm-kernel @          q35m-sig-xt
   pool-bf16-gemm-kernel @         q35m-sig-xt
   pool-partition-identity         q35m-sig-xt
+  action-of op-proj-group-begin   q35m-sig-xt
   kernel-contract-q8              q35m-sig-family
   kernel-contract-f16             q35m-sig-family
   kernel-contract-bf16            q35m-sig-family ;
@@ -877,6 +878,11 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 : q35m-use-portable ( -- )
   ?matvec-quiescent
   s" pool-destroy" find-name ?dup if name>interpret execute then
+  ['] op-proj-group-abort catch drop
+  ['] noop is op-proj-group-begin
+  ['] noop is op-proj-group-commit
+  ['] noop is op-proj-group-wait
+  ['] noop is op-proj-group-abort
   0 native-backend-active !
   ['] quantize-f32>q8_0-scalar  is op-quant-q8_0
   ['] quantize-f32>q8_0-batch-default is op-quant-q8_0-batch

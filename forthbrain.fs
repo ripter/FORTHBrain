@@ -240,6 +240,10 @@ fb-init-batch-env
   s" forthbrain-use-native" fb-run-word? ;
 
 : fb-apply-backend ( config -- )
+  dup 3 <> if
+    s" mt-group-abort" fb-run-word? drop
+    s" mt-uninstall-group-hooks" fb-run-word? drop
+  then
   case
     1 of s" forthbrain-use-portable" fb-run-word? drop endof
     2 of
@@ -258,7 +262,7 @@ fb-init-batch-env
       s" apple-arm64" backend-load 0= if
         s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
       then
-      s" experiments/r003bc-first-hybrid-inference/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003d1-metal-command-grouping/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -475,6 +479,13 @@ fb-init-batch-env
 : fb-backend-variable-or-zero ( name-a name-u -- n )
   find-name ?dup if name>interpret execute @ else 0 then ;
 : fb-gpu-projection-calls ( -- n ) s" mt-gpu-calls" fb-backend-variable-or-zero ;
+: fb-gpu-dispatches ( -- n ) s" mt-gpu-dispatches" fb-backend-variable-or-zero ;
+: fb-gpu-cmd-buffers ( -- n ) s" mt-cmd-buffers" fb-backend-variable-or-zero ;
+: fb-gpu-cmd-commits ( -- n ) s" mt-cmd-commits" fb-backend-variable-or-zero ;
+: fb-gpu-sync-waits ( -- n ) s" mt-sync-waits" fb-backend-variable-or-zero ;
+: fb-gpu-grouped-cmds ( -- n ) s" mt-grouped-cmds" fb-backend-variable-or-zero ;
+: fb-gpu-overlapped-cmds ( -- n ) s" mt-overlapped-cmds" fb-backend-variable-or-zero ;
+: fb-gpu-input-uploads ( -- n ) s" mt-input-uploads" fb-backend-variable-or-zero ;
 : fb-cpu-q8-projection-calls ( -- n ) s" mt-cpu-q8-calls" fb-backend-variable-or-zero ;
 : fb-gpu-execution-us ( -- n ) s" mt-gpu-exec-us" fb-backend-variable-or-zero ;
 : fb-gpu-command-us ( -- n ) s" mt-gpu-command-us" fb-backend-variable-or-zero ;
@@ -486,8 +497,12 @@ fb-init-batch-env
 : fb-gpu-weight-bytes ( -- n ) s" mt-weight-bytes" fb-backend-variable-or-zero ;
 : fb-gpu-live-buffers ( -- n )
   s" fbm-live-buffer-count" find-name ?dup if name>interpret execute else 0 then ;
+: fb-gpu-live-groups ( -- n )
+  s" fbm-live-group-count" find-name ?dup if name>interpret execute else 0 then ;
 : fb-gpu-device$ ( -- a u )
   s" metal-device$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-mode$ ( -- a u )
+  s" metal-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 
 : fb-ops-summary ( -- ) fb-loaded? if arch-ops-summary then ;
 : fb-info ( -- )
