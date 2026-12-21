@@ -1,0 +1,25 @@
+META model=qwen35-27b backend=native bf16=none bf16_grp=1 workers=10 batch=8 ctx=4096 load_us=89240 mapped_b=0 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=604961 decode_us=244146 ttft_us=605930 total_us=849107 gpu_calls=0 dispatches=0 cmd_bufs=0 sync_waits=0 grouped_cmds=0 gpu_exec_us=0 gpu_wait_us=0 gpu_submit_us=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=381,264
+<think>
+The user is asking me to summarize in two concise sentences how weight reuse scales across a 1,200-token log, based on the engineering review notes they've provided. They're still in the context of our ship conversation
+MEASURED prompt_n=1352 reused_n=0 new_n=1352 full_replay=1 reason=forced eff_b=8 gen_n=48 decode_steps=47 prefill_us=96169409 decode_us=13625246 ttft_us=96170310 total_us=109794655 gpu_calls=0 dispatches=0 cmd_bufs=0 sync_waits=0 grouped_cmds=0 gpu_exec_us=0 gpu_wait_us=0 gpu_submit_us=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=248068,198,760,1156,369,9859,728,310,59987,303,1330,61446,22157,1204,4528,25147,27477,3808,264,220,16,11,17,15,15,33686,1433,11,3018,383,279,14246,3286,8129,781,2908,3766,13,2302,2224,1990,303,279,2193,314,1004,8026,10125
+DONE live_bufs=0 live_grps=0
+      110.88 real       822.85 user         9.24 sys
+         29931225088  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1829888  page reclaims
+                  53  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              716362  involuntary context switches
+      14246336712944  instructions retired
+       2829081448354  cycles elapsed
+           396384168  peak memory footprint

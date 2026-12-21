@@ -1,0 +1,26 @@
+META model=qwen35-27b backend=metal bf16=off bf16_grp=1 workers=10 batch=32 ctx=4096 load_us=89893 mapped_b=31458000896 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=3097510 decode_us=257601 ttft_us=3098449 total_us=3355111 gpu_calls=896 dispatches=896 cmd_bufs=480 sync_waits=480 grouped_cmds=224 gpu_exec_us=332067 gpu_wait_us=3173659 gpu_submit_us=3667 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=381,264
+
+
+Based on the provided notes, the architecture prioritizes strict separation of concerns by confining all scheduling, state management, and error recovery to the host Forth runtime, thereby keeping the Objective-C Metal bridge as a minimal, stateless interoper
+MEASURED prompt_n=547 reused_n=0 new_n=547 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=25823302 decode_us=14880956 ttft_us=25824188 total_us=40704258 gpu_calls=29120 dispatches=29120 cmd_bufs=15600 sync_waits=15600 grouped_cmds=7280 gpu_exec_us=19355113 gpu_wait_us=23749978 gpu_submit_us=111590 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=271,27775,383,279,3766,8129,11,279,17120,43195,4603,7077,23956,314,10207,539,2259,5562,660,36602,11,1528,6044,11,321,1412,12964,310,279,3357,1690,337,15135,11,26600,9976,279,52465,7415,18626,13759,430,264,16866,11,1528,1657,90881
+DONE live_bufs=0 live_grps=0
+       44.42 real       116.82 user         5.97 sys
+          5218729984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              322449  page reclaims
+                  55  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              315922  involuntary context switches
+       2054969057478  instructions retired
+        427591426353  cycles elapsed
+          5387067792  peak memory footprint

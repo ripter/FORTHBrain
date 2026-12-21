@@ -1,0 +1,24 @@
+META model=qwen35-0.8b backend=metal bf16=auto bf16_grp=1 workers=8 batch=32 ctx=4096 load_us=73521 mapped_b=1186447360 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=163670 decode_us=31494 ttft_us=164596 total_us=195164 gpu_calls=186 dispatches=186 cmd_bufs=136 sync_waits=136 grouped_cmds=44 gpu_exec_us=19659 gpu_wait_us=157501 gpu_submit_us=1133 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=381,264
+*   **Unified Memory Bandwidth:** Autoregressive models process tokens sequentially, requiring the model to maintain a sliding window of context and update the next token based on the current one. This continuous stream of data forces the GPU to access memory in
+MEASURED prompt_n=55 reused_n=0 new_n=55 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=269428 decode_us=1439339 ttft_us=270298 total_us=1708767 gpu_calls=4557 dispatches=4557 cmd_bufs=3332 sync_waits=3332 grouped_cmds=1078 gpu_exec_us=365368 gpu_wait_us=986088 gpu_submit_us=21819 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=9,256,2972,82428,13453,16439,2998,64700,233593,45157,3983,1817,10885,91291,11,21998,279,1558,310,10000,264,32713,3136,314,2193,321,2560,279,1727,3817,3018,383,279,1428,799,13,1061,18677,4129,314,795,8177,279,21966,310,2528,4779,303
+DONE live_bufs=0 live_grps=0
+        2.05 real         5.42 user         0.53 sys
+           881065984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               57909  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               42025  involuntary context switches
+         94715689818  instructions retired
+         20646647838  cycles elapsed
+          1048675960  peak memory footprint
