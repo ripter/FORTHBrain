@@ -1,0 +1,213 @@
+{
+  "assignment": "R003.F.3A",
+  "source": "tests/gguf_ref.py independent GGUF v3 parser",
+  "models": {
+    "qwen38_27b": {
+      "path": "~/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "file_size": 31457991680,
+      "gguf_version": 3,
+      "alignment": 32,
+      "data_offset": 10996736,
+      "n_tensors": 866,
+      "n_kv": 51,
+      "metadata": {
+        "architecture": "qwen35",
+        "block_count": 65,
+        "nextn_predict_layers": 1,
+        "embedding_length": 5120,
+        "feed_forward_length": 17408,
+        "head_count": 24,
+        "head_count_kv": 4,
+        "key_length": 256,
+        "full_attention_interval": 4,
+        "vocab_size": [
+          "array",
+          8,
+          248320,
+          [
+            "!",
+            "\"",
+            "#",
+            "$"
+          ]
+        ]
+      },
+      "trunk_layers": 64,
+      "full_attention_layers": 16,
+      "tensors_by_type": {
+        "bf16": {
+          "count": 53,
+          "bytes": 5143265280
+        },
+        "f32": {
+          "count": 360,
+          "bytes": 10686464
+        },
+        "q8_0": {
+          "count": 453,
+          "bytes": 26293043200
+        }
+      },
+      "bf16_total_count": 53,
+      "bf16_total_bytes": 5143265280,
+      "executable_bf16_projection_count": 49,
+      "executable_bf16_projection_bytes": 4891607040,
+      "projection_groups": [
+        {
+          "count": 16,
+          "bytes_each": 10485760,
+          "bytes_total": 167772160,
+          "K": 5120,
+          "M": 1024,
+          "role": "blk.*.attn_k.weight",
+          "M_mod_2": 0,
+          "K_mod_16": 0,
+          "K_mod_32": 0,
+          "all_offsets_mod_64_zero": true,
+          "all_offsets_mod_256": [
+            0,
+            128
+          ],
+          "zero_copy_eligible_4byte_offset": true
+        },
+        {
+          "count": 16,
+          "bytes_each": 125829120,
+          "bytes_total": 2013265920,
+          "K": 5120,
+          "M": 12288,
+          "role": "blk.*.attn_q.weight",
+          "M_mod_2": 0,
+          "K_mod_16": 0,
+          "K_mod_32": 0,
+          "all_offsets_mod_64_zero": true,
+          "all_offsets_mod_256": [
+            0,
+            128
+          ],
+          "zero_copy_eligible_4byte_offset": true
+        },
+        {
+          "count": 16,
+          "bytes_each": 10485760,
+          "bytes_total": 167772160,
+          "K": 5120,
+          "M": 1024,
+          "role": "blk.*.attn_v.weight",
+          "M_mod_2": 0,
+          "K_mod_16": 0,
+          "K_mod_32": 0,
+          "all_offsets_mod_64_zero": true,
+          "all_offsets_mod_256": [
+            0,
+            128
+          ],
+          "zero_copy_eligible_4byte_offset": true
+        },
+        {
+          "count": 1,
+          "bytes_each": 2542796800,
+          "bytes_total": 2542796800,
+          "K": 5120,
+          "M": 248320,
+          "role": "output.weight",
+          "M_mod_2": 0,
+          "K_mod_16": 0,
+          "K_mod_32": 0,
+          "all_offsets_mod_64_zero": true,
+          "all_offsets_mod_256": [
+            0
+          ],
+          "zero_copy_eligible_4byte_offset": true
+        }
+      ],
+      "unused_mtp_bf16_tensors": [
+        {
+          "name": "blk.64.attn_k.weight",
+          "dims_ne0_K": 5120,
+          "dims_ne1_M": 1024,
+          "bytes": 10485760,
+          "file_offset": 30888707072
+        },
+        {
+          "name": "blk.64.attn_q.weight",
+          "dims_ne0_K": 5120,
+          "dims_ne1_M": 12288,
+          "bytes": 125829120,
+          "file_offset": 30932637696
+        },
+        {
+          "name": "blk.64.attn_v.weight",
+          "dims_ne0_K": 5120,
+          "dims_ne1_M": 1024,
+          "bytes": 10485760,
+          "file_offset": 31058467840
+        },
+        {
+          "name": "blk.64.nextn.eh_proj.weight",
+          "dims_ne0_K": 10240,
+          "dims_ne1_M": 5120,
+          "bytes": 104857600,
+          "file_offset": 31353052160
+        }
+      ],
+      "all_bf16_file_offsets_mod_64_zero": true,
+      "all_bf16_in_file_bounds": true
+    },
+    "qwen35_08b": {
+      "path": "~/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "file_size": 1186443520,
+      "gguf_version": 3,
+      "alignment": 32,
+      "data_offset": 10961920,
+      "n_tensors": 320,
+      "n_kv": 46,
+      "metadata": {
+        "architecture": "qwen35",
+        "block_count": 24,
+        "nextn_predict_layers": 0,
+        "embedding_length": 1024,
+        "feed_forward_length": 3584,
+        "head_count": 8,
+        "head_count_kv": 2,
+        "key_length": 256,
+        "full_attention_interval": 4,
+        "vocab_size": [
+          "array",
+          8,
+          248320,
+          [
+            "!",
+            "\"",
+            "#",
+            "$"
+          ]
+        ]
+      },
+      "trunk_layers": 24,
+      "full_attention_layers": 6,
+      "tensors_by_type": {
+        "f32": {
+          "count": 133,
+          "bytes": 1993984
+        },
+        "f16": {
+          "count": 94,
+          "bytes": 799145984
+        },
+        "q8_0": {
+          "count": 93,
+          "bytes": 374341632
+        }
+      },
+      "bf16_total_count": 0,
+      "bf16_total_bytes": 0,
+      "executable_bf16_projection_count": 0,
+      "executable_bf16_projection_bytes": 0,
+      "projection_groups": [],
+      "unused_mtp_bf16_tensors": [],
+      "all_bf16_file_offsets_mod_64_zero": true,
+      "all_bf16_in_file_bounds": true
+    }
+  }
+}
