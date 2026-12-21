@@ -1,0 +1,26 @@
+META model=qwen35-27b backend=metal bf16=strict bf16_grp=1 workers=10 batch=32 ctx=4096 load_us=93281 mapped_b=31458000896 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=3136295 decode_us=186992 ttft_us=3137213 total_us=3323287 gpu_calls=896 dispatches=994 cmd_bufs=514 sync_waits=514 grouped_cmds=256 gpu_exec_us=312905 gpu_wait_us=3273972 gpu_submit_us=3629 bf16_gpu_calls=98 bf16_gemv=50 bf16_gemm=48 bf16_cpu_calls=0 bf16_exec_us=16073 ids=381,264
+
+
+Based on the provided notes, the architecture prioritizes strict separation of concerns by confining all scheduling, state management, and error recovery to the host Forth runtime, thereby keeping the Objective-C Metal bridge as a minimal, stateless interoper
+MEASURED prompt_n=547 reused_n=0 new_n=547 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=29057960 decode_us=14605045 ttft_us=29058860 total_us=43663005 gpu_calls=29120 dispatches=32288 cmd_bufs=17232 sync_waits=17232 grouped_cmds=8048 gpu_exec_us=29946215 gpu_wait_us=33945346 gpu_submit_us=115346 bf16_gpu_calls=3168 bf16_gemv=2304 bf16_gemm=864 bf16_cpu_calls=0 bf16_exec_us=758003 ids=271,27775,383,279,3766,8129,11,279,17120,43195,4603,7077,23956,314,10207,539,2259,5562,660,36602,11,1528,6044,11,321,1412,12964,310,279,3357,1690,337,15135,11,26600,9976,279,52465,7415,18626,13759,430,264,16866,11,1528,1657,90881
+DONE live_bufs=0 live_grps=0
+       47.24 real        43.30 user         5.60 sys
+           325926912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               23794  page reclaims
+                  74  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              315923  involuntary context switches
+        779379026871  instructions retired
+        164457152444  cycles elapsed
+           491852816  peak memory footprint

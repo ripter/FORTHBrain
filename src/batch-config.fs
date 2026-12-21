@@ -52,11 +52,19 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
 \   FP stack:    ( -- )
 : op-backend-reuse-ok-default ( -- flag ) true ;
 
+\ Default BF16 Q/K/V command-buffer grouping predicate (R003.F.3B).
+\ Returns false for CPU and mixed-type/sync backends so only GPU backends
+\ that can enqueue all three BF16 Q/K/V projections together opt in.
+\   Data stack:  ( -- flag )
+\   FP stack:    ( -- )
+: proj-group-bf16-no ( -- flag ) false ;
+
 Defer op-backend-state-ok? ( -- flag )
 Defer op-backend-exec-id   ( -- u )
 Defer op-backend-reuse-ok? ( -- flag )
 Defer op-backend-req-begin ( -- )
 Defer op-backend-req-end   ( -- )
+Defer op-proj-group-bf16?  ( -- flag )
 
 \ Reset all backend state-compatibility and request-stats hooks to CPU defaults.
 \   Data stack:  ( -- )
@@ -66,7 +74,8 @@ Defer op-backend-req-end   ( -- )
   ['] op-backend-exec-id-default  is op-backend-exec-id
   ['] op-backend-reuse-ok-default is op-backend-reuse-ok?
   ['] noop is op-backend-req-begin
-  ['] noop is op-backend-req-end ;
+  ['] noop is op-backend-req-end
+  ['] proj-group-bf16-no is op-proj-group-bf16? ;
 
 op-backend-hooks-reset
 

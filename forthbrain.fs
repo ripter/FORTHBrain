@@ -243,6 +243,7 @@ fb-init-batch-env
   dup 3 <> if
     s" mt-group-abort" fb-run-word? drop
     s" mt-uninstall-group-hooks" fb-run-word? drop
+    s" mt-restore-bf16-binding" fb-run-word? drop
     op-backend-hooks-reset
     s" metal-backend-active" find-name ?dup if 0 swap name>interpret execute ! then
     s" contract-clear-metal-profile" fb-run-word? drop
@@ -267,7 +268,7 @@ fb-init-batch-env
           s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
         then
       then
-      s" experiments/r003f2-metal-tiled-prefill/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003f3b-metal-bf16-projections/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -528,6 +529,18 @@ fb-init-batch-env
   s" metal-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-kernel$ ( -- a u )
   s" metal-kernel$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-bf16-mode$ ( -- a u )
+  s" metal-bf16-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-bf16-projection-calls ( -- n ) s" mt-bf16-gpu-calls" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-gemv-calls ( -- n ) s" mt-bf16-gemv-calls" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-gemm-calls ( -- n ) s" mt-bf16-gemm-calls" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-cpu-calls ( -- n ) s" mt-bf16-cpu-calls" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-exec-us ( -- n ) s" mt-bf16-exec-us" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-projection-calls ( -- n ) s" mt-req-bf16-gpu-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-gemv-calls ( -- n ) s" mt-req-bf16-gemv-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-gemm-calls ( -- n ) s" mt-req-bf16-gemm-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-cpu-calls ( -- n ) s" mt-req-bf16-cpu-calls" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-exec-us ( -- n ) s" mt-req-bf16-exec-us" fb-backend-variable-or-zero ;
 
 : fb-ops-summary ( -- ) fb-loaded? if arch-ops-summary then ;
 : fb-info ( -- )

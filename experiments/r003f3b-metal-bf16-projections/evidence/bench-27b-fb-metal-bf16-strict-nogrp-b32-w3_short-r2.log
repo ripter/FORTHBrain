@@ -1,0 +1,25 @@
+META model=qwen35-27b backend=metal bf16=strict bf16_grp=0 workers=10 batch=32 ctx=4096 load_us=90048 mapped_b=31458000896 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=3184473 decode_us=202063 ttft_us=3185386 total_us=3386536 gpu_calls=896 dispatches=994 cmd_bufs=578 sync_waits=578 grouped_cmds=224 gpu_exec_us=336473 gpu_wait_us=3325382 gpu_submit_us=3775 bf16_gpu_calls=98 bf16_gemv=50 bf16_gemm=48 bf16_cpu_calls=0 bf16_exec_us=100738 ids=381,264
+*   **Memory-Bound Nature**: Single-token decoding requires loading the entire model's weights (often tens of GBs) from memory to compute just one output token, making the operation limited by data transfer speed rather than arithmetic capability.
+
+MEASURED prompt_n=55 reused_n=0 new_n=55 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=2155048 decode_us=9243993 ttft_us=2155970 total_us=11399041 gpu_calls=21952 dispatches=24352 cmd_bufs=14160 sync_waits=14160 grouped_cmds=5488 gpu_exec_us=7109184 gpu_wait_us=9813198 gpu_submit_us=83017 bf16_gpu_calls=2400 bf16_gemv=2304 bf16_gemm=96 bf16_cpu_calls=0 bf16_exec_us=2273715 ids=9,256,2972,10327,7428,770,20675,92217,11000,33686,45543,7225,8019,279,4307,1558,579,13914,318,58768,21330,314,18295,82,8,494,4779,310,12204,1066,799,2468,3817,11,3154,279,5488,6973,539,795,8059,4478,4598,1056,33633,21610,13,198
+DONE live_bufs=0 live_grps=0
+       15.05 real         9.96 user         4.63 sys
+           255361024  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               19468  page reclaims
+                  55  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   7  voluntary context switches
+              177776  involuntary context switches
+        189137172943  instructions retired
+         46035899955  cycles elapsed
+           421204888  peak memory footprint

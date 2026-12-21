@@ -1,0 +1,25 @@
+META model=qwen35-27b backend=metal bf16=strict bf16_grp=1 workers=10 batch=32 ctx=4096 load_us=95545 mapped_b=31458000896 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=2961134 decode_us=186337 ttft_us=2962064 total_us=3147471 gpu_calls=896 dispatches=994 cmd_bufs=514 sync_waits=514 grouped_cmds=256 gpu_exec_us=311620 gpu_wait_us=3097479 gpu_submit_us=3784 bf16_gpu_calls=98 bf16_gemv=50 bf16_gemm=48 bf16_cpu_calls=0 bf16_exec_us=16137 ids=381,264
+<think>
+The user is asking me to summarize in two concise sentences how weight reuse scales across a 1,200-token log, based on the engineering review notes they've provided. They're still in the context of our ship conversation
+MEASURED prompt_n=1352 reused_n=0 new_n=1352 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=140558686 decode_us=27901876 ttft_us=140559647 total_us=168460562 gpu_calls=40320 dispatches=44688 cmd_bufs=24432 sync_waits=24432 grouped_cmds=10848 gpu_exec_us=124862180 gpu_wait_us=131314696 gpu_submit_us=175919 bf16_gpu_calls=4368 bf16_gemv=2304 bf16_gemm=2064 bf16_cpu_calls=0 bf16_exec_us=1578607 ids=248068,198,760,1156,369,9859,728,310,59987,303,1330,61446,22157,1204,4528,25147,27477,3808,264,220,16,11,17,15,15,33686,1433,11,3018,383,279,14246,3286,8129,781,2908,3766,13,2302,2224,1990,303,279,2193,314,1004,8026,10125
+DONE live_bufs=0 live_grps=0
+      171.87 real       113.74 user         7.74 sys
+           433848320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               30387  page reclaims
+                  80  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  84  voluntary context switches
+              582814  involuntary context switches
+       1959205840213  instructions retired
+        412537426869  cycles elapsed
+           599790632  peak memory footprint
