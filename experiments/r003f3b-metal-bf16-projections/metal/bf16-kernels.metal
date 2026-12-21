@@ -278,6 +278,15 @@ static inline Sd sd_fma_fast(uint wbits, uint xbits, Sd acc) {
         if (acc.cls == 0u) return sd_finite(ps, pe, psig);
         return sd_add_finite_fast(acc.sign, acc.exp, acc.sig, ps, pe, psig);
     }
+    // ARM64 FPMulAdd (fmla.2d): Inf * 0 returns DefaultNaN (0x7fc00000) even
+    // when acc already holds a quiet NaN payload.
+    uint mw = wbits & 0x7fu;
+    uint mx = xbits & 0x7fffffu;
+    bool w_inf  = (ew == 0xffu) && (mw == 0u);
+    bool x_inf  = (ex == 0xffu) && (mx == 0u);
+    bool w_zero = (ew == 0u)    && (mw == 0u);
+    bool x_zero = (ex == 0u)    && (mx == 0u);
+    if ((w_inf && x_zero) || (x_inf && w_zero)) return sd_nan();
     if (acc.cls == 3u) return acc;
     Sd p = sd_product_slow(wbits, xbits);
     if (p.cls == 3u) return p;
@@ -408,6 +417,10 @@ static inline Sd sd_add_ref(Sd a, Sd b) {
 }
 
 static inline Sd sd_fma_ref(uint wbits, uint xbits, Sd acc) {
+    uint ew = (wbits >> 7) & 0xffu, mw = wbits & 0x7fu;
+    uint ex = (xbits >> 23) & 0xffu, mx = xbits & 0x7fffffu;
+    if (((ew == 0xffu && mw == 0u) && (ex == 0u && mx == 0u)) ||
+        ((ex == 0xffu && mx == 0u) && (ew == 0u && mw == 0u))) return sd_nan();
     if (acc.cls == 3u) return acc;
     Sd p = sd_product_slow(wbits, xbits);
     if (p.cls == 3u) return p;
