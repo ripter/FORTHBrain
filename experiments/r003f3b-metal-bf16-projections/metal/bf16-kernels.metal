@@ -1,0 +1,1810 @@
+// R003.F.3B — Metal BF16 Projection Kernel Suite (Tracks A, B, C)
+//
+// Matrix convention:
+//   W : [M, K] row-major uint16 BF16 bits (row bytes K*2), GGUF mmap layout.
+//   X : [B, K] token-major IEEE binary32.
+//   Y : [B, ldy] token-major IEEE binary32; writes Y[b*ldy + row].
+//
+// All kernels compile with fast math OFF (compile_flags = 0).
+//
+// Tracks:
+//   Track A (strict parity with CPU TIER-FUSED2 binary64 contract):
+//     bf16_a0_emu64_ref       - R003.F.3A integer binary64 tree reference (1 thr/row)
+//     bf16_a1_strict_s8       - 8 thr/row SIMD-cooperative, fast 32b prod + 56b GRS
+//     bf16_a2_strict_s8_r2    - 8 thr/row x 2 rows (x reuse across 2 rows)
+//     bf16_a3_strict_s8_b2    - 8 thr/row x 2 tokens (W reuse across 2 tokens)
+//     bf16_a3_strict_s8_b4    - 8 thr/row x 4 tokens (W reuse across 4 tokens)
+//     bf16_a4_strict_s8_r2_b4 - 8 thr/row x (2 rows x 4 tokens)
+//     bf16_a5_strict_s8_u32   - 8 thr/row using packed uint2 significand arithmetic
+//     bf16_a6_strict_dd_cert_s8    - Certified-EFT Double-Single + exact fallback
+//     bf16_a6_strict_dd_cert_s8_b4 - Certified-EFT Double-Single x 4 tokens + fallback
+//
+//   Track B (intermediate precision, explicitly UNQUALIFIED research):
+//     bf16_b1_dd_tree_s8      - Double-Single (TwoProd + TwoSum) FUSED2 8-lane tree
+//     bf16_b1_dd_tree_s8_b4   - Double-Single tiled 4 tokens/group
+//     bf16_b2_neumaier_tree_s8- Neumaier-compensated FP32 in FUSED2 8-lane tree
+//     bf16_b3_dd_safe_s8      - Double-Single fast path + exact emu64 row fallback
+//
+//   Track C (hardware-native performance ceiling, explicitly UNQUALIFIED research):
+//     bf16_c1_f32_gemv_s32    - Vectorized FP32 GEMV (32 thr/row, ushort4/float4)
+//     bf16_c1_f32_gemv_s32_r2 - Vectorized FP32 GEMV (2 rows/simdgroup, x reuse)
+//     bf16_c2_f32_gemm_t8_r4_b4 - 2D register-tiled FP32 GEMM (4 rows x 4 tokens)
+//     bf16_c3_sgmm_f32        - Hardware simdgroup_float8x8 MMA (BF16->F32 tile)
+
+#include <metal_stdlib>
+#include <metal_simdgroup_matrix>
+using namespace metal;
+
+struct Bf16Params {
+    uint batch;
+    uint rows;
+    uint cols;
+    uint ldy;
+};
+
+static inline float bf16_bits_to_f32(uint bits) {
+    return as_type<float>(bits << 16);
+}
+
+// ===========================================================================
+// Shared exact software binary64 primitives (integer-only, immune to FTZ)
+// ===========================================================================
+struct Sd {
+    uint cls;   // 0 = zero, 1 = finite normal, 2 = inf, 3 = nan
+    uint sign;  // 0 = positive, 1 = negative
+    int exp;    // unbiased exponent of MSB (bit 52 set)
+    ulong sig;  // 53-bit normalized significand (or NaN f32 bits when cls==3)
+};
+
+static inline Sd sd_zero(uint sign) {
+    Sd r; r.cls = 0u; r.sign = sign; r.exp = 0; r.sig = 0UL; return r;
+}
+static inline Sd sd_nan_bits(uint bits) {
+    Sd r; r.cls = 3u; r.sign = 0u; r.exp = 0; r.sig = (ulong)bits; return r;
+}
+static inline Sd sd_nan(void) {
+    return sd_nan_bits(0x7fc00000u);
+}
+static inline Sd sd_inf(uint sign) {
+    Sd r; r.cls = 2u; r.sign = sign; r.exp = 0; r.sig = 0UL; return r;
+}
+static inline Sd sd_finite(uint sign, int exp, ulong sig) {
+    Sd r; r.cls = 1u; r.sign = sign; r.exp = exp; r.sig = sig; return r;
+}
+
+static inline uint sd_msb64_fast(ulong x) {
+    return 63u - (uint)clz(x);
+}
+
+// --- Reference (A0) exact helpers (verbatim semantics from R003.F.3A) ---
+static inline ulong sd_shr_sticky(ulong x, int d, thread uint &sticky) {
+    if (d <= 0) return x;
+    if (d >= 64) { if (x != 0UL) sticky = 1u; return 0UL; }
+    ulong mask = (1UL << d) - 1UL;
+    if ((x & mask) != 0UL) sticky = 1u;
+    return x >> d;
+}
+
+static inline Sd sd_round_pack_ref(uint sign, ulong sum, int E, uint extra_sticky) {
+    if (sum == 0UL) {
+        if (extra_sticky != 0u) return sd_finite(sign, -1022, 1UL << 52);
+        return sd_zero(1u);
+    }
+    uint h = sd_msb64_fast(sum);
+    int e = E - 62 + (int)h;
+    ulong sig;
+    if (h <= 52u) {
+        sig = sum << (52u - h);
+    } else {
+        uint shift = h - 52u;
+        sig = sum >> shift;
+        ulong mask = (1UL << shift) - 1UL;
+        ulong rem = sum & mask;
+        uint guard = (uint)((sum >> (shift - 1u)) & 1UL);
+        uint sticky = ((rem & ((1UL << (shift - 1u)) - 1UL)) != 0UL) ? 1u : 0u;
+        if (extra_sticky != 0u) sticky = 1u;
+        if (guard != 0u && (sticky != 0u || ((sig & 1UL) != 0UL))) {
+            sig += 1UL;
+            if (sig == (1UL << 53)) { sig >>= 1; e += 1; }
+        }
+    }
+    return sd_finite(sign, e, sig);
+}
+
+// Fast exact binary64 add of two finite nonzero Sd values using the proven
+// 56-bit even-grid GRS adder.
+static inline Sd sd_add_finite_fast(uint as, int ae, ulong asig,
+                                    uint bs, int be, ulong bsig) {
+    // Fast exponent-difference check before branching on magnitude order.
+    int diff_e = ae - be;
+    if (diff_e >= 55) return sd_finite(as, ae, asig);
+    if (diff_e <= -55) return sd_finite(bs, be, bsig);
+
+    // Order (big, sm) so big >= sm in magnitude.
+    uint big_s, sm_s;
+    int big_e;
+    ulong big_sig, sm_sig;
+    uint d;
+    if (diff_e > 0) {
+        big_s = as; big_e = ae; big_sig = asig;
+        sm_s = bs; sm_sig = bsig;
+        d = (uint)diff_e;
+    } else if (diff_e < 0) {
+        big_s = bs; big_e = be; big_sig = bsig;
+        sm_s = as; sm_sig = asig;
+        d = (uint)(-diff_e);
+    } else {
+        // diff_e == 0
+        if (as == bs) {
+            ulong sum = asig + bsig; // in [2^53, 2^54)
+            ulong q = sum >> 1;
+            if (((sum & 1UL) != 0UL) && ((q & 1UL) != 0UL)) q += 1UL;
+            int e = ae + 1;
+            if (q == (1UL << 53)) { q >>= 1; e += 1; }
+            return sd_finite(as, e, q);
+        }
+        if (asig == bsig) return sd_zero(1u);
+        ulong diff_s;
+        if (asig > bsig) { diff_s = asig - bsig; big_s = as; }
+        else             { diff_s = bsig - asig; big_s = bs; }
+        uint h = 63u - (uint)clz(diff_s);
+        uint sh = 52u - h;
+        return sd_finite(big_s, ae - (int)sh, diff_s << sh);
+    }
+
+    // 1 <= d <= 54
+    ulong big56 = big_sig << 4;
+    ulong sm56;
+    if (d <= 3u) {
+        sm56 = sm_sig << (4u - d);
+    } else {
+        uint sh = d - 3u; // 1..51
+        ulong sm_hi = sm_sig >> sh;
+        ulong lost = sm_sig << (64u - sh);
+        sm56 = (sm_hi << 1) | ((lost != 0UL) ? 1UL : 0UL);
+    }
+
+    if (as == bs) {
+        ulong sum = big56 + sm56;
+        // MSB is strictly 56 or 57.
+        uint sh = (sum >= (1UL << 57)) ? 5u : 4u;
+        int e = big_e + (int)(sh - 4u);
+        ulong q = sum >> sh;
+        ulong half_bit = 1UL << (sh - 1u);
+        ulong rem = sum & ((1UL << sh) - 1UL);
+        if (rem > half_bit || (rem == half_bit && ((q & 1UL) != 0UL))) {
+            q += 1UL;
+            if (q == (1UL << 53)) { q >>= 1; e += 1; }
+        }
+        return sd_finite(big_s, e, q);
+    } else {
+        ulong sum = big56 - sm56;
+        if (d == 1u) {
+            // Exact difference (no lost sticky), may cancel below bit 55.
+            uint h = 63u - (uint)clz(sum);
+            if (h <= 52u) {
+                return sd_finite(big_s, big_e - 56 + (int)h, sum << (52u - h));
+            }
+            uint sh = h - 52u; // 1..4
+            int e = big_e - 56 + (int)h;
+            ulong q = sum >> sh;
+            ulong half_bit = 1UL << (sh - 1u);
+            ulong rem = sum & ((1UL << sh) - 1UL);
+            if (rem > half_bit || (rem == half_bit && ((q & 1UL) != 0UL))) {
+                q += 1UL;
+                if (q == (1UL << 53)) { q >>= 1; e += 1; }
+            }
+            return sd_finite(big_s, e, q);
+        }
+        // d >= 2: MSB is strictly 55 or 56.
+        uint sh = (sum >= (1UL << 56)) ? 4u : 3u;
+        int e = big_e + (int)(sh - 4u);
+        ulong q = sum >> sh;
+        ulong half_bit = 1UL << (sh - 1u);
+        ulong rem = sum & ((1UL << sh) - 1UL);
+        if (rem > half_bit || (rem == half_bit && ((q & 1UL) != 0UL))) {
+            q += 1UL;
+            if (q == (1UL << 53)) { q >>= 1; e += 1; }
+        }
+        return sd_finite(big_s, e, q);
+    }
+}
+
+static inline Sd sd_add_fast(Sd a, Sd b) {
+    if (__builtin_expect((a.cls == 1u) && (b.cls == 1u), 1)) {
+        return sd_add_finite_fast(a.sign, a.exp, a.sig, b.sign, b.exp, b.sig);
+    }
+    if (a.cls == 3u) return a;
+    if (b.cls == 3u) return b;
+    if (a.cls == 2u || b.cls == 2u) {
+        if (a.cls == 2u && b.cls == 2u) {
+            if (a.sign != b.sign) return sd_nan();
+            return a;
+        }
+        return (a.cls == 2u) ? a : b;
+    }
+    if (a.cls == 0u && b.cls == 0u) return sd_zero(1u);
+    if (a.cls == 0u) return b;
+    return a;
+}
+
+static inline Sd sd_product_slow(uint wbits, uint xbits) {
+    uint sw = (wbits >> 15) & 1u;
+    uint ew = (wbits >> 7) & 0xffu;
+    uint mw = wbits & 0x7fu;
+    uint sx = (xbits >> 31) & 1u;
+    uint ex = (xbits >> 23) & 0xffu;
+    uint mx = xbits & 0x7fffffu;
+    uint sign = sw ^ sx;
+
+    bool w_nan = (ew == 0xffu) && (mw != 0u);
+    bool x_nan = (ex == 0xffu) && (mx != 0u);
+    if (w_nan) return sd_nan_bits((wbits << 16) | 0x00400000u);
+    if (x_nan) return sd_nan_bits(xbits | 0x00400000u);
+    bool w_inf = (ew == 0xffu) && (mw == 0u);
+    bool x_inf = (ex == 0xffu) && (mx == 0u);
+    bool w_zero = (ew == 0u) && (mw == 0u);
+    bool x_zero = (ex == 0u) && (mx == 0u);
+    if (w_inf || x_inf) {
+        if ((w_inf && x_zero) || (x_inf && w_zero)) return sd_nan();
+        return sd_inf(sign);
+    }
+    if (w_zero || x_zero) return sd_zero(sign);
+
+    uint mw_m = (ew == 0u) ? mw : (mw | 0x80u);
+    int base_w = (ew == 0u) ? -133 : ((int)ew - 134);
+    uint mx_m = (ex == 0u) ? mx : (mx | 0x800000u);
+    int base_x = (ex == 0u) ? -149 : ((int)ex - 150);
+
+    uint prod = mw_m * mx_m; // exact in 32-bit uint
+    uint p = 31u - (uint)clz(prod);
+    int e = base_w + base_x + (int)p;
+    ulong sig = (ulong)prod << (52u - p);
+    return sd_finite(sign, e, sig);
+}
+
+// Fast exact FMA: acc + (bf16 wbits * f32 xbits) rounded RNE to 53-bit binary64.
+static inline Sd sd_fma_fast(uint wbits, uint xbits, Sd acc) {
+    uint ew = (wbits >> 7) & 0xffu;
+    uint ex = (xbits >> 23) & 0xffu;
+    if (__builtin_expect((ew - 1u) < 254u && (ex - 1u) < 254u && acc.cls <= 1u, 1)) {
+        uint ps = ((wbits >> 15) ^ (xbits >> 31)) & 1u;
+        uint mw_m = (wbits & 0x7fu) | 0x80u;
+        uint mx_m = (xbits & 0x7fffffu) | 0x800000u;
+        uint prod = mw_m * mx_m;
+        uint top = prod >> 31;
+        int pe = (int)ew + (int)ex - 254 + (int)top;
+        ulong psig = (ulong)prod << (22u - top);
+        if (acc.cls == 0u) return sd_finite(ps, pe, psig);
+        return sd_add_finite_fast(acc.sign, acc.exp, acc.sig, ps, pe, psig);
+    }
+    if (acc.cls == 3u) return acc;
+    Sd p = sd_product_slow(wbits, xbits);
+    if (p.cls == 3u) return p;
+    if (p.cls == 2u) {
+        if (acc.cls == 2u && acc.sign != p.sign) return sd_nan();
+        return p;
+    }
+    if (acc.cls == 2u) return acc;
+    if (p.cls == 0u) {
+        if (acc.cls == 0u) return sd_zero(1u);
+        return acc;
+    }
+    if (acc.cls == 0u) return p;
+    return sd_add_finite_fast(acc.sign, acc.exp, acc.sig, p.sign, p.exp, p.sig);
+}
+
+static inline Sd sd_shuffle_xor(Sd v, ushort mask) {
+    Sd r;
+    r.cls  = simd_shuffle_xor(v.cls, mask);
+    r.sign = simd_shuffle_xor(v.sign, mask);
+    r.exp  = simd_shuffle_xor(v.exp, mask);
+    uint lo = simd_shuffle_xor((uint)(v.sig & 0xffffffffUL), mask);
+    uint hi = simd_shuffle_xor((uint)(v.sig >> 32), mask);
+    r.sig = ((ulong)hi << 32) | (ulong)lo;
+    return r;
+}
+
+// Reduce 8 lanes (lane 0..7 = a00,a01,a10,a11,a20,a21,a30,a31) in exact CPU FUSED2 order:
+//   r00 = a00 + a10 (lane 0 ^ 2)
+//   r01 = a01 + a11 (lane 1 ^ 2)
+//   r20 = a20 + a30 (lane 4 ^ 2)
+//   r21 = a21 + a31 (lane 5 ^ 2)
+//   s00 = r00 + r20 (lane 0 ^ 4)
+//   s01 = r01 + r21 (lane 1 ^ 4)
+//   sum = s00 + s01 (lane 0 ^ 1)
+static inline Sd sd_reduce_fused2_8(Sd acc, uint lane8) {
+    Sd o = sd_shuffle_xor(acc, 2);
+    if ((lane8 & 2u) == 0u) acc = sd_add_fast(acc, o);
+    o = sd_shuffle_xor(acc, 4);
+    if ((lane8 & 4u) == 0u) acc = sd_add_fast(acc, o);
+    o = sd_shuffle_xor(acc, 1);
+    if ((lane8 & 1u) == 0u) acc = sd_add_fast(acc, o);
+    return acc;
+}
+
+// Exact binary64 -> binary32 RNE integer conversion (no GPU FP ops).
+static inline uint sd_to_f32_bits(Sd a) {
+    uint signbit = (a.sign & 1u) << 31;
+    if (a.cls == 0u) return 0u;
+    if (a.cls == 2u) return signbit | 0x7f800000u;
+    if (a.cls == 3u) return (uint)(a.sig & 0xffffffffUL);
+
+    int e = a.exp;
+    ulong sig = a.sig;
+    if (e > 127) return signbit | 0x7f800000u;
+    if (e >= -126) {
+        ulong q = sig >> 29;
+        ulong rem = sig & ((1UL << 29) - 1UL);
+        uint guard = (uint)((sig >> 28) & 1UL);
+        uint sticky = ((rem & ((1UL << 28) - 1UL)) != 0UL) ? 1u : 0u;
+        if (guard != 0u && (sticky != 0u || ((q & 1UL) != 0UL))) {
+            q += 1UL;
+            if (q == (1UL << 24)) {
+                q >>= 1;
+                e += 1;
+                if (e > 127) return signbit | 0x7f800000u;
+            }
+        }
+        return signbit | ((uint)(e + 127) << 23) | (uint)(q & 0x7fffffUL);
+    }
+    int k = -e - 97;
+    uint raw;
+    if (k >= 54) {
+        raw = 0u;
+    } else if (k == 53) {
+        ulong low = sig & ((1UL << 52) - 1UL);
+        raw = (low != 0UL) ? 1u : 0u;
+    } else {
+        ulong q = sig >> k;
+        ulong rem = sig & ((1UL << k) - 1UL);
+        uint guard = (uint)((sig >> (k - 1)) & 1UL);
+        uint sticky = ((rem & ((1UL << (k - 1)) - 1UL)) != 0UL) ? 1u : 0u;
+        if (guard != 0u && (sticky != 0u || ((q & 1UL) != 0UL))) q += 1UL;
+        raw = (uint)q;
+    }
+    return signbit | raw;
+}
+
+// ===========================================================================
+// A0: R003.F.3A Reference (1 thread/output, 8 Sd accumulators)
+// ===========================================================================
+static inline Sd sd_add_ref(Sd a, Sd b) {
+    if (a.cls == 3u) return a;
+    if (b.cls == 3u) return b;
+    if (a.cls == 2u || b.cls == 2u) {
+        if (a.cls == 2u && b.cls == 2u) {
+            if (a.sign != b.sign) return sd_nan();
+            return a;
+        }
+        return (a.cls == 2u) ? a : b;
+    }
+    if (a.cls == 0u && b.cls == 0u) return sd_zero(1u);
+    if (a.cls == 0u) return b;
+    if (b.cls == 0u) return a;
+
+    int E = (a.exp > b.exp) ? a.exp : b.exp;
+    ulong va = a.sig << 10;
+    ulong vb = b.sig << 10;
+    uint lost_a = 0u, lost_b = 0u;
+    if (a.exp < E) va = sd_shr_sticky(va, E - a.exp, lost_a);
+    if (b.exp < E) vb = sd_shr_sticky(vb, E - b.exp, lost_b);
+
+    ulong sum; uint sign; uint extra = 0u;
+    if (a.sign == b.sign) {
+        sum = va + vb; sign = a.sign; extra = (lost_a | lost_b) ? 1u : 0u;
+    } else {
+        int cmp = (a.exp != b.exp) ? ((a.exp > b.exp) ? 1 : -1)
+                                   : ((a.sig > b.sig) ? 1 : ((a.sig < b.sig) ? -1 : 0));
+        if (cmp == 0) return sd_zero(1u);
+        ulong big, small; uint lost_small;
+        if (cmp > 0) { big = va; small = vb; lost_small = lost_b; sign = a.sign; }
+        else         { big = vb; small = va; lost_small = lost_a; sign = b.sign; }
+        ulong d = big - small;
+        if (lost_small != 0u) { sum = d - 1UL; extra = 1u; }
+        else                  { sum = d;       extra = 0u; }
+    }
+    return sd_round_pack_ref(sign, sum, E, extra);
+}
+
+static inline Sd sd_fma_ref(uint wbits, uint xbits, Sd acc) {
+    if (acc.cls == 3u) return acc;
+    Sd p = sd_product_slow(wbits, xbits);
+    if (p.cls == 3u) return p;
+    if (p.cls == 2u) {
+        if (acc.cls == 2u && acc.sign != p.sign) return sd_nan();
+        return p;
+    }
+    if (acc.cls == 2u) return acc;
+    if (p.cls == 0u) return (acc.cls == 0u) ? sd_zero(1u) : acc;
+    if (acc.cls == 0u) return p;
+    return sd_add_ref(acc, p);
+}
+
+static inline Sd soft_dot_binary64_tree_ref(device const ushort *w,
+                                            device const uint *xbits,
+                                            uint K, uint single_row) {
+    Sd z = sd_zero(1u);
+    Sd a00 = z, a01 = z, a10 = z, a11 = z;
+    Sd a20 = z, a21 = z, a30 = z, a31 = z;
+    uint k = 0u;
+    if (single_row == 0u) {
+        for (; k + 16u <= K; k += 16u) {
+            for (uint h = 0u; h < 2u; ++h) {
+                const uint off = k + 8u * h;
+                a00 = sd_fma_ref((uint)w[off + 0u], xbits[off + 0u], a00);
+                a01 = sd_fma_ref((uint)w[off + 1u], xbits[off + 1u], a01);
+                a10 = sd_fma_ref((uint)w[off + 2u], xbits[off + 2u], a10);
+                a11 = sd_fma_ref((uint)w[off + 3u], xbits[off + 3u], a11);
+                a20 = sd_fma_ref((uint)w[off + 4u], xbits[off + 4u], a20);
+                a21 = sd_fma_ref((uint)w[off + 5u], xbits[off + 5u], a21);
+                a30 = sd_fma_ref((uint)w[off + 6u], xbits[off + 6u], a30);
+                a31 = sd_fma_ref((uint)w[off + 7u], xbits[off + 7u], a31);
+            }
+        }
+        if (k + 8u <= K) {
+            const uint off = k;
+            a00 = sd_fma_ref((uint)w[off + 0u], xbits[off + 0u], a00);
+            a01 = sd_fma_ref((uint)w[off + 1u], xbits[off + 1u], a01);
+            a10 = sd_fma_ref((uint)w[off + 2u], xbits[off + 2u], a10);
+            a11 = sd_fma_ref((uint)w[off + 3u], xbits[off + 3u], a11);
+            a20 = sd_fma_ref((uint)w[off + 4u], xbits[off + 4u], a20);
+            a21 = sd_fma_ref((uint)w[off + 5u], xbits[off + 5u], a21);
+            a30 = sd_fma_ref((uint)w[off + 6u], xbits[off + 6u], a30);
+            a31 = sd_fma_ref((uint)w[off + 7u], xbits[off + 7u], a31);
+            k += 8u;
+        }
+        Sd r00 = sd_add_ref(a00, a10);
+        Sd r01 = sd_add_ref(a01, a11);
+        Sd r20 = sd_add_ref(a20, a30);
+        Sd r21 = sd_add_ref(a21, a31);
+        Sd s00 = sd_add_ref(r00, r20);
+        Sd s01 = sd_add_ref(r01, r21);
+        Sd sum = sd_add_ref(s00, s01);
+        for (; k < K; ++k) sum = sd_fma_ref((uint)w[k], xbits[k], sum);
+        return sum;
+    } else {
+        if (K >= 16u) {
+            for (; k + 16u <= K; k += 16u) {
+                for (uint h = 0u; h < 2u; ++h) {
+                    const uint off = k + 8u * h;
+                    a00 = sd_fma_ref((uint)w[off + 0u], xbits[off + 0u], a00);
+                    a01 = sd_fma_ref((uint)w[off + 1u], xbits[off + 1u], a01);
+                    a10 = sd_fma_ref((uint)w[off + 2u], xbits[off + 2u], a10);
+                    a11 = sd_fma_ref((uint)w[off + 3u], xbits[off + 3u], a11);
+                    a20 = sd_fma_ref((uint)w[off + 4u], xbits[off + 4u], a20);
+                    a21 = sd_fma_ref((uint)w[off + 5u], xbits[off + 5u], a21);
+                    a30 = sd_fma_ref((uint)w[off + 6u], xbits[off + 6u], a30);
+                    a31 = sd_fma_ref((uint)w[off + 7u], xbits[off + 7u], a31);
+                }
+            }
+            Sd r00 = sd_add_ref(a00, a10);
+            Sd r01 = sd_add_ref(a01, a11);
+            Sd r20 = sd_add_ref(a20, a30);
+            Sd r21 = sd_add_ref(a21, a31);
+            a00 = sd_add_ref(r00, r20);
+            a01 = sd_add_ref(r01, r21);
+        }
+        if (k + 8u <= K) {
+            const uint off = k;
+            a00 = sd_fma_ref((uint)w[off + 0u], xbits[off + 0u], a00);
+            a01 = sd_fma_ref((uint)w[off + 1u], xbits[off + 1u], a01);
+            a00 = sd_fma_ref((uint)w[off + 2u], xbits[off + 2u], a00);
+            a01 = sd_fma_ref((uint)w[off + 3u], xbits[off + 3u], a01);
+            a00 = sd_fma_ref((uint)w[off + 4u], xbits[off + 4u], a00);
+            a01 = sd_fma_ref((uint)w[off + 5u], xbits[off + 5u], a01);
+            a00 = sd_fma_ref((uint)w[off + 6u], xbits[off + 6u], a00);
+            a01 = sd_fma_ref((uint)w[off + 7u], xbits[off + 7u], a01);
+            k += 8u;
+        }
+        Sd sum = sd_add_ref(a00, a01);
+        for (; k < K; ++k) sum = sd_fma_ref((uint)w[k], xbits[k], sum);
+        return sum;
+    }
+}
+
+kernel void bf16_a0_emu64_ref(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x;
+    const uint b = gid.y;
+    if (row >= p.rows || b >= p.batch) return;
+    const ulong wbase = (ulong)row * p.cols;
+    const ulong xbase = (ulong)b * p.cols;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    Sd s = soft_dot_binary64_tree_ref(weights + wbase, input_bits + xbase, p.cols, single_row);
+    output_bits[(ulong)b * p.ldy + row] = sd_to_f32_bits(s);
+}
+
+// ===========================================================================
+// A1: 8-thread-per-row SIMD-cooperative strict binary64 (fast 32b prod + 56b GRS)
+// Grid: (ceil(M/rows_per_tg)*tx, B, 1), tx=128 (16 rows/TG)
+// ===========================================================================
+static inline Sd sd_finish_row_s8(Sd acc, device const ushort *wrow,
+                                  device const uint *xrow, uint K,
+                                  uint single_row, uint lane8) {
+    uint k_main = K & ~15u;
+    uint has_tail8 = (K - k_main) >= 8u ? 1u : 0u;
+    uint k_tail = k_main + (has_tail8 ? 8u : 0u);
+
+    if (single_row == 0u) {
+        acc = sd_reduce_fused2_8(acc, lane8);
+        if (lane8 == 0u) {
+            for (uint k = k_tail; k < K; ++k) {
+                acc = sd_fma_fast((uint)wrow[k], xrow[k], acc);
+            }
+        }
+        return acc;
+    } else {
+        // Trailing odd row (including M=1): reduce the K>=16 tree BEFORE
+        // folding the 8-tail sequentially into (a00, a01), then horizontal add.
+        if (K >= 16u) {
+            Sd o = sd_shuffle_xor(acc, 2);
+            if ((lane8 & 2u) == 0u) acc = sd_add_fast(acc, o);
+            o = sd_shuffle_xor(acc, 4);
+            if ((lane8 & 4u) == 0u) acc = sd_add_fast(acc, o);
+        }
+        Sd a01 = sd_shuffle_xor(acc, 1);
+        if (lane8 == 0u) {
+            Sd a00 = acc;
+            if (has_tail8) {
+                uint off = k_main;
+                a00 = sd_fma_fast((uint)wrow[off + 0u], xrow[off + 0u], a00);
+                a01 = sd_fma_fast((uint)wrow[off + 1u], xrow[off + 1u], a01);
+                a00 = sd_fma_fast((uint)wrow[off + 2u], xrow[off + 2u], a00);
+                a01 = sd_fma_fast((uint)wrow[off + 3u], xrow[off + 3u], a01);
+                a00 = sd_fma_fast((uint)wrow[off + 4u], xrow[off + 4u], a00);
+                a01 = sd_fma_fast((uint)wrow[off + 5u], xrow[off + 5u], a01);
+                a00 = sd_fma_fast((uint)wrow[off + 6u], xrow[off + 6u], a00);
+                a01 = sd_fma_fast((uint)wrow[off + 7u], xrow[off + 7u], a01);
+            }
+            Sd sum = sd_add_fast(a00, a01);
+            for (uint k = k_tail; k < K; ++k) {
+                sum = sd_fma_fast((uint)wrow[k], xrow[k], sum);
+            }
+            return sum;
+        }
+        return acc;
+    }
+}
+
+kernel void bf16_a1_strict_s8(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch) return;
+    // Uniform within each 8-thread group because row = gid.x >> 3.
+    if (row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const uint *xrow = input_bits + (ulong)b * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+
+    Sd acc = sd_zero(1u);
+    for (uint k = lane8; k < k_loop_end; k += 8u) {
+        acc = sd_fma_fast((uint)wrow[k], xrow[k], acc);
+    }
+    Sd sum = sd_finish_row_s8(acc, wrow, xrow, K, single_row, lane8);
+    if (lane8 == 0u) {
+        output_bits[(ulong)b * p.ldy + row] = sd_to_f32_bits(sum);
+    }
+}
+
+// ===========================================================================
+// A2: 8-thread-per-group x 2 rows (x reuse + ILP)
+// Grid: (ceil(ceil(M/2)*8 / tx)*tx, B, 1), tx=128 (32 rows/TG)
+// ===========================================================================
+kernel void bf16_a2_strict_s8_r2(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row0 = (gid.x >> 3) * 2u;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch || row0 >= p.rows) return;
+
+    const uint K = p.cols;
+    const bool has_r1 = (row0 + 1u < p.rows);
+    device const ushort *w0 = weights + (ulong)row0 * K;
+    device const ushort *w1 = has_r1 ? (w0 + K) : w0;
+    device const uint *xrow = input_bits + (ulong)b * K;
+
+    if (has_r1) {
+        const uint k_loop_end = K & ~7u;
+        Sd a0 = sd_zero(1u);
+        Sd a1 = sd_zero(1u);
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            uint xb = xrow[k];
+            uint wb0 = (uint)w0[k];
+            uint wb1 = (uint)w1[k];
+            a0 = sd_fma_fast(wb0, xb, a0);
+            a1 = sd_fma_fast(wb1, xb, a1);
+        }
+        Sd s0 = sd_finish_row_s8(a0, w0, xrow, K, 0u, lane8);
+        Sd s1 = sd_finish_row_s8(a1, w1, xrow, K, 0u, lane8);
+        if (lane8 == 0u) {
+            ulong ybase = (ulong)b * p.ldy + row0;
+            output_bits[ybase + 0u] = sd_to_f32_bits(s0);
+            output_bits[ybase + 1u] = sd_to_f32_bits(s1);
+        }
+    } else {
+        // Trailing single odd row.
+        const uint k_loop_end = K & ~15u;
+        Sd a0 = sd_zero(1u);
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            a0 = sd_fma_fast((uint)w0[k], xrow[k], a0);
+        }
+        Sd s0 = sd_finish_row_s8(a0, w0, xrow, K, 1u, lane8);
+        if (lane8 == 0u) {
+            output_bits[(ulong)b * p.ldy + row0] = sd_to_f32_bits(s0);
+        }
+    }
+}
+
+// ===========================================================================
+// A3: 8-thread-per-row x 2 tokens (W reuse across 2 tokens)
+// Grid: (ceil(M*8 / tx)*tx, ceil(B/2), 1), tx=128
+// ===========================================================================
+kernel void bf16_a3_strict_s8_b2(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b0 = gid.y * 2u;
+    if (b0 >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+    const bool hb1 = (b0 + 1u < p.batch);
+    device const uint *x0 = input_bits + (ulong)b0 * K;
+    device const uint *x1 = hb1 ? (x0 + K) : x0;
+
+    Sd a0 = sd_zero(1u), a1 = sd_zero(1u);
+    for (uint k = lane8; k < k_loop_end; k += 8u) {
+        uint wb = (uint)wrow[k];
+        a0 = sd_fma_fast(wb, x0[k], a0);
+        if (hb1) a1 = sd_fma_fast(wb, x1[k], a1);
+    }
+    Sd s0 = sd_finish_row_s8(a0, wrow, x0, K, single_row, lane8);
+    Sd s1 = hb1 ? sd_finish_row_s8(a1, wrow, x1, K, single_row, lane8) : sd_zero(1u);
+    if (lane8 == 0u) {
+        output_bits[(ulong)b0 * p.ldy + row] = sd_to_f32_bits(s0);
+        if (hb1) output_bits[(ulong)(b0 + 1u) * p.ldy + row] = sd_to_f32_bits(s1);
+    }
+}
+
+// ===========================================================================
+// A3_b4: 8-thread-per-row x 4 tokens (W reuse across 4 tokens)
+// Grid: (ceil(M*8 / tx)*tx, ceil(B/4), 1), tx=128
+// ===========================================================================
+kernel void bf16_a3_strict_s8_b4(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b0 = gid.y * 4u;
+    if (b0 >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+    const uint nb = min(4u, p.batch - b0);
+    device const uint *x0 = input_bits + (ulong)b0 * K;
+    device const uint *x1 = (nb > 1u) ? (x0 + K) : x0;
+    device const uint *x2 = (nb > 2u) ? (x0 + 2UL * K) : x0;
+    device const uint *x3 = (nb > 3u) ? (x0 + 3UL * K) : x0;
+
+    Sd a0 = sd_zero(1u), a1 = sd_zero(1u), a2 = sd_zero(1u), a3 = sd_zero(1u);
+    if (nb == 4u) {
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            uint wb = (uint)wrow[k];
+            a0 = sd_fma_fast(wb, x0[k], a0);
+            a1 = sd_fma_fast(wb, x1[k], a1);
+            a2 = sd_fma_fast(wb, x2[k], a2);
+            a3 = sd_fma_fast(wb, x3[k], a3);
+        }
+    } else {
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            uint wb = (uint)wrow[k];
+            a0 = sd_fma_fast(wb, x0[k], a0);
+            if (nb > 1u) a1 = sd_fma_fast(wb, x1[k], a1);
+            if (nb > 2u) a2 = sd_fma_fast(wb, x2[k], a2);
+        }
+    }
+    Sd s0 = sd_finish_row_s8(a0, wrow, x0, K, single_row, lane8);
+    if (lane8 == 0u) output_bits[(ulong)b0 * p.ldy + row] = sd_to_f32_bits(s0);
+    if (nb > 1u) {
+        Sd s1 = sd_finish_row_s8(a1, wrow, x1, K, single_row, lane8);
+        if (lane8 == 0u) output_bits[(ulong)(b0 + 1u) * p.ldy + row] = sd_to_f32_bits(s1);
+    }
+    if (nb > 2u) {
+        Sd s2 = sd_finish_row_s8(a2, wrow, x2, K, single_row, lane8);
+        if (lane8 == 0u) output_bits[(ulong)(b0 + 2u) * p.ldy + row] = sd_to_f32_bits(s2);
+    }
+    if (nb > 3u) {
+        Sd s3 = sd_finish_row_s8(a3, wrow, x3, K, single_row, lane8);
+        if (lane8 == 0u) output_bits[(ulong)(b0 + 3u) * p.ldy + row] = sd_to_f32_bits(s3);
+    }
+}
+
+// ===========================================================================
+// A4: 8-thread-per-group x (2 rows x 4 tokens)
+// Grid: (ceil(ceil(M/2)*8 / tx)*tx, ceil(B/4), 1), tx=64
+// ===========================================================================
+kernel void bf16_a4_strict_s8_r2_b4(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row0 = (gid.x >> 3) * 2u;
+    const uint lane8 = gid.x & 7u;
+    const uint b0 = gid.y * 4u;
+    if (b0 >= p.batch || row0 >= p.rows) return;
+
+    const uint K = p.cols;
+    const bool has_r1 = (row0 + 1u < p.rows);
+    const uint nb = min(4u, p.batch - b0);
+    device const ushort *w0 = weights + (ulong)row0 * K;
+    device const ushort *w1 = has_r1 ? (w0 + K) : w0;
+    device const uint *x0 = input_bits + (ulong)b0 * K;
+    device const uint *x1 = (nb > 1u) ? (x0 + K) : x0;
+    device const uint *x2 = (nb > 2u) ? (x0 + 2UL * K) : x0;
+    device const uint *x3 = (nb > 3u) ? (x0 + 3UL * K) : x0;
+
+    if (has_r1 && nb == 4u) {
+        const uint k_loop_end = K & ~7u;
+        Sd r0b0 = sd_zero(1u), r0b1 = sd_zero(1u), r0b2 = sd_zero(1u), r0b3 = sd_zero(1u);
+        Sd r1b0 = sd_zero(1u), r1b1 = sd_zero(1u), r1b2 = sd_zero(1u), r1b3 = sd_zero(1u);
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            uint wb0 = (uint)w0[k];
+            uint wb1 = (uint)w1[k];
+            uint xb0 = x0[k];
+            uint xb1 = x1[k];
+            uint xb2 = x2[k];
+            uint xb3 = x3[k];
+            r0b0 = sd_fma_fast(wb0, xb0, r0b0);
+            r0b1 = sd_fma_fast(wb0, xb1, r0b1);
+            r0b2 = sd_fma_fast(wb0, xb2, r0b2);
+            r0b3 = sd_fma_fast(wb0, xb3, r0b3);
+            r1b0 = sd_fma_fast(wb1, xb0, r1b0);
+            r1b1 = sd_fma_fast(wb1, xb1, r1b1);
+            r1b2 = sd_fma_fast(wb1, xb2, r1b2);
+            r1b3 = sd_fma_fast(wb1, xb3, r1b3);
+        }
+        Sd s;
+        s = sd_finish_row_s8(r0b0, w0, x0, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 0u) * p.ldy + row0 + 0u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r0b1, w0, x1, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 1u) * p.ldy + row0 + 0u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r0b2, w0, x2, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 2u) * p.ldy + row0 + 0u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r0b3, w0, x3, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 3u) * p.ldy + row0 + 0u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r1b0, w1, x0, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 0u) * p.ldy + row0 + 1u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r1b1, w1, x1, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 1u) * p.ldy + row0 + 1u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r1b2, w1, x2, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 2u) * p.ldy + row0 + 1u] = sd_to_f32_bits(s);
+        s = sd_finish_row_s8(r1b3, w1, x3, K, 0u, lane8); if (lane8 == 0u) output_bits[(ulong)(b0 + 3u) * p.ldy + row0 + 1u] = sd_to_f32_bits(s);
+    } else {
+        // Fallback for odd trailing row or partial batch tail.
+        uint rmax = has_r1 ? 2u : 1u;
+        for (uint ri = 0u; ri < rmax; ++ri) {
+            uint row = row0 + ri;
+            uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+            uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+            device const ushort *wr = weights + (ulong)row * K;
+            for (uint bi = 0u; bi < nb; ++bi) {
+                device const uint *xr = input_bits + (ulong)(b0 + bi) * K;
+                Sd acc = sd_zero(1u);
+                for (uint k = lane8; k < k_loop_end; k += 8u) {
+                    acc = sd_fma_fast((uint)wr[k], xr[k], acc);
+                }
+                Sd s = sd_finish_row_s8(acc, wr, xr, K, single_row, lane8);
+                if (lane8 == 0u) output_bits[(ulong)(b0 + bi) * p.ldy + row] = sd_to_f32_bits(s);
+            }
+        }
+    }
+}
+
+// ===========================================================================
+// A5: 8-thread-per-row compact packed uint2 significand / IEEE-754 bit layout
+// Tests whether packed 2x32-bit state (zero 64-bit shifts in normal hot loop)
+// lowers register/ALU pressure on Apple M3 Max vs unpacked ulong Sd.
+// ===========================================================================
+// Normal-only fast path stores IEEE binary64 bits in ulong (hi: sign|exp|sig52[51:32], lo: sig52[31:0]).
+static inline void sd_pack_u2(uint sign, int exp, ulong sig, thread uint &hi, thread uint &lo) {
+    hi = (sign << 31) | ((uint)(exp + 1023) << 20) | ((uint)(sig >> 32) & 0xfffffu);
+    lo = (uint)(sig & 0xffffffffUL);
+}
+
+static inline void sd_add_packed_fast(uint ahi, uint alo, uint b_s, int b_e, uint b_prod, uint b_top,
+                                      thread uint &ohi, thread uint &olo) {
+    // Unpack a (guaranteed finite normal).
+    uint as = ahi >> 31;
+    int ae = (int)((ahi >> 20) & 0x7ffu) - 1023;
+    uint amh = (ahi & 0xfffffu) | 0x100000u; // bit 20 = 2^52
+
+    // Product (normal BF16 * normal F32) -> 53-bit significand split into (hi21, lo32).
+    // b_prod has MSB at 30 (top=0) or 31 (top=1).
+    // Total shift left is (22 - top): hi21 = b_prod >> (10 + top), lo32 = b_prod << (22 - top).
+    uint bmh = b_prod >> (10u + b_top);
+    uint bml = b_prod << (22u - b_top);
+
+    int diff_e = ae - b_e;
+    if (diff_e >= 55) { ohi = ahi; olo = alo; return; }
+    if (diff_e <= -55) {
+        ohi = (b_s << 31) | ((uint)(b_e + 1023) << 20) | (bmh & 0xfffffu);
+        olo = bml;
+        return;
+    }
+
+    ulong asig = ((ulong)amh << 32) | (ulong)alo;
+    ulong bsig = ((ulong)bmh << 32) | (ulong)bml;
+    Sd r = sd_add_finite_fast(as, ae, asig, b_s, b_e, bsig);
+    if (r.cls == 0u) { ohi = 0u; olo = 0u; return; }
+    sd_pack_u2(r.sign, r.exp, r.sig, ohi, olo);
+}
+
+kernel void bf16_a5_strict_s8_u32(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const uint *xrow = input_bits + (ulong)b * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+
+    // Hot path uses packed uint (ahi, alo) for finite normals; ahi==0x7ff... means slow path.
+    uint ahi = 0u, alo = 0u;
+    bool slow = false;
+    Sd slow_acc = sd_zero(1u);
+
+    for (uint k = lane8; k < k_loop_end; k += 8u) {
+        uint wb = (uint)wrow[k];
+        uint xb = xrow[k];
+        uint ew = (wb >> 7) & 0xffu;
+        uint ex = (xb >> 23) & 0xffu;
+        if (__builtin_expect(!slow && (ew - 1u) < 254u && (ex - 1u) < 254u, 1)) {
+            uint ps = ((wb >> 15) ^ (xb >> 31)) & 1u;
+            uint prod = ((wb & 0x7fu) | 0x80u) * ((xb & 0x7fffffu) | 0x800000u);
+            uint top = prod >> 31;
+            int pe = (int)ew + (int)ex - 254 + (int)top;
+            if ((ahi | alo) == 0u) {
+                uint bmh = prod >> (10u + top);
+                uint bml = prod << (22u - top);
+                ahi = (ps << 31) | ((uint)(pe + 1023) << 20) | (bmh & 0xfffffu);
+                alo = bml;
+            } else {
+                sd_add_packed_fast(ahi, alo, ps, pe, prod, top, ahi, alo);
+            }
+        } else {
+            if (!slow) {
+                if ((ahi | alo) == 0u) slow_acc = sd_zero(1u);
+                else {
+                    uint as = ahi >> 31;
+                    int ae = (int)((ahi >> 20) & 0x7ffu) - 1023;
+                    ulong asig = ((ulong)((ahi & 0xfffffu) | 0x100000u) << 32) | (ulong)alo;
+                    slow_acc = sd_finite(as, ae, asig);
+                }
+                slow = true;
+            }
+            slow_acc = sd_fma_fast(wb, xb, slow_acc);
+        }
+    }
+
+    Sd acc;
+    if (slow) {
+        acc = slow_acc;
+    } else if ((ahi | alo) == 0u) {
+        acc = sd_zero(1u);
+    } else {
+        uint as = ahi >> 31;
+        int ae = (int)((ahi >> 20) & 0x7ffu) - 1023;
+        ulong asig = ((ulong)((ahi & 0xfffffu) | 0x100000u) << 32) | (ulong)alo;
+        acc = sd_finite(as, ae, asig);
+    }
+
+    Sd sum = sd_finish_row_s8(acc, wrow, xrow, K, single_row, lane8);
+    if (lane8 == 0u) {
+        output_bits[(ulong)b * p.ldy + row] = sd_to_f32_bits(sum);
+    }
+}
+
+// ===========================================================================
+// Track B: Intermediate precision strategies (UNQUALIFIED research)
+// ===========================================================================
+struct DFloat { float hi; float lo; };
+
+static inline DFloat df_two_sum(float a, float b) {
+    float s = a + b;
+    float v = s - a;
+    float e = (a - (s - v)) + (b - v);
+    DFloat r; r.hi = s; r.lo = e; return r;
+}
+
+static inline DFloat df_quick_two_sum(float a, float b) {
+    float s = a + b;
+    float e = b - (s - a);
+    DFloat r; r.hi = s; r.lo = e; return r;
+}
+
+static inline DFloat df_add(DFloat a, DFloat b) {
+    DFloat s = df_two_sum(a.hi, b.hi);
+    s.lo += a.lo + b.lo;
+    return df_quick_two_sum(s.hi, s.lo);
+}
+
+static inline DFloat df_fma(float w, float x, DFloat acc) {
+    float p_hi = w * x;
+    float p_lo = fma(w, x, -p_hi);
+    DFloat s = df_two_sum(acc.hi, p_hi);
+    s.lo += acc.lo + p_lo;
+    return df_quick_two_sum(s.hi, s.lo);
+}
+
+static inline DFloat df_shuffle_xor(DFloat v, ushort mask) {
+    DFloat r;
+    r.hi = simd_shuffle_xor(v.hi, mask);
+    r.lo = simd_shuffle_xor(v.lo, mask);
+    return r;
+}
+
+static inline float df_finish_row_s8(DFloat acc, device const ushort *wrow,
+                                     device const float *xrow, uint K,
+                                     uint single_row, uint lane8) {
+    uint k_main = K & ~15u;
+    uint has_tail8 = (K - k_main) >= 8u ? 1u : 0u;
+    uint k_tail = k_main + (has_tail8 ? 8u : 0u);
+
+    if (single_row == 0u) {
+        DFloat o = df_shuffle_xor(acc, 2);
+        if ((lane8 & 2u) == 0u) acc = df_add(acc, o);
+        o = df_shuffle_xor(acc, 4);
+        if ((lane8 & 4u) == 0u) acc = df_add(acc, o);
+        o = df_shuffle_xor(acc, 1);
+        if ((lane8 & 1u) == 0u) acc = df_add(acc, o);
+        if (lane8 == 0u) {
+            for (uint k = k_tail; k < K; ++k) {
+                acc = df_fma(bf16_bits_to_f32((uint)wrow[k]), xrow[k], acc);
+            }
+            return acc.hi + acc.lo;
+        }
+        return 0.0f;
+    } else {
+        if (K >= 16u) {
+            DFloat o = df_shuffle_xor(acc, 2);
+            if ((lane8 & 2u) == 0u) acc = df_add(acc, o);
+            o = df_shuffle_xor(acc, 4);
+            if ((lane8 & 4u) == 0u) acc = df_add(acc, o);
+        }
+        DFloat a01 = df_shuffle_xor(acc, 1);
+        if (lane8 == 0u) {
+            DFloat a00 = acc;
+            if (has_tail8) {
+                uint off = k_main;
+                a00 = df_fma(bf16_bits_to_f32((uint)wrow[off + 0u]), xrow[off + 0u], a00);
+                a01 = df_fma(bf16_bits_to_f32((uint)wrow[off + 1u]), xrow[off + 1u], a01);
+                a00 = df_fma(bf16_bits_to_f32((uint)wrow[off + 2u]), xrow[off + 2u], a00);
+                a01 = df_fma(bf16_bits_to_f32((uint)wrow[off + 3u]), xrow[off + 3u], a01);
+                a00 = df_fma(bf16_bits_to_f32((uint)wrow[off + 4u]), xrow[off + 4u], a00);
+                a01 = df_fma(bf16_bits_to_f32((uint)wrow[off + 5u]), xrow[off + 5u], a01);
+                a00 = df_fma(bf16_bits_to_f32((uint)wrow[off + 6u]), xrow[off + 6u], a00);
+                a01 = df_fma(bf16_bits_to_f32((uint)wrow[off + 7u]), xrow[off + 7u], a01);
+            }
+            DFloat s = df_add(a00, a01);
+            for (uint k = k_tail; k < K; ++k) {
+                s = df_fma(bf16_bits_to_f32((uint)wrow[k]), xrow[k], s);
+            }
+            return s.hi + s.lo;
+        }
+        return 0.0f;
+    }
+}
+
+// B1: Double-Single (~48-bit significand) in exact FUSED2 8-lane tree order
+kernel void bf16_b1_dd_tree_s8(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const float *xrow = input + (ulong)b * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+
+    DFloat acc = {0.0f, 0.0f};
+    for (uint k = lane8; k < k_loop_end; k += 8u) {
+        acc = df_fma(bf16_bits_to_f32((uint)wrow[k]), xrow[k], acc);
+    }
+    float res = df_finish_row_s8(acc, wrow, xrow, K, single_row, lane8);
+    if (lane8 == 0u) output[(ulong)b * p.ldy + row] = res;
+}
+
+// B1_b4: Double-Single tiled 4 tokens per 8-thread group
+kernel void bf16_b1_dd_tree_s8_b4(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b0 = gid.y * 4u;
+    if (b0 >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+    const uint nb = min(4u, p.batch - b0);
+    device const float *x0 = input + (ulong)b0 * K;
+    device const float *x1 = (nb > 1u) ? (x0 + K) : x0;
+    device const float *x2 = (nb > 2u) ? (x0 + 2UL * K) : x0;
+    device const float *x3 = (nb > 3u) ? (x0 + 3UL * K) : x0;
+
+    DFloat a0 = {0.0f, 0.0f}, a1 = {0.0f, 0.0f}, a2 = {0.0f, 0.0f}, a3 = {0.0f, 0.0f};
+    if (nb == 4u) {
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            float wf = bf16_bits_to_f32((uint)wrow[k]);
+            a0 = df_fma(wf, x0[k], a0);
+            a1 = df_fma(wf, x1[k], a1);
+            a2 = df_fma(wf, x2[k], a2);
+            a3 = df_fma(wf, x3[k], a3);
+        }
+    } else {
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            float wf = bf16_bits_to_f32((uint)wrow[k]);
+            a0 = df_fma(wf, x0[k], a0);
+            if (nb > 1u) a1 = df_fma(wf, x1[k], a1);
+            if (nb > 2u) a2 = df_fma(wf, x2[k], a2);
+        }
+    }
+    float r0 = df_finish_row_s8(a0, wrow, x0, K, single_row, lane8);
+    if (lane8 == 0u) output[(ulong)b0 * p.ldy + row] = r0;
+    if (nb > 1u) {
+        float r1 = df_finish_row_s8(a1, wrow, x1, K, single_row, lane8);
+        if (lane8 == 0u) output[(ulong)(b0 + 1u) * p.ldy + row] = r1;
+    }
+    if (nb > 2u) {
+        float r2 = df_finish_row_s8(a2, wrow, x2, K, single_row, lane8);
+        if (lane8 == 0u) output[(ulong)(b0 + 2u) * p.ldy + row] = r2;
+    }
+    if (nb > 3u) {
+        float r3 = df_finish_row_s8(a3, wrow, x3, K, single_row, lane8);
+        if (lane8 == 0u) output[(ulong)(b0 + 3u) * p.ldy + row] = r3;
+    }
+}
+
+// B2: Neumaier-compensated FP32 summation in FUSED2 8-lane tree order
+// (isolates summation compensation from product splitting).
+static inline void neumaier_add(float x, thread float &sum, thread float &comp) {
+    float t = sum + x;
+    if (fabs(sum) >= fabs(x)) comp += (sum - t) + x;
+    else                      comp += (x - t) + sum;
+    sum = t;
+}
+
+kernel void bf16_b2_neumaier_tree_s8(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const float *xrow = input + (ulong)b * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+
+    float s = 0.0f, c = 0.0f;
+    for (uint k = lane8; k < k_loop_end; k += 8u) {
+        float prod = bf16_bits_to_f32((uint)wrow[k]) * xrow[k];
+        neumaier_add(prod, s, c);
+    }
+    DFloat acc = df_quick_two_sum(s, c);
+    float res = df_finish_row_s8(acc, wrow, xrow, K, single_row, lane8);
+    if (lane8 == 0u) output[(ulong)b * p.ldy + row] = res;
+}
+
+// B3: Selective exact fallback — Double-Single fast path with per-lane special
+// detection (subnormals/zero-risk, huge exponents near overflow, NaN/Inf) and
+// exact emu64 row re-execution whenever any lane in the 8-thread group flags.
+kernel void bf16_b3_dd_safe_s8(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const uint *xrow = input_bits + (ulong)b * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+
+    DFloat acc = {0.0f, 0.0f};
+    uint flag = 0u;
+    for (uint k = lane8; k < k_loop_end; k += 8u) {
+        uint wb = (uint)wrow[k];
+        uint xb = xrow[k];
+        uint ew = (wb >> 7) & 0xffu;
+        uint ex = (xb >> 23) & 0xffu;
+        // Flag any subnormal/zero-subnormal-risk/near-overflow/Inf/NaN operand.
+        if (ew < 25u || ew > 220u || ex < 25u || ex > 220u) {
+            flag = 1u;
+        }
+        float wf = bf16_bits_to_f32(wb);
+        float xf = as_type<float>(xb);
+        acc = df_fma(wf, xf, acc);
+        float ah = fabs(acc.hi);
+        if (ah > 1.0e28f || (ah > 0.0f && ah < 1.0e-28f)) flag = 1u;
+    }
+    // Check tail lanes as well so exact fallback covers K % 8.
+    uint k_tail = single_row ? (K & ~15u) : (K & ~7u);
+    if (lane8 == 0u) {
+        for (uint k = k_tail; k < K; ++k) {
+            uint ew = ((uint)wrow[k] >> 7) & 0xffu;
+            uint ex = (xrow[k] >> 23) & 0xffu;
+            if (ew < 25u || ew > 220u || ex < 25u || ex > 220u) flag = 1u;
+        }
+    }
+    // OR-reduce flag across the 8 threads belonging to this row.
+    flag |= simd_shuffle_xor(flag, 1);
+    flag |= simd_shuffle_xor(flag, 2);
+    flag |= simd_shuffle_xor(flag, 4);
+
+    if (flag == 0u) {
+        float res = df_finish_row_s8(acc, wrow, (device const float *)xrow, K, single_row, lane8);
+        if (lane8 == 0u) output_bits[(ulong)b * p.ldy + row] = as_type<uint>(res);
+    } else {
+        Sd eacc = sd_zero(1u);
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            eacc = sd_fma_fast((uint)wrow[k], xrow[k], eacc);
+        }
+        Sd sum = sd_finish_row_s8(eacc, wrow, xrow, K, single_row, lane8);
+        if (lane8 == 0u) output_bits[(ulong)b * p.ldy + row] = sd_to_f32_bits(sum);
+    }
+}
+
+// ===========================================================================
+// Track C: Hardware-native performance ceiling (UNQUALIFIED research)
+// ===========================================================================
+
+// C1: Vectorized FP32 GEMV (32 thr/row, ushort4/float4 loads, simd_sum)
+// Grid: (ceil(M/4)*128, B, 1), tx=128 (4 rows/TG)
+kernel void bf16_c1_f32_gemv_s32(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]],
+        uint simd_lane [[thread_index_in_simdgroup]]) {
+    const uint row = gid.x >> 5;
+    const uint b = gid.y;
+    if (b >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const float *xrow = input + (ulong)b * K;
+    float acc = 0.0f;
+
+    uint k4 = K >> 2;
+    device const ushort4 *w4 = (device const ushort4 *)wrow;
+    device const float4 *x4 = (device const float4 *)xrow;
+    for (uint i = simd_lane; i < k4; i += 32u) {
+        ushort4 wv = w4[i];
+        float4 xv = x4[i];
+        acc = fma(bf16_bits_to_f32((uint)wv.x), xv.x, acc);
+        acc = fma(bf16_bits_to_f32((uint)wv.y), xv.y, acc);
+        acc = fma(bf16_bits_to_f32((uint)wv.z), xv.z, acc);
+        acc = fma(bf16_bits_to_f32((uint)wv.w), xv.w, acc);
+    }
+    for (uint k = (k4 << 2) + simd_lane; k < K; k += 32u) {
+        acc = fma(bf16_bits_to_f32((uint)wrow[k]), xrow[k], acc);
+    }
+    float sum = simd_sum(acc);
+    if (simd_lane == 0u) output[(ulong)b * p.ldy + row] = sum;
+}
+
+// C1_r2: Vectorized FP32 GEMV, 2 rows per simdgroup (reuses x4 loads)
+// Grid: (ceil(ceil(M/2)*32 / 128)*128, B, 1), tx=128
+kernel void bf16_c1_f32_gemv_s32_r2(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]],
+        uint simd_lane [[thread_index_in_simdgroup]]) {
+    const uint row0 = (gid.x >> 5) * 2u;
+    const uint b = gid.y;
+    if (b >= p.batch || row0 >= p.rows) return;
+
+    const uint K = p.cols;
+    const bool has_r1 = (row0 + 1u < p.rows);
+    device const ushort *w0 = weights + (ulong)row0 * K;
+    device const ushort *w1 = has_r1 ? (w0 + K) : w0;
+    device const float *xrow = input + (ulong)b * K;
+
+    float a0 = 0.0f, a1 = 0.0f;
+    uint k4 = K >> 2;
+    device const ushort4 *w0_4 = (device const ushort4 *)w0;
+    device const ushort4 *w1_4 = (device const ushort4 *)w1;
+    device const float4 *x4 = (device const float4 *)xrow;
+    for (uint i = simd_lane; i < k4; i += 32u) {
+        float4 xv = x4[i];
+        ushort4 wv0 = w0_4[i];
+        a0 = fma(bf16_bits_to_f32((uint)wv0.x), xv.x, a0);
+        a0 = fma(bf16_bits_to_f32((uint)wv0.y), xv.y, a0);
+        a0 = fma(bf16_bits_to_f32((uint)wv0.z), xv.z, a0);
+        a0 = fma(bf16_bits_to_f32((uint)wv0.w), xv.w, a0);
+        if (has_r1) {
+            ushort4 wv1 = w1_4[i];
+            a1 = fma(bf16_bits_to_f32((uint)wv1.x), xv.x, a1);
+            a1 = fma(bf16_bits_to_f32((uint)wv1.y), xv.y, a1);
+            a1 = fma(bf16_bits_to_f32((uint)wv1.z), xv.z, a1);
+            a1 = fma(bf16_bits_to_f32((uint)wv1.w), xv.w, a1);
+        }
+    }
+    for (uint k = (k4 << 2) + simd_lane; k < K; k += 32u) {
+        float xv = xrow[k];
+        a0 = fma(bf16_bits_to_f32((uint)w0[k]), xv, a0);
+        if (has_r1) a1 = fma(bf16_bits_to_f32((uint)w1[k]), xv, a1);
+    }
+    float s0 = simd_sum(a0);
+    float s1 = has_r1 ? simd_sum(a1) : 0.0f;
+    if (simd_lane == 0u) {
+        output[(ulong)b * p.ldy + row0] = s0;
+        if (has_r1) output[(ulong)b * p.ldy + row0 + 1u] = s1;
+    }
+}
+
+// C2: 2D register-tiled FP32 GEMM (4 rows x 4 tokens per 8-thread group, zero barriers)
+// Grid: (ceil(ceil(M/4)*8 / 64)*64, ceil(B/4), 1), tx=64
+kernel void bf16_c2_f32_gemm_t8_r4_b4(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]]) {
+    const uint row0 = (gid.x >> 3) * 4u;
+    const uint lane8 = gid.x & 7u;
+    const uint b0 = gid.y * 4u;
+    if (b0 >= p.batch || row0 >= p.rows) return;
+
+    const uint K = p.cols;
+    const uint nr = min(4u, p.rows - row0);
+    const uint nb = min(4u, p.batch - b0);
+    device const ushort *wbase = weights + (ulong)row0 * K;
+    device const float *xbase = input + (ulong)b0 * K;
+
+    float acc[4][4];
+    for (uint r = 0u; r < 4u; ++r)
+        for (uint c = 0u; c < 4u; ++c)
+            acc[r][c] = 0.0f;
+
+    uint k4 = K >> 2;
+    if (nr == 4u && nb == 4u) {
+        for (uint i = lane8; i < k4; i += 8u) {
+            float4 x0 = ((device const float4 *)(xbase + 0UL * K))[i];
+            float4 x1 = ((device const float4 *)(xbase + 1UL * K))[i];
+            float4 x2 = ((device const float4 *)(xbase + 2UL * K))[i];
+            float4 x3 = ((device const float4 *)(xbase + 3UL * K))[i];
+            for (uint r = 0u; r < 4u; ++r) {
+                ushort4 wv = ((device const ushort4 *)(wbase + (ulong)r * K))[i];
+                float4 wf = float4(bf16_bits_to_f32((uint)wv.x),
+                                   bf16_bits_to_f32((uint)wv.y),
+                                   bf16_bits_to_f32((uint)wv.z),
+                                   bf16_bits_to_f32((uint)wv.w));
+                acc[r][0] += dot(wf, x0);
+                acc[r][1] += dot(wf, x1);
+                acc[r][2] += dot(wf, x2);
+                acc[r][3] += dot(wf, x3);
+            }
+        }
+        for (uint k = (k4 << 2) + lane8; k < K; k += 8u) {
+            float x0 = xbase[0UL * K + k];
+            float x1 = xbase[1UL * K + k];
+            float x2 = xbase[2UL * K + k];
+            float x3 = xbase[3UL * K + k];
+            for (uint r = 0u; r < 4u; ++r) {
+                float wf = bf16_bits_to_f32((uint)wbase[(ulong)r * K + k]);
+                acc[r][0] = fma(wf, x0, acc[r][0]);
+                acc[r][1] = fma(wf, x1, acc[r][1]);
+                acc[r][2] = fma(wf, x2, acc[r][2]);
+                acc[r][3] = fma(wf, x3, acc[r][3]);
+            }
+        }
+    } else {
+        for (uint k = lane8; k < K; k += 8u) {
+            for (uint r = 0u; r < nr; ++r) {
+                float wf = bf16_bits_to_f32((uint)wbase[(ulong)r * K + k]);
+                for (uint c = 0u; c < nb; ++c) {
+                    acc[r][c] = fma(wf, xbase[(ulong)c * K + k], acc[r][c]);
+                }
+            }
+        }
+    }
+    for (uint r = 0u; r < nr; ++r) {
+        for (uint c = 0u; c < nb; ++c) {
+            float v = acc[r][c];
+            v += simd_shuffle_xor(v, 4);
+            v += simd_shuffle_xor(v, 2);
+            v += simd_shuffle_xor(v, 1);
+            if (lane8 == 0u) output[(ulong)(b0 + c) * p.ldy + (row0 + r)] = v;
+        }
+    }
+}
+
+// C3: Hardware simdgroup_float8x8 MMA (BF16 weights decoded to F32 tiles, F32 activations)
+// Tile: BM=32 rows, BN=16 tokens, BK=32 K per iteration, 4 simdgroups (128 threads/TG)
+// Each simdgroup computes a 16x8 output subtile (2x1 of 8x8 fragments).
+// Wait: BM=32 rows, BN=16 tokens -> 4 simdgroups = (2 along M) x (2 along N), each 16x8.
+// Grid: (ceil(M/32)*128, ceil(B/16), 1), tx=128
+kernel void bf16_c3_sgmm_f32(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 tgid [[threadgroup_position_in_grid]],
+        uint tid [[thread_index_in_threadgroup]],
+        uint sgid [[simdgroup_index_in_threadgroup]]) {
+    const uint m0 = tgid.x * 32u;
+    const uint n0 = tgid.y * 16u;
+    if (m0 >= p.rows || n0 >= p.batch) return;
+
+    const uint K = p.cols;
+    // Pad threadgroup rows slightly to avoid bank conflicts: stride = 32
+    threadgroup float Ws[32 * 32]; // [M_tile=32, K_tile=32] row-major
+    threadgroup float Xs[16 * 32]; // [N_tile=16, K_tile=32] row-major (transposed on load? no, load as [K, N])
+    // Better: store Xs as [K_tile=32, N_tile=16] for direct simdgroup_load!
+    // Wait: simdgroup_load(A, src, stride) loads row-major [8, 8].
+    // C[M, N] = W[M, K] * X^T[K, N]. Store Xs[K_tile=32, N_tile=16] with stride 16.
+    const uint sg_m = (sgid >> 1) * 16u; // 0 or 16
+    const uint sg_n = (sgid & 1u) * 8u;  // 0 or 8
+
+    simdgroup_float8x8 acc0 = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);
+    simdgroup_float8x8 acc1 = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);
+
+    for (uint k0 = 0u; k0 < K; k0 += 32u) {
+        // Cooperative load Ws [32, 32] = 1024 floats by 128 threads (8 each).
+        for (uint idx = tid; idx < 1024u; idx += 128u) {
+            uint lr = idx >> 5;
+            uint lk = idx & 31u;
+            uint gr = m0 + lr;
+            uint gk = k0 + lk;
+            float val = (gr < p.rows && gk < K) ? bf16_bits_to_f32((uint)weights[(ulong)gr * K + gk]) : 0.0f;
+            Ws[idx] = val;
+        }
+        // Cooperative load Xs [32, 16] = 512 floats by 128 threads (4 each).
+        for (uint idx = tid; idx < 512u; idx += 128u) {
+            uint lk = idx >> 4;
+            uint ln = idx & 15u;
+            uint gk = k0 + lk;
+            uint gn = n0 + ln;
+            float val = (gn < p.batch && gk < K) ? input[(ulong)gn * K + gk] : 0.0f;
+            Xs[idx] = val;
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        // 4 steps of k=8
+        for (uint kk = 0u; kk < 32u; kk += 8u) {
+            simdgroup_float8x8 a0, a1, b0;
+            simdgroup_load(a0, &Ws[(sg_m + 0u) * 32u + kk], 32);
+            simdgroup_load(a1, &Ws[(sg_m + 8u) * 32u + kk], 32);
+            simdgroup_load(b0, &Xs[kk * 16u + sg_n], 16);
+            simdgroup_multiply_accumulate(acc0, a0, b0, acc0);
+            simdgroup_multiply_accumulate(acc1, a1, b0, acc1);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+
+    // Store via threadgroup scratch to handle odd M / odd B / arbitrary ldy safely.
+    // Reuse Ws as [32, 16] output tile! (32*16 = 512 <= 1024)
+    simdgroup_store(acc0, &Ws[(sg_m + 0u) * 16u + sg_n], 16);
+    simdgroup_store(acc1, &Ws[(sg_m + 8u) * 16u + sg_n], 16);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+
+    for (uint idx = tid; idx < 512u; idx += 128u) {
+        uint lr = idx >> 4;
+        uint ln = idx & 15u;
+        uint gr = m0 + lr;
+        uint gn = n0 + ln;
+        if (gr < p.rows && gn < p.batch) {
+            output[(ulong)gn * p.ldy + gr] = Ws[idx];
+        }
+    }
+}
+
+// C4: Hardware simdgroup_bfloat8x8 MMA (BF16 weights direct, F32 activations cast to bfloat!)
+// Explicitly UNQUALIFIED research ceiling: quantizes F32 activations to BF16 and flushes subnormals.
+// Tile: BM=32 rows, BN=16 tokens, BK=32 K per step, 4 simdgroups (128 threads/TG).
+// Grid: (ceil(M/32)*128, ceil(B/16), 1), tx=128
+kernel void bf16_c4_sgmm_bf16(
+        device const ushort *weights [[buffer(0)]],
+        device const float *input [[buffer(1)]],
+        device float *output [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 tgid [[threadgroup_position_in_grid]],
+        uint tid [[thread_index_in_threadgroup]],
+        uint sgid [[simdgroup_index_in_threadgroup]]) {
+    const uint m0 = tgid.x * 32u;
+    const uint n0 = tgid.y * 16u;
+    if (m0 >= p.rows || n0 >= p.batch) return;
+
+    const uint K = p.cols;
+    threadgroup bfloat Wb[32 * 32]; // [M_tile=32, K_tile=32]
+    threadgroup bfloat Xb[32 * 16]; // [K_tile=32, N_tile=16]
+    threadgroup float Out[32 * 16]; // [M_tile=32, N_tile=16]
+    const uint sg_m = (sgid >> 1) * 16u;
+    const uint sg_n = (sgid & 1u) * 8u;
+
+    simdgroup_float8x8 acc0 = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);
+    simdgroup_float8x8 acc1 = make_filled_simdgroup_matrix<float, 8, 8>(0.0f);
+
+    for (uint k0 = 0u; k0 < K; k0 += 32u) {
+        for (uint idx = tid; idx < 1024u; idx += 128u) {
+            uint lr = idx >> 5;
+            uint lk = idx & 31u;
+            uint gr = m0 + lr;
+            uint gk = k0 + lk;
+            ushort wb = (gr < p.rows && gk < K) ? weights[(ulong)gr * K + gk] : 0u;
+            Wb[idx] = as_type<bfloat>(wb);
+        }
+        for (uint idx = tid; idx < 512u; idx += 128u) {
+            uint lk = idx >> 4;
+            uint ln = idx & 15u;
+            uint gk = k0 + lk;
+            uint gn = n0 + ln;
+            float xv = (gn < p.batch && gk < K) ? input[(ulong)gn * K + gk] : 0.0f;
+            Xb[idx] = bfloat(xv);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+
+        for (uint kk = 0u; kk < 32u; kk += 8u) {
+            simdgroup_bfloat8x8 a0, a1, b0;
+            simdgroup_load(a0, &Wb[(sg_m + 0u) * 32u + kk], 32);
+            simdgroup_load(a1, &Wb[(sg_m + 8u) * 32u + kk], 32);
+            simdgroup_load(b0, &Xb[kk * 16u + sg_n], 16);
+            simdgroup_multiply_accumulate(acc0, a0, b0, acc0);
+            simdgroup_multiply_accumulate(acc1, a1, b0, acc1);
+        }
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+
+    simdgroup_store(acc0, &Out[(sg_m + 0u) * 16u + sg_n], 16);
+    simdgroup_store(acc1, &Out[(sg_m + 8u) * 16u + sg_n], 16);
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+
+    for (uint idx = tid; idx < 512u; idx += 128u) {
+        uint lr = idx >> 4;
+        uint ln = idx & 15u;
+        uint gr = m0 + lr;
+        uint gn = n0 + ln;
+        if (gr < p.rows && gn < p.batch) {
+            output[(ulong)gn * p.ldy + gr] = Out[idx];
+        }
+    }
+}
+
+// ===========================================================================
+// A6: Track A Certified-EFT Double-Single + Exact Integer Binary64 Fallback
+//
+// Mathematical contract:
+//   - Uses full Knuth TwoSum for BOTH additions inside every FMA and tree add
+//     so |acc.lo| <= 0.5 * ulp(acc.hi) holds unconditionally in normal range.
+//   - Exact zero inputs skip FMA unless the other operand is Inf/NaN (flagged).
+//   - Nonzero operands must satisfy ew,ex in [1..254] and (ew+ex) in [160..344]
+//     (guaranteeing p_hi in [2^-94, 2^90]: exact 32-bit TwoProd with zero FTZ
+//     and zero overflow).
+//   - Tracks sum_abs += |acc.hi| + |p_hi| and checks |acc.hi| <= 2^90.
+//   - Guards K == 0 || K > 65536.
+//   - Lane 0 certifies final normalized DFloat res = TwoSum(res.hi, res.lo):
+//       err_bound = total_sum_abs * 2.842170943e-14f + 1.0e-33f  (2^-45 + floor;
+//                   >2.5x margin over proven 3.12*2^-48 worst-case error)
+//       mid = (mantissa(res.hi) == 0) ? 0.25*ulp(res.hi) : 0.5*ulp(res.hi)
+//       certified iff flag==0 && rexp in [27..247] && isfinite(res.lo) &&
+//                     isfinite(err_bound) && (|res.lo| + err_bound < mid).
+//   - If NOT certified, all 8 lanes of the row execute the exact integer
+//     sd_fma_fast + sd_finish_row_s8 + sd_to_f32_bits path.
+// ===========================================================================
+static inline DFloat df_fma_cert(uint wb, uint xb, DFloat acc,
+                                thread float &sum_abs, thread uint &flag) {
+    uint ew = (wb >> 7) & 0xffu;
+    uint ex = (xb >> 23) & 0xffu;
+    if ((wb & 0x7fffu) == 0u || (xb & 0x7fffffffu) == 0u) {
+        if (ew == 0xffu || ex == 0xffu) flag = 1u;
+        return acc;
+    }
+    if (ew == 0u || ex == 0u || ew == 0xffu || ex == 0xffu ||
+        (ew + ex) < 160u || (ew + ex) > 344u) {
+        flag = 1u;
+        return acc;
+    }
+    float wf = bf16_bits_to_f32(wb);
+    float xf = as_type<float>(xb);
+    float p_hi = wf * xf;
+    float p_lo = fma(wf, xf, -p_hi);
+    sum_abs += fabs(acc.hi) + fabs(p_hi);
+    DFloat s = df_two_sum(acc.hi, p_hi);
+    DFloat r = df_two_sum(s.hi, s.lo + (acc.lo + p_lo));
+    if ((as_type<uint>(r.hi) & 0x7f800000u) > (217u << 23)) flag = 1u;
+    return r;
+}
+
+static inline DFloat df_add_cert(DFloat a, DFloat b,
+                                thread float &sum_abs, thread uint &flag) {
+    sum_abs += fabs(a.hi) + fabs(b.hi);
+    DFloat s = df_two_sum(a.hi, b.hi);
+    DFloat r = df_two_sum(s.hi, s.lo + (a.lo + b.lo));
+    if ((as_type<uint>(r.hi) & 0x7f800000u) > (217u << 23)) flag = 1u;
+    return r;
+}
+
+static inline uint df_certify_and_finish_s8(DFloat acc, float sum_abs, uint flag,
+                                            device const ushort *wrow,
+                                            device const uint *xrow,
+                                            uint K, uint single_row,
+                                            uint lane8, uint simd_lane,
+                                            thread uint &out_bits) {
+    uint k_main = K & ~15u;
+    uint has_tail8 = (K - k_main) >= 8u ? 1u : 0u;
+    uint k_tail = k_main + (has_tail8 ? 8u : 0u);
+    DFloat res = acc;
+
+    if (single_row == 0u) {
+        DFloat o = df_shuffle_xor(res, 2);
+        float os = simd_shuffle_xor(sum_abs, 2);
+        uint of = simd_shuffle_xor(flag, 2);
+        if ((lane8 & 2u) == 0u) {
+            sum_abs += os; flag |= of;
+            res = df_add_cert(res, o, sum_abs, flag);
+        }
+        o = df_shuffle_xor(res, 4);
+        os = simd_shuffle_xor(sum_abs, 4);
+        of = simd_shuffle_xor(flag, 4);
+        if ((lane8 & 4u) == 0u) {
+            sum_abs += os; flag |= of;
+            res = df_add_cert(res, o, sum_abs, flag);
+        }
+        o = df_shuffle_xor(res, 1);
+        os = simd_shuffle_xor(sum_abs, 1);
+        of = simd_shuffle_xor(flag, 1);
+        if ((lane8 & 1u) == 0u) {
+            sum_abs += os; flag |= of;
+            res = df_add_cert(res, o, sum_abs, flag);
+            for (uint k = k_tail; k < K; ++k) {
+                res = df_fma_cert((uint)wrow[k], xrow[k], res, sum_abs, flag);
+            }
+        }
+    } else {
+        if (K >= 16u) {
+            DFloat o = df_shuffle_xor(res, 2);
+            float os = simd_shuffle_xor(sum_abs, 2);
+            uint of = simd_shuffle_xor(flag, 2);
+            if ((lane8 & 2u) == 0u) {
+                sum_abs += os; flag |= of;
+                res = df_add_cert(res, o, sum_abs, flag);
+            }
+            o = df_shuffle_xor(res, 4);
+            os = simd_shuffle_xor(sum_abs, 4);
+            of = simd_shuffle_xor(flag, 4);
+            if ((lane8 & 4u) == 0u) {
+                sum_abs += os; flag |= of;
+                res = df_add_cert(res, o, sum_abs, flag);
+            }
+        }
+        DFloat a01 = df_shuffle_xor(res, 1);
+        float os = simd_shuffle_xor(sum_abs, 1);
+        uint of = simd_shuffle_xor(flag, 1);
+        if (lane8 == 0u) {
+            DFloat a00 = res;
+            sum_abs += os; flag |= of;
+            if (has_tail8) {
+                uint off = k_main;
+                a00 = df_fma_cert((uint)wrow[off + 0u], xrow[off + 0u], a00, sum_abs, flag);
+                a01 = df_fma_cert((uint)wrow[off + 1u], xrow[off + 1u], a01, sum_abs, flag);
+                a00 = df_fma_cert((uint)wrow[off + 2u], xrow[off + 2u], a00, sum_abs, flag);
+                a01 = df_fma_cert((uint)wrow[off + 3u], xrow[off + 3u], a01, sum_abs, flag);
+                a00 = df_fma_cert((uint)wrow[off + 4u], xrow[off + 4u], a00, sum_abs, flag);
+                a01 = df_fma_cert((uint)wrow[off + 5u], xrow[off + 5u], a01, sum_abs, flag);
+                a00 = df_fma_cert((uint)wrow[off + 6u], xrow[off + 6u], a00, sum_abs, flag);
+                a01 = df_fma_cert((uint)wrow[off + 7u], xrow[off + 7u], a01, sum_abs, flag);
+            }
+            res = df_add_cert(a00, a01, sum_abs, flag);
+            for (uint k = k_tail; k < K; ++k) {
+                res = df_fma_cert((uint)wrow[k], xrow[k], res, sum_abs, flag);
+            }
+        } else {
+            // Note: when K < 16 and single_row == 1, lanes 2..7 do not enter
+            // the tree, so include any non-zero flags defensively (K < 16 tail8
+            // executes on lane 0 and main loop is empty, so lanes 1..7 have zero).
+        }
+    }
+
+    uint need_fallback = 1u;
+    if (lane8 == 0u) {
+        res = df_two_sum(res.hi, res.lo);
+        uint rbits = as_type<uint>(res.hi);
+        uint rexp = (rbits >> 23) & 0xffu;
+        float err_bound = sum_abs * 2.842170943e-14f + 1.0e-33f;
+        bool safe_range = (flag == 0u) && (rexp >= 27u) && (rexp <= 247u) &&
+                          isfinite(res.lo) && isfinite(err_bound);
+        if (safe_range) {
+            float ulp = as_type<float>((rexp - 23u) << 23);
+            float mid = ((rbits & 0x7fffffu) == 0u) ? (0.25f * ulp) : (0.5f * ulp);
+            if (fabs(res.lo) + err_bound < mid) {
+                out_bits = rbits;
+                need_fallback = 0u;
+            }
+        }
+    }
+    return simd_shuffle(need_fallback, simd_lane & ~7u);
+}
+
+kernel void bf16_a6_strict_dd_cert_s8(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]],
+        uint simd_lane [[thread_index_in_simdgroup]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b = gid.y;
+    if (b >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    device const uint *xrow = input_bits + (ulong)b * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+
+    uint flag = (K == 0u || K > 65536u) ? 1u : 0u;
+    float sum_abs = 0.0f;
+    DFloat acc = {0.0f, 0.0f};
+    if (flag == 0u) {
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            acc = df_fma_cert((uint)wrow[k], xrow[k], acc, sum_abs, flag);
+        }
+    }
+
+    uint out_bits = 0u;
+    uint need_fb = df_certify_and_finish_s8(acc, sum_abs, flag, wrow, xrow, K, single_row, lane8, simd_lane, out_bits);
+    if (need_fb != 0u) {
+        Sd eacc = sd_zero(1u);
+        for (uint k = lane8; k < k_loop_end; k += 8u) {
+            eacc = sd_fma_fast((uint)wrow[k], xrow[k], eacc);
+        }
+        Sd sum = sd_finish_row_s8(eacc, wrow, xrow, K, single_row, lane8);
+        if (lane8 == 0u) out_bits = sd_to_f32_bits(sum);
+    }
+    if (lane8 == 0u) output_bits[(ulong)b * p.ldy + row] = out_bits;
+}
+
+kernel void bf16_a6_strict_dd_cert_s8_b4(
+        device const ushort *weights [[buffer(0)]],
+        device const uint *input_bits [[buffer(1)]],
+        device uint *output_bits [[buffer(2)]],
+        constant Bf16Params &p [[buffer(3)]],
+        uint2 gid [[thread_position_in_grid]],
+        uint simd_lane [[thread_index_in_simdgroup]]) {
+    const uint row = gid.x >> 3;
+    const uint lane8 = gid.x & 7u;
+    const uint b0 = gid.y * 4u;
+    if (b0 >= p.batch || row >= p.rows) return;
+
+    const uint K = p.cols;
+    device const ushort *wrow = weights + (ulong)row * K;
+    const uint single_row = (((p.rows & 1u) != 0u) && (row + 1u == p.rows)) ? 1u : 0u;
+    const uint k_loop_end = single_row ? (K & ~15u) : (K & ~7u);
+    const uint nb = min(4u, p.batch - b0);
+    device const uint *x0 = input_bits + (ulong)b0 * K;
+    device const uint *x1 = (nb > 1u) ? (x0 + K) : x0;
+    device const uint *x2 = (nb > 2u) ? (x0 + 2UL * K) : x0;
+    device const uint *x3 = (nb > 3u) ? (x0 + 3UL * K) : x0;
+
+    uint base_flag = (K == 0u || K > 65536u) ? 1u : 0u;
+    uint f0 = base_flag, f1 = base_flag, f2 = base_flag, f3 = base_flag;
+    float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f, s3 = 0.0f;
+    DFloat a0 = {0.0f, 0.0f}, a1 = {0.0f, 0.0f}, a2 = {0.0f, 0.0f}, a3 = {0.0f, 0.0f};
+
+    if (base_flag == 0u) {
+        if (nb == 4u) {
+            for (uint k = lane8; k < k_loop_end; k += 8u) {
+                uint wb = (uint)wrow[k];
+                a0 = df_fma_cert(wb, x0[k], a0, s0, f0);
+                a1 = df_fma_cert(wb, x1[k], a1, s1, f1);
+                a2 = df_fma_cert(wb, x2[k], a2, s2, f2);
+                a3 = df_fma_cert(wb, x3[k], a3, s3, f3);
+            }
+        } else {
+            for (uint k = lane8; k < k_loop_end; k += 8u) {
+                uint wb = (uint)wrow[k];
+                a0 = df_fma_cert(wb, x0[k], a0, s0, f0);
+                if (nb > 1u) a1 = df_fma_cert(wb, x1[k], a1, s1, f1);
+                if (nb > 2u) a2 = df_fma_cert(wb, x2[k], a2, s2, f2);
+            }
+        }
+    }
+
+    uint ob = 0u;
+    if (df_certify_and_finish_s8(a0, s0, f0, wrow, x0, K, single_row, lane8, simd_lane, ob) != 0u) {
+        Sd eacc = sd_zero(1u);
+        for (uint k = lane8; k < k_loop_end; k += 8u) eacc = sd_fma_fast((uint)wrow[k], x0[k], eacc);
+        Sd sum = sd_finish_row_s8(eacc, wrow, x0, K, single_row, lane8);
+        if (lane8 == 0u) ob = sd_to_f32_bits(sum);
+    }
+    if (lane8 == 0u) output_bits[(ulong)b0 * p.ldy + row] = ob;
+
+    if (nb > 1u) {
+        ob = 0u;
+        if (df_certify_and_finish_s8(a1, s1, f1, wrow, x1, K, single_row, lane8, simd_lane, ob) != 0u) {
+            Sd eacc = sd_zero(1u);
+            for (uint k = lane8; k < k_loop_end; k += 8u) eacc = sd_fma_fast((uint)wrow[k], x1[k], eacc);
+            Sd sum = sd_finish_row_s8(eacc, wrow, x1, K, single_row, lane8);
+            if (lane8 == 0u) ob = sd_to_f32_bits(sum);
+        }
+        if (lane8 == 0u) output_bits[(ulong)(b0 + 1u) * p.ldy + row] = ob;
+    }
+    if (nb > 2u) {
+        ob = 0u;
+        if (df_certify_and_finish_s8(a2, s2, f2, wrow, x2, K, single_row, lane8, simd_lane, ob) != 0u) {
+            Sd eacc = sd_zero(1u);
+            for (uint k = lane8; k < k_loop_end; k += 8u) eacc = sd_fma_fast((uint)wrow[k], x2[k], eacc);
+            Sd sum = sd_finish_row_s8(eacc, wrow, x2, K, single_row, lane8);
+            if (lane8 == 0u) ob = sd_to_f32_bits(sum);
+        }
+        if (lane8 == 0u) output_bits[(ulong)(b0 + 2u) * p.ldy + row] = ob;
+    }
+    if (nb > 3u) {
+        ob = 0u;
+        if (df_certify_and_finish_s8(a3, s3, f3, wrow, x3, K, single_row, lane8, simd_lane, ob) != 0u) {
+            Sd eacc = sd_zero(1u);
+            for (uint k = lane8; k < k_loop_end; k += 8u) eacc = sd_fma_fast((uint)wrow[k], x3[k], eacc);
+            Sd sum = sd_finish_row_s8(eacc, wrow, x3, K, single_row, lane8);
+            if (lane8 == 0u) ob = sd_to_f32_bits(sum);
+        }
+        if (lane8 == 0u) output_bits[(ulong)(b0 + 3u) * p.ldy + row] = ob;
+    }
+}
