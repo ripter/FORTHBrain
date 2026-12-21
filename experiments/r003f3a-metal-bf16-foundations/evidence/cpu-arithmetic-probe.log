@@ -1,0 +1,84 @@
+=== 1. Exhaustive BF16 decode (all 65,536 bit patterns) ===
+exhaustive_decode_diff=0 (expected 0; raw payload preserved by shll #16)
+=== 2. Exhaustive BF16 weight * F32 product -> F32 final rounding (K=1, 65,536 rows) ===
+x=0x3f800000 bit_diff_rows=0/65536
+x=0xc0200000 bit_diff_rows=0/65536
+x=0x3eaaaaab bit_diff_rows=0/65536
+=== 3. Subnormal weights and F32 subnormal activation ===
+subnormal_weight_cases=25 mismatches=0
+subnormal_activation_mismatches= 0
+=== 4. Reduction-order / trailing-odd path fixture (K=8) ===
+M=1 portable=['0x3f800000'] fused2=['0x3f800000'] gemm=['0x3f800000'] model_eq=True
+M=2 portable=['0x3f800000', '0x3f800000'] fused2=['0x00000000', '0x00000000'] gemm=['0x00000000', '0x00000000'] model_eq=True
+M=3 portable=['0x3f800000', '0x3f800000', '0x3f800000'] fused2=['0x00000000', '0x00000000', '0x3f800000'] gemm=['0x00000000', '0x00000000', '0x3f800000'] model_eq=True
+=== 5. Signed zero behavior ===
+signed_zero_outputs= ['0x00000000', '0x00000000', '0x00000000', '0x00000000', '0x00000000', '0x00000000', '0x00000000', '0x00000000']
+=== 6. Exceptional values / NaN payload propagation ===
+{
+  "weight_signaling_nan": "0x7fc10000",
+  "weight_quiet_nan": "0x7fc20000",
+  "x_signaling_nan": "0x7fc10000",
+  "weight_and_x_nan_weight_wins": "0x7fc10000",
+  "inf_times_zero": "0x7fc00000",
+  "inf_plus_minus_inf": "0x7fc00000",
+  "acc_nan_then_weight_nan_k16": "0x7fc10000",
+  "weight_nan_then_acc_nan_k16_swapped": "0x7fc20000"
+}
+=== 7. GEMM/GEMV parity and R002 candidate parity ===
+parity_all_match= True
+=== 8. Portable sequential vs FUSED2 on representative random rows ===
+seed=1 M=8 K=5120 portable_vs_fused2_diff_values=0
+seed=2 M=8 K=5120 portable_vs_fused2_diff_values=0
+seed=3 M=8 K=5120 portable_vs_fused2_diff_values=0
+=== 9. Extreme finite / overflow / underflow final rounding ===
+[
+  {
+    "case": "max_bf16_times_max_f32",
+    "w": "0x7f7f0000",
+    "x": "0x7f7fffff",
+    "out": "0x7f800000"
+  },
+  {
+    "case": "neg_max_bf16_times_max_f32",
+    "w": "0xff7f0000",
+    "x": "0x7f7fffff",
+    "out": "0xff800000"
+  },
+  {
+    "case": "min_subnormal_bf16_times_one",
+    "w": "0x00010000",
+    "x": "0x3f800000",
+    "out": "0x00010000"
+  },
+  {
+    "case": "neg_min_subnormal_bf16_times_one",
+    "w": "0x80010000",
+    "x": "0x3f800000",
+    "out": "0x80010000"
+  },
+  {
+    "case": "one_times_min_f32_subnormal",
+    "w": "0x3f800000",
+    "x": "0x00000001",
+    "out": "0x00000001"
+  },
+  {
+    "case": "neg_one_times_min_f32_subnormal",
+    "w": "0xbf800000",
+    "x": "0x00000001",
+    "out": "0x80000001"
+  },
+  {
+    "case": "neg_tiny_underflows_f32",
+    "w": "0x80010000",
+    "x": "0x00000001",
+    "out": "0x80000000"
+  },
+  {
+    "case": "neg_tiny_times_neg_underflows_f32",
+    "w": "0x80010000",
+    "x": "0x80000001",
+    "out": "0x00000000"
+  }
+]
+WROTE /Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f3a-metal-bf16-foundations/evidence/cpu-arithmetic-probe.json
