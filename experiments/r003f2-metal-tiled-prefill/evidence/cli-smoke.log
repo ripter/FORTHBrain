@@ -1,0 +1,23 @@
+FORTHBrain Metal chat (experimental hybrid Q8_0 on GPU)
+Experimental binary32 Q8_0 projections (TIER-METAL-FUSED2-EXP, tiled prefill opt, B=1..32); all other operations remain on CPU.
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.8-27B arch=qwen35 config=qwen35-27b class=supported layers=64  width=5120  vocab=248320  context=262144  cache=0 /4096  exec=3  params=unknown quant=f32=360 q8_0=453 bf16=53  work=693886976 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=pool-gemv-bf16 attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded
+profile: precision  backend: METAL / experimental hybrid  workers: 10   batch: 32 
+note: Qwen3.8-27B active; large model — use /thinking off and small /max-tokens for faster turns.
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, model=qwen35-27b, mode=grouped, kernel=opt, weights=nocopy, batch=32, context=4096, reuse=on, serializer=qwen38-27b)
+GPU device: Apple M3 Max
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> Reply with OK only. prompt: 57 tokens
+
+We need to respond to user: "Reply with OK only." Final must be exactly OK. No extra.
+</think>
+
+OK
+stats: prompt_tokens=57 reused=0 new_prompt=57 replay=full(state-invalidated) batch=32/32
+  tokenize=0.0001s prefill=5.96s prefill_rate=9.56/s ttft=5.96s
+  generated=27 decode=6.12s decode_rate=4.25/s engine_total=12.08s stop=eog
+  metal: device=Apple M3 Max mode=grouped kernel=opt projections=12544 gemm=896 gemv=11648 tok_proj=37184 dispatches=12544 cmd_buffers=6720 commits=6720 sync_waits=6720 cpu_q8_fallbacks=0
+  gpu_execution=3.39s gpu_command=7.87s gpu_submit=0.10s gpu_wait=7.77s grouped=3136 overlapped=0 weight_buffers=0
+fb> /quit unloaded

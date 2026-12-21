@@ -1,0 +1,53 @@
+{
+  "note": "On macOS unified memory, /usr/bin/time -l ru_maxrss counts ONLY CPU-faulted pages. File-backed Q8_0 mmap pages accessed solely via Metal GPU page tables do NOT appear in CPU ru_maxrss. Compare MTLDevice.currentAllocatedSize + mapped/copied bytes separately; do NOT interpret CPU RSS as total physical RAM usage.",
+  "probes": [
+    {
+      "label": "27b-cpu-r002",
+      "backend": "native",
+      "kernel": "none",
+      "context": 4096,
+      "batch": 8,
+      "file_size_bytes": 31457991680,
+      "mapped_nocopy_bytes": 0,
+      "copied_gpu_weight_bytes": 0,
+      "mtl_device_current_allocated_bytes": 0,
+      "state_bytes": 693846016,
+      "batch_scratch_bytes": 0,
+      "load_us": 102637,
+      "cpu_peak_rss_bytes": 29739302912,
+      "peak_footprint_bytes": 214357664
+    },
+    {
+      "label": "27b-metal-nocopy-b16",
+      "backend": "metal",
+      "kernel": "opt",
+      "context": 4096,
+      "batch": 16,
+      "file_size_bytes": 31457991680,
+      "mapped_nocopy_bytes": 31458000896,
+      "copied_gpu_weight_bytes": 0,
+      "mtl_device_current_allocated_bytes": 31468175360,
+      "state_bytes": 693846016,
+      "batch_scratch_bytes": 0,
+      "load_us": 273488,
+      "cpu_peak_rss_bytes": 5128273920,
+      "peak_footprint_bytes": 5296726224
+    },
+    {
+      "label": "27b-metal-nocopy-b32",
+      "backend": "metal",
+      "kernel": "opt",
+      "context": 4096,
+      "batch": 32,
+      "file_size_bytes": 31457991680,
+      "mapped_nocopy_bytes": 31458000896,
+      "copied_gpu_weight_bytes": 0,
+      "mtl_device_current_allocated_bytes": 31468175360,
+      "state_bytes": 693846016,
+      "batch_scratch_bytes": 0,
+      "load_us": 126924,
+      "cpu_peak_rss_bytes": 5127127040,
+      "peak_footprint_bytes": 5295546528
+    }
+  ]
+}
