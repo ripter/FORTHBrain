@@ -21,11 +21,13 @@ endef
 
 .PHONY: release-check release release-status metal-build metal-chat metal-compare
 
-# R003.F.2 experimental targets; ordinary CPU builds and startup do not load Metal.
+# R003.F.3B experimental targets; ordinary CPU builds and startup do not load Metal.
 METAL_MODEL ?= qwen35-0.8b
 METAL_MODE ?= grouped
 METAL_WEIGHT_MODE ?= nocopy
 METAL_KERNEL ?= opt
+METAL_BF16 ?= auto
+METAL_BF16_GROUP ?= 1
 METAL_BATCH ?= 32
 METAL_WORKERS ?= 8
 METAL_CONTEXT ?= 2048
@@ -34,12 +36,13 @@ METAL_CHAT_SERIALIZER ?=
 METAL_GEMM ?=
 METAL_ELEM ?=
 metal-build:
-	@$(MAKE) -C experiments/r003f2-metal-tiled-prefill metal-build
+	@$(MAKE) -C experiments/r003f3b-metal-bf16-projections metal-build
 
 metal-chat:
-	@$(MAKE) -C experiments/r003f2-metal-tiled-prefill metal-chat \
+	@$(MAKE) -C experiments/r003f3b-metal-bf16-projections metal-chat \
 		METAL_MODEL="$(METAL_MODEL)" METAL_MODE="$(METAL_MODE)" \
 		METAL_WEIGHT_MODE="$(METAL_WEIGHT_MODE)" METAL_KERNEL="$(METAL_KERNEL)" \
+		METAL_BF16="$(METAL_BF16)" METAL_BF16_GROUP="$(METAL_BF16_GROUP)" \
 		METAL_BATCH="$(METAL_BATCH)" \
 		METAL_WORKERS="$(METAL_WORKERS)" METAL_CONTEXT="$(METAL_CONTEXT)" \
 		METAL_REUSE="$(METAL_REUSE)" METAL_CHAT_SERIALIZER="$(METAL_CHAT_SERIALIZER)" \

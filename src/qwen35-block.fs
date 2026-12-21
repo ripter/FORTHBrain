@@ -854,8 +854,8 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   \ K, K norm, and Q/K RoPE, then wait before KV write.
   q35-t0 to t
   q35-prep-reset
-  blk 2 s" attn_q.weight" q35-ftid brain-tensor-type 8 =
-  blk 3 s" attn_k.weight" q35-ftid brain-tensor-type 8 = or if
+  blk 2 s" attn_q.weight" q35-ftid brain-tensor-type dup 8 = swap 30 = op-proj-group-bf16? and or
+  blk 3 s" attn_k.weight" q35-ftid brain-tensor-type dup 8 = swap 30 = op-proj-group-bf16? and or or if
     op-proj-group-begin
     blk 2 s" attn_q.weight" q35-ftid q35-b-xnorm q35-b-qg q35-gemv-shared
     blk 3 s" attn_k.weight" q35-ftid q35-b-xnorm q35-b-k q35-gemv-shared
@@ -1071,8 +1071,8 @@ Variable q35-fb-an
 
   \ 2. Batched QG, K, V projections (single weight sweep per matrix, grouped/overlapped)
   q35-bprep-reset
-  blk 2 s" attn_q.weight" q35-ftid brain-tensor-type 8 =
-  blk 3 s" attn_k.weight" q35-ftid brain-tensor-type 8 = or if
+  blk 2 s" attn_q.weight" q35-ftid brain-tensor-type dup 8 = swap 30 = op-proj-group-bf16? and or
+  blk 3 s" attn_k.weight" q35-ftid brain-tensor-type dup 8 = swap 30 = op-proj-group-bf16? and or or if
     op-proj-group-begin
     blk 2 s" attn_q.weight" q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
     blk 3 s" attn_k.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
