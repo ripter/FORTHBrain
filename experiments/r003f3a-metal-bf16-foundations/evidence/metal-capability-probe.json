@@ -1,0 +1,165 @@
+{
+  "assignment": "R003.F.3A",
+  "probe": "metal-capability-probe.py",
+  "device": "Apple M3 Max",
+  "double_supported": false,
+  "double_compile_error": "program_source:4:3: error: 'double' is not supported in Metal",
+  "bfloat_type_supported": true,
+  "ulong_64bit_integer_supported": true,
+  "fp32_ftz": [
+    {
+      "case": "mul_subnormal_input",
+      "kernel": "f32_mul_bits",
+      "inputs": [
+        "0x00000001",
+        "0x40000000"
+      ],
+      "expected_ieee": "0x00000002",
+      "gpu": "0x00000000",
+      "flushed_to_zero": true
+    },
+    {
+      "case": "mul_subnormal_bf16_product_input",
+      "kernel": "f32_mul_bits",
+      "inputs": [
+        "0x00010000",
+        "0x40000000"
+      ],
+      "expected_ieee": "0x00020000",
+      "gpu": "0x00000000",
+      "flushed_to_zero": true
+    },
+    {
+      "case": "mul_subnormal_result",
+      "kernel": "f32_mul_bits",
+      "inputs": [
+        "0x00800000",
+        "0x3f000000"
+      ],
+      "expected_ieee": "0x00400000",
+      "gpu": "0x00000000",
+      "flushed_to_zero": true
+    },
+    {
+      "case": "add_subnormal",
+      "kernel": "f32_add_bits",
+      "inputs": [
+        "0x00000001",
+        "0x00000001"
+      ],
+      "expected_ieee": "0x00000002",
+      "gpu": "0x00000000",
+      "flushed_to_zero": true
+    },
+    {
+      "case": "fma_subnormal_operand",
+      "kernel": "f32_fma_bits",
+      "inputs": [
+        "0x00000001",
+        "0x3f800000",
+        "0x00000000"
+      ],
+      "expected_ieee": "0x00000001",
+      "gpu": "0x00000000",
+      "flushed_to_zero": true
+    },
+    {
+      "case": "fma_subnormal_result",
+      "kernel": "f32_fma_bits",
+      "inputs": [
+        "0x00800000",
+        "0x3f000000",
+        "0x00000000"
+      ],
+      "expected_ieee": "0x00400000",
+      "gpu": "0x00000000",
+      "flushed_to_zero": true
+    }
+  ],
+  "bfloat_round": [
+    {
+      "input_f32_bits": "0x3f800000",
+      "bfloat_bits": "0x3f80"
+    },
+    {
+      "input_f32_bits": "0x3f808000",
+      "bfloat_bits": "0x3f80"
+    },
+    {
+      "input_f32_bits": "0x3f808008",
+      "bfloat_bits": "0x3f81"
+    },
+    {
+      "input_f32_bits": "0x40408000",
+      "bfloat_bits": "0x4040"
+    },
+    {
+      "input_f32_bits": "0x40407ffc",
+      "bfloat_bits": "0x4040"
+    },
+    {
+      "input_f32_bits": "0x00010000",
+      "bfloat_bits": "0x0000"
+    },
+    {
+      "input_f32_bits": "0x00020000",
+      "bfloat_bits": "0x0000"
+    },
+    {
+      "input_f32_bits": "0x00000000",
+      "bfloat_bits": "0x0000"
+    },
+    {
+      "input_f32_bits": "0x80000000",
+      "bfloat_bits": "0x8000"
+    },
+    {
+      "input_f32_bits": "0x7f800000",
+      "bfloat_bits": "0x7f80"
+    },
+    {
+      "input_f32_bits": "0x7fc00000",
+      "bfloat_bits": "0x7fc0"
+    }
+  ],
+  "bf16_manual_widen_vs_bfloat_mul": {
+    "inputs_w": [
+      "0x0001",
+      "0x007f",
+      "0x0080",
+      "0x3f81"
+    ],
+    "inputs_x": [
+      "0x3f800000",
+      "0x3f800000",
+      "0x3f800000",
+      "0x3f810000"
+    ],
+    "manual_widen_mul_f32_bits": [
+      "0x00000000",
+      "0x00000000",
+      "0x00800000",
+      "0x3f820200"
+    ],
+    "bfloat_mul_bits": [
+      "0x0000",
+      "0x0000",
+      "0x0080",
+      "0x3f82"
+    ]
+  },
+  "ulong_exact": {
+    "got": [
+      "0x123456789abcdec",
+      "0x2468acf13579bcef",
+      "0x2f134bc7754422f"
+    ],
+    "expected": [
+      "0x123456789abcdec",
+      "0x2468acf13579bcef",
+      "0x2f134bc7754422f"
+    ],
+    "match": true
+  },
+  "conclusion": "No scalar binary64 in Metal on M3 Max. FP32 arithmetic flushes subnormals to zero. Manual u16<<16 decode preserves BF16 bits, but FP32 multiply/add still flushes subnormals. Integer/ulong paths are available for software exact binary64 emulation without GPU FP arithmetic."
+}
