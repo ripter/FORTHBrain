@@ -226,7 +226,11 @@ Create api-model-buf 512 allot
   a u s" rec" str= if s" 3" exit then
   a u s" rec-deltanet" str= if s" 3" exit then
   a u s" linear-core" str= if s" 3" exit then
-  s" server: invalid graph (0|1|2|3|off|ffn|layer|rec)" exception throw ;
+  a u s" 4" str= if s" 4" exit then
+  a u s" attn" str= if s" 4" exit then
+  a u s" attn-full" str= if s" 4" exit then
+  a u s" full-attention" str= if s" 4" exit then
+  s" server: invalid graph (0|1|2|3|4|off|ffn|layer|rec|attn)" exception throw ;
 
 : cfg-store-graph-string ( ca cu -- )
   { ga gu }
@@ -1493,6 +1497,13 @@ Variable cfg-arg-pushed?
   cfg-backend @ 3 = if
     s" metal_mode" json-key fb-gpu-mode$ json-put-str
     s" metal_kernel" json-key fb-gpu-kernel$ json-put-str
+    s" effective_graph" json-key fb-gpu-graph-mode$ json-put-str
+    s" g4_attn_blocks" json-key fb-g4-attn-blocks s>d json-put-int
+    s" g4_attn_fallbacks" json-key fb-g4-attn-fallbacks s>d json-put-int
+    s" g4_kv_allocated_bytes" json-key fb-g4-kv-allocated-bytes s>d json-put-int
+    s" g4_kv_populated_bytes" json-key fb-g4-kv-populated-bytes s>d json-put-int
+    s" g4_kv_upload_bytes" json-key fb-g4-kv-upload-bytes s>d json-put-int
+    s" g4_kv_download_bytes" json-key fb-g4-kv-download-bytes s>d json-put-int
     s" gpu_projections" json-key fb-last-gpu-projection-calls s>d json-put-int
     s" gpu_gemm_calls" json-key fb-last-gpu-gemm-calls s>d json-put-int
     s" gpu_gemv_calls" json-key fb-last-gpu-gemv-calls s>d json-put-int
@@ -2028,10 +2039,14 @@ Variable api-lfd
     ."   weights=" fb-gpu-weight-mode$ type cr
     ."   Metal scope: Q8_0 projections on GPU for qwen35-0.8b/qwen38-27b (TIER-METAL-FUSED2-EXP, weights="
     fb-gpu-weight-mode$ type
-    fb-gpu-graph-mode$ s" rec-deltanet" str= if
-      ." ); graph=3 keeps connected residual/RMSNorm/Conv1D/Gated DeltaNet layers GPU-resident; full attention/KV/final logits on CPU" cr
+    fb-gpu-graph-mode$ s" attn-full" str= if
+      ." ); graph=4 keeps connected residual/RMSNorm/linear recurrent layers AND full attention + persistent KV cache GPU-resident (strict exact)" cr
     else
-      ." ); graph=2 keeps connected residual/RMSNorm/FFN layer connections GPU-resident; linear-attention recurrence/full attention/KV on CPU" cr
+      fb-gpu-graph-mode$ s" rec-deltanet" str= if
+        ." ); graph=3 keeps connected residual/RMSNorm/Conv1D/Gated DeltaNet layers GPU-resident; full attention/KV/final logits on CPU" cr
+      else
+        ." ); graph=2 keeps connected residual/RMSNorm/FFN layer connections GPU-resident; linear-attention recurrence/full attention/KV on CPU" cr
+      then
     then
   then
   cfg-strict @ ?dup if ."   strict: " . then
