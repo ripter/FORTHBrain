@@ -1,0 +1,25 @@
+META model=qwen35-27b backend=metal bf16=auto bf16_grp=1 graph=ffn-chain workers=10 batch=32 ctx=4096 warmup=1 load_us=87969 mapped_b=31458000896 copied_b=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=2758838 decode_us=172574 ttft_us=2759724 total_us=2931412 gpu_calls=896 dispatches=1282 cmd_bufs=354 sync_waits=354 grouped_cmds=224 graph_chains=128 graph_saved_waits=128 graph_barriers=512 arena_b=547840 gpu_exec_us=238163 gpu_wait_us=2822139 gpu_submit_us=3109 bf16_gpu_calls=2 bf16_gemv=2 bf16_gemm=0 bf16_cpu_calls=96 bf16_exec_us=16143 ids=381,264
+<think>
+The user is asking me to summarize in two concise sentences how weight reuse scales across a 1,200-token log, based on the engineering review notes they've provided. They're still in the context of our ship conversation
+MEASURED prompt_n=1352 reused_n=0 new_n=1352 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=71932104 decode_us=10609296 ttft_us=71933006 total_us=82541400 gpu_calls=40320 dispatches=58320 cmd_bufs=16560 sync_waits=16560 grouped_cmds=10080 graph_chains=5760 graph_saved_waits=5760 graph_barriers=23040 arena_b=8761344 gpu_exec_us=39138622 gpu_wait_us=45299279 gpu_submit_us=137592 bf16_gpu_calls=720 bf16_gemv=48 bf16_gemm=672 bf16_cpu_calls=3648 bf16_exec_us=8157735 ids=248068,198,760,1156,369,9859,728,310,59987,303,1330,61446,22157,1204,4528,25147,27477,3808,264,220,16,11,17,15,15,33686,1433,11,3018,383,279,14246,3286,8129,781,2908,3766,13,2302,2224,1990,303,279,2193,314,1004,8026,10125
+CLOSE live_bufs=0 live_grps=0
+       85.81 real       130.58 user         6.68 sys
+          2782445568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              173809  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              463846  involuntary context switches
+       2319371054759  instructions retired
+        476883385272  cycles elapsed
+          2958809808  peak memory footprint
