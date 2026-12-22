@@ -268,7 +268,7 @@ fb-init-batch-env
           s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
         then
       then
-      s" experiments/r003f3b-metal-bf16-projections/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003f4a-metal-execution-graph/forth/metal-backend.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -531,6 +531,14 @@ fb-init-batch-env
   s" metal-kernel$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-bf16-mode$ ( -- a u )
   s" metal-bf16-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-graph-mode$ ( -- a u )
+  s" metal-graph-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-graph-chains ( -- n ) s" mt-gx-chains" fb-backend-variable-or-zero ;
+: fb-last-gpu-graph-chains ( -- n ) s" mt-req-gx-chains" fb-backend-variable-or-zero ;
+: fb-gpu-graph-saved-waits ( -- n ) s" mt-gx-saved-waits" fb-backend-variable-or-zero ;
+: fb-last-gpu-graph-saved-waits ( -- n ) s" mt-req-gx-saved-waits" fb-backend-variable-or-zero ;
+: fb-gpu-graph-barriers ( -- n ) s" mt-gx-barriers" fb-backend-variable-or-zero ;
+: fb-last-gpu-graph-barriers ( -- n ) s" mt-req-gx-barriers" fb-backend-variable-or-zero ;
 : fb-gpu-bf16-projection-calls ( -- n ) s" mt-bf16-gpu-calls" fb-backend-variable-or-zero ;
 : fb-gpu-bf16-gemv-calls ( -- n ) s" mt-bf16-gemv-calls" fb-backend-variable-or-zero ;
 : fb-gpu-bf16-gemm-calls ( -- n ) s" mt-bf16-gemm-calls" fb-backend-variable-or-zero ;

@@ -80,11 +80,13 @@ Variable q35r-prof-onorm-us  0 q35r-prof-onorm-us !
 Variable q35r-prof-outproj-us 0 q35r-prof-outproj-us !
 Variable q35r-prof-ffn-us    0 q35r-prof-ffn-us !
 Variable q35r-prof-state-us  0 q35r-prof-state-us !
+Variable q35r-prof-elem-us   0 q35r-prof-elem-us !
 
 : q35r-prof-reset ( -- )
   0 q35r-prof-norm-us ! 0 q35r-prof-proj-us ! 0 q35r-prof-conv-us !
   0 q35r-prof-gate-us ! 0 q35r-prof-delta-us ! 0 q35r-prof-onorm-us !
-  0 q35r-prof-outproj-us ! 0 q35r-prof-ffn-us ! 0 q35r-prof-state-us ! ;
+  0 q35r-prof-outproj-us ! 0 q35r-prof-ffn-us ! 0 q35r-prof-state-us !
+  0 q35r-prof-elem-us ! ;
 
 : q35r-t0 ( -- u ) q35r-prof-on @ if utime drop else 0 then ;
 : q35r-t+ ( t0 var -- ) q35r-prof-on @ if utime drop rot - swap +! else 2drop then ;
@@ -846,15 +848,20 @@ Create ssm-ggml-acc 64 allot
   q35r-b-post d q35r-eps f@ op-rmsnorm
 
   q35r-t0 to t
-  q35-prep-reset
-  op-proj-group-begin
-  blk 8 s" ffn_up.weight"   q35r-rtid q35r-b-post q35r-b-up   q35-gemv-shared
-  blk 7 s" ffn_gate.weight" q35r-rtid q35r-b-post q35r-b-gate q35-gemv-shared
-  op-proj-group-commit
-  op-proj-group-wait
-  q35r-b-gate q35r-b-up q35r-b-swiglu ff op-silu-mul
-  q35r-b-swiglu ff q35-ffn-act-hook
-  blk 9 s" ffn_down.weight" q35r-rtid q35r-b-swiglu q35r-b-down q35-gemv
+  blk 8 s" ffn_up.weight" q35r-rtid
+  blk 7 s" ffn_gate.weight" q35r-rtid
+  blk 9 s" ffn_down.weight" q35r-rtid
+  q35r-b-post q35r-b-down 1 d ff blk pos op-ffn-chain 0= if
+    q35-prep-reset
+    op-proj-group-begin
+    blk 8 s" ffn_up.weight"   q35r-rtid q35r-b-post q35r-b-up   q35-gemv-shared
+    blk 7 s" ffn_gate.weight" q35r-rtid q35r-b-post q35r-b-gate q35-gemv-shared
+    op-proj-group-commit
+    op-proj-group-wait
+    q35r-b-gate q35r-b-up q35r-b-swiglu ff op-silu-mul
+    q35r-b-swiglu ff q35-ffn-act-hook
+    blk 9 s" ffn_down.weight" q35r-rtid q35r-b-swiglu q35r-b-down q35-gemv
+  then
   t q35r-prof-ffn-us q35r-t+
 
   q35r-b-res q35r-b-down out d op-vec-add
@@ -964,6 +971,12 @@ Variable q35r-bb-an
   loop
   z-t q35r-b-swiglu gated-t vd op-silu-mul ;
 
+Variable q35r-bb-in  0 q35r-bb-in !
+Variable q35r-bb-out 0 q35r-bb-out !
+Variable q35r-bb-pos 0 q35r-bb-pos !
+Variable q35r-bb-cnt 0 q35r-bb-cnt !
+Variable q35r-bb-blk 0 q35r-bb-blk !
+
 : q35r-block-batch-inner ( inp out B blk -- )
   { inp out B blk | d ff }
   blk q35r-require-linear
@@ -973,6 +986,7 @@ Variable q35r-bb-an
   q35b-bf16 to q35-gemm-bf16-scratch
 
   \ 1. Batched input RMSNorm -> q35b-norm [B, d_model]
+  q35r-t0 { tp }
   blk 0 s" attn_norm.weight" q35r-rtid brain-tensor-data drop q35r-bb-an !
   B 0 ?do
     inp       i d * 4 * +
@@ -980,8 +994,10 @@ Variable q35r-bb-an
     q35b-norm i d * 4 * +
     d q35r-eps f@ op-rmsnorm
   loop
+  tp q35r-prof-norm-us q35r-t+
 
   \ 2. Batched attn_qkv, attn_gate, ssm_beta, ssm_alpha projections (grouped/overlapped)
+  q35r-t0 to tp
   q35-bprep-reset
   op-proj-group-begin
   blk 2 s" attn_qkv.weight"  q35r-rtid brain-tensor-type 8 = if
@@ -1011,8 +1027,10 @@ Variable q35r-bb-an
     blk 5 s" ssm_alpha.weight" q35r-rtid q35b-norm q35b-alpha B q35-gemm-shared
   then
   op-proj-group-wait
+  tp q35r-prof-proj-us q35r-t+
 
   \ 3. Causal recurrent conv1d + DeltaNet state updates -> q35b-bufc [B, value_dim]
+  q35r-t0 to tp
   blk 11 s" ssm_dt.bias"       q35r-rtid brain-tensor-data drop q35r-bb-dtb !
   blk 12 s" ssm_a"             q35r-rtid brain-tensor-data drop q35r-bb-a   !
   blk 10 s" ssm_conv1d.weight" q35r-rtid brain-tensor-data drop q35r-bb-cw  !
@@ -1020,34 +1038,44 @@ Variable q35r-bb-an
   B 0 ?do
     i blk q35r-block-batch-rec-step
   loop
+  tp q35r-prof-delta-us q35r-t+
 
   \ 4. Batched ssm_out -> q35b-norm, residual -> q35b-res, post_attn_norm -> q35b-norm
+  q35r-t0 to tp
   blk 6 s" ssm_out.weight" q35r-rtid q35b-bufc q35b-norm B q35-gemm
+  tp q35r-prof-outproj-us q35r-t+
+  q35r-t0 to tp
   blk 1 s" post_attention_norm.weight" q35r-rtid brain-tensor-data drop q35r-bb-an !
   inp q35b-norm q35b-res B d * op-vec-add
+  tp q35r-prof-elem-us q35r-t+
+  q35r-t0 to tp
   B 0 ?do
     q35b-res  i d * 4 * +
     q35r-bb-an @
     q35b-norm i d * 4 * +
     d q35r-eps f@ op-rmsnorm
   loop
+  tp q35r-prof-norm-us q35r-t+
 
   \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
-  q35-bprep-reset
-  op-proj-group-begin
-  blk 8 s" ffn_up.weight"   q35r-rtid q35b-norm q35b-bufa B q35-gemm-shared
-  blk 7 s" ffn_gate.weight" q35r-rtid q35b-norm q35b-bufb B q35-gemm-shared
-  op-proj-group-commit
-  op-proj-group-wait
-  q35b-bufb q35b-bufa q35b-bufc B ff * op-silu-mul
-  blk 9 s" ffn_down.weight" q35r-rtid q35b-bufc q35b-norm B q35-gemm
-  q35b-res q35b-norm out B d * op-vec-add ;
-
-Variable q35r-bb-in  0 q35r-bb-in !
-Variable q35r-bb-out 0 q35r-bb-out !
-Variable q35r-bb-pos 0 q35r-bb-pos !
-Variable q35r-bb-cnt 0 q35r-bb-cnt !
-Variable q35r-bb-blk 0 q35r-bb-blk !
+  q35r-t0 to tp
+  blk 8 s" ffn_up.weight" q35r-rtid
+  blk 7 s" ffn_gate.weight" q35r-rtid
+  blk 9 s" ffn_down.weight" q35r-rtid
+  q35b-norm q35b-norm B d ff blk q35r-bb-pos @ op-ffn-chain 0= if
+    q35-bprep-reset
+    op-proj-group-begin
+    blk 8 s" ffn_up.weight"   q35r-rtid q35b-norm q35b-bufa B q35-gemm-shared
+    blk 7 s" ffn_gate.weight" q35r-rtid q35b-norm q35b-bufb B q35-gemm-shared
+    op-proj-group-commit
+    op-proj-group-wait
+    q35b-bufb q35b-bufa q35b-bufc B ff * op-silu-mul
+    blk 9 s" ffn_down.weight" q35r-rtid q35b-bufc q35b-norm B q35-gemm
+  then
+  tp q35r-prof-ffn-us q35r-t+
+  q35r-t0 to tp
+  q35b-res q35b-norm out B d * op-vec-add
+  tp q35r-prof-elem-us q35r-t+ ;
 
 : q35r-block-batch ( inp out pos0 B blk -- )
   q35r-bb-blk ! q35r-bb-cnt ! q35r-bb-pos ! q35r-bb-out ! q35r-bb-in !

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" font-family="Helvetica">
+<rect width="1200" height="620" fill="#ffffff"/>
+<text x="600.0" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Proposed Forth-Controlled GPU-Resident Execution Architecture</text>
+<text x="600.0" y="50" text-anchor="middle" font-size="11" fill="#475569">Current R003.F.4A foundation (solid blue/green) vs future roadmap (dashed) — zero hidden scheduling in Objective-C</text>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/></marker><marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/></marker><marker id="arrGrn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/></marker><marker id="arrBlu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker></defs>
+<rect x="30" y="72" width="1140" height="106" rx="10" fill="#f0fdf4" stroke="#86efac"/>
+<text x="48" y="94" font-size="11.5" font-weight="700" fill="#166534">FORTH CONTROL PLANE (Scheduling, Numerical Contracts, Observation, Intervention)</text>
+<rect x="52.0" y="108.0" width="224.0" height="52.0" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+<text x="164.0" y="129.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">gx-ctx Execution Context</text>
+<text x="164.0" y="145.0" text-anchor="middle" font-size="9.5" fill="#334155">Per-context queue, arena, hazards</text>
+<rect x="300.0" y="108.0" width="240.0" height="52.0" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+<text x="420.0" y="129.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Op Sequence + Dependency Check</text>
+<text x="420.0" y="145.0" text-anchor="middle" font-size="9.5" fill="#334155">RAW/WAR/WAW -&gt; buffer barriers</text>
+<rect x="564.0" y="108.0" width="250.0" height="52.0" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+<text x="689.0" y="129.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Defer Ops &amp; Research Hooks</text>
+<text x="689.0" y="145.0" text-anchor="middle" font-size="9.5" fill="#334155">q35-ffn-act-hook / gx-obs / gx-int</text>
+<rect x="838.0" y="108.0" width="308.0" height="52.0" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+<text x="992.0" y="129.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Signature &amp; Contract Guards</text>
+<text x="992.0" y="145.0" text-anchor="middle" font-size="9.5" fill="#334155">mt-exec-id, q35m-sig, fallback to CPU</text>
+<rect x="30" y="198" width="1140" height="218" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+<text x="48" y="220" font-size="11.5" font-weight="700" fill="#1e3a8a">IMPLEMENTED IN R003.F.4A — GPU-Resident FFN Chain (1 Command Buffer, 1 Wait, 0 Intermediate Downloads)</text>
+<rect x="50" y="236" width="1096" height="128" rx="9" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2"/>
+<text x="68" y="254" font-size="9.5" font-weight="700" fill="#1d4ed8">SINGLE MTLCommandBuffer (gx-seq)  —  Explicit MTLBarrierScopeBuffers between dependent stages</text>
+<rect x="68.0" y="272.0" width="134.0" height="70.0" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="135.0" y="302.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">quant_q8_exact</text>
+<text x="135.0" y="318.0" text-anchor="middle" font-size="9.5" fill="#334155">post → slot-in-q8
+(bit-exact RNE)</text>
+<rect x="234.0" y="272.0" width="152.0" height="70.0" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="310.0" y="302.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">ffn_up + ffn_gate</text>
+<text x="310.0" y="318.0" text-anchor="middle" font-size="9.5" fill="#334155">2 parallel dispatches
+→ slot-up, slot-gate</text>
+<rect x="418.0" y="272.0" width="148.0" height="70.0" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="492.0" y="302.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">silu_mul_exact</text>
+<text x="492.0" y="318.0" text-anchor="middle" font-size="9.5" fill="#334155">Certified-EFT + Sd
+→ slot-swiglu</text>
+<rect x="598.0" y="272.0" width="160.0" height="70.0" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="678.0" y="302.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854d0e">[Selective Sync]</text>
+<text x="678.0" y="318.0" text-anchor="middle" font-size="9.5" fill="#713f12">ONLY if hook/obs/int
+targets (blk, pos)</text>
+<rect x="790.0" y="272.0" width="146.0" height="70.0" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="863.0" y="302.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">quant_q8_exact</text>
+<text x="863.0" y="318.0" text-anchor="middle" font-size="9.5" fill="#334155">swiglu → slot-sq8
+(bit-exact RNE)</text>
+<rect x="968.0" y="272.0" width="154.0" height="70.0" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="1045.0" y="302.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">ffn_down</text>
+<text x="1045.0" y="318.0" text-anchor="middle" font-size="9.5" fill="#334155">Q8_0 → slot-out
+(read back once)</text>
+<line x1="202.0" y1="307.0" x2="234.0" y2="307.0" stroke="#1d4ed8" stroke-width="2.0" marker-end="url(#arrBlu)"/>
+<line x1="386.0" y1="307.0" x2="418.0" y2="307.0" stroke="#1d4ed8" stroke-width="2.0" marker-end="url(#arrBlu)"/>
+<line x1="566.0" y1="307.0" x2="598.0" y2="307.0" stroke="#ca8a04" stroke-width="1.7" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+<line x1="758.0" y1="307.0" x2="790.0" y2="307.0" stroke="#1d4ed8" stroke-width="2.0" marker-end="url(#arrBlu)"/>
+<line x1="936.0" y1="307.0" x2="968.0" y2="307.0" stroke="#1d4ed8" stroke-width="2.0" marker-end="url(#arrBlu)"/>
+<text x="218" y="360" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e40af">B1</text>
+<text x="402" y="360" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e40af">B2</text>
+<text x="774" y="360" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e40af">B3</text>
+<text x="952" y="360" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e40af">B4</text>
+<line x1="420.0" y1="160.0" x2="420.0" y2="236.0" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrGrn)"/>
+<line x1="688.0" y1="160.0" x2="688.0" y2="272.0" stroke="#ca8a04" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<rect x="30" y="434" width="560" height="96" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="48" y="456" font-size="11" font-weight="700" fill="#0f172a">TIER 1 — Immutable Shared Resources</text>
+<text x="48" y="476" font-size="10" fill="#334155">• MTLDevice &amp; MTLLibrary (compile_flags = 0, fast math OFF)</text>
+<text x="48" y="494" font-size="10" fill="#334155">• Immutable MTLComputePipelineState objects (Q8_0, BF16, exec ops)</text>
+<text x="48" y="512" font-size="10" fill="#334155">• Zero-copy read-only mmap GGUF weights (copied_bytes = 0)</text>
+<rect x="610" y="434" width="560" height="96" rx="10" fill="#f8fafc" stroke="#64748b" stroke-dasharray="6,3"/>
+<text x="628" y="456" font-size="11" font-weight="700" fill="#334155">FUTURE ROADMAP (R003.F.4B+ — Not Yet Offloaded)</text>
+<text x="628" y="476" font-size="10" fill="#475569">• R003.F.4B: RMSNorm + vec_add + Q/K norm on GPU</text>
+<text x="628" y="494" font-size="10" fill="#475569">• R003.F.4C: GPU KV cache, RoPE, causal GQA, DeltaNet &amp; conv state</text>
+<text x="628" y="512" font-size="10" fill="#475569">• R003.F.4D: Whole-trunk GPU-resident pass (241 → 1 wait/token)</text>
+<rect x="30" y="548" width="1140" height="50" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+<text x="600" y="570" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">Forth owns scheduling &amp; policy  •  Objective-C is thin interop only  •  Metal executes bit-exact numerical kernels</text>
+<text x="600" y="587" text-anchor="middle" font-size="10" fill="#047857">R003.F.4A eliminates 64 waits/token on 27B (241 → 177 in auto, 257 → 193 in strict) and 19 waits/token on 0.8B (68 → 49).</text>
+</svg>

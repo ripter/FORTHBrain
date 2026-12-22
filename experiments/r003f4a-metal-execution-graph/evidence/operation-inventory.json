@@ -1,0 +1,2334 @@
+{
+  "assignment": "R003.F.4A",
+  "milestone": 1,
+  "parser": "tests/gguf_ref.py (read-only header/directory scan)",
+  "models": {
+    "qwen35_08b": {
+      "model_key": "qwen35_08b",
+      "file_size_bytes": 1186443520,
+      "dimensions": {
+        "trunk_layers": 24,
+        "full_layers": 6,
+        "linear_layers": 18,
+        "nextn_mtp_layers": 0,
+        "d_model": 1024,
+        "d_ff": 3584,
+        "n_head": 8,
+        "n_kv": 2,
+        "head_dim": 256,
+        "n_rot": 64,
+        "q_dim": 2048,
+        "kv_dim": 512,
+        "ssm_state_size": 128,
+        "ssm_group_count": 16,
+        "ssm_dt_rank": 16,
+        "ssm_conv_kernel": 4,
+        "ssm_key_dim": 2048,
+        "ssm_value_dim": 2048,
+        "ssm_conv_dim": 6144,
+        "vocab_size": 248320
+      },
+      "ffn_all_q8_layer_count": 19,
+      "ffn_all_q8_full_count": 3,
+      "ffn_all_q8_linear_count": 16,
+      "ffn_all_q8_layers": [
+        0,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "ffn_mixed_layers": [
+        {
+          "blk": 1,
+          "up": "f16",
+          "gate": "f16",
+          "down": "f16"
+        },
+        {
+          "blk": 2,
+          "up": "f16",
+          "gate": "f16",
+          "down": "f16"
+        },
+        {
+          "blk": 3,
+          "up": "f16",
+          "gate": "f16",
+          "down": "f16"
+        },
+        {
+          "blk": 15,
+          "up": "f16",
+          "gate": "f16",
+          "down": "f16"
+        },
+        {
+          "blk": 23,
+          "up": "f16",
+          "gate": "f16",
+          "down": "f16"
+        }
+      ],
+      "trunk_projection_summary": {
+        "attn_q.weight": {
+          "scope": "full",
+          "layer_count": 6,
+          "dtypes": {
+            "f16": 3,
+            "q8_0": 3
+          },
+          "dims_K_M": [
+            1024,
+            4096
+          ],
+          "bytes_per_tensor_sample": 8388608,
+          "bytes_total": 38535168
+        },
+        "attn_k.weight": {
+          "scope": "full",
+          "layer_count": 6,
+          "dtypes": {
+            "f16": 3,
+            "q8_0": 3
+          },
+          "dims_K_M": [
+            1024,
+            512
+          ],
+          "bytes_per_tensor_sample": 1048576,
+          "bytes_total": 4816896
+        },
+        "attn_v.weight": {
+          "scope": "full",
+          "layer_count": 6,
+          "dtypes": {
+            "q8_0": 6
+          },
+          "dims_K_M": [
+            1024,
+            512
+          ],
+          "bytes_per_tensor_sample": 557056,
+          "bytes_total": 3342336
+        },
+        "attn_output.weight": {
+          "scope": "full",
+          "layer_count": 6,
+          "dtypes": {
+            "q8_0": 6
+          },
+          "dims_K_M": [
+            2048,
+            1024
+          ],
+          "bytes_per_tensor_sample": 2228224,
+          "bytes_total": 13369344
+        },
+        "attn_qkv.weight": {
+          "scope": "linear",
+          "layer_count": 18,
+          "dtypes": {
+            "q8_0": 18
+          },
+          "dims_K_M": [
+            1024,
+            6144
+          ],
+          "bytes_per_tensor_sample": 6684672,
+          "bytes_total": 120324096
+        },
+        "attn_gate.weight": {
+          "scope": "linear",
+          "layer_count": 18,
+          "dtypes": {
+            "f16": 18
+          },
+          "dims_K_M": [
+            1024,
+            2048
+          ],
+          "bytes_per_tensor_sample": 4194304,
+          "bytes_total": 75497472
+        },
+        "ssm_beta.weight": {
+          "scope": "linear",
+          "layer_count": 18,
+          "dtypes": {
+            "f16": 18
+          },
+          "dims_K_M": [
+            1024,
+            16
+          ],
+          "bytes_per_tensor_sample": 32768,
+          "bytes_total": 589824
+        },
+        "ssm_alpha.weight": {
+          "scope": "linear",
+          "layer_count": 18,
+          "dtypes": {
+            "f16": 18
+          },
+          "dims_K_M": [
+            1024,
+            16
+          ],
+          "bytes_per_tensor_sample": 32768,
+          "bytes_total": 589824
+        },
+        "ssm_out.weight": {
+          "scope": "linear",
+          "layer_count": 18,
+          "dtypes": {
+            "f16": 18
+          },
+          "dims_K_M": [
+            2048,
+            1024
+          ],
+          "bytes_per_tensor_sample": 4194304,
+          "bytes_total": 75497472
+        },
+        "ffn_up.weight": {
+          "scope": "all",
+          "layer_count": 24,
+          "dtypes": {
+            "q8_0": 19,
+            "f16": 5
+          },
+          "dims_K_M": [
+            1024,
+            3584
+          ],
+          "bytes_per_tensor_sample": 3899392,
+          "bytes_total": 110788608
+        },
+        "ffn_gate.weight": {
+          "scope": "all",
+          "layer_count": 24,
+          "dtypes": {
+            "q8_0": 19,
+            "f16": 5
+          },
+          "dims_K_M": [
+            1024,
+            3584
+          ],
+          "bytes_per_tensor_sample": 3899392,
+          "bytes_total": 110788608
+        },
+        "ffn_down.weight": {
+          "scope": "all",
+          "layer_count": 24,
+          "dtypes": {
+            "q8_0": 19,
+            "f16": 5
+          },
+          "dims_K_M": [
+            3584,
+            1024
+          ],
+          "bytes_per_tensor_sample": 3899392,
+          "bytes_total": 110788608
+        }
+      },
+      "head_and_embed": {
+        "token_embd": {
+          "type": "f16",
+          "dims": [
+            1024,
+            248320
+          ],
+          "bytes": 508559360
+        },
+        "output_weight": {
+          "name": "token_embd.weight",
+          "type": "f16",
+          "dims": [
+            1024,
+            248320
+          ],
+          "bytes": 508559360
+        }
+      },
+      "per_decode_token_sync_counts": {
+        "grouped": {
+          "cmd_buffers_and_sync_waits": 68,
+          "dispatches": 93,
+          "gpu_q8_projections": 93,
+          "gpu_bf16_projections": 0,
+          "cpu_bf16_projections": 0,
+          "cpu_f16_projections": 94,
+          "cpu_q8_projections": 0,
+          "input_uploads": 68,
+          "output_downloads": 93,
+          "saved_waits_with_ffn_chain": 19,
+          "cmd_buffers_after_ffn_chain": 49
+        },
+        "sync": {
+          "cmd_buffers_and_sync_waits": 93,
+          "dispatches": 93,
+          "gpu_q8_projections": 93,
+          "gpu_bf16_projections": 0,
+          "cpu_bf16_projections": 0,
+          "cpu_f16_projections": 94,
+          "cpu_q8_projections": 0,
+          "input_uploads": 93,
+          "output_downloads": 93,
+          "saved_waits_with_ffn_chain": 19,
+          "cmd_buffers_after_ffn_chain": 74
+        }
+      },
+      "ffn_chain_transfer_savings": {
+        "eligible_layers": 19,
+        "b1_download_eliminated_bytes": 544768,
+        "b1_upload_swiglu_q8_eliminated_bytes": 72352,
+        "b1_post_f32_vs_q8_upload_delta_bytes": -57152,
+        "b32_download_eliminated_bytes": 17432576,
+        "b32_upload_swiglu_q8_eliminated_bytes": 2315264
+      },
+      "operations": [
+        {
+          "id": "embed_lookup",
+          "stage": "model_entry",
+          "forth_word": "q35m-embedding",
+          "scope": "1/token",
+          "count_per_token": 1,
+          "inputs": [
+            "token_id",
+            "token_embd.weight (f16)"
+          ],
+          "outputs": [
+            "q35m-x"
+          ],
+          "shape": "[B, 1024]",
+          "dtype": "f16 -> F32",
+          "current_backend": "CPU (scalar dequant)",
+          "numerical_contract": "exact row decode",
+          "mutable_state": "none (reads immutable mmap)",
+          "read_after_write_deps": [
+            "token_id (host)"
+          ],
+          "war_waw_deps": [
+            "overwrites q35m-x / q35b-xa"
+          ],
+          "cpu_visibility": "none unless layer hook",
+          "host_sync": "none (CPU origin)",
+          "deferred_gpu_compatible": "high (trivial GPU gather kernel)",
+          "b1_bytes_io": {
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "full_attn_norm",
+          "stage": "full_block",
+          "forth_word": "op-rmsnorm",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "inp",
+            "attn_norm.weight (F32)"
+          ],
+          "outputs": [
+            "q35-b-xnorm"
+          ],
+          "shape": "[B, 1024]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON (binary64 sum)",
+          "numerical_contract": "TIER-SCALAR / binary64 left-to-right",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "prev_layer.out"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-xnorm"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before GPU QKV upload",
+          "deferred_gpu_compatible": "high (exact certified kernel or ordered warp sum)",
+          "b1_bytes_io": {
+            "in_f32": 4096,
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "full_quant_xnorm_q8",
+          "stage": "full_block",
+          "forth_word": "op-quant-q8_0 / -batch",
+          "scope": "6 full layers (when Q/K/V is Q8_0)",
+          "count_per_token": 6,
+          "inputs": [
+            "q35-b-xnorm"
+          ],
+          "outputs": [
+            "q35-b-q8"
+          ],
+          "shape": "[B, 1024] -> [B, 32*34B]",
+          "dtype": "F32 -> Q8_0",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "bit-exact Q8_0 RNE",
+          "mutable_state": "none (shared scratch)",
+          "read_after_write_deps": [
+            "full_attn_norm"
+          ],
+          "war_waw_deps": [
+            "overwrites q35-b-q8"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed upload barrier",
+          "deferred_gpu_compatible": "high (quantize_f32_q8_0_exact)",
+          "b1_bytes_io": {
+            "in_f32": 4096,
+            "out_q8": 1088
+          }
+        },
+        {
+          "id": "full_q_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "attn_q.weight",
+            "xnorm (F32 or Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-qg"
+          ],
+          "shape": "W=[4096, 1024], Y=[B, 4096]",
+          "dtype": "{'f16': 3, 'q8_0': 3}",
+          "current_backend": "Metal BF16 a6_cert (auto B>=16, strict all) / CPU R002 BF16 / Metal Q8_0",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none (immutable mmap)",
+          "read_after_write_deps": [
+            "full_attn_norm",
+            "full_quant_xnorm_q8"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-qg"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait (grouped with K,V when eligible)",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 16384
+          }
+        },
+        {
+          "id": "full_k_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "attn_k.weight",
+            "xnorm (F32 or Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-k"
+          ],
+          "shape": "W=[512, 1024], Y=[B, 512]",
+          "dtype": "{'f16': 3, 'q8_0': 3}",
+          "current_backend": "Metal BF16 (strict) / CPU R002 BF16 (auto) / Metal Q8_0",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_attn_norm",
+            "full_quant_xnorm_q8"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-k"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait (grouped with Q,V when eligible)",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 2048
+          }
+        },
+        {
+          "id": "full_v_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "attn_v.weight",
+            "xnorm (F32 or Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-v"
+          ],
+          "shape": "W=[512, 1024], Y=[B, 512]",
+          "dtype": "{'q8_0': 6}",
+          "current_backend": "Metal BF16 (strict) / CPU R002 BF16 (auto) / Metal Q8_0",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_attn_norm",
+            "full_quant_xnorm_q8"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-v"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before KV write",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 2048
+          }
+        },
+        {
+          "id": "full_qk_split_norm_rope",
+          "stage": "full_block",
+          "forth_word": "q35-copy + op-rmsnorm + q35-rope-neox",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "q35-b-qg",
+            "q35-b-k",
+            "attn_q_norm.weight",
+            "attn_k_norm.weight",
+            "pos"
+          ],
+          "outputs": [
+            "q35-b-q",
+            "q35-b-gate",
+            "q35-b-k"
+          ],
+          "shape": "Q=[B,8,256], K=[B,2,256], n_rot=64",
+          "dtype": "F32",
+          "current_backend": "CPU (Forth scalar RoPE + NEON norm)",
+          "numerical_contract": "binary64 fsincos / RMSNorm",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_q_proj",
+            "full_k_proj"
+          ],
+          "war_waw_deps": [
+            "in-place Q/K"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "medium (needs exact fsincos/binary64 parity or new contract)",
+          "b1_bytes_io": {
+            "q_f32": 8192,
+            "k_f32": 2048
+          }
+        },
+        {
+          "id": "full_kv_write_and_gqa",
+          "stage": "full_block",
+          "forth_word": "q35-write-kv + op-attn-cached",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "q35-b-q",
+            "q35-b-k",
+            "q35-b-v",
+            "KV cache [n_full, cap, kv_dim]"
+          ],
+          "outputs": [
+            "q35-b-attn",
+            "KV cache updated"
+          ],
+          "shape": "Q=[8,256], KV=[<=cap,2,256]",
+          "dtype": "F32",
+          "current_backend": "CPU (ARM64 NEON / Forth)",
+          "numerical_contract": "binary64 softmax/accum",
+          "mutable_state": "KV cache (q35-k-base, q35-v-base, q35-pos-base)",
+          "read_after_write_deps": [
+            "full_qk_split_norm_rope",
+            "full_v_proj",
+            "KV[0..pos-1]"
+          ],
+          "war_waw_deps": [
+            "writes KV[pos]"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "medium (requires GPU KV state ownership + binary64/certified attn)",
+          "b1_bytes_io": {
+            "attn_out_f32": 8192
+          }
+        },
+        {
+          "id": "full_sigmoid_gate",
+          "stage": "full_block",
+          "forth_word": "op-sigmoid-mul + q35-attn-gate-hook",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "q35-b-attn",
+            "q35-b-gate"
+          ],
+          "outputs": [
+            "q35-b-gated"
+          ],
+          "shape": "[B, 2048]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "binary64 exp + mul",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_kv_write_and_gqa",
+            "full_qk_split_norm_rope"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-gated"
+          ],
+          "cpu_visibility": "optional q35-attn-gate-hook",
+          "host_sync": "impl-imposed if hook active",
+          "deferred_gpu_compatible": "high (trivial after GPU attn)",
+          "b1_bytes_io": {
+            "out_f32": 8192
+          }
+        },
+        {
+          "id": "full_attn_output_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv / q35-gemm",
+          "scope": "6 full layers",
+          "count_per_token": 6,
+          "inputs": [
+            "attn_output.weight",
+            "q35-b-gated (Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-attnout"
+          ],
+          "shape": "W=[1024, 2048], Y=[B, 1024]",
+          "dtype": "{'q8_0': 6}",
+          "current_backend": "Metal Q8_0 (when Q8_0) / CPU",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_sigmoid_gate",
+            "quant(q35-b-gated)"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-attnout"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before CPU residual add",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "in_q8": 2176,
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "lin_attn_norm",
+          "stage": "linear_block",
+          "forth_word": "op-rmsnorm",
+          "scope": "18 linear layers",
+          "count_per_token": 18,
+          "inputs": [
+            "inp",
+            "attn_norm.weight (F32)"
+          ],
+          "outputs": [
+            "q35r-b-xnorm"
+          ],
+          "shape": "[B, 1024]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "TIER-SCALAR / binary64 left-to-right",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "prev_layer.out"
+          ],
+          "war_waw_deps": [
+            "reuses q35r-b-xnorm"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before GPU upload",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "in_f32": 4096,
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "lin_pre_projections",
+          "stage": "linear_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "18 linear layers",
+          "count_per_token": 18,
+          "inputs": [
+            "attn_qkv",
+            "attn_gate",
+            "ssm_beta",
+            "ssm_alpha",
+            "q35r-b-xnorm"
+          ],
+          "outputs": [
+            "q35r-b-qkv",
+            "q35r-b-z",
+            "q35r-b-beta",
+            "q35r-b-alpha"
+          ],
+          "shape": "qkv=[6144,1024], gate=[2048,1024], beta/alpha=[16,1024]",
+          "dtype": "{'q8_0': 18}",
+          "current_backend": "Metal Q8_0 (grouped) + CPU F16 (0.8B only)",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "lin_attn_norm",
+            "quant(q35r-b-xnorm)"
+          ],
+          "war_waw_deps": [
+            "reuses q35r-b-qkv/z/beta/alpha"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before CPU conv/DeltaNet",
+          "deferred_gpu_compatible": "high (already on Metal for Q8_0)",
+          "b1_bytes_io": {
+            "in_q8": 1088,
+            "out_f32": 32896
+          }
+        },
+        {
+          "id": "lin_gates_conv_l2",
+          "stage": "linear_block",
+          "forth_word": "op-ssm-sigmoid + op-ssm-gate + op-ssm-conv + op-ssm-l2",
+          "scope": "18 linear layers",
+          "count_per_token": 18,
+          "inputs": [
+            "q35r-b-qkv",
+            "q35r-b-beta",
+            "q35r-b-alpha",
+            "ssm_dt.bias",
+            "ssm_a",
+            "ssm_conv1d.weight",
+            "conv_hist"
+          ],
+          "outputs": [
+            "q35r-b-g",
+            "q35r-b-conv",
+            "q35r-b-newhist",
+            "q35r-b-q",
+            "q35r-b-k",
+            "q35r-b-v"
+          ],
+          "shape": "conv=[6144, k=4], q/k=[2048], v=[2048]",
+          "dtype": "F32",
+          "current_backend": "CPU (Forth / NEON)",
+          "numerical_contract": "binary64 exp/log/silu/l2",
+          "mutable_state": "conv history [n_linear, conv_dim, k-1]",
+          "read_after_write_deps": [
+            "lin_pre_projections",
+            "conv_hist[t-1]"
+          ],
+          "war_waw_deps": [
+            "updates conv_hist"
+          ],
+          "cpu_visibility": "optional q35r-conv-hook",
+          "host_sync": "impl-imposed if hook active",
+          "deferred_gpu_compatible": "medium (requires GPU conv state + exact SiLU/softplus/L2)",
+          "b1_bytes_io": {
+            "conv_f32": 24576
+          }
+        },
+        {
+          "id": "lin_deltanet",
+          "stage": "linear_block",
+          "forth_word": "op-ssm-delta",
+          "scope": "18 linear layers",
+          "count_per_token": 18,
+          "inputs": [
+            "q35r-b-q",
+            "q35r-b-k",
+            "q35r-b-v",
+            "q35r-b-decay (F64)",
+            "q35r-b-beta",
+            "rec_state"
+          ],
+          "outputs": [
+            "q35r-b-attn",
+            "rec_state updated"
+          ],
+          "shape": "state=[16,128,128] F32",
+          "dtype": "F32 state / F64 decay",
+          "current_backend": "CPU (ARM64 NEON / Forth)",
+          "numerical_contract": "binary64 decay & accum",
+          "mutable_state": "DeltaNet state [n_linear, n_v, s_k, s_k]",
+          "read_after_write_deps": [
+            "lin_gates_conv_l2",
+            "rec_state[t-1]"
+          ],
+          "war_waw_deps": [
+            "in-place rec_state update"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "medium (requires GPU state ownership; high decode impact)",
+          "b1_bytes_io": {
+            "state_per_layer_b": 1048576,
+            "out_f32": 8192
+          }
+        },
+        {
+          "id": "lin_gate_norm_outproj",
+          "stage": "linear_block",
+          "forth_word": "q35r-gate-out + ssm_out.weight",
+          "scope": "18 linear layers",
+          "count_per_token": 18,
+          "inputs": [
+            "q35r-b-attn",
+            "ssm_norm.weight",
+            "q35r-b-z",
+            "ssm_out.weight"
+          ],
+          "outputs": [
+            "q35r-b-out"
+          ],
+          "shape": "W_out=[1024, 2048], Y=[B, 1024]",
+          "dtype": "{'f16': 18}",
+          "current_backend": "CPU norm+SiLU -> Metal Q8_0 ssm_out",
+          "numerical_contract": "binary64 SiLU / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "lin_deltanet",
+            "lin_pre_projections(z)"
+          ],
+          "war_waw_deps": [
+            "reuses q35r-b-out"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before CPU residual add",
+          "deferred_gpu_compatible": "high (already on Metal for ssm_out)",
+          "b1_bytes_io": {
+            "in_q8": 2176,
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "res_add_and_post_norm",
+          "stage": "both_blocks",
+          "forth_word": "op-vec-add + op-rmsnorm",
+          "scope": "24 trunk layers",
+          "count_per_token": 24,
+          "inputs": [
+            "inp",
+            "attn_out / ssm_out",
+            "post_attention_norm.weight"
+          ],
+          "outputs": [
+            "res",
+            "post"
+          ],
+          "shape": "[B, 1024]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "binary64 add & RMSNorm",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_attn_output_proj / lin_gate_norm_outproj"
+          ],
+          "war_waw_deps": [
+            "reuses res, post"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before GPU FFN upload",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "in_f32": 4096,
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "ffn_quant_post",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "op-quant-q8_0 / -batch",
+          "scope": "19/24 all-Q8_0 FFN layers",
+          "count_per_token": 19,
+          "inputs": [
+            "post (F32)"
+          ],
+          "outputs": [
+            "post_q8 (Q8_0)"
+          ],
+          "shape": "[B, 1024] -> [B, 1088B]",
+          "dtype": "F32 -> Q8_0",
+          "current_backend": "CPU NEON (graph=0) / Metal exact (graph=1)",
+          "numerical_contract": "bit-exact Q8_0 RNE",
+          "mutable_state": "none (GPU arena slot-in-q8)",
+          "read_after_write_deps": [
+            "res_add_and_post_norm"
+          ],
+          "war_waw_deps": [
+            "overwrites slot-in-q8"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "eliminated upload when fused with FFN chain",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "in_f32": 4096,
+            "out_q8": 1088
+          }
+        },
+        {
+          "id": "ffn_up_gate_proj",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "19/24 all-Q8_0 FFN layers",
+          "count_per_token": 38,
+          "inputs": [
+            "ffn_up.weight",
+            "ffn_gate.weight",
+            "post_q8"
+          ],
+          "outputs": [
+            "up (F32)",
+            "gate (F32)"
+          ],
+          "shape": "W=[3584, 1024] x2, Y=[B, 3584] x2",
+          "dtype": "{'q8_0': 19, 'f16': 5}",
+          "current_backend": "Metal Q8_0 (grouped)",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "ffn_quant_post"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-up, slot-gate"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "ELIMINATED in R003.F.4A (stays GPU-resident!)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "out_f32_both": 28672
+          }
+        },
+        {
+          "id": "ffn_silu_mul",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "op-silu-mul + q35-ffn-act-hook",
+          "scope": "19/24 all-Q8_0 FFN layers",
+          "count_per_token": 19,
+          "inputs": [
+            "gate (F32)",
+            "up (F32)"
+          ],
+          "outputs": [
+            "swiglu (F32)"
+          ],
+          "shape": "[B, 3584]",
+          "dtype": "F32",
+          "current_backend": "CPU NEON (graph=0) / Metal exact (graph=1)",
+          "numerical_contract": "bit-exact binary64 exp+div+mul",
+          "mutable_state": "none (GPU arena slot-swiglu)",
+          "read_after_write_deps": [
+            "ffn_up_gate_proj"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-swiglu"
+          ],
+          "cpu_visibility": "optional q35-ffn-act-hook / gx-obs / gx-int",
+          "host_sync": "ONLY when hook/obs/int targets (blk,pos)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "in_f32_both": 28672,
+            "out_f32": 14336
+          }
+        },
+        {
+          "id": "ffn_quant_swiglu",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "op-quant-q8_0 / -batch",
+          "scope": "19/24 all-Q8_0 FFN layers",
+          "count_per_token": 19,
+          "inputs": [
+            "swiglu (F32)"
+          ],
+          "outputs": [
+            "swiglu_q8 (Q8_0)"
+          ],
+          "shape": "[B, 3584] -> [B, 3808B]",
+          "dtype": "F32 -> Q8_0",
+          "current_backend": "CPU NEON (graph=0) / Metal exact (graph=1)",
+          "numerical_contract": "bit-exact Q8_0 RNE",
+          "mutable_state": "none (GPU arena slot-swiglu-q8)",
+          "read_after_write_deps": [
+            "ffn_silu_mul"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-swiglu-q8"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "ELIMINATED in R003.F.4A (stays GPU-resident!)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "in_f32": 14336,
+            "out_q8": 3808
+          }
+        },
+        {
+          "id": "ffn_down_proj",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "q35-gemv / q35-gemm",
+          "scope": "19/24 all-Q8_0 FFN layers",
+          "count_per_token": 19,
+          "inputs": [
+            "ffn_down.weight",
+            "swiglu_q8"
+          ],
+          "outputs": [
+            "down (F32)"
+          ],
+          "shape": "W=[1024, 3584], Y=[B, 1024]",
+          "dtype": "{'q8_0': 19, 'f16': 5}",
+          "current_backend": "Metal Q8_0",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "ffn_quant_swiglu"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-out -> host down"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "1 sync wait at end of FFN chain (reads back down)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "final_residual_and_layer_hook",
+          "stage": "both_blocks",
+          "forth_word": "op-vec-add + q35m-layer-hook",
+          "scope": "24 trunk layers",
+          "count_per_token": 24,
+          "inputs": [
+            "res",
+            "down"
+          ],
+          "outputs": [
+            "out"
+          ],
+          "shape": "[B, 1024]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "binary64 add",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "ffn_down_proj"
+          ],
+          "war_waw_deps": [
+            "writes layer output"
+          ],
+          "cpu_visibility": "optional q35m-layer-hook",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "output_norm",
+          "stage": "model_head",
+          "forth_word": "q35m-final-norm",
+          "scope": "1/request (prefill last) & 1/decode",
+          "count_per_token": 1,
+          "inputs": [
+            "q35m-x",
+            "output_norm.weight (F32)"
+          ],
+          "outputs": [
+            "q35m-x"
+          ],
+          "shape": "[1024]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "TIER-SCALAR / binary64 left-to-right",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "blk.23.out"
+          ],
+          "war_waw_deps": [
+            "in-place q35m-x"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before output.weight upload",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "in_f32": 4096,
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "output_proj",
+          "stage": "model_head",
+          "forth_word": "q35m-logits",
+          "scope": "1/request (prefill last) & 1/decode",
+          "count_per_token": 1,
+          "inputs": [
+            "token_embd.weight (f16)",
+            "q35m-x"
+          ],
+          "outputs": [
+            "cgen-logits-buf"
+          ],
+          "shape": "W=[248320, 1024], Y=[248320]",
+          "dtype": "f16",
+          "current_backend": "Metal BF16 a6_cert (27B auto/strict) / Metal Q8_0 (0.8B)",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "output_norm"
+          ],
+          "war_waw_deps": [
+            "writes cgen-logits-buf"
+          ],
+          "cpu_visibility": "logits consumed by host sampler",
+          "host_sync": "TRUE host sync if CPU samples",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 993280
+          }
+        },
+        {
+          "id": "logit_sampling",
+          "stage": "model_head",
+          "forth_word": "op-select-token",
+          "scope": "1/decode step",
+          "count_per_token": 1,
+          "inputs": [
+            "cgen-logits-buf"
+          ],
+          "outputs": [
+            "next_tok"
+          ],
+          "shape": "[248320] -> 1 token ID",
+          "dtype": "F32 -> int64",
+          "current_backend": "CPU Forth",
+          "numerical_contract": "deterministic greedy / seeded PRNG",
+          "mutable_state": "PRNG state (sampler)",
+          "read_after_write_deps": [
+            "output_proj"
+          ],
+          "war_waw_deps": [
+            "writes cgen-out-ids"
+          ],
+          "cpu_visibility": "TRUE CPU visibility (emitted token, stop check, host streaming)",
+          "host_sync": "TRUE host sync point",
+          "deferred_gpu_compatible": "optional GPU argmax (still returns 1 int64)",
+          "b1_bytes_io": {
+            "in_f32": 993280
+          }
+        }
+      ]
+    },
+    "qwen38_27b": {
+      "model_key": "qwen38_27b",
+      "file_size_bytes": 31457991680,
+      "dimensions": {
+        "trunk_layers": 64,
+        "full_layers": 16,
+        "linear_layers": 48,
+        "nextn_mtp_layers": 1,
+        "d_model": 5120,
+        "d_ff": 17408,
+        "n_head": 24,
+        "n_kv": 4,
+        "head_dim": 256,
+        "n_rot": 64,
+        "q_dim": 6144,
+        "kv_dim": 1024,
+        "ssm_state_size": 128,
+        "ssm_group_count": 16,
+        "ssm_dt_rank": 48,
+        "ssm_conv_kernel": 4,
+        "ssm_key_dim": 2048,
+        "ssm_value_dim": 6144,
+        "ssm_conv_dim": 10240,
+        "vocab_size": 248320
+      },
+      "ffn_all_q8_layer_count": 64,
+      "ffn_all_q8_full_count": 16,
+      "ffn_all_q8_linear_count": 48,
+      "ffn_all_q8_layers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "ffn_mixed_layers": [],
+      "trunk_projection_summary": {
+        "attn_q.weight": {
+          "scope": "full",
+          "layer_count": 16,
+          "dtypes": {
+            "bf16": 16
+          },
+          "dims_K_M": [
+            5120,
+            12288
+          ],
+          "bytes_per_tensor_sample": 125829120,
+          "bytes_total": 2013265920
+        },
+        "attn_k.weight": {
+          "scope": "full",
+          "layer_count": 16,
+          "dtypes": {
+            "bf16": 16
+          },
+          "dims_K_M": [
+            5120,
+            1024
+          ],
+          "bytes_per_tensor_sample": 10485760,
+          "bytes_total": 167772160
+        },
+        "attn_v.weight": {
+          "scope": "full",
+          "layer_count": 16,
+          "dtypes": {
+            "bf16": 16
+          },
+          "dims_K_M": [
+            5120,
+            1024
+          ],
+          "bytes_per_tensor_sample": 10485760,
+          "bytes_total": 167772160
+        },
+        "attn_output.weight": {
+          "scope": "full",
+          "layer_count": 16,
+          "dtypes": {
+            "q8_0": 16
+          },
+          "dims_K_M": [
+            6144,
+            5120
+          ],
+          "bytes_per_tensor_sample": 33423360,
+          "bytes_total": 534773760
+        },
+        "attn_qkv.weight": {
+          "scope": "linear",
+          "layer_count": 48,
+          "dtypes": {
+            "q8_0": 48
+          },
+          "dims_K_M": [
+            5120,
+            10240
+          ],
+          "bytes_per_tensor_sample": 55705600,
+          "bytes_total": 2673868800
+        },
+        "attn_gate.weight": {
+          "scope": "linear",
+          "layer_count": 48,
+          "dtypes": {
+            "q8_0": 48
+          },
+          "dims_K_M": [
+            5120,
+            6144
+          ],
+          "bytes_per_tensor_sample": 33423360,
+          "bytes_total": 1604321280
+        },
+        "ssm_beta.weight": {
+          "scope": "linear",
+          "layer_count": 48,
+          "dtypes": {
+            "q8_0": 48
+          },
+          "dims_K_M": [
+            5120,
+            48
+          ],
+          "bytes_per_tensor_sample": 261120,
+          "bytes_total": 12533760
+        },
+        "ssm_alpha.weight": {
+          "scope": "linear",
+          "layer_count": 48,
+          "dtypes": {
+            "q8_0": 48
+          },
+          "dims_K_M": [
+            5120,
+            48
+          ],
+          "bytes_per_tensor_sample": 261120,
+          "bytes_total": 12533760
+        },
+        "ssm_out.weight": {
+          "scope": "linear",
+          "layer_count": 48,
+          "dtypes": {
+            "q8_0": 48
+          },
+          "dims_K_M": [
+            6144,
+            5120
+          ],
+          "bytes_per_tensor_sample": 33423360,
+          "bytes_total": 1604321280
+        },
+        "ffn_up.weight": {
+          "scope": "all",
+          "layer_count": 64,
+          "dtypes": {
+            "q8_0": 64
+          },
+          "dims_K_M": [
+            5120,
+            17408
+          ],
+          "bytes_per_tensor_sample": 94699520,
+          "bytes_total": 6060769280
+        },
+        "ffn_gate.weight": {
+          "scope": "all",
+          "layer_count": 64,
+          "dtypes": {
+            "q8_0": 64
+          },
+          "dims_K_M": [
+            5120,
+            17408
+          ],
+          "bytes_per_tensor_sample": 94699520,
+          "bytes_total": 6060769280
+        },
+        "ffn_down.weight": {
+          "scope": "all",
+          "layer_count": 64,
+          "dtypes": {
+            "q8_0": 64
+          },
+          "dims_K_M": [
+            17408,
+            5120
+          ],
+          "bytes_per_tensor_sample": 94699520,
+          "bytes_total": 6060769280
+        }
+      },
+      "head_and_embed": {
+        "token_embd": {
+          "type": "q8_0",
+          "dims": [
+            5120,
+            248320
+          ],
+          "bytes": 1350860800
+        },
+        "output_weight": {
+          "name": "output.weight",
+          "type": "bf16",
+          "dims": [
+            5120,
+            248320
+          ],
+          "bytes": 2542796800
+        }
+      },
+      "per_decode_token_sync_counts": {
+        "bf16_off_grouped": {
+          "cmd_buffers_and_sync_waits": 240,
+          "dispatches": 448,
+          "gpu_q8_projections": 448,
+          "gpu_bf16_projections": 0,
+          "cpu_bf16_projections": 49,
+          "cpu_f16_projections": 0,
+          "cpu_q8_projections": 0,
+          "input_uploads": 240,
+          "output_downloads": 448,
+          "saved_waits_with_ffn_chain": 64,
+          "cmd_buffers_after_ffn_chain": 176
+        },
+        "bf16_auto_grouped": {
+          "cmd_buffers_and_sync_waits": 241,
+          "dispatches": 449,
+          "gpu_q8_projections": 448,
+          "gpu_bf16_projections": 1,
+          "cpu_bf16_projections": 48,
+          "cpu_f16_projections": 0,
+          "cpu_q8_projections": 0,
+          "input_uploads": 241,
+          "output_downloads": 449,
+          "saved_waits_with_ffn_chain": 64,
+          "cmd_buffers_after_ffn_chain": 177
+        },
+        "bf16_output_grouped": {
+          "cmd_buffers_and_sync_waits": 241,
+          "dispatches": 449,
+          "gpu_q8_projections": 448,
+          "gpu_bf16_projections": 1,
+          "cpu_bf16_projections": 48,
+          "cpu_f16_projections": 0,
+          "cpu_q8_projections": 0,
+          "input_uploads": 241,
+          "output_downloads": 449,
+          "saved_waits_with_ffn_chain": 64,
+          "cmd_buffers_after_ffn_chain": 177
+        },
+        "bf16_strict_grp1": {
+          "cmd_buffers_and_sync_waits": 257,
+          "dispatches": 497,
+          "gpu_q8_projections": 448,
+          "gpu_bf16_projections": 49,
+          "cpu_bf16_projections": 0,
+          "cpu_f16_projections": 0,
+          "cpu_q8_projections": 0,
+          "input_uploads": 257,
+          "output_downloads": 497,
+          "saved_waits_with_ffn_chain": 64,
+          "cmd_buffers_after_ffn_chain": 193
+        },
+        "bf16_strict_grp0": {
+          "cmd_buffers_and_sync_waits": 289,
+          "dispatches": 497,
+          "gpu_q8_projections": 448,
+          "gpu_bf16_projections": 49,
+          "cpu_bf16_projections": 0,
+          "cpu_f16_projections": 0,
+          "cpu_q8_projections": 0,
+          "input_uploads": 289,
+          "output_downloads": 497,
+          "saved_waits_with_ffn_chain": 64,
+          "cmd_buffers_after_ffn_chain": 225
+        },
+        "bf16_off_sync": {
+          "cmd_buffers_and_sync_waits": 448,
+          "dispatches": 448,
+          "gpu_q8_projections": 448,
+          "gpu_bf16_projections": 0,
+          "cpu_bf16_projections": 49,
+          "cpu_f16_projections": 0,
+          "cpu_q8_projections": 0,
+          "input_uploads": 448,
+          "output_downloads": 448,
+          "saved_waits_with_ffn_chain": 64,
+          "cmd_buffers_after_ffn_chain": 384
+        }
+      },
+      "ffn_chain_transfer_savings": {
+        "eligible_layers": 64,
+        "b1_download_eliminated_bytes": 8912896,
+        "b1_upload_swiglu_q8_eliminated_bytes": 1183744,
+        "b1_post_f32_vs_q8_upload_delta_bytes": -962560,
+        "b32_download_eliminated_bytes": 285212672,
+        "b32_upload_swiglu_q8_eliminated_bytes": 37879808
+      },
+      "operations": [
+        {
+          "id": "embed_lookup",
+          "stage": "model_entry",
+          "forth_word": "q35m-embedding",
+          "scope": "1/token",
+          "count_per_token": 1,
+          "inputs": [
+            "token_id",
+            "token_embd.weight (q8_0)"
+          ],
+          "outputs": [
+            "q35m-x"
+          ],
+          "shape": "[B, 5120]",
+          "dtype": "q8_0 -> F32",
+          "current_backend": "CPU (scalar dequant)",
+          "numerical_contract": "exact row decode",
+          "mutable_state": "none (reads immutable mmap)",
+          "read_after_write_deps": [
+            "token_id (host)"
+          ],
+          "war_waw_deps": [
+            "overwrites q35m-x / q35b-xa"
+          ],
+          "cpu_visibility": "none unless layer hook",
+          "host_sync": "none (CPU origin)",
+          "deferred_gpu_compatible": "high (trivial GPU gather kernel)",
+          "b1_bytes_io": {
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "full_attn_norm",
+          "stage": "full_block",
+          "forth_word": "op-rmsnorm",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "inp",
+            "attn_norm.weight (F32)"
+          ],
+          "outputs": [
+            "q35-b-xnorm"
+          ],
+          "shape": "[B, 5120]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON (binary64 sum)",
+          "numerical_contract": "TIER-SCALAR / binary64 left-to-right",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "prev_layer.out"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-xnorm"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before GPU QKV upload",
+          "deferred_gpu_compatible": "high (exact certified kernel or ordered warp sum)",
+          "b1_bytes_io": {
+            "in_f32": 20480,
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "full_quant_xnorm_q8",
+          "stage": "full_block",
+          "forth_word": "op-quant-q8_0 / -batch",
+          "scope": "16 full layers (when Q/K/V is Q8_0)",
+          "count_per_token": 0,
+          "inputs": [
+            "q35-b-xnorm"
+          ],
+          "outputs": [
+            "q35-b-q8"
+          ],
+          "shape": "[B, 5120] -> [B, 160*34B]",
+          "dtype": "F32 -> Q8_0",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "bit-exact Q8_0 RNE",
+          "mutable_state": "none (shared scratch)",
+          "read_after_write_deps": [
+            "full_attn_norm"
+          ],
+          "war_waw_deps": [
+            "overwrites q35-b-q8"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed upload barrier",
+          "deferred_gpu_compatible": "high (quantize_f32_q8_0_exact)",
+          "b1_bytes_io": {
+            "in_f32": 20480,
+            "out_q8": 5440
+          }
+        },
+        {
+          "id": "full_q_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "attn_q.weight",
+            "xnorm (F32 or Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-qg"
+          ],
+          "shape": "W=[12288, 5120], Y=[B, 12288]",
+          "dtype": "{'bf16': 16}",
+          "current_backend": "Metal BF16 a6_cert (auto B>=16, strict all) / CPU R002 BF16 / Metal Q8_0",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none (immutable mmap)",
+          "read_after_write_deps": [
+            "full_attn_norm",
+            "full_quant_xnorm_q8"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-qg"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait (grouped with K,V when eligible)",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 49152
+          }
+        },
+        {
+          "id": "full_k_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "attn_k.weight",
+            "xnorm (F32 or Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-k"
+          ],
+          "shape": "W=[1024, 5120], Y=[B, 1024]",
+          "dtype": "{'bf16': 16}",
+          "current_backend": "Metal BF16 (strict) / CPU R002 BF16 (auto) / Metal Q8_0",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_attn_norm",
+            "full_quant_xnorm_q8"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-k"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait (grouped with Q,V when eligible)",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "full_v_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "attn_v.weight",
+            "xnorm (F32 or Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-v"
+          ],
+          "shape": "W=[1024, 5120], Y=[B, 1024]",
+          "dtype": "{'bf16': 16}",
+          "current_backend": "Metal BF16 (strict) / CPU R002 BF16 (auto) / Metal Q8_0",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_attn_norm",
+            "full_quant_xnorm_q8"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-v"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before KV write",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 4096
+          }
+        },
+        {
+          "id": "full_qk_split_norm_rope",
+          "stage": "full_block",
+          "forth_word": "q35-copy + op-rmsnorm + q35-rope-neox",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "q35-b-qg",
+            "q35-b-k",
+            "attn_q_norm.weight",
+            "attn_k_norm.weight",
+            "pos"
+          ],
+          "outputs": [
+            "q35-b-q",
+            "q35-b-gate",
+            "q35-b-k"
+          ],
+          "shape": "Q=[B,24,256], K=[B,4,256], n_rot=64",
+          "dtype": "F32",
+          "current_backend": "CPU (Forth scalar RoPE + NEON norm)",
+          "numerical_contract": "binary64 fsincos / RMSNorm",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_q_proj",
+            "full_k_proj"
+          ],
+          "war_waw_deps": [
+            "in-place Q/K"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "medium (needs exact fsincos/binary64 parity or new contract)",
+          "b1_bytes_io": {
+            "q_f32": 24576,
+            "k_f32": 4096
+          }
+        },
+        {
+          "id": "full_kv_write_and_gqa",
+          "stage": "full_block",
+          "forth_word": "q35-write-kv + op-attn-cached",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "q35-b-q",
+            "q35-b-k",
+            "q35-b-v",
+            "KV cache [n_full, cap, kv_dim]"
+          ],
+          "outputs": [
+            "q35-b-attn",
+            "KV cache updated"
+          ],
+          "shape": "Q=[24,256], KV=[<=cap,4,256]",
+          "dtype": "F32",
+          "current_backend": "CPU (ARM64 NEON / Forth)",
+          "numerical_contract": "binary64 softmax/accum",
+          "mutable_state": "KV cache (q35-k-base, q35-v-base, q35-pos-base)",
+          "read_after_write_deps": [
+            "full_qk_split_norm_rope",
+            "full_v_proj",
+            "KV[0..pos-1]"
+          ],
+          "war_waw_deps": [
+            "writes KV[pos]"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "medium (requires GPU KV state ownership + binary64/certified attn)",
+          "b1_bytes_io": {
+            "attn_out_f32": 24576
+          }
+        },
+        {
+          "id": "full_sigmoid_gate",
+          "stage": "full_block",
+          "forth_word": "op-sigmoid-mul + q35-attn-gate-hook",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "q35-b-attn",
+            "q35-b-gate"
+          ],
+          "outputs": [
+            "q35-b-gated"
+          ],
+          "shape": "[B, 6144]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "binary64 exp + mul",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_kv_write_and_gqa",
+            "full_qk_split_norm_rope"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-gated"
+          ],
+          "cpu_visibility": "optional q35-attn-gate-hook",
+          "host_sync": "impl-imposed if hook active",
+          "deferred_gpu_compatible": "high (trivial after GPU attn)",
+          "b1_bytes_io": {
+            "out_f32": 24576
+          }
+        },
+        {
+          "id": "full_attn_output_proj",
+          "stage": "full_block",
+          "forth_word": "q35-gemv / q35-gemm",
+          "scope": "16 full layers",
+          "count_per_token": 16,
+          "inputs": [
+            "attn_output.weight",
+            "q35-b-gated (Q8_0)"
+          ],
+          "outputs": [
+            "q35-b-attnout"
+          ],
+          "shape": "W=[5120, 6144], Y=[B, 5120]",
+          "dtype": "{'q8_0': 16}",
+          "current_backend": "Metal Q8_0 (when Q8_0) / CPU",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_sigmoid_gate",
+            "quant(q35-b-gated)"
+          ],
+          "war_waw_deps": [
+            "reuses q35-b-attnout"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before CPU residual add",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "in_q8": 6528,
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "lin_attn_norm",
+          "stage": "linear_block",
+          "forth_word": "op-rmsnorm",
+          "scope": "48 linear layers",
+          "count_per_token": 48,
+          "inputs": [
+            "inp",
+            "attn_norm.weight (F32)"
+          ],
+          "outputs": [
+            "q35r-b-xnorm"
+          ],
+          "shape": "[B, 5120]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "TIER-SCALAR / binary64 left-to-right",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "prev_layer.out"
+          ],
+          "war_waw_deps": [
+            "reuses q35r-b-xnorm"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before GPU upload",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "in_f32": 20480,
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "lin_pre_projections",
+          "stage": "linear_block",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "48 linear layers",
+          "count_per_token": 48,
+          "inputs": [
+            "attn_qkv",
+            "attn_gate",
+            "ssm_beta",
+            "ssm_alpha",
+            "q35r-b-xnorm"
+          ],
+          "outputs": [
+            "q35r-b-qkv",
+            "q35r-b-z",
+            "q35r-b-beta",
+            "q35r-b-alpha"
+          ],
+          "shape": "qkv=[10240,5120], gate=[6144,5120], beta/alpha=[48,5120]",
+          "dtype": "{'q8_0': 48}",
+          "current_backend": "Metal Q8_0 (grouped) + CPU F16 (0.8B only)",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "lin_attn_norm",
+            "quant(q35r-b-xnorm)"
+          ],
+          "war_waw_deps": [
+            "reuses q35r-b-qkv/z/beta/alpha"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before CPU conv/DeltaNet",
+          "deferred_gpu_compatible": "high (already on Metal for Q8_0)",
+          "b1_bytes_io": {
+            "in_q8": 5440,
+            "out_f32": 65920
+          }
+        },
+        {
+          "id": "lin_gates_conv_l2",
+          "stage": "linear_block",
+          "forth_word": "op-ssm-sigmoid + op-ssm-gate + op-ssm-conv + op-ssm-l2",
+          "scope": "48 linear layers",
+          "count_per_token": 48,
+          "inputs": [
+            "q35r-b-qkv",
+            "q35r-b-beta",
+            "q35r-b-alpha",
+            "ssm_dt.bias",
+            "ssm_a",
+            "ssm_conv1d.weight",
+            "conv_hist"
+          ],
+          "outputs": [
+            "q35r-b-g",
+            "q35r-b-conv",
+            "q35r-b-newhist",
+            "q35r-b-q",
+            "q35r-b-k",
+            "q35r-b-v"
+          ],
+          "shape": "conv=[10240, k=4], q/k=[2048], v=[6144]",
+          "dtype": "F32",
+          "current_backend": "CPU (Forth / NEON)",
+          "numerical_contract": "binary64 exp/log/silu/l2",
+          "mutable_state": "conv history [n_linear, conv_dim, k-1]",
+          "read_after_write_deps": [
+            "lin_pre_projections",
+            "conv_hist[t-1]"
+          ],
+          "war_waw_deps": [
+            "updates conv_hist"
+          ],
+          "cpu_visibility": "optional q35r-conv-hook",
+          "host_sync": "impl-imposed if hook active",
+          "deferred_gpu_compatible": "medium (requires GPU conv state + exact SiLU/softplus/L2)",
+          "b1_bytes_io": {
+            "conv_f32": 40960
+          }
+        },
+        {
+          "id": "lin_deltanet",
+          "stage": "linear_block",
+          "forth_word": "op-ssm-delta",
+          "scope": "48 linear layers",
+          "count_per_token": 48,
+          "inputs": [
+            "q35r-b-q",
+            "q35r-b-k",
+            "q35r-b-v",
+            "q35r-b-decay (F64)",
+            "q35r-b-beta",
+            "rec_state"
+          ],
+          "outputs": [
+            "q35r-b-attn",
+            "rec_state updated"
+          ],
+          "shape": "state=[48,128,128] F32",
+          "dtype": "F32 state / F64 decay",
+          "current_backend": "CPU (ARM64 NEON / Forth)",
+          "numerical_contract": "binary64 decay & accum",
+          "mutable_state": "DeltaNet state [n_linear, n_v, s_k, s_k]",
+          "read_after_write_deps": [
+            "lin_gates_conv_l2",
+            "rec_state[t-1]"
+          ],
+          "war_waw_deps": [
+            "in-place rec_state update"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "medium (requires GPU state ownership; high decode impact)",
+          "b1_bytes_io": {
+            "state_per_layer_b": 3145728,
+            "out_f32": 24576
+          }
+        },
+        {
+          "id": "lin_gate_norm_outproj",
+          "stage": "linear_block",
+          "forth_word": "q35r-gate-out + ssm_out.weight",
+          "scope": "48 linear layers",
+          "count_per_token": 48,
+          "inputs": [
+            "q35r-b-attn",
+            "ssm_norm.weight",
+            "q35r-b-z",
+            "ssm_out.weight"
+          ],
+          "outputs": [
+            "q35r-b-out"
+          ],
+          "shape": "W_out=[5120, 6144], Y=[B, 5120]",
+          "dtype": "{'q8_0': 48}",
+          "current_backend": "CPU norm+SiLU -> Metal Q8_0 ssm_out",
+          "numerical_contract": "binary64 SiLU / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "lin_deltanet",
+            "lin_pre_projections(z)"
+          ],
+          "war_waw_deps": [
+            "reuses q35r-b-out"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed wait before CPU residual add",
+          "deferred_gpu_compatible": "high (already on Metal for ssm_out)",
+          "b1_bytes_io": {
+            "in_q8": 6528,
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "res_add_and_post_norm",
+          "stage": "both_blocks",
+          "forth_word": "op-vec-add + op-rmsnorm",
+          "scope": "64 trunk layers",
+          "count_per_token": 64,
+          "inputs": [
+            "inp",
+            "attn_out / ssm_out",
+            "post_attention_norm.weight"
+          ],
+          "outputs": [
+            "res",
+            "post"
+          ],
+          "shape": "[B, 5120]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "binary64 add & RMSNorm",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "full_attn_output_proj / lin_gate_norm_outproj"
+          ],
+          "war_waw_deps": [
+            "reuses res, post"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before GPU FFN upload",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "in_f32": 20480,
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "ffn_quant_post",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "op-quant-q8_0 / -batch",
+          "scope": "64/64 all-Q8_0 FFN layers",
+          "count_per_token": 64,
+          "inputs": [
+            "post (F32)"
+          ],
+          "outputs": [
+            "post_q8 (Q8_0)"
+          ],
+          "shape": "[B, 5120] -> [B, 5440B]",
+          "dtype": "F32 -> Q8_0",
+          "current_backend": "CPU NEON (graph=0) / Metal exact (graph=1)",
+          "numerical_contract": "bit-exact Q8_0 RNE",
+          "mutable_state": "none (GPU arena slot-in-q8)",
+          "read_after_write_deps": [
+            "res_add_and_post_norm"
+          ],
+          "war_waw_deps": [
+            "overwrites slot-in-q8"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "eliminated upload when fused with FFN chain",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "in_f32": 20480,
+            "out_q8": 5440
+          }
+        },
+        {
+          "id": "ffn_up_gate_proj",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "q35-gemv-shared / q35-gemm-shared",
+          "scope": "64/64 all-Q8_0 FFN layers",
+          "count_per_token": 128,
+          "inputs": [
+            "ffn_up.weight",
+            "ffn_gate.weight",
+            "post_q8"
+          ],
+          "outputs": [
+            "up (F32)",
+            "gate (F32)"
+          ],
+          "shape": "W=[17408, 5120] x2, Y=[B, 17408] x2",
+          "dtype": "{'q8_0': 64}",
+          "current_backend": "Metal Q8_0 (grouped)",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "ffn_quant_post"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-up, slot-gate"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "ELIMINATED in R003.F.4A (stays GPU-resident!)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "out_f32_both": 139264
+          }
+        },
+        {
+          "id": "ffn_silu_mul",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "op-silu-mul + q35-ffn-act-hook",
+          "scope": "64/64 all-Q8_0 FFN layers",
+          "count_per_token": 64,
+          "inputs": [
+            "gate (F32)",
+            "up (F32)"
+          ],
+          "outputs": [
+            "swiglu (F32)"
+          ],
+          "shape": "[B, 17408]",
+          "dtype": "F32",
+          "current_backend": "CPU NEON (graph=0) / Metal exact (graph=1)",
+          "numerical_contract": "bit-exact binary64 exp+div+mul",
+          "mutable_state": "none (GPU arena slot-swiglu)",
+          "read_after_write_deps": [
+            "ffn_up_gate_proj"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-swiglu"
+          ],
+          "cpu_visibility": "optional q35-ffn-act-hook / gx-obs / gx-int",
+          "host_sync": "ONLY when hook/obs/int targets (blk,pos)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "in_f32_both": 139264,
+            "out_f32": 69632
+          }
+        },
+        {
+          "id": "ffn_quant_swiglu",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "op-quant-q8_0 / -batch",
+          "scope": "64/64 all-Q8_0 FFN layers",
+          "count_per_token": 64,
+          "inputs": [
+            "swiglu (F32)"
+          ],
+          "outputs": [
+            "swiglu_q8 (Q8_0)"
+          ],
+          "shape": "[B, 17408] -> [B, 18496B]",
+          "dtype": "F32 -> Q8_0",
+          "current_backend": "CPU NEON (graph=0) / Metal exact (graph=1)",
+          "numerical_contract": "bit-exact Q8_0 RNE",
+          "mutable_state": "none (GPU arena slot-swiglu-q8)",
+          "read_after_write_deps": [
+            "ffn_silu_mul"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-swiglu-q8"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "ELIMINATED in R003.F.4A (stays GPU-resident!)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "in_f32": 69632,
+            "out_q8": 18496
+          }
+        },
+        {
+          "id": "ffn_down_proj",
+          "stage": "both_blocks (R003.F.4A target)",
+          "forth_word": "q35-gemv / q35-gemm",
+          "scope": "64/64 all-Q8_0 FFN layers",
+          "count_per_token": 64,
+          "inputs": [
+            "ffn_down.weight",
+            "swiglu_q8"
+          ],
+          "outputs": [
+            "down (F32)"
+          ],
+          "shape": "W=[5120, 17408], Y=[B, 5120]",
+          "dtype": "{'q8_0': 64}",
+          "current_backend": "Metal Q8_0",
+          "numerical_contract": "TIER-METAL-FUSED2-EXP",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "ffn_quant_swiglu"
+          ],
+          "war_waw_deps": [
+            "GPU arena slot-out -> host down"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "1 sync wait at end of FFN chain (reads back down)",
+          "deferred_gpu_compatible": "IMPLEMENTED in R003.F.4A",
+          "b1_bytes_io": {
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "final_residual_and_layer_hook",
+          "stage": "both_blocks",
+          "forth_word": "op-vec-add + q35m-layer-hook",
+          "scope": "64 trunk layers",
+          "count_per_token": 64,
+          "inputs": [
+            "res",
+            "down"
+          ],
+          "outputs": [
+            "out"
+          ],
+          "shape": "[B, 5120]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "binary64 add",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "ffn_down_proj"
+          ],
+          "war_waw_deps": [
+            "writes layer output"
+          ],
+          "cpu_visibility": "optional q35m-layer-hook",
+          "host_sync": "none (CPU today)",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "output_norm",
+          "stage": "model_head",
+          "forth_word": "q35m-final-norm",
+          "scope": "1/request (prefill last) & 1/decode",
+          "count_per_token": 1,
+          "inputs": [
+            "q35m-x",
+            "output_norm.weight (F32)"
+          ],
+          "outputs": [
+            "q35m-x"
+          ],
+          "shape": "[5120]",
+          "dtype": "F32",
+          "current_backend": "CPU ARM64 NEON",
+          "numerical_contract": "TIER-SCALAR / binary64 left-to-right",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "blk.63.out"
+          ],
+          "war_waw_deps": [
+            "in-place q35m-x"
+          ],
+          "cpu_visibility": "none",
+          "host_sync": "impl-imposed before output.weight upload",
+          "deferred_gpu_compatible": "high (future R003.F.4B)",
+          "b1_bytes_io": {
+            "in_f32": 20480,
+            "out_f32": 20480
+          }
+        },
+        {
+          "id": "output_proj",
+          "stage": "model_head",
+          "forth_word": "q35m-logits",
+          "scope": "1/request (prefill last) & 1/decode",
+          "count_per_token": 1,
+          "inputs": [
+            "output.weight (bf16)",
+            "q35m-x"
+          ],
+          "outputs": [
+            "cgen-logits-buf"
+          ],
+          "shape": "W=[248320, 5120], Y=[248320]",
+          "dtype": "bf16",
+          "current_backend": "Metal BF16 a6_cert (27B auto/strict) / Metal Q8_0 (0.8B)",
+          "numerical_contract": "TIER-FUSED2 (BF16) / TIER-METAL-FUSED2-EXP (Q8_0)",
+          "mutable_state": "none",
+          "read_after_write_deps": [
+            "output_norm"
+          ],
+          "war_waw_deps": [
+            "writes cgen-logits-buf"
+          ],
+          "cpu_visibility": "logits consumed by host sampler",
+          "host_sync": "TRUE host sync if CPU samples",
+          "deferred_gpu_compatible": "high (already on Metal)",
+          "b1_bytes_io": {
+            "out_f32": 993280
+          }
+        },
+        {
+          "id": "logit_sampling",
+          "stage": "model_head",
+          "forth_word": "op-select-token",
+          "scope": "1/decode step",
+          "count_per_token": 1,
+          "inputs": [
+            "cgen-logits-buf"
+          ],
+          "outputs": [
+            "next_tok"
+          ],
+          "shape": "[248320] -> 1 token ID",
+          "dtype": "F32 -> int64",
+          "current_backend": "CPU Forth",
+          "numerical_contract": "deterministic greedy / seeded PRNG",
+          "mutable_state": "PRNG state (sampler)",
+          "read_after_write_deps": [
+            "output_proj"
+          ],
+          "war_waw_deps": [
+            "writes cgen-out-ids"
+          ],
+          "cpu_visibility": "TRUE CPU visibility (emitted token, stop check, host streaming)",
+          "host_sync": "TRUE host sync point",
+          "deferred_gpu_compatible": "optional GPU argmax (still returns 1 int64)",
+          "b1_bytes_io": {
+            "in_f32": 993280
+          }
+        }
+      ]
+    }
+  }
+}
