@@ -1,0 +1,34 @@
+R003.F.4C.3 Metal and native CPU libraries are ready in /Users/chrisrichards/dev/FORTHBrain-public/build
+cd "/Users/chrisrichards/dev/FORTHBrain-public" && TMPDIR="/Users/chrisrichards/dev/FORTHBrain-public/build/tmp/r003f4c3" XDG_CACHE_HOME="/Users/chrisrichards/dev/FORTHBrain-public/build/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/FORTHBrain-public/build" FORTHBRAIN_QWEN35_08B="/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf" FORTHBRAIN_QWEN38_27B="/Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf" FORTHBRAIN_MODELS_DIR="/Users/chrisrichards/dev/localGGUF/" FORTHBRAIN_METAL_MODE="grouped" FORTHBRAIN_METAL_WEIGHT_MODE="nocopy" FORTHBRAIN_METAL_KERNEL="opt" FORTHBRAIN_METAL_BF16="auto" FORTHBRAIN_METAL_BF16_GROUP="1" FORTHBRAIN_METAL_GRAPH="3" FORTHBRAIN_CONFIG=metal FORTHBRAIN_STATS=1 \
+		FORTHBRAIN_MODEL="qwen35-0.8b" \
+		FORTHBRAIN_WORKERS="8" \
+		FORTHBRAIN_BATCH_SIZE="32" \
+		FORTHBRAIN_CONTEXT="256" \
+		FORTHBRAIN_STATE_REUSE="on" \
+		 \
+		FORTHBRAIN_GEMM="r002" \
+		FORTHBRAIN_ELEM="native" \
+		/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast /Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/chat.fs
+FORTHBrain Metal chat (R003.F.4C.3 GPU-resident residuals, RMSNorm, layer connections & recurrent DeltaNet)
+Q8_0 (TIER-METAL-FUSED2-EXP) + strict BF16 (TIER-FUSED2) + exact GPU residual/RMSNorm/layer graph (GRAPH=2 default; GRAPH=3 adds GPU-resident Conv1D/DeltaNet; 1=FFN-only, 0=off).
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /256  exec=3  params=unknown quant=f32=133 f16=94 q8_0=93  work=26506240 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=(metal-bf16-gemv) attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: METAL / experimental hybrid  workers: 8   batch: 32 
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, model=qwen35-0.8b, mode=grouped, kernel=opt, bf16=auto, graph=rec-deltanet, weights=nocopy, batch=32, context=256, reuse=on, serializer=qwen35-0.8b)
+GPU device: Apple M3 Max
+Effective graph: rec-deltanet
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> /max-tokens 4 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=4 
+fb> /graph 3 graph selected: rec-deltanet(state reset)
+fb> Hello prompt: 13 tokens
+
+Hello! How can
+stats: prompt_tokens=13 reused=0 new_prompt=13 replay=full(empty-state) batch=13/32
+  tokenize=0.0000s prefill=0.22s prefill_rate=57.83/s ttft=0.23s
+  generated=4 decode=0.15s decode_rate=19.49/s engine_total=0.38s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped kernel=opt projections=372 gemm=93 gemv=279 tok_proj=1488 dispatches=1416 cmd_buffers=244 commits=244 sync_waits=244 cpu_q8_fallbacks=0
+  gpu_execution=0.14s gpu_command=0.30s gpu_submit=0.0025s gpu_wait=0.30s grouped=232 overlapped=0 weight_buffers=0
+fb> /quit unloaded

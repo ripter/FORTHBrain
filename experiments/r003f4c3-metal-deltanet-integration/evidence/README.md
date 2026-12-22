@@ -36,6 +36,8 @@ recalcable from raw logs/rows by the scripts under `../tools/`.
   - `verification-summary.json`
   - `archive-integrity.json`
   - `model-identity.json`
+  - `final-main-build.log`, `final-main-smoke.log` (post-merge built `main` smoke)
+
 
 All files under `experiments/r003f4c3-metal-deltanet-integration/` are new in
 this assignment; every older experiment archive is verified byte-for-byte

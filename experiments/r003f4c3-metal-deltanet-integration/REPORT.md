@@ -308,10 +308,18 @@ weakening strictness/lifecycle gates. See `R003F4D-HANDOFF.md`.
   assignment: `4d9b35414f345756af0f7fcc6c3ecc94815bf81b`.
 - **Milestone commits:** `665b9cf` M1, `ad87d21` M2, `b75ef99` M3,
   `2cd0c79` M4, `d00aa4b` M5, `9d74e1f` head-gate alignment/evidence refresh;
-  benchmark/fix `13144c7`, regression/docs
-  `<!--TEST-COMMIT-->`, final local merge `<!--MERGE-COMMIT-->`, final closeout
-  metadata commit reported in the completion response.
-- **Final branch/merge status:** <!--MERGE-STATUS-->
+  benchmark/fix `13144c7`, regression/docs `1792f2d`, final local merge
+  `f85f721` (normal non-fast-forward merge of `feature/metal-deltanet-conv1d`
+  into local `main`; parents `4d9b354` and `1792f2d`), final closeout metadata
+  commit reported in the completion response.
+- **Final branch/merge status:** all mandatory gates passed; feature branch
+  merged into local `main` via normal non-fast-forward merge `f85f721`
+  (`--no-ff`, no history rewrite, no push/tag/release). Integrated `main` was
+  verified with bounded `make metal-build` and a real-model 0.8B graph=3 CLI
+  smoke (13-token prompt, 4 generated tokens, 244 waits = 4 forward calls ×
+  61, `cpu_q8_fallbacks=0`, clean unload; raw logs
+  `evidence/final-main-build.log`, `evidence/final-main-smoke.log`). Working
+  tree clean on `main`; single worktree; no external clones/directories.
 - **Regression counts:** focused regression suite **23/23 passed** (0 failed,
   0 skipped; 38 Python unittest cases executed, 0 skipped markers), including
   R003.F.4C.1 Conv1D/DeltaNet suites, R003.F.4C.3 suite, R003.F.4B, R003.F.4A,
@@ -327,8 +335,29 @@ weakening strictness/lifecycle gates. See `R003F4D-HANDOFF.md`.
   `experiments/` (excluding the new R003.F.4C.3 directory) verified by SHA-256
   against baseline `9447007f9cf5e5b29f7e6f7df485d2b80d648091`: **0 changed,
   0 missing, 0 untracked**. See `evidence/archive-integrity.json`.
-- **Cleanup/process ownership:** <!--CLEANUP-->
-- **Model identity/provider/duration/expenditure:** <!--META-->
+- **Cleanup/process ownership:** no assignment-owned benchmark/capture/server
+  processes remain; all `tools/bench-pids.py` ownership records were verified
+  and removed, and all disposable assignment scratch under
+  `build/tmp/r003f4c3/` was deleted after archiving raw evidence. Shared build
+  outputs (`build/libforthbrain_metal.dylib`, `build/cache/`) remain build
+  products, not assignment scratch. No owner process or historical model file
+  was modified; `git worktree list` shows only this repository on `main`.
+- **Model identity/provider/duration/expenditure:** agent model
+  **DeepSeek Flash Latest** (`~deepseek/deepseek-flash-latest`, provider
+  **OpenRouter**, variant `max`), read from the OpenCode session database.
+  Evaluated models (read-only GGUF): `Qwen3.5-0.8B-UD-Q8_K_XL.gguf`
+  (1,186,443,520 bytes; SHA-256
+  `167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`) and
+  `Qwen3.8-27B-UD-Q8_K_XL.gguf` (31,457,991,680 bytes; SHA-256
+  `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`, both
+  verified in `evidence/model-identity.json`). Wall-clock duration from first
+  session message 13:55:37 to closeout ~15:52 local ≈ **1 h 56 min**
+  (6,985 s); sum of per-message active spans ≈ **1 h 33 min** (5,592 s).
+  Recorded session expenditure in OpenCode session DB at closeout retrieval
+  (15:52 local): **$1.1832933404 USD** (tokens: input 1,885,463; output
+  321,916; reasoning 424,293; cache read 265,116,032; cache write 0). No paid
+  cloud renders or external inference services were used; all benchmarks ran
+  locally on the M3 Max.
 
 ## 3. Deliverables
 
