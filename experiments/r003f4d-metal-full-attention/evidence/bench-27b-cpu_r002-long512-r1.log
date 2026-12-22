@@ -1,0 +1,26 @@
+META model=qwen35-27b backend=native bf16=none bf16_grp=1 graph=none workers=10 batch=32 ctx=4096 warmup=1 load_us=120125 mapped_b=0 copied_b=0 weight_bufs=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=8476908 decode_us=268670 ttft_us=8477945 total_us=8745578 gpu_calls=0 dispatches=0 cmd_bufs=0 sync_waits=0 grouped_cmds=0 graph_chains=0 graph_saved_waits=0 graph_barriers=0 arena_b=0 rec_arena_b=0 total_gpu_b=0 gpu_exec_us=0 gpu_wait_us=0 gpu_submit_us=0 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=0 copy_hits=0 arith_ok=0 rec_owner=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 attn_blocks=0 attn_batch_blocks=0 attn_fallbacks=0 kv_writes=0 kv_uploads=0 kv_downloads=0 kv_upload_b=0 kv_download_b=0 kv_reset_b=0 kv_alloc_b=0 kv_populated_b=0 kv_scratch_b=0 kv_rope_build_us=0 tap_splits=0 ids=381,264
+
+
+Based on the provided notes, the architecture prioritizes strict separation of concerns by confining all scheduling, state management, and error recovery to the host Forth runtime, thereby keeping the Objective-C Metal bridge as a minimal, stateless interoper
+MEASURED prompt_n=547 reused_n=0 new_n=547 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=45701329 decode_us=16011504 ttft_us=45703444 total_us=61712833 gpu_calls=0 dispatches=0 cmd_bufs=0 sync_waits=0 grouped_cmds=0 graph_chains=0 graph_saved_waits=0 graph_barriers=0 arena_b=0 rec_arena_b=0 total_gpu_b=0 gpu_exec_us=0 gpu_wait_us=0 gpu_submit_us=0 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=0 copy_hits=0 arith_ok=0 rec_owner=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 attn_blocks=0 attn_batch_blocks=0 attn_fallbacks=0 kv_writes=0 kv_uploads=0 kv_downloads=0 kv_upload_b=0 kv_download_b=0 kv_reset_b=0 kv_alloc_b=0 kv_populated_b=0 kv_scratch_b=0 kv_rope_build_us=0 tap_splits=0 ids=271,27775,383,279,3766,8129,11,279,17120,43195,4603,7077,23956,314,10207,539,2259,5562,660,36602,11,1528,6044,11,321,1412,12964,310,279,3357,1690,337,15135,11,26600,9976,279,52465,7415,18626,13759,430,264,16866,11,1528,1657,90881
+CLOSE live_bufs=0 live_grps=0
+       70.78 real       479.70 user        15.07 sys
+         29801529344  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              788204  page reclaims
+             1082697  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  88  voluntary context switches
+             1418046  involuntary context switches
+       6480347621542  instructions retired
+       1249416517835  cycles elapsed
+           299128744  peak memory footprint

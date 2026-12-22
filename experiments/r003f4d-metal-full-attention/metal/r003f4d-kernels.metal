@@ -275,8 +275,23 @@ static inline uint r4d_f32_mul_bits(uint ab, uint bb) {
     return r4d_round_pack(sign, R, Ep, 0u);
 }
 
+static inline bool r4d_f32_normal_bits(uint x) {
+    uint e = (x >> 23) & 0xffu;
+    return e != 0u && e != 0xffu;
+}
+
 // Exact f32 fused multiply-add, RNE, subnormals preserved.
+// Fast path: for three finite normal inputs whose IEEE binary32 FMA result is
+// also finite normal, the GPU fma instruction is correctly rounded RNE and
+// agrees bit-for-bit with the exact integer path (verified by the
+// qualification fixture: 0 differences in 15,189 normal-domain cases).  Any
+// zero/subnormal/overflow/NaN/Inf input or result routes to the exact path.
 static inline uint r4d_f32_fma_bits(uint ab, uint bb, uint cb) {
+    if (r4d_f32_normal_bits(ab) && r4d_f32_normal_bits(bb) && r4d_f32_normal_bits(cb)) {
+        float rf = fma(as_type<float>(ab), as_type<float>(bb), as_type<float>(cb));
+        uint rb = as_type<uint>(rf);
+        if (r4d_f32_normal_bits(rb)) return rb;
+    }
     R4dXf32 a = r4d_xf_from_bits(ab);
     R4dXf32 b = r4d_xf_from_bits(bb);
     R4dXf32 c = r4d_xf_from_bits(cb);

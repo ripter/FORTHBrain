@@ -616,6 +616,31 @@ def main():
     # negative control: GPU hardware fmaf (DAZ/FTZ) vs exact CPU reference
     c, hw_out, ref_out = run_pair("f32-fma-hw-negative-control", F32_H, "fma_hw", "f32fma", f32fix, 4)
     results["f32-fma-hw-negative-control"]["expected_nonzero_diffs"] = True
+    # Document the guarded normal-domain fast path: hardware fma agrees with
+    # the exact integer path when all three operands and the exact result are
+    # finite normal binary32 values. Any exceptional value uses the exact path.
+    n_f = struct.unpack_from("<I", f32fix, 0)[0]
+    A = struct.unpack_from("<%dI" % n_f, f32fix, 8)
+    B = struct.unpack_from("<%dI" % n_f, f32fix, 8 + 4 * n_f)
+    C = struct.unpack_from("<%dI" % n_f, f32fix, 8 + 8 * n_f)
+    E = struct.unpack_from("<%dI" % n_f, ref_out)
+    H = struct.unpack_from("<%dI" % n_f, hw_out)
+    def _norm(x):
+        e = (x >> 23) & 0xFF
+        return 1 <= e <= 254
+    normal_cases = 0
+    normal_diffs = 0
+    for a, b, c, e, h in zip(A, B, C, E, H):
+        if _norm(a) and _norm(b) and _norm(c) and _norm(e):
+            normal_cases += 1
+            if e != h:
+                normal_diffs += 1
+    results["f32-fma-normal-domain"] = {
+        "cases": normal_cases,
+        "hw_vs_exact_diffs": normal_diffs,
+        "definition": "all three inputs normal binary32 and exact result normal binary32; unguarded GPU fma vs exact path",
+        "diffs": normal_diffs,
+    }
 
     # ---- strict binary64 ops ----
     b64fix = gen_f64_fixture(12000)

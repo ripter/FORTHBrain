@@ -1021,7 +1021,6 @@ Create cli-qwen27-buf 512 allot
         s" /graph expects 0|1|2|3|4|off|ffn|layer|rec|attn" exception throw
       then
     then then then then then
-  then
   fb-reset
   cli-style-ok ." graph selected: " fb-gpu-graph-mode$ type ." (state reset)" cli-style-reset cr ;
 

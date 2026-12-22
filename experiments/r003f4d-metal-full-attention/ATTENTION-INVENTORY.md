@@ -7,8 +7,9 @@ is opt-in, graph=2 is the Metal default, ordinary CPU is the non-Metal default.
 
 ## 1. Verified model geometries (read from actual GGUF headers)
 
-Probe: `build/tmp/r003f4d/probe-model.fs` (disposable; reproduced in
-`tools/probe_model.py` / `forth/inventory-probe.fs`).
+Geometry and tensor types were inspected from the actual GGUF headers/tensor
+directory during M1 and are re-verified by runtime counters in
+`evidence/memory-characterization.json` and `evidence/whole-model/qualify-*.log`.
 
 | Field | Qwen3.5-0.8B-UD-Q8_K_XL.gguf | Qwen3.8-27B-UD-Q8_K_XL.gguf |
 |---|---:|---:|

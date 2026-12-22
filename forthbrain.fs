@@ -536,7 +536,7 @@ fb-init-batch-env
   s" metal-graph-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 \ R003.F.4D graph=4 full-attention / persistent-KV diagnostics.
 : fb-g4-stat ( a u -- n )
-  find-name ?dup if name>interpret execute else drop 0 then ;
+  find-name ?dup if name>interpret execute else 0 then ;
 : fb-g4-graph-enabled? ( -- flag ) s" mt4-stat-enabled" fb-g4-stat 0<> ;
 : fb-g4-selected? ( -- flag ) s" mt4-stat-selected" fb-g4-stat 0<> ;
 : fb-g4-attn-blocks ( -- n ) s" mt4-stat-attn-blocks" fb-g4-stat ;

@@ -1421,6 +1421,14 @@ Variable cfg-arg-pushed?
     ."  gpu_total_command_ms=" fb-gpu-command-us api-print-ms1
     ."  gpu_total_submit_ms=" fb-gpu-submission-us api-print-ms1
     ."  gpu_total_wait_ms=" fb-gpu-wait-us api-print-ms1
+    ."  effective_graph=" fb-gpu-graph-mode$ type
+    ."  g4_attn_blocks=" fb-g4-attn-blocks 0 .r
+    ."  g4_attn_fallbacks=" fb-g4-attn-fallbacks 0 .r
+    ."  g4_kv_writes=" s" mt4-kv-writes" find-name ?dup if name>interpret execute @ else 0 then 0 .r
+    ."  g4_kv_alloc_b=" fb-g4-kv-allocated-bytes 0 .r
+    ."  g4_kv_populated_b=" fb-g4-kv-populated-bytes 0 .r
+    ."  g4_kv_up_bytes=" fb-g4-kv-upload-bytes 0 .r
+    ."  g4_kv_down_bytes=" fb-g4-kv-download-bytes 0 .r
   then cr
   stdout flush-file drop ;
 

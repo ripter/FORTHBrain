@@ -366,6 +366,24 @@ FVariable dv-ra FVariable dv-rb FVariable dv-df FVariable dv-dr FVariable dv-sc
   ." caught=" caught .
   emit-case ;
 
+: emit-accounting ( name-a name-u -- )
+  { na nu }
+  cr ." ACCOUNTING name=" na nu type
+  ."  graph=" fb-gpu-graph-mode$ type
+  ."  kv_cap=" s" g4-default-cap" dyn-call0 0 .r
+  ."  kv_len=" s" g4-default-len" dyn-call0 0 .r
+  ."  kv_alloc_b=" s" mt4-stat-kv-allocated-bytes" dyn-call0 0 .r
+  ."  kv_populated_b=" s" mt4-stat-kv-populated-bytes" dyn-call0 0 .r
+  ."  kv_scratch_b=" s" mt4-stat-scratch-allocated-bytes" dyn-call0 0 .r
+  ."  kv_writes=" s" mt4-kv-writes" dyn-var@ 0 .r
+  ."  kv_uploads=" s" mt4-kv-uploads" dyn-var@ 0 .r
+  ."  kv_downloads=" s" mt4-kv-downloads" dyn-var@ 0 .r
+  ."  kv_reset_b=" s" mt4-kv-reset-bytes" dyn-var@ 0 .r
+  ."  attn_blocks=" s" mt4-attn-blocks" dyn-var@ 0 .r
+  ."  attn_batch_blocks=" s" mt4-attn-batch-blocks" dyn-var@ 0 .r
+  ."  attn_fallbacks=" s" mt4-attn-fallbacks" dyn-var@ 0 .r
+  ."  rope_build_us=" s" mt4-rope-build-us" dyn-var@ 0 .r cr ;
+
 : main ( -- )
   { | ma mu nw is27b? n0 n1 }
   init-prompts
@@ -417,10 +435,13 @@ FVariable dv-ra FVariable dv-rb FVariable dv-df FVariable dv-dr FVariable dv-sc
   \ complete persistent KV/recurrent/conv state comparison
   s" p17_b8_t4" 8 17 4 compare-state-model
   is27b? 0= if
-    s" long08b_p300_b32" 1 3 4 32 300 2 compare-modes
+    s" long08b_p400_b32" 1 3 4 32 400 2 compare-modes
+    s" long08b_accounting" emit-accounting
     s" long08b_state_p120_b32" 32 120 2 compare-state-model
+    s" long08b_state_accounting" emit-accounting
   else
     s" long27b_p166_b32" 1 3 4 32 166 1 compare-modes
+    s" long27b_accounting" emit-accounting
   then
   \ seeded sampling
   check-seeded
