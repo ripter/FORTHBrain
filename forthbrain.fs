@@ -269,6 +269,7 @@ fb-init-batch-env
         then
       then
       s" experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs" arch-source-abs included
+      s" experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -533,6 +534,30 @@ fb-init-batch-env
   s" metal-bf16-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-graph-mode$ ( -- a u )
   s" metal-graph-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+\ R003.F.4D graph=4 full-attention / persistent-KV diagnostics.
+: fb-g4-stat ( a u -- n )
+  find-name ?dup if name>interpret execute else 0 then ;
+: fb-g4-graph-enabled? ( -- flag ) s" mt4-stat-enabled" fb-g4-stat 0<> ;
+: fb-g4-selected? ( -- flag ) s" mt4-stat-selected" fb-g4-stat 0<> ;
+: fb-g4-attn-blocks ( -- n ) s" mt4-stat-attn-blocks" fb-g4-stat ;
+: fb-g4-attn-batch-blocks ( -- n ) s" mt4-stat-attn-batch-blocks" fb-g4-stat ;
+: fb-g4-attn-fallbacks ( -- n ) s" mt4-stat-attn-fallbacks" fb-g4-stat ;
+: fb-g4-kv-uploads ( -- n ) s" mt4-stat-kv-uploads" fb-g4-stat ;
+: fb-g4-kv-downloads ( -- n ) s" mt4-stat-kv-downloads" fb-g4-stat ;
+: fb-g4-kv-upload-bytes ( -- n ) s" mt4-stat-kv-upload-bytes" fb-g4-stat ;
+: fb-g4-kv-download-bytes ( -- n ) s" mt4-stat-kv-download-bytes" fb-g4-stat ;
+: fb-g4-kv-writes ( -- n ) s" mt4-stat-kv-writes" fb-g4-stat ;
+: fb-g4-kv-reset-bytes ( -- n ) s" mt4-stat-kv-reset-bytes" fb-g4-stat ;
+: fb-g4-rope-build-us ( -- n ) s" mt4-stat-rope-build-us" fb-g4-stat ;
+: fb-g4-tap-splits ( -- n ) s" mt4-stat-tap-splits" fb-g4-stat ;
+: fb-g4-kv-allocated-bytes ( -- n ) s" mt4-stat-kv-allocated-bytes" fb-g4-stat ;
+: fb-g4-kv-populated-bytes ( -- n ) s" mt4-stat-kv-populated-bytes" fb-g4-stat ;
+: fb-g4-scratch-allocated-bytes ( -- n ) s" mt4-stat-scratch-allocated-bytes" fb-g4-stat ;
+: fb-g4-recurrent-bytes ( -- n )
+  s" gx-default-ctx" find-name ?dup if
+    name>interpret execute ?dup if s" gx-rec-bytes" find-name ?dup if name>interpret execute else 0 then else 0 then
+  else 0 then ;
+
 : fb-gpu-graph-chains ( -- n ) s" mt-gx-chains" fb-backend-variable-or-zero ;
 : fb-last-gpu-graph-chains ( -- n ) s" mt-req-gx-chains" fb-backend-variable-or-zero ;
 : fb-gpu-graph-saved-waits ( -- n ) s" mt-gx-saved-waits" fb-backend-variable-or-zero ;

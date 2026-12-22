@@ -529,6 +529,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   q35m-toks q35m-free-one      0 to q35m-toks
   q35m-x q35m-free-one         0 to q35m-x
   q35m-y q35m-free-one         0 to q35m-y
+  ['] op-kv-state-invalidate catch drop
   q35r-free
   q35-free
   0 to q35m-tok-data  0 to q35m-norm-data
@@ -579,6 +580,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   0 q35m-in-forward !
   ['] op-proj-group-abort catch drop
   ['] op-rec-state-invalidate catch drop
+  ['] op-kv-state-invalidate catch drop
   0 q35m-valid !
   0 q35-kv-valid !
   0 q35r-valid ! ;

@@ -559,6 +559,7 @@ Create q35-sig 13 cells allot
   then
   tot-bytes q35-last-reset-bytes !
   0 q35-kv-dirty !
+  ['] op-kv-state-reset catch drop
   q35-snapshot
   1 q35-kv-valid ! ;
 
@@ -834,6 +835,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
 : q35-block-inner ( inp out pos blk -- )
   { inp out pos blk }
   blk q35-require-full
+  inp out pos blk op-full-attn-block if exit then
   pos q35-cur-pos !
   blk q35-cur-blk !
   q35-d-model @ { d }
@@ -1018,6 +1020,7 @@ Variable q35-cur-pos  -1 q35-cur-pos !
     \ Stack: inp out pos blk code. Preserve the exception code.
     >r 2drop 2drop
     ['] op-proj-group-abort catch drop
+    ['] op-kv-state-invalidate catch drop
     q35-save-len @ q35-kv-len-v !
     0 q35-kv-valid !
     r> throw
@@ -1092,6 +1095,7 @@ Variable q35-fb-an
 : q35-block-batch-inner ( inp out pos0 B blk -- )
   { inp out pos0 B blk }
   blk q35-require-full
+  inp out pos0 B blk op-full-attn-batch-block if exit then
   blk q35-cur-blk !
   q35-d-model @ q35-fb-d !
   q35-d-ff @    q35-fb-ff !
@@ -1197,6 +1201,7 @@ Variable q35-fb-an
   ['] q35-block-batch-inner catch ?dup if
     >r 2drop 2drop drop
     ['] op-proj-group-abort catch drop
+    ['] op-kv-state-invalidate catch drop
     q35-save-len @ q35-kv-len-v !
     0 q35-kv-valid !
     r> throw

@@ -88,6 +88,10 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
   drop false ;
 : op-layer-linear-core-none ( qkv z beta alpha gated B blk pos -- false )
   2drop 2drop 2drop 2drop false ;
+: op-full-attn-block-none ( inp out pos blk -- false )
+  2drop 2drop false ;
+: op-full-attn-batch-block-none ( inp out pos0 B blk -- false )
+  2drop 2drop drop false ;
 
 Defer op-backend-state-ok? ( -- flag )
 Defer op-backend-exec-id   ( -- u )
@@ -105,6 +109,11 @@ Defer op-layer-linear-core    ( qkv z beta alpha gated B blk pos -- handled? )
 Defer op-rec-state-reset      ( -- )
 Defer op-rec-state-sync       ( -- )
 Defer op-rec-state-invalidate ( -- )
+\ R003.F.4D full-attention + persistent KV-cache hooks (portable defaults no-op/decline).
+Defer op-full-attn-block       ( inp out pos blk -- handled? )
+Defer op-full-attn-batch-block ( inp out pos0 B blk -- handled? )
+Defer op-kv-state-reset        ( -- )
+Defer op-kv-state-invalidate   ( -- )
 
 \ Reset all backend state-compatibility and request-stats hooks to CPU defaults.
 \   Data stack:  ( -- )
@@ -125,7 +134,11 @@ Defer op-rec-state-invalidate ( -- )
   ['] op-layer-linear-core-none is op-layer-linear-core
   ['] noop is op-rec-state-reset
   ['] noop is op-rec-state-sync
-  ['] noop is op-rec-state-invalidate ;
+  ['] noop is op-rec-state-invalidate
+  ['] op-full-attn-block-none is op-full-attn-block
+  ['] op-full-attn-batch-block-none is op-full-attn-batch-block
+  ['] noop is op-kv-state-reset
+  ['] noop is op-kv-state-invalidate ;
 
 op-backend-hooks-reset
 

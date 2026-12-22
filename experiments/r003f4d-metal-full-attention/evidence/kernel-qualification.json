@@ -1,0 +1,298 @@
+{
+  "tool": "run_kernel_qualification.py",
+  "date": "2026-12-22",
+  "gforth": "/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast",
+  "elapsed_s": 1.38,
+  "results": {
+    "f32-fma": {
+      "elements": 20000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 56961.1,
+      "reference": "c-reference",
+      "fixture_sha256": "162201bc42464e4ff6b4b0c1ae458ae78dbae6aa7fee30d86aa846beb353d6c8",
+      "expected_sha256": "f19872b7cf64572c85599fd9fc738c4f31510f3f7f2c669ec66d0940b4aadaf8",
+      "actual_sha256": "f19872b7cf64572c85599fd9fc738c4f31510f3f7f2c669ec66d0940b4aadaf8"
+    },
+    "f32-add": {
+      "elements": 12000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 59047.9,
+      "reference": "c-reference",
+      "fixture_sha256": "01f16bf52945786a34030c37ad13e5cc884d0539e1bfd389f48b2657f1bb860f",
+      "expected_sha256": "c1dd963c6dc3189f02c54456fafa9cddb140a3fa5a7609e3b702480f532d188d",
+      "actual_sha256": "c1dd963c6dc3189f02c54456fafa9cddb140a3fa5a7609e3b702480f532d188d"
+    },
+    "f32-mul": {
+      "elements": 12000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55043.7,
+      "reference": "c-reference",
+      "fixture_sha256": "35931c1387cadc1f6dfbae2472660c06facb35bbbf2fc36487bcafaf5c9fdb7d",
+      "expected_sha256": "ff3206d3419eeff1df4f0dd177537bf31cb77bc606366e63d5cf1f6d5284f33f",
+      "actual_sha256": "ff3206d3419eeff1df4f0dd177537bf31cb77bc606366e63d5cf1f6d5284f33f"
+    },
+    "f32-fma-hw-negative-control": {
+      "elements": 20000,
+      "diffs": 2548,
+      "first": [
+        [
+          1,
+          "0x0",
+          "0x807fffff"
+        ],
+        [
+          4,
+          "0x7fc00000",
+          "0xffc00001"
+        ],
+        [
+          5,
+          "0x0",
+          "0x407ffffd"
+        ],
+        [
+          7,
+          "0x7fc00000",
+          "0x7fc00001"
+        ],
+        [
+          9,
+          "0x0",
+          "0x7fffff"
+        ],
+        [
+          13,
+          "0x7fc00000",
+          "0x7fc00001"
+        ],
+        [
+          14,
+          "0x7fc00000",
+          "0xffc00001"
+        ],
+        [
+          16,
+          "0x7fc00000",
+          "0x7f800000"
+        ]
+      ],
+      "gpu_us": 55489.1,
+      "reference": "c-reference",
+      "fixture_sha256": "162201bc42464e4ff6b4b0c1ae458ae78dbae6aa7fee30d86aa846beb353d6c8",
+      "expected_sha256": "f19872b7cf64572c85599fd9fc738c4f31510f3f7f2c669ec66d0940b4aadaf8",
+      "actual_sha256": "9a901b0c70d080b7a8eacdd8acd36929fe4061704f7fd6deece1ccb12141ac74",
+      "expected_nonzero_diffs": true
+    },
+    "f32-fma-normal-domain": {
+      "cases": 15189,
+      "hw_vs_exact_diffs": 0,
+      "definition": "all three inputs normal binary32 and exact result normal binary32; unguarded GPU fma vs exact path",
+      "diffs": 0
+    },
+    "b64-badd": {
+      "elements": 8000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55761.8,
+      "reference": "c-reference",
+      "fixture_sha256": "d9a8495b74e4eeb97e08a6f4fadcf726a010e98b4d9eada33f8d1f0e4d573042",
+      "expected_sha256": "5b0969302247735d76e610d493582b208ff42b2fc4a1d5fd07dde4276781f7c7",
+      "actual_sha256": "5b0969302247735d76e610d493582b208ff42b2fc4a1d5fd07dde4276781f7c7"
+    },
+    "b64-bmul": {
+      "elements": 8000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55624.0,
+      "reference": "c-reference",
+      "fixture_sha256": "73532027b15da38a7deb39056390953bb8fd0149918835d3d4d386bab6c9ae28",
+      "expected_sha256": "91da47bef045ecd7b9dae55d1fb9ad0219bc00d602064b87b08f892ba2bb7d4f",
+      "actual_sha256": "91da47bef045ecd7b9dae55d1fb9ad0219bc00d602064b87b08f892ba2bb7d4f"
+    },
+    "b64-bfma": {
+      "elements": 12000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55033.2,
+      "reference": "c-reference",
+      "fixture_sha256": "f90dd218f121415557f896f83d49deb13a7b70853b2e6901abab952500caeb6e",
+      "expected_sha256": "e4ffe941f008d48dac1117db8c35d20400ac92daef4b45527df0d33cf7780384",
+      "actual_sha256": "e4ffe941f008d48dac1117db8c35d20400ac92daef4b45527df0d33cf7780384"
+    },
+    "exp": {
+      "elements": 5000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55964.0,
+      "reference": "c-reference",
+      "fixture_sha256": "b23c3dd98cf60a275d6897f84694dca7af5c79fdec321089cca43d374bd8d162",
+      "expected_sha256": "08b6793653b60d63d4ec2e2d9ca6db25593a57ba27e02fa8688afcaccb867878",
+      "actual_sha256": "08b6793653b60d63d4ec2e2d9ca6db25593a57ba27e02fa8688afcaccb867878"
+    },
+    "exp-archived-negative-control": {
+      "elements": 5000,
+      "diffs": 7,
+      "first": [
+        [
+          9,
+          "0x2b5d2c2577e197b3",
+          "0x2b5d2c2577e197b2"
+        ],
+        [
+          78,
+          "0x391280cfc48a9bdd",
+          "0x391280cfc48a9bde"
+        ],
+        [
+          1087,
+          "0x3a53dbd5a2f9c2a1",
+          "0x3a53dbd5a2f9c2a2"
+        ],
+        [
+          2389,
+          "0x3dbef36702709156",
+          "0x3dbef36702709157"
+        ],
+        [
+          3164,
+          "0x3104bf14fb6a75b6",
+          "0x3104bf14fb6a75b5"
+        ],
+        [
+          3818,
+          "0x1c7a1706eb4b3e23",
+          "0x1c7a1706eb4b3e22"
+        ],
+        [
+          4228,
+          "0x6f3d6b9a99625ba6",
+          "0x6f3d6b9a99625ba5"
+        ]
+      ],
+      "gpu_us": 56294.2,
+      "reference": "c-reference",
+      "fixture_sha256": "b23c3dd98cf60a275d6897f84694dca7af5c79fdec321089cca43d374bd8d162",
+      "expected_sha256": "08b6793653b60d63d4ec2e2d9ca6db25593a57ba27e02fa8688afcaccb867878",
+      "actual_sha256": "e491fb4b1f4fe24bba3b8c6b65b1b52ce563c370b9721f9d2eda23cd9837c3f8",
+      "expected_nonzero_diffs": true
+    },
+    "gate": {
+      "elements": 5000,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 54776.0,
+      "reference": "native-cpu-sigmoid-mul",
+      "fixture_sha256": "c83108cda716b66db017690ec43ad36784860966a4add3c60ddcd1022bba3fd6",
+      "expected_sha256": "c2764673e3df78d445dc09cc80e5c37d6602db01e29580da1f47bfef70f3b1e8",
+      "actual_sha256": "c2764673e3df78d445dc09cc80e5c37d6602db01e29580da1f47bfef70f3b1e8"
+    },
+    "scores-08b-b1": {
+      "elements": 136,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 54937.1,
+      "reference": "native-cpu-attn-scores",
+      "fixture_sha256": "f5c01bb0d7cd7b88819c96ca3b3df83c3db6743f56563c0dd2782e69f3fad18d",
+      "expected_sha256": "21379ed2df85139179f1ad10bdfe2562bfad2d9334aea18a03ca52fff380d71f",
+      "actual_sha256": "21379ed2df85139179f1ad10bdfe2562bfad2d9334aea18a03ca52fff380d71f"
+    },
+    "scores-27b-b4-partial": {
+      "elements": 3840,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 62055.3,
+      "reference": "native-cpu-attn-scores",
+      "fixture_sha256": "0fb9bbb0d4644837e16405ed30231821954e4e44a4839a5cbce619bada4a725b",
+      "expected_sha256": "028bb673354e99c26215610eab41667c21a3f0ce768d5e24b54a3cf4d694286f",
+      "actual_sha256": "028bb673354e99c26215610eab41667c21a3f0ce768d5e24b54a3cf4d694286f"
+    },
+    "softmax-finite": {
+      "elements": 1184,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 64102.2,
+      "reference": "gforth-softmax-f32",
+      "fixture_sha256": "0302d416e6f9c9b514769af31ab84d4d65521b71d8e977c4c055eabd20397a80",
+      "expected_sha256": "2828013aafd0fcd027b86f16609849d7c1296e7240262587e64b43e5a1d12a6c",
+      "actual_sha256": "2828013aafd0fcd027b86f16609849d7c1296e7240262587e64b43e5a1d12a6c"
+    },
+    "softmax-exceptional": {
+      "elements": 300,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 60915.0,
+      "reference": "gforth-softmax-f32",
+      "fixture_sha256": "3a1065108a0ec1501e5c8de3e744b4c6e894cdcc57147c3e21072e6a4f2c7522",
+      "expected_sha256": "a81c8ce1673f2dc6dc101a09a253307eedb47d5b5fb2ef639d5bdbd8fafb4599",
+      "actual_sha256": "a81c8ce1673f2dc6dc101a09a253307eedb47d5b5fb2ef639d5bdbd8fafb4599"
+    },
+    "softmax-f32-accum-negative-control": {
+      "elements": 384,
+      "diffs": 70,
+      "expected_nonzero_diffs": true
+    },
+    "rmshead-hd256": {
+      "elements": 2048,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 58091.9,
+      "reference": "native-cpu-rmsnorm",
+      "fixture_sha256": "a9b3181d39f64e42517f212f5a84bf99ddb2358ce8d6546076cf9cfb97b79f06",
+      "expected_sha256": "e391ecb0ea5e4278e3132551317fe98796ef456cfe3c110756b6c38b6a57a763",
+      "actual_sha256": "e391ecb0ea5e4278e3132551317fe98796ef456cfe3c110756b6c38b6a57a763"
+    },
+    "rmshead-odd": {
+      "elements": 95,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55586.8,
+      "reference": "native-cpu-rmsnorm",
+      "fixture_sha256": "7069bbdef5ad1ac4b326b6783a7e9fea74a9b3d1ea32db78210650105f201c1d",
+      "expected_sha256": "9afcd193da65df284fcb849e2013c3e42c15c92619e8605a8cf507d56a81b29f",
+      "actual_sha256": "9afcd193da65df284fcb849e2013c3e42c15c92619e8605a8cf507d56a81b29f"
+    },
+    "rope-pos0-b4": {
+      "elements": 8192,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55124.0,
+      "reference": "c-reference",
+      "fixture_sha256": "b1bffe71231044596cc417037316eb0159d8e3a470641b287b3458f606de28b9",
+      "expected_sha256": "b9a43e67982e4dc87dabbb06a56810668c1398143f14e9e840158b4e6fd27b89",
+      "actual_sha256": "b9a43e67982e4dc87dabbb06a56810668c1398143f14e9e840158b4e6fd27b89"
+    },
+    "rope-pos1024-b2": {
+      "elements": 2048,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55199.9,
+      "reference": "c-reference",
+      "fixture_sha256": "b20695cd894de019cf034ba93fedb7f3b9bc77b4f775ed30dc8d42a56d93180a",
+      "expected_sha256": "6e755093d5e2ea97397837fefe4b1d630dcf62a9969bcc78a513dcd7923c961c",
+      "actual_sha256": "6e755093d5e2ea97397837fefe4b1d630dcf62a9969bcc78a513dcd7923c961c"
+    },
+    "vsum-08b-b4": {
+      "elements": 8192,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 55812.8,
+      "reference": "native-cpu-attn-vsum",
+      "fixture_sha256": "d053a72e96ad89a7222481899d6ea191576252447d5297f3eaee832f8904d143",
+      "expected_sha256": "a1df85fbfa84946336bfd67867909102308390abadeacc75554078eb2ee0a653",
+      "actual_sha256": "a1df85fbfa84946336bfd67867909102308390abadeacc75554078eb2ee0a653"
+    },
+    "vsum-27b-b2": {
+      "elements": 12288,
+      "diffs": 0,
+      "first": [],
+      "gpu_us": 56808.0,
+      "reference": "native-cpu-attn-vsum",
+      "fixture_sha256": "a88c7c6339652676c56cade7ad12b3d7edb6f07d850f871765ef6b3f246ce445",
+      "expected_sha256": "e71c01b4f5595ee8e851ce981e1a6dffec9a79337d195a8cc31a0253a43d8c9e",
+      "actual_sha256": "e71c01b4f5595ee8e851ce981e1a6dffec9a79337d195a8cc31a0253a43d8c9e"
+    }
+  }
+}

@@ -550,7 +550,17 @@ Create cli-qwen27-buf 512 allot
     ."  cmd_buffers=" fb-last-gpu-cmd-buffers cli-dec.
     ."  commits=" fb-last-gpu-cmd-commits cli-dec.
     ."  sync_waits=" fb-last-gpu-sync-waits cli-dec.
-    ."  cpu_q8_fallbacks=" fb-cpu-q8-projection-calls cli-dec. cr
+    ."  cpu_q8_fallbacks=" fb-cpu-q8-projection-calls cli-dec.
+    fb-g4-graph-enabled? if
+      ."  graph_mode=" fb-gpu-graph-mode$ type
+      ."  attn_blocks=" fb-g4-attn-blocks cli-dec.
+      ."  attn_fallbacks=" fb-g4-attn-fallbacks cli-dec.
+      ."  kv_writes=" fb-g4-kv-writes cli-dec.
+      ."  kv_alloc=" fb-g4-kv-allocated-bytes cli-dec.
+      ."  kv_pop=" fb-g4-kv-populated-bytes cli-dec.
+      ."  kv_up_bytes=" fb-g4-kv-upload-bytes cli-dec.
+      ."  kv_down_bytes=" fb-g4-kv-download-bytes cli-dec.
+    then cr
     ."   gpu_execution=" fb-last-gpu-execution-us cli-.secs
     ."  gpu_command=" fb-last-gpu-command-us cli-.secs
     ."  gpu_submit=" fb-last-gpu-submission-us cli-.secs
@@ -1004,9 +1014,13 @@ Create cli-qwen27-buf 512 allot
       s" metal-use-graph-rec" find-name ?dup 0= if s" /graph unavailable" exception throw then
       name>interpret execute
     else
-      s" /graph expects 0|1|2|3|off|ffn|layer|rec" exception throw
-    then then then then
-  then
+      ga gu s" 4" str= ga gu s" attn" str= or ga gu s" full-attention" str= or ga gu s" attn-full" str= or if
+        s" metal-use-graph-full" find-name ?dup 0= if s" /graph unavailable" exception throw then
+        name>interpret execute
+      else
+        s" /graph expects 0|1|2|3|4|off|ffn|layer|rec|attn" exception throw
+      then
+    then then then then then
   fb-reset
   cli-style-ok ." graph selected: " fb-gpu-graph-mode$ type ." (state reset)" cli-style-reset cr ;
 
@@ -1189,7 +1203,7 @@ Variable cli-registered 0 cli-registered !
   ['] cli-profile-command ['] cli-comp-profile ['] cli-brain-loaded? 2 false cli-register
   s" /ops" s" show active numerical operations" s" /ops"
   ['] cli-ops ['] cli-comp-none ['] cli-brain-loaded? 2 false cli-register
-  s" /graph" s" show or set Metal execution graph (0|1|2|3)" s" /graph [0|1|2|3|off|ffn|layer|rec]"
+  s" /graph" s" show or set Metal execution graph (0|1|2|3|4)" s" /graph [0|1|2|3|4|off|ffn|layer|rec|attn]"
   ['] cli-graph-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /portable" s" select portable execution" s" /portable"
   ['] cli-portable-command ['] cli-comp-none ['] cli-always 2 false cli-register

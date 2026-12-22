@@ -1,0 +1,89 @@
+{
+  "source": "recalculated by tools/summarize_evidence.py from raw evidence files",
+  "kernel_qualification": {
+    "strict_cases": 18,
+    "strict_zero_diffs": true,
+    "strict_elements": 120323,
+    "negative_controls": {
+      "f32-fma-hw-negative-control": 2548,
+      "exp-archived-negative-control": 7,
+      "softmax-f32-accum-negative-control": 70
+    },
+    "normal_domain_cases": 15189,
+    "normal_domain_hw_vs_exact_diffs": 0
+  },
+  "whole_model": {
+    "08b": {
+      "raw_log": "evidence/whole-model/qualify-08b.log",
+      "cases": 17,
+      "cases_all_zero": true,
+      "states": 2,
+      "states_all_zero": true,
+      "accounting_lines": 2,
+      "closed_clean": true
+    },
+    "27b": {
+      "raw_log": "evidence/whole-model/qualify-27b.log",
+      "cases": 17,
+      "cases_all_zero": true,
+      "states": 1,
+      "states_all_zero": true,
+      "accounting_lines": 1,
+      "closed_clean": true
+    }
+  },
+  "state_units": {
+    "raw_log": "evidence/state/qualify-state-units.log",
+    "passed": 58,
+    "failed": 0,
+    "all_pass": true
+  },
+  "graph4_interactions": {
+    "08b": {
+      "taps_custom_log": "evidence/graph4-interactions/taps-custom-08b.log",
+      "taps_custom_done": true,
+      "taps_logit_diffs_zero": true,
+      "faults_log": "evidence/graph4-interactions/faults-08b.log",
+      "faults_done": true,
+      "recovery_diffs_zero": true
+    },
+    "27b": {
+      "taps_custom_log": "evidence/graph4-interactions/taps-custom-27b.log",
+      "taps_custom_done": true,
+      "taps_logit_diffs_zero": true,
+      "faults_log": "evidence/graph4-interactions/faults-27b.log",
+      "faults_done": true,
+      "recovery_diffs_zero": true
+    }
+  },
+  "memory_characterization": {
+    "all_ok": true,
+    "runs": 4,
+    "raw_logs": [
+      "memory-08b-g3-ctx4096.log",
+      "memory-08b-g4-ctx4096.log",
+      "memory-27b-g3-ctx4096.log",
+      "memory-27b-g4-ctx4096.log"
+    ]
+  },
+  "focused_regressions": {
+    "all_pass": true,
+    "suites_passed": 15,
+    "suites_total": 15,
+    "unittest_cases_ran": 42,
+    "skipped": 0
+  },
+  "performance_summary": {
+    "all_ok": true,
+    "models": [
+      "08b",
+      "27b"
+    ],
+    "historical_verified": true
+  },
+  "archive_integrity": {
+    "ok": true,
+    "baseline_commit": "e0e70117f14f3425212d51e10a5e3621e3bd89e4",
+    "files_checked": 4774
+  }
+}
