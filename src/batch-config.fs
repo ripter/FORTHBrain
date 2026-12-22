@@ -68,11 +68,16 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
 
 \ Default GPU-resident layer-connection hooks (R003.F.4B).
 \ Portable/CPU backends return false/noop so the incumbent path runs unchanged.
-\   op-layer-pre    ( inp xnorm o0 o1 o2 o3 B blk pos full? -- handled? )
-\   op-layer-post   ( gated inp out B blk pos full? -- handled? )
-\   op-final-norm   ( last-x dst-x B blk pos -- handled? )
-\   op-final-logits ( logits -- handled? )
-\   op-graph-flush  ( -- )
+\   op-layer-pre         ( inp xnorm o0 o1 o2 o3 B blk pos full? -- handled? )
+\   op-layer-post        ( gated inp out B blk pos full? -- handled? )
+\   op-final-norm        ( last-x dst-x B blk pos -- handled? )
+\   op-final-logits      ( logits -- handled? )
+\   op-graph-flush       ( -- )
+\ Default GPU-resident linear-attention & recurrent-state hooks (R003.F.4C).
+\   op-layer-linear-core    ( qkv z beta alpha gated B blk pos -- handled? )
+\   op-rec-state-reset      ( -- )
+\   op-rec-state-sync       ( -- )
+\   op-rec-state-invalidate ( -- )
 : op-layer-pre-none    ( inp xnorm o0 o1 o2 o3 B blk pos full? -- false )
   2drop 2drop 2drop 2drop 2drop false ;
 : op-layer-post-none   ( gated inp out B blk pos full? -- false )
@@ -81,6 +86,8 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
   2drop 2drop drop false ;
 : op-final-logits-none ( logits -- false )
   drop false ;
+: op-layer-linear-core-none ( qkv z beta alpha gated B blk pos -- false )
+  2drop 2drop 2drop 2drop false ;
 
 Defer op-backend-state-ok? ( -- flag )
 Defer op-backend-exec-id   ( -- u )
@@ -94,6 +101,10 @@ Defer op-layer-post        ( gated inp out B blk pos full? -- handled? )
 Defer op-final-norm        ( last-x dst-x B blk pos -- handled? )
 Defer op-final-logits      ( logits -- handled? )
 Defer op-graph-flush       ( -- )
+Defer op-layer-linear-core    ( qkv z beta alpha gated B blk pos -- handled? )
+Defer op-rec-state-reset      ( -- )
+Defer op-rec-state-sync       ( -- )
+Defer op-rec-state-invalidate ( -- )
 
 \ Reset all backend state-compatibility and request-stats hooks to CPU defaults.
 \   Data stack:  ( -- )
@@ -110,7 +121,11 @@ Defer op-graph-flush       ( -- )
   ['] op-layer-post-none is op-layer-post
   ['] op-final-norm-none is op-final-norm
   ['] op-final-logits-none is op-final-logits
-  ['] noop is op-graph-flush ;
+  ['] noop is op-graph-flush
+  ['] op-layer-linear-core-none is op-layer-linear-core
+  ['] noop is op-rec-state-reset
+  ['] noop is op-rec-state-sync
+  ['] noop is op-rec-state-invalidate ;
 
 op-backend-hooks-reset
 
