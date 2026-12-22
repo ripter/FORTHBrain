@@ -503,12 +503,16 @@ Create gx-eps-buf 8 allot
 
 \ Download persistent Conv1D & DeltaNet state from GPU to CPU host buffers
 \ when GPU holds newer state (owner == GX-REC-GPU). Syncs first if not idle.
+\ No-ops if any argument is null or the state buffers are missing.
 \   Data stack:  ( ctx conv-host rec-host -- )
 \   FP stack:    ( -- )
+\   Repaired 2026-12-22 (r003f4c1): the recovered version checked the
+\   arguments with `dup 0=` AFTER `{ ... }` had already consumed them, so it
+\   read/poped an empty data stack (dropping three phantom cells per call and
+\   exiting without copying). Argument null checks now use the bound locals.
 : gx-rec-download-to-cpu ( ctx conv-host rec-host -- )
   { ctx ch rh | cb sb }
-  dup 0= if 2drop drop exit then
-  ctx 0= if exit then
+  ctx 0= ch 0= or rh 0= or if exit then
   ctx GX-OFF-REC-STATE-BUF + @ 0= if exit then
   ctx GX-OFF-STATE + @ GX-IDLE <> if ctx gx-sync then
   ctx GX-OFF-REC-OWNER + @ GX-REC-GPU <> if exit then

@@ -46,6 +46,24 @@ Variable rng-s     $243f6a88 rng-s !
   { a b n | nd } 0 to nd
   n 0 ?do a i 4 * + l@ b i 4 * + l@ <> if nd 1+ to nd then loop nd ;
 
+\ NaN-canonical bit comparison: NaN compares equal to any NaN (the strict
+\ kernels may canonicalize NaN sign/payload); every non-NaN value still
+\ compares bit-identically.  Matches the established comparison convention
+\ used by the gate/decay checks in this harness and prior R003.F milestones.
+: nan-f32? ( bits -- flag )
+  dup $7f800000 and $7f800000 = swap $7fffff and 0<> and ;
+
+: diff-u32-nan ( a b n -- nd )
+  { a b n | nd }
+  0 to nd
+  n 0 ?do
+    a i 4 * + l@ $ffffffff and  b i 4 * + l@ $ffffffff and <> if
+      a i 4 * + l@ $ffffffff and nan-f32?
+      b i 4 * + l@ $ffffffff and nan-f32?
+      and 0= if nd 1+ to nd then
+    then
+  loop nd ;
+
 : diff-u64 ( a b n -- nd )
   { a b n | nd } 0 to nd
   n 0 ?do a i 8 * + @ b i 8 * + @ <> if nd 1+ to nd then loop nd ;
@@ -57,7 +75,11 @@ Variable rng-s     $243f6a88 rng-s !
   { b n | bad } 0 to bad
   n 4 / 0 ?do b i 4 * + l@ $ffffffff and $deadbeef <> if bad 1+ to bad then loop bad ;
 
-: u32-arr! ( arr idx val -- ) swap 4 * + l! ;
+\ Store 32-bit `val` at F32 element `idx` of buffer `arr`.
+\ Recovered harness used `swap 4 * + l!`, which computed addr = val + idx*4
+\ and stored the array POINTER there; the first edge-fixture store wrote to
+\ address 0 and SIGSEGVed. Correct order: ( arr idx val ) -rot -> ( val arr idx ).
+: u32-arr! ( arr idx val -- ) -rot 4 * + l! ;
 
 \ ---------------------------------------------------------------------------
 \ 1. Sigmoid fixtures (in-place & out-of-place, extreme, signed zeros, subnormal, Inf, NaN)
@@ -102,14 +124,14 @@ Variable rng-s     $243f6a88 rng-s !
   ctx p-sig 0 1 n gx-rec-ssm-sigmoid
   ctx gx-sync
   ctx 1 gpu n 4 * gx-download-slot
-  ref gpu n diff-u32 s" sigmoid_edges_oop" record-check
+  ref gpu n diff-u32-nan s" sigmoid_edges_oop" record-check
   \ In-place
   ctx 0 raw n 4 * gx-upload-slot
   ctx 1 gx-begin
   ctx p-sig 0 0 n gx-rec-ssm-sigmoid
   ctx gx-sync
   ctx 0 gpu n 4 * gx-download-slot
-  ref gpu n diff-u32 s" sigmoid_edges_inplace" record-check
+  ref gpu n diff-u32-nan s" sigmoid_edges_inplace" record-check
   raw free throw ref free throw gpu free throw orig free throw ;
 
 \ ---------------------------------------------------------------------------
@@ -299,28 +321,156 @@ Variable rng-s     $243f6a88 rng-s !
   32  10240 4 true  s" conv1d_27b_b32_init"    run-conv-case ;
 
 \ ---------------------------------------------------------------------------
+\ 3b. Sequential generation, partial batches, and persistent Conv1D-history
+\     validation.  Five tokens are processed as three consecutive GPU batches
+\     (B=1, B=2, B=2) against an initially NON-ZERO history, with the history
+\     held only in the per-context persistent state (never re-uploaded between
+\     batches).  The whole sequence is then executed a second time in the same
+\     context after re-uploading the initial history, and every output and the
+\     final persistent history must be bit-identical to pass 1 (repeatability
+\     plus reset-by-upload).  Both convolution outputs and the final persistent
+\     history are compared against the CPU sequential reference.
+\ ---------------------------------------------------------------------------
+
+\ One full 5-token sequential pass against persistent GPU state.
+\   Data stack:  ( ctx cd kk hinit qkv w outbuf histout -- )
+\   FP stack:    ( -- )
+\   outbuf receives T*cd F32 conv outputs; histout receives cd*nh F32 final
+\   persistent history.  hinit/qkv/w/outbuf/histout are host addresses owned
+\   by the caller; nothing is retained.
+: run-conv-seq-pass ( ctx cd kk hinit qkv w outbuf histout -- )
+  { ctx cd kk hinit qkv w outbuf histout | nh htmp }
+  kk 1- to nh
+  cd nh * 4 * 16 max allocate throw to htmp
+  ctx 1 cd nh 1 max 1 1 1 gx-rec-ensure
+  ctx hinit hinit gx-rec-upload-from-cpu
+  ctx 1 w cd kk * 4 * gx-upload-slot
+  \ batch 1 of 3: token 0 (B=1)
+  ctx 0 qkv cd 4 * gx-upload-slot
+  ctx 1 gx-begin
+  ctx p-conv 0 0 ctx 1 gx-slot-buf 0 2 3 1 cd kk gx-rec-ssm-conv1d
+  ctx p-commit 3 0 cd nh * gx-rec-ssm-commit-hist
+  ctx gx-sync
+  ctx 2 outbuf cd 4 * gx-download-slot
+  \ batch 2 of 3: tokens 1..2 (B=2)
+  ctx 0 qkv cd 4 * + 2 cd * 4 * gx-upload-slot
+  ctx 1 gx-begin
+  ctx p-conv 0 0 ctx 1 gx-slot-buf 0 2 3 2 cd kk gx-rec-ssm-conv1d
+  ctx p-commit 3 0 cd nh * gx-rec-ssm-commit-hist
+  ctx gx-sync
+  ctx 2 outbuf cd 4 * + 2 cd * 4 * gx-download-slot
+  \ batch 3 of 3: tokens 3..4 (B=2)
+  ctx 0 qkv 3 cd * 4 * + 2 cd * 4 * gx-upload-slot
+  ctx 1 gx-begin
+  ctx p-conv 0 0 ctx 1 gx-slot-buf 0 2 3 2 cd kk gx-rec-ssm-conv1d
+  ctx p-commit 3 0 cd nh * gx-rec-ssm-commit-hist
+  ctx gx-sync
+  ctx 2 outbuf 3 cd * 4 * + 2 cd * 4 * gx-download-slot
+  \ final persistent history
+  ctx histout htmp gx-rec-download-to-cpu
+  htmp free throw ;
+
+: run-conv-seq-case ( cd kk na nu -- )
+  { cd kk na nu | T nh qkv w hinit htmp href oref ogpu ogpu2 hgpu hgpu2 d0 f0 }
+  5 to T
+  kk 1- to nh
+  depth to d0  fdepth to f0
+  T cd * 4 * allocate throw to qkv
+  cd kk * 4 * allocate throw to w
+  cd nh * 4 * 16 max allocate throw to hinit
+  cd nh * 4 * 16 max allocate throw to htmp
+  cd nh * 4 * 16 max allocate throw to href
+  T cd * 4 * allocate throw to oref
+  T cd * 4 * 128 + allocate throw to ogpu
+  T cd * 4 * 128 + allocate throw to ogpu2
+  cd nh * 4 * 128 + allocate throw to hgpu
+  cd nh * 4 * 128 + allocate throw to hgpu2
+
+  T cd * 0 ?do rng-f32 2e f* qkv i 4 * + sf! loop
+  cd kk * 0 ?do rng-f32 w i 4 * + sf! loop
+  cd nh * 0 ?do rng-f32 hinit i 4 * + sf! loop
+  \ Same adversarial injection set as run-conv-case (non-zero history variant):
+  \ signed zeros, subnormal, +/-40, cancellation trap and zero weights.
+  cd 32 >= kk 4 >= and if
+    qkv 0 $00000000 u32-arr!
+    qkv 1 $80000000 u32-arr!
+    qkv 2 $00000001 u32-arr!
+    qkv 3 $42200000 u32-arr!
+    qkv 4 $c2200000 u32-arr!
+    1e4 qkv 5 4 * + sf!  1.0e w 5 kk * 3 + 4 * + sf!
+    -1e4 hinit 5 nh * 4 * + sf!  1.0e w 5 kk * 4 * + sf!
+    0.0e w 5 kk * 1 + 4 * + sf!  0.0e w 5 kk * 2 + 4 * + sf!
+  then
+
+  \ CPU sequential reference over all T tokens (history rolls per token)
+  hinit href cd nh * 4 * move
+  T 0 ?do
+    qkv i cd * 4 * +
+    href
+    oref i cd * 4 * +
+    htmp
+    w
+    cd kk
+    ssm-conv-f32-forth-neon
+    htmp href cd nh * 4 * move
+  loop
+
+  ogpu  T cd * 4 * 128 + canary-fill
+  ogpu2 T cd * 4 * 128 + canary-fill
+  hgpu  cd nh * 4 * 128 + canary-fill
+  hgpu2 cd nh * 4 * 128 + canary-fill
+
+  ctx cd kk hinit qkv w ogpu 64 + hgpu 64 + run-conv-seq-pass
+  ctx cd kk hinit qkv w ogpu2 64 + hgpu2 64 + run-conv-seq-pass
+
+  oref ogpu 64 + T cd * diff-u32 s" conv1d_seq_outputs"        record-check
+  href hgpu 64 + cd nh * diff-u32 s" conv1d_seq_hist"          record-check
+  ogpu 64 + ogpu2 64 + T cd * diff-u32 s" conv1d_seq_repeat_outputs" record-check
+  hgpu 64 + hgpu2 64 + cd nh * diff-u32 s" conv1d_seq_repeat_hist"    record-check
+  ogpu 64 check-canary  ogpu 64 + T cd * 4 * + 64 check-canary +
+  ogpu2 64 check-canary ogpu2 64 + T cd * 4 * + 64 check-canary + +
+  hgpu 64 check-canary  hgpu 64 + cd nh * 4 * + 64 check-canary + +
+  hgpu2 64 check-canary hgpu2 64 + cd nh * 4 * + 64 check-canary + +
+  s" conv1d_seq_canaries" record-check
+  depth d0 - abs  fdepth f0 - abs + s" conv1d_seq_stack_balance" record-check
+
+  qkv free throw w free throw hinit free throw htmp free throw href free throw
+  oref free throw ogpu free throw ogpu2 free throw hgpu free throw hgpu2 free throw ;
+
+: test-conv1d-seq ( -- )
+   32  4  s" conv1d_seq_cd32_k4"  run-conv-seq-case
+   32  7  s" conv1d_seq_cd32_k7"  run-conv-seq-case
+ 6144  4  s" conv1d_seq_08b_k4"   run-conv-seq-case
+10240  4  s" conv1d_seq_27b_k4"   run-conv-seq-case ;
+
+\ ---------------------------------------------------------------------------
 \ 4. L2 Norm fixtures (0.8B and 27B shapes, B=1..32, zero/subnormal/extreme)
 \ ---------------------------------------------------------------------------
+FVariable l2-eps
 : run-l2-case ( B nk sk cd na nu -- )
-  { B nk sk cd na nu | qk_tot conv ref gpu eps_d }
+  { B nk sk cd na nu | qk_tot conv ref gpu }
   2 nk * sk * to qk_tot
   B cd * 4 * allocate throw to conv
   B qk_tot * 4 * allocate throw to ref
   B qk_tot * 4 * allocate throw to gpu
-  1e-6 >f32 to eps_d
+  \ F32 contract epsilon lives on the float stack at both call sites.
+  \ (Repaired 2026-12-22: the recovered version stored this through a data
+  \ local with `>f32 to eps_d`, which popped a phantom data cell and left the
+  \ epsilon on the FP stack, so ssm-l2-f32 received a garbage element count.)
+  1e-6 >f32 l2-eps f!
   B cd * 0 ?do rng-f32 3e f* conv i 4 * + sf! loop
   \ Inject zero head and subnormal head on token 0
   sk 0 ?do 0 conv i 4 * + l! loop
   B 0 ?do
     conv i cd * 4 * + ref i qk_tot * 4 * + qk_tot 4 * move
     2 nk * 0 ?do
-      ref j qk_tot * 4 * + i sk * 4 * + sk eps_d ssm-l2-f32
+      ref j qk_tot * 4 * + i sk * 4 * + sk l2-eps f@ ssm-l2-f32
     loop
   loop
   ctx 0 conv B cd * 4 * gx-upload-slot
   ctx 1 B qk_tot * 4 * gx-ensure-slot
   ctx 1 gx-begin
-  eps_d ctx p-l2 0 1 B cd nk sk gx-rec-ssm-l2
+  l2-eps f@ ctx p-l2 0 1 B cd nk sk gx-rec-ssm-l2
   ctx gx-sync
   ctx 1 gpu B qk_tot * 4 * gx-download-slot
   ref gpu B qk_tot * diff-u32 na nu record-check
@@ -382,6 +532,8 @@ Variable rng-s     $243f6a88 rng-s !
   ." GATE_DONE" cr
   test-conv1d
   ." CONV_DONE" cr
+  test-conv1d-seq
+  ." SEQ_DONE" cr
   test-l2
   ." L2_DONE" cr
 
