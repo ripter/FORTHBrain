@@ -311,6 +311,170 @@ def build_diagram5() -> None:
     render_png(s, p)
 
 
+def build_diagram3() -> None:
+    """Actual synchronization, true-sync, and download-byte reductions achieved (g=0 -> g=1)."""
+    ps = json.loads((EVID / "performance-summary.json").read_text())
+    g0 = json.loads((EVID / "profile-baseline-27b.json").read_text())["profiles"]
+    g1 = json.loads((EVID / "profile-graph-27b.json").read_text())
+    W, H = 1200, 560
+    b = [defs_arrows()]
+
+    # Panel A (left): Waits per Ordinary Generated Token (0.8B & 27B)
+    b.append('<rect x="30" y="72" width="560" height="414" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>')
+    b.append('<text x="50" y="96" font-size="12.5" font-weight="700" fill="#0f172a">A. Blocking Command-Buffer Waits / Token</text>')
+    b.append('<text x="50" y="113" font-size="9.5" fill="#475569">Exact match to Milestone 1 predictions (0.8B: 19 Q8 FFN blocks; 27B: 64/64)</text>')
+
+    cats_a = [("0.8B auto", 68, 49, "-27.9%"), ("27B auto", 241, 177, "-26.6%"), ("27B strict", 257, 193, "-24.9%")]
+    max_w = 290.0
+    x0, y_base, max_h = 100.0, 398.0, 245.0
+    for v in (0, 50, 100, 150, 200, 250):
+        yy = y_base - v / max_w * max_h
+        b.append(f'<line x1="78" y1="{yy:.1f}" x2="560" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        b.append(f'<text x="72" y="{yy+3.5:.1f}" text-anchor="end" font-size="9" fill="#64748b">{v}</text>')
+    for idx, (lbl, v0, v1, pct) in enumerate(cats_a):
+        gx = x0 + idx * 155
+        h0 = v0 / max_w * max_h
+        h1 = v1 / max_w * max_h
+        b.append(f'<rect x="{gx:.1f}" y="{y_base-h0:.1f}" width="44" height="{h0:.1f}" fill="#94a3b8" rx="3"/>')
+        b.append(f'<rect x="{gx+50:.1f}" y="{y_base-h1:.1f}" width="44" height="{h1:.1f}" fill="#059669" rx="3"/>')
+        b.append(f'<text x="{gx+22:.1f}" y="{y_base-h0-6:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">{v0}</text>')
+        b.append(f'<text x="{gx+72:.1f}" y="{y_base-h1-6:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">{v1}</text>')
+        b.append(f'<text x="{gx+47:.1f}" y="{y_base+17:.1f}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">{lbl}</text>')
+        b.append(f'<text x="{gx+47:.1f}" y="{y_base+30:.1f}" text-anchor="middle" font-size="9" font-weight="700" fill="#059669">{pct}</text>')
+    b.append('<rect x="100" y="452" width="11" height="11" fill="#94a3b8" rx="2"/><text x="116" y="461" font-size="9.5" fill="#334155">graph=0 (R003.F.3B baseline)</text>')
+    b.append('<rect x="310" y="452" width="11" height="11" fill="#059669" rx="2"/><text x="326" y="461" font-size="9.5" fill="#334155">graph=1 (R003.F.4A FFN chain)</text>')
+
+    # Panel B (right): 27B decode16_net Time Attribution & Download Bytes (g=0 vs g=1)
+    b.append('<rect x="610" y="72" width="560" height="414" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>')
+    b.append('<text x="630" y="96" font-size="12.5" font-weight="700" fill="#0f172a">B. Qwen3.8-27B decode16_net Breakdown (ms, Non-Overlapping)</text>')
+    b.append('<text x="630" y="113" font-size="9.5" fill="#475569">GPU active +77 ms (exact aux ops); true sync −181 ms (auto) / −223 ms (strict)</text>')
+
+    def net(d, m, k):
+        return (d[m]["p16_plus_d16"][k] - d[m]["p16_only"][k]) / 1e3
+
+    bars_b = [
+        ("auto g=0", net(g0, "auto", "c_gpu_us"), net(g0, "auto", "c_true_sync_us"),
+         max(0.0, net(g0, "auto", "wall_us") - net(g0, "auto", "c_gpu_us") - net(g0, "auto", "c_true_sync_us"))),
+        ("auto g=1", net(g1, "auto", "c_gpu_us"), net(g1, "auto", "c_true_sync_us"),
+         max(0.0, net(g1, "auto", "wall_us") - net(g1, "auto", "c_gpu_us") - net(g1, "auto", "c_true_sync_us"))),
+        ("strict g=0", net(g0, "strict", "c_gpu_us"), net(g0, "strict", "c_true_sync_us"),
+         max(0.0, net(g0, "strict", "wall_us") - net(g0, "strict", "c_gpu_us") - net(g0, "strict", "c_true_sync_us"))),
+        ("strict g=1", net(g1, "strict", "c_gpu_us"), net(g1, "strict", "c_true_sync_us"),
+         max(0.0, net(g1, "strict", "wall_us") - net(g1, "strict", "c_gpu_us") - net(g1, "strict", "c_true_sync_us"))),
+    ]
+    max_ms = 3600.0
+    bx0, by_base, bw, bgap, bmax_h = 682.0, 398.0, 74.0, 44.0, 245.0
+    for v in (0, 1000, 2000, 3000):
+        yy = by_base - v / max_ms * bmax_h
+        b.append(f'<line x1="664" y1="{yy:.1f}" x2="1146" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        b.append(f'<text x="658" y="{yy+3.5:.1f}" text-anchor="end" font-size="9" fill="#64748b">{v//1000}s</text>')
+    for idx, (lbl, gpu, syn, cpu) in enumerate(bars_b):
+        xx = bx0 + idx * (bw + bgap)
+        hg, hs, hc = gpu / max_ms * bmax_h, syn / max_ms * bmax_h, cpu / max_ms * bmax_h
+        b.append(f'<rect x="{xx:.1f}" y="{by_base-hg:.1f}" width="{bw:.1f}" height="{hg:.1f}" fill="#2563eb" rx="2"/>')
+        b.append(f'<rect x="{xx:.1f}" y="{by_base-hg-hs:.1f}" width="{bw:.1f}" height="{hs:.1f}" fill="#dc2626" rx="2"/>')
+        b.append(f'<rect x="{xx:.1f}" y="{by_base-hg-hs-hc:.1f}" width="{bw:.1f}" height="{hc:.1f}" fill="#64748b" rx="2"/>')
+        tot = gpu + syn + cpu
+        b.append(f'<text x="{xx+bw/2:.1f}" y="{by_base-hg/2+3.5:.1f}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">{gpu:.0f}</text>')
+        b.append(f'<text x="{xx+bw/2:.1f}" y="{by_base-hg-hs/2+3.5:.1f}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">{syn:.0f}</text>')
+        b.append(f'<text x="{xx+bw/2:.1f}" y="{by_base-hg-hs-hc-6:.1f}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">{tot:.0f} ms</text>')
+        b.append(f'<text x="{xx+bw/2:.1f}" y="{by_base+17:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">{lbl}</text>')
+    b.append('<rect x="682" y="452" width="11" height="11" fill="#2563eb" rx="2"/><text x="698" y="461" font-size="9.5" fill="#334155">GPU Active</text>')
+    b.append('<rect x="782" y="452" width="11" height="11" fill="#dc2626" rx="2"/><text x="798" y="461" font-size="9.5" fill="#334155">True Sync Overhead</text>')
+    b.append('<rect x="928" y="452" width="11" height="11" fill="#64748b" rx="2"/><text x="944" y="461" font-size="9.5" fill="#334155">CPU Outside Waits</text>')
+
+    # Bottom banner with download byte reduction
+    b.append('<rect x="30" y="500" width="1140" height="44" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>')
+    b.append('<text x="600" y="519" text-anchor="middle" font-size="10.8" font-weight="700" fill="#065f46">Intermediate download traffic cut by more than half: decode16_net 251.1 → 108.5 MB (−56.8% auto); prefill card185 2,566.8 → 1,087.2 MB (−57.6% auto)</text>')
+    b.append('<text x="600" y="535" text-anchor="middle" font-size="9.5" fill="#047857">Exact GPU auxiliary ops (quant_q8 × 2 + silu_mul_f32_exact) run inside one command buffer with 4 MTLBarrierScopeBuffers barriers per FFN chain.</text>')
+
+    svg = svg_wrap(W, H, "R003.F.4A Measured Synchronization & Transfer Reductions",
+                   "Direct CLOCK_UPTIME_RAW / GPUStartTime attribution across Qwen3.5-0.8B and Qwen3.8-27B (quiet host, eff_b=32)", b)
+    s = EVID / "diagram3-sync-reductions.svg"
+    p = EVID / "diagram3-sync-reductions.png"
+    s.write_text(svg)
+    render_png(s, p)
+
+
+def build_diagram4() -> None:
+    """Updated Qwen3.8-27B performance progression (contemporaneous + labeled historical context)."""
+    ps = json.loads((EVID / "performance-summary.json").read_text())["models"]["27b"]
+    W, H = 1200, 560
+    b = [defs_arrows()]
+
+    wls = [("w3_short", "55t"), ("card185", "166t"), ("long512", "547t"), ("long1200", "1,352t")]
+    series = [
+        ("cpu_r002", "CPU R002", "#94a3b8"),
+        ("metal_auto_g0", "Metal auto g=0", "#3b82f6"),
+        ("metal_auto_g1", "Metal auto g=1 (R003.F.4A)", "#059669"),
+    ]
+    # Historical llama.cpp Metal figures from R003.F.3B (for visual context line/annotation only)
+    hist_llama = {"w3_short": (124.46, 12.29), "card185": (170.80, 12.30), "long512": (201.84, 12.27), "long1200": (198.28, 12.22)}
+
+    # Panel A: Prefill tok/s (contemporaneous bars)
+    b.append('<rect x="30" y="72" width="560" height="402" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>')
+    b.append('<text x="50" y="96" font-size="12.5" font-weight="700" fill="#0f172a">A. Prefill Throughput (tok/s, Rotated Median)</text>')
+    b.append('<text x="50" y="113" font-size="9.5" fill="#475569">Contemporaneous quiet-host FORTHBrain runs (B=32, ctx=4096, greedy)</text>')
+
+    max_pf = 32.0
+    x0, y_base, max_h = 84.0, 398.0, 250.0
+    for v in (0, 8, 16, 24, 32):
+        yy = y_base - v / max_pf * max_h
+        b.append(f'<line x1="68" y1="{yy:.1f}" x2="565" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        b.append(f'<text x="62" y="{yy+3.5:.1f}" text-anchor="end" font-size="9" fill="#64748b">{v}</text>')
+    for wi, (wk, wlbl) in enumerate(wls):
+        gx = x0 + wi * 122
+        for si, (ek, _, col) in enumerate(series):
+            val = ps[wk][ek]["prefill_tps_median"]
+            hh = val / max_pf * max_h
+            xx = gx + si * 30
+            b.append(f'<rect x="{xx:.1f}" y="{y_base-hh:.1f}" width="26" height="{hh:.1f}" fill="{col}" rx="2"/>')
+            b.append(f'<text x="{xx+13:.1f}" y="{y_base-hh-4:.1f}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1e293b">{val:.1f}</text>')
+        b.append(f'<text x="{gx+43:.1f}" y="{y_base+16:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">{wlbl}</text>')
+        b.append(f'<text x="{gx+43:.1f}" y="{y_base+29:.1f}" text-anchor="middle" font-size="7.5" fill="#64748b">llama*: {hist_llama[wk][0]:.0f}</text>')
+
+    # Panel B: Decode tok/s (contemporaneous bars)
+    b.append('<rect x="610" y="72" width="560" height="402" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>')
+    b.append('<text x="630" y="96" font-size="12.5" font-weight="700" fill="#0f172a">B. Decode Throughput (tok/s, Rotated Median, 47 Steps)</text>')
+    b.append('<text x="630" y="113" font-size="9.5" fill="#475569">Consistent +5.7% to +7.5% decode gain from FFN chain across all lengths</text>')
+
+    max_dc = 7.0
+    bx0 = 664.0
+    for v in (0, 2, 4, 6):
+        yy = y_base - v / max_dc * max_h
+        b.append(f'<line x1="648" y1="{yy:.1f}" x2="1145" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        b.append(f'<text x="642" y="{yy+3.5:.1f}" text-anchor="end" font-size="9" fill="#64748b">{v}</text>')
+    for wi, (wk, wlbl) in enumerate(wls):
+        gx = bx0 + wi * 122
+        for si, (ek, _, col) in enumerate(series):
+            val = ps[wk][ek]["decode_tps_median"]
+            hh = val / max_dc * max_h
+            xx = gx + si * 30
+            b.append(f'<rect x="{xx:.1f}" y="{y_base-hh:.1f}" width="26" height="{hh:.1f}" fill="{col}" rx="2"/>')
+            b.append(f'<text x="{xx+13:.1f}" y="{y_base-hh-4:.1f}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1e293b">{val:.2f}</text>')
+        b.append(f'<text x="{gx+43:.1f}" y="{y_base+16:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">{wlbl}</text>')
+        b.append(f'<text x="{gx+43:.1f}" y="{y_base+29:.1f}" text-anchor="middle" font-size="7.5" fill="#64748b">llama*: {hist_llama[wk][1]:.1f}</text>')
+
+    # Shared legend
+    lx = 340
+    for _, lbl, col in series:
+        b.append(f'<rect x="{lx}" y="448" width="11" height="11" fill="{col}" rx="2"/>')
+        b.append(f'<text x="{lx+16}" y="457" font-size="9.8" fill="#334155">{esc(lbl)}</text>')
+        lx += 180 if "R003" in lbl else 140
+
+    # Bottom disclaimer banner
+    b.append('<rect x="30" y="488" width="1140" height="54" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>')
+    b.append('<text x="600" y="508" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Strict TIER-FUSED2 parity preserved (0/248,320 logit diffs, 100% token-for-token agreement across all 55 27B runs).</text>')
+    b.append('<text x="600" y="526" text-anchor="middle" font-size="9.3" fill="#475569">*llama.cpp Metal figures are historical R003.F.3B reference values for context only (not new contemporaneous runs in R003.F.4A).</text>')
+
+    svg = svg_wrap(W, H, "Qwen3.8-27B Whole-Model Performance Progression (R003.F.4A)",
+                   "Rotated sequential quiet-host benchmarks — Apple M3 Max 128 GiB, ctx=4096, greedy, 47 committed decode steps", b)
+    s = EVID / "diagram4-performance-progression.svg"
+    p = EVID / "diagram4-performance-progression.png"
+    s.write_text(svg)
+    render_png(s, p)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--milestone", type=int, choices=[1, 3, 7], default=0)
@@ -322,6 +486,9 @@ def main() -> int:
         build_diagram2()
     if args.milestone == 3 or args.all:
         build_diagram5()
+    if args.milestone == 7 or args.all:
+        build_diagram3()
+        build_diagram4()
     return 0
 
 
