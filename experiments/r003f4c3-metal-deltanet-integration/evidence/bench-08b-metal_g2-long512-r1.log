@@ -1,0 +1,32 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+META model=qwen35-0.8b backend=metal bf16=auto bf16_grp=1 graph=layer-conn workers=8 batch=32 ctx=4096 warmup=1 load_us=75405 mapped_b=1186447360 copied_b=0 weight_bufs=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=142970 decode_us=22442 ttft_us=143875 total_us=165412 gpu_calls=186 dispatches=516 cmd_bufs=54 sync_waits=54 grouped_cmds=48 graph_chains=38 graph_saved_waits=82 graph_barriers=412 arena_b=1427200 rec_arena_b=0 total_gpu_b=1427200 gpu_exec_us=17037 gpu_wait_us=127882 gpu_submit_us=700 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=272 copy_hits=0 arith_ok=1 rec_owner=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=381,264
+
+
+<think>
+Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Topic:** Systems architecture review notes for a Forth-controlled hybrid inference engine on Apple Silicon.
+    *   **Context:** The user
+MEASURED prompt_n=547 reused_n=0 new_n=547 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=2745293 decode_us=1066932 ttft_us=2746174 total_us=3812225 gpu_calls=6045 dispatches=16770 cmd_bufs=1755 sync_waits=1755 grouped_cmds=1560 graph_chains=1235 graph_saved_waits=2665 graph_barriers=13390 arena_b=6521856 rec_arena_b=0 total_gpu_b=6521856 gpu_exec_us=536300 gpu_wait_us=1157957 gpu_submit_us=20567 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=9112 copy_hits=0 arith_ok=1 rec_owner=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=271,248068,198,90700,8340,25,271,16,13,220,2972,2014,53983,279,5952,64700,198,262,348,256,2972,25562,64700,14486,17120,3286,8129,364,264,1690,337,38937,24197,42903,4560,383,7905,35919,13,198,262,348,256,2972,1905,64700,561,1156
+CLOSE live_bufs=0 live_grps=0
+        4.14 real        16.68 user         0.54 sys
+           902512640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               59029  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               53792  involuntary context switches
+        305118230996  instructions retired
+         61003264860  cycles elapsed
+          1071007352  peak memory footprint

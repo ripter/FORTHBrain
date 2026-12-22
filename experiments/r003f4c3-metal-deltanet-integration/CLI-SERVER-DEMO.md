@@ -23,10 +23,10 @@ Observed:
 - banner `exec=3`, `Effective graph: rec-deltanet`, GPU device Apple M3 Max;
 - `/graph 3` confirmed `graph selected: rec-deltanet(state reset)`;
 - prompt `65 tokens`: `replay=full(empty-state) batch=32/32`,
-  `prefill=5.01s`, `generated=8 decode=1.46s decode_rate=4.79/s`;
+  `prefill=5.07s`, `generated=8 decode=1.47s decode_rate=4.78/s`;
 - Metal diagnostics: `projections=4480 gemm=896 gemv=3584`,
   `cmd_buffers=170 commits=170 sync_waits=170`,
-  `cpu_q8_fallbacks=0`, `gpu_execution=3.62s gpu_command=6.02s`;
+  `cpu_q8_fallbacks=0`, `gpu_execution=3.61s gpu_command=6.08s`;
   170 waits = (3 prefill batches + 7 decode steps) × 17
   full-prefix sync waits per graph=3 call (matching the qualified 17-wait
   cadence);

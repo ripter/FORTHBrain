@@ -105,9 +105,14 @@ was left unchanged and is explicitly out of the qualified production path.
   bounded flushable-operation count of the Stage-1 chain; it is reinforced by
   the startup `probe_ftz` signature check. It is not claimed for untested
   Apple GPU generations.
-- Acceptance rate on real model activations is instrumented in the
-  performance milestone; no real-model activation fast-path rejection storm
-  would affect correctness (exact fallback), only speed.
+- Per-row Stage-1 acceptance rate on real model activations is not exposed as
+  a runtime counter by the production `rmsnorm_f32_exact` /
+  `rmsnorm_head_f32_exact` kernels (the experimental `*_2pass_fast` flag
+  counter is not on the production path); no rejection storm would affect
+  correctness because rejected rows fall back to exact Stage 2/3, only speed.
+  Benchmark fast-path acceptance therefore records the qualified device
+  probe, zero-copy weight mapping, GPU Q8 coverage and graph=3 recurrent-core
+  layer/fallback counters.
 - Portable Gforth RMSNorm and native NEON RMSNorm agree on all finite inputs
   and differ in NaN payload selection; GPU matches native NEON bit-for-bit
   including NaN payloads. This is recorded as an incumbent divergence, not a

@@ -103,3 +103,31 @@ Max signature `0x25de2457`. Mismatch sets `mt-device-arith-ok = 0` and
 `mt-layer-graph-eligible?` / `mt-rec-core-eligible?` decline the certified
 graph=2/3 fast paths with a diagnostic. No qualification claim is made for
 untested Apple GPU generations.
+
+## 7. User-facing selection and diagnostics
+
+Graph=3 is explicit and opt-in on every interface:
+
+- Environment/Makefile: `FORTHBRAIN_METAL_GRAPH=3` (or `METAL_GRAPH=3` with
+  `make metal-chat ...`); graph=2 stays the Metal default, ordinary CPU stays
+  the non-Metal default.
+- CLI: `/graph` reports the effective mode; `/graph 3` (or `rec`,
+  `rec-deltanet`) selects graph=3 with a state reset; `/graph 2|1|0` selects
+  the earlier reference modes.
+- Server: `--graph 3` (or `FORTHBRAIN_METAL_GRAPH=3`) canonicalizes
+  `0|1|2|3|off|ffn|layer|rec|rec-deltanet|linear-core`; the startup banner
+  prints `effective graph: <mode>`, weights mode, and coverage description.
+- The banner, CLI stats and `metal-stats` report the effective mode rather than
+  only a request; graph=3 coverage is reported by `rec_core_gpu_layers`,
+  `rec_cpu_fallbacks` (nonzero for 0.8B F16 CPU boundaries), state
+  uploads/downloads, `rec_arena_bytes`, zero-copy bytes and the device probe
+  result. Request-stats examples in `CLI-SERVER-DEMO.md` show zero Q8 CPU
+  fallbacks and exact 17-wait cadence on 27B.
+
+## 8. Performance disposition
+
+Measured graph=3 reduces 27B blocking waits 65→17/forward, but the GPU
+Conv1D/DeltaNet compute is slower than the incumbent CPU path on the tested
+workloads; graph=2 therefore remains the Metal default and graph=3 remains an
+explicit qualified experimental configuration. See `PROFILE-ANALYSIS.md` and
+`REPORT.md` for measured numbers, context/state memory, and tradeoffs.

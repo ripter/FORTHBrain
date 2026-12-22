@@ -2184,7 +2184,14 @@ Variable mpo-gpu-gated
     mt-graph-flush
     any-gpu 0= if mt-materialize-x false exit then
     ctx mlp-b @ mt-ensure-layer-slots
-    mt-rec-ensure-state
+    \ Only graph=3 with an eligible linear block needs GPU-resident
+    \ recurrent state here; graph=2 and CPU-fallback cases must not allocate
+    \ or upload recurrent state on every forward call.
+    mt-graph-enabled @ MT-GRAPH-REC = if
+      mlp-b @ mlp-blk @ mlp-pos @ mt-rec-core-eligible? if
+        mt-rec-ensure-state
+      then
+    then
     ctx GX-SLOT-X mlp-inp @ mlp-b @ d * 4 * gx-upload-slot
     1 mt-input-uploads +!
     1 ctx GX-OFF-X-VALID + !

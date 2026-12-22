@@ -49,10 +49,18 @@ Per `gx-ctx` (one context per model/conversation), allocated lazily by
 
 ## 3. Transitions and compatibility
 
+- Fresh graph=2 / non-graph runs allocate and transfer **no** GPU recurrent
+  state: `mt-rec-ensure-state` is called from `mt-layer-pre` only when
+  graph=3 is selected and the block is core-eligible (measured
+  `rec_arena_bytes=0`, `rec_state_uploads=0` in graph=2 benchmark logs;
+  graph=3 measured `rec_state_uploads=1`, `rec_state_downloads=0` per fresh
+  context, upload bytes = 156,893,184 on 27B / 20,201,472 on 0.8B).
 - graph=2 → graph=3: graph=2 CPU recurrent path leaves host state authoritative
-  (`op-rec-state-sync` installed in all Metal graph modes marks CPU); graph=3
-  first `mt-rec-ensure-state` uploads host state once (measured
-  `rec_state_uploads=1` per fresh context).
+  (`op-rec-state-sync` in all Metal graph modes marks CPU when buffers exist);
+  graph=3 first `mt-rec-ensure-state` uploads host state once (measured
+  `rec_state_uploads=1` per fresh context). If a context that previously ran
+  graph=3 later runs graph=2, `op-rec-state-sync` downloads GPU state before
+  CPU Conv1D/DeltaNet consumes it.
 - graph=3 → graph=2/native CPU: `op-rec-state-sync` runs before CPU Conv1D/
   DeltaNet (new unconditional call in `src/qwen35-recurrent.fs` plus existing
   call sites); GPU state is downloaded before CPU consumption; stale host state
