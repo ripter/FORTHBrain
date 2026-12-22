@@ -1,0 +1,31 @@
+ADD hw_probe_edge_cartesian n=1024 diffs=156 gpu_us=11 first_i=2 a=$0 b=$1 cpu=$1 gpu=$0 
+HW_PROBE_EDGE_DIFFS=156
+ADD exact_edge_cartesian n=1024 diffs=0 gpu_us=23
+ADD hw_probe_cancel_stress n=4096 diffs=1024 gpu_us=8 first_i=1 a=$800000 b=$80800001 cpu=$80000001 gpu=$80000000 
+ADD exact_cancel_stress n=4096 diffs=0 gpu_us=16
+ADD odd_1 n=1 diffs=0 gpu_us=16
+ADD odd_3 n=3 diffs=0 gpu_us=9
+ADD odd_7 n=7 diffs=0 gpu_us=10
+ADD odd_17 n=17 diffs=0 gpu_us=11
+ADD odd_31 n=31 diffs=0 gpu_us=10
+ADD odd_33 n=33 diffs=0 gpu_us=11
+ADD odd_127 n=127 diffs=0 gpu_us=11
+ADD odd_129 n=129 diffs=0 gpu_us=10
+ADD odd_1023 n=1023 diffs=0 gpu_us=14
+ADD m08b_d_b1 n=1024 diffs=0 gpu_us=13
+ADD m27b_d_b1 n=5120 diffs=0 gpu_us=14
+ADD odd_5121 n=5121 diffs=0 gpu_us=14
+ADD m27b_d_b7 n=35840 diffs=0 gpu_us=14
+ADD m27b_d_b17 n=87040 diffs=0 gpu_us=16
+ADD m08b_d_b32 n=32768 diffs=0 gpu_us=14
+ADD m27b_d_b32 n=163840 diffs=0 gpu_us=22
+ADD lcg_1m n=1048576 diffs=0 gpu_us=62
+INPLACE dst_eq_a_5120 n=5120 diffs=0
+INPLACE dst_eq_b_5120 n=5120 diffs=0
+INPLACE dst_eq_ab_5120 n=5120 diffs=0
+INPLACE dst_eq_a_27b_b32 n=163840 diffs=0
+INPLACE dst_eq_a_odd_5121 n=5121 diffs=0
+ADD repeat_run1 n=163840 diffs=0 gpu_us=19
+ADD repeat_run2 n=163840 diffs=0 gpu_us=20
+REPEATABILITY_OK=1
+QUALIFY_RESIDUAL_PASS live_bufs=0 live_grps=0 stack_balanced=1
