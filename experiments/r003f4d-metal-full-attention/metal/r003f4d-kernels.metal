@@ -67,13 +67,38 @@ static inline uint r4d_f32_quiet(uint b) {
     return b | 0x00400000u;
 }
 
-// Binary NaN propagation for f32 add/mul, matching AArch64 scalar NEON:
-// a NaN operand is quieted and propagated; when both are NaN the first
-// (left) operand wins.  (Verified against the native incumbent by the
-// exceptional-value qualification fixtures; update only with evidence.)
+static inline uint r4d_f32_is_snan(uint b) {
+    return ((b & 0x7f800000u) == 0x7f800000u) && ((b & 0x007fffffu) != 0u) &&
+           ((b & 0x00400000u) == 0u);
+}
+
+// ARM AArch64 NaN propagation for binary f32 add/mul: signaling NaNs have
+// priority over quiet NaNs; within a class the first operand wins.
 static inline uint r4d_f32_nan2(uint a, uint b) {
     bool an = r4d_f32_is_nan(a);
     bool bn = r4d_f32_is_nan(b);
+    bool as = r4d_f32_is_snan(a);
+    bool bs = r4d_f32_is_snan(b);
+    if (as) return r4d_f32_quiet(a);
+    if (bs) return r4d_f32_quiet(b);
+    if (an) return r4d_f32_quiet(a);
+    if (bn) return r4d_f32_quiet(b);
+    return 0x7fc00000u;
+}
+
+// ARM AArch64 NaN propagation for f32 FMA: signaling class before quiet;
+// within a class priority order is addend c, then a, then b.
+static inline uint r4d_f32_nan_fma(uint a, uint b, uint c) {
+    bool an = r4d_f32_is_nan(a);
+    bool bn = r4d_f32_is_nan(b);
+    bool cn = r4d_f32_is_nan(c);
+    bool as = r4d_f32_is_snan(a);
+    bool bs = r4d_f32_is_snan(b);
+    bool cs = r4d_f32_is_snan(c);
+    if (cs) return r4d_f32_quiet(c);
+    if (as) return r4d_f32_quiet(a);
+    if (bs) return r4d_f32_quiet(b);
+    if (cn) return r4d_f32_quiet(c);
     if (an) return r4d_f32_quiet(a);
     if (bn) return r4d_f32_quiet(b);
     return 0x7fc00000u;
@@ -255,15 +280,11 @@ static inline uint r4d_f32_fma_bits(uint ab, uint bb, uint cb) {
     R4dXf32 a = r4d_xf_from_bits(ab);
     R4dXf32 b = r4d_xf_from_bits(bb);
     R4dXf32 c = r4d_xf_from_bits(cb);
-    bool an = (a.cls == 3u), bn = (b.cls == 3u), cn = (c.cls == 3u);
-    if (an || bn || cn) {
-        if (an) return r4d_f32_quiet(ab);
-        if (bn) return r4d_f32_quiet(bb);
-        return r4d_f32_quiet(cb);
-    }
     bool ainf = (a.cls == 2u), binf = (b.cls == 2u), cinf = (c.cls == 2u);
     bool azero = (a.cls == 0u), bzero = (b.cls == 0u), czero = (c.cls == 0u);
     if ((ainf && bzero) || (binf && azero)) return 0x7fc00000u;
+    bool an = (a.cls == 3u), bn = (b.cls == 3u), cn = (c.cls == 3u);
+    if (an || bn || cn) return r4d_f32_nan_fma(ab, bb, cb);
     if (ainf || binf) {
         uint psign = a.sign ^ b.sign;
         if (cinf && c.sign != psign) return 0x7fc00000u;
@@ -328,6 +349,107 @@ static inline uint r4d_f32_fma_bits(uint ab, uint bb, uint cb) {
     return r4d_round_pack(sign, R, E + 1, tail);
 }
 
+
+static inline ulong r4d_f32_to_f64_bits(uint fb) {
+    uint sign = fb >> 31;
+    uint e = (fb >> 23) & 0xffu;
+    uint f = fb & 0x7fffffu;
+    ulong sb = ((ulong)sign) << 63;
+    if (e == 0xffu) {
+        if (f == 0u) return sb | 0x7ff0000000000000UL;
+        return sb | 0x7ff0000000000000UL | ((ulong)f << 29) | (1UL << 51);
+    }
+    if (e == 0u) {
+        if (f == 0u) return sb;
+        uint p = 31u - (uint)clz(f); // msb index 0..22
+        uint de = p + 874u;
+        ulong df = ((ulong)f << (52u - p)) & 0x000fffffffffffffUL;
+        return sb | ((ulong)de << 52) | df;
+    }
+    uint de = e + 896u;
+    ulong df = ((ulong)f) << 29;
+    return sb | ((ulong)de << 52) | df;
+}
+
+static inline ulong r4d_f64_from_f32_bits_quiet(uint fb) { return r4d_f32_to_f64_bits(fb); }
+
+static inline Sd r4d_sd_from_f64(ulong bits) {
+    ulong frac = bits & 0xfffffffffffffUL;
+    uint exp = (uint)((bits >> 52) & 0x7ffUL);
+    if (exp == 0x7ffu && frac != 0UL) {
+        Sd r;
+        r.cls = 3u;
+        r.sign = (uint)(bits >> 63);
+        r.exp = 0;
+        r.sig = bits; // raw IEEE binary64 bits packed in sig for NaN
+        return r;
+    }
+    return sd_from_f64_bits(bits);
+}
+
+static inline Sd r4d_sd_from_f32(uint fb) {
+    return r4d_sd_from_f64(r4d_f32_to_f64_bits(fb));
+}
+
+static inline Sd r4d_sd_nan_q(ulong raw_bits) {
+    Sd r;
+    r.cls = 3u;
+    r.sign = (uint)(raw_bits >> 63);
+    r.exp = 0;
+    r.sig = raw_bits | 0x0008000000000000UL;
+    return r;
+}
+
+static inline Sd r4d_sd_nan_default(void);
+static inline Sd r4d_sd_nan_q(ulong raw_bits);
+
+static inline bool r4d_b64_is_snan(Sd a) {
+    if (a.cls != 3u) return false;
+    ulong bits = a.sig;
+    ulong frac = bits & 0xfffffffffffffUL;
+    return frac != 0UL && (frac & 0x0008000000000000UL) == 0UL;
+}
+
+static inline Sd r4d_b64_nan2(Sd a, Sd b) {
+    bool an = (a.cls == 3u), bn = (b.cls == 3u);
+    bool as = r4d_b64_is_snan(a), bs = r4d_b64_is_snan(b);
+    if (as) return r4d_sd_nan_q(a.sig);
+    if (bs) return r4d_sd_nan_q(b.sig);
+    if (an) return r4d_sd_nan_q(a.sig);
+    if (bn) return r4d_sd_nan_q(b.sig);
+    return r4d_sd_nan_default();
+}
+
+static inline Sd r4d_b64_nan_fma(Sd a, Sd b, Sd c) {
+    bool an = (a.cls == 3u), bn = (b.cls == 3u), cn = (c.cls == 3u);
+    bool as = r4d_b64_is_snan(a), bs = r4d_b64_is_snan(b), cs = r4d_b64_is_snan(c);
+    if (cs) return r4d_sd_nan_q(c.sig);
+    if (as) return r4d_sd_nan_q(a.sig);
+    if (bs) return r4d_sd_nan_q(b.sig);
+    if (cn) return r4d_sd_nan_q(c.sig);
+    if (an) return r4d_sd_nan_q(a.sig);
+    if (bn) return r4d_sd_nan_q(b.sig);
+    return r4d_sd_nan_default();
+}
+
+static inline Sd r4d_sd_nan_default(void) {
+    return r4d_sd_nan_q(0x7ff8000000000000UL);
+}
+
+static inline ulong r4d_f64_bits(Sd a) {
+    if (a.cls == 3u) return (ulong)a.sig;
+    return sd_to_f64_bits(a);
+}
+
+static inline uint r4d_sd_to_f32_bits(Sd a) {
+    if (a.cls == 3u) {
+        ulong bits = a.sig;
+        uint sign = (uint)(bits >> 63);
+        ulong frac = bits & 0xfffffffffffffUL;
+        return (sign << 31) | 0x7f800000u | (uint)((frac >> 29) & 0x7fffffUL) | 0x00400000u;
+    }
+    return sd_to_f32_bits_signed(a);
+}
 
 // ---------------------------------------------------------------------------
 // Exact binary64 arithmetic on Sd (IEEE RNE, subnormals canonicalized) and a
@@ -442,11 +564,10 @@ static inline Sd r4d_b64_round_fixed(uint sign, ulong sum, int E, uint sticky) {
 
 // Exact binary64 add (canonical Sd inputs), subnormal-safe.
 static inline Sd r4d_b64_add(Sd a, Sd b) {
-    if (a.cls == 3u) return a;
-    if (b.cls == 3u) return b;
+    if (a.cls == 3u || b.cls == 3u) return r4d_b64_nan2(a, b);
     if (a.cls == 2u || b.cls == 2u) {
         if (a.cls == 2u && b.cls == 2u) {
-            if (a.sign != b.sign) return sd_nan();
+            if (a.sign != b.sign) return r4d_sd_nan_default();
             return a;
         }
         return (a.cls == 2u) ? a : b;
@@ -479,10 +600,9 @@ static inline Sd r4d_b64_add(Sd a, Sd b) {
 
 // Exact binary64 multiply (canonical Sd inputs), subnormal-safe.
 static inline Sd r4d_b64_mul(Sd a, Sd b) {
-    if (a.cls == 3u) return a;
-    if (b.cls == 3u) return b;
+    if (a.cls == 3u || b.cls == 3u) return r4d_b64_nan2(a, b);
     uint sign = a.sign ^ b.sign;
-    if ((a.cls == 2u && b.cls == 0u) || (a.cls == 0u && b.cls == 2u)) return sd_nan();
+    if ((a.cls == 2u && b.cls == 0u) || (a.cls == 0u && b.cls == 2u)) return r4d_sd_nan_default();
     if (a.cls == 2u || b.cls == 2u) return sd_inf(sign);
     if (a.cls == 0u || b.cls == 0u) return sd_zero(sign);
     ulong hi = mulhi(a.sig, b.sig);
@@ -555,13 +675,11 @@ static inline Sd r4d_b64_round_fixed128(uint sign, R4dU128 S, int F, uint sticky
 
 // Exact binary64 FMA (canonical Sd inputs), subnormal-safe.
 static inline Sd r4d_b64_fma(Sd a, Sd b, Sd c) {
-    if (a.cls == 3u) return a;
-    if (b.cls == 3u) return b;
-    if (c.cls == 3u) return c;
     uint psign = a.sign ^ b.sign;
-    if ((a.cls == 2u && b.cls == 0u) || (b.cls == 2u && a.cls == 0u)) return sd_nan();
+    if ((a.cls == 2u && b.cls == 0u) || (b.cls == 2u && a.cls == 0u)) return r4d_sd_nan_default();
+    if (a.cls == 3u || b.cls == 3u || c.cls == 3u) return r4d_b64_nan_fma(a, b, c);
     if (a.cls == 2u || b.cls == 2u) {
-        if (c.cls == 2u && c.sign != psign) return sd_nan();
+        if (c.cls == 2u && c.sign != psign) return r4d_sd_nan_default();
         return sd_inf(psign);
     }
     if (c.cls == 2u) return c;
@@ -898,7 +1016,7 @@ kernel void r4d_b64_add_probe(device const ulong *a [[buffer(0)]],
                               constant R4dProbeParams &p [[buffer(3)]],
                               uint idx [[thread_position_in_grid]]) {
     if (idx >= p.count) return;
-    out[idx] = sd_to_f64_bits(r4d_b64_add(sd_from_f64_bits(a[idx]), sd_from_f64_bits(b[idx])));
+    out[idx] = r4d_f64_bits(r4d_b64_add(r4d_sd_from_f64(a[idx]), r4d_sd_from_f64(b[idx])));
 }
 
 kernel void r4d_b64_mul_probe(device const ulong *a [[buffer(0)]],
@@ -907,7 +1025,7 @@ kernel void r4d_b64_mul_probe(device const ulong *a [[buffer(0)]],
                               constant R4dProbeParams &p [[buffer(3)]],
                               uint idx [[thread_position_in_grid]]) {
     if (idx >= p.count) return;
-    out[idx] = sd_to_f64_bits(r4d_b64_mul(sd_from_f64_bits(a[idx]), sd_from_f64_bits(b[idx])));
+    out[idx] = r4d_f64_bits(r4d_b64_mul(r4d_sd_from_f64(a[idx]), r4d_sd_from_f64(b[idx])));
 }
 
 kernel void r4d_b64_fma_probe(device const ulong *a [[buffer(0)]],
@@ -917,7 +1035,28 @@ kernel void r4d_b64_fma_probe(device const ulong *a [[buffer(0)]],
                               constant R4dProbeParams &p [[buffer(4)]],
                               uint idx [[thread_position_in_grid]]) {
     if (idx >= p.count) return;
-    out[idx] = sd_to_f64_bits(r4d_b64_fma(sd_from_f64_bits(a[idx]), sd_from_f64_bits(b[idx]), sd_from_f64_bits(c[idx])));
+    out[idx] = r4d_f64_bits(r4d_b64_fma(r4d_sd_from_f64(a[idx]), r4d_sd_from_f64(b[idx]), r4d_sd_from_f64(c[idx])));
+}
+
+// Negative-control probes: archived sd_exp_exact_hi (pre-R003.F.4D) and raw
+// hardware fmaf (device DAZ/FTZ) used only to demonstrate qualification
+// sensitivity; never referenced by production graph=4 kernels.
+kernel void r4d_exp_archived_probe(device const ulong *x [[buffer(0)]],
+                                   device ulong *out [[buffer(1)]],
+                                   constant R4dProbeParams &p [[buffer(2)]],
+                                   uint idx [[thread_position_in_grid]]) {
+    if (idx >= p.count) return;
+    out[idx] = sd_to_f64_bits(sd_exp_exact_hi(sd_from_f64_bits(x[idx])));
+}
+
+kernel void r4d_f32_fma_hw_probe(device const uint *a [[buffer(0)]],
+                                 device const uint *b [[buffer(1)]],
+                                 device const uint *c [[buffer(2)]],
+                                 device uint *out [[buffer(3)]],
+                                 constant R4dProbeParams &p [[buffer(4)]],
+                                 uint idx [[thread_position_in_grid]]) {
+    if (idx >= p.count) return;
+    out[idx] = as_type<uint>(fma(as_type<float>(a[idx]), as_type<float>(b[idx]), as_type<float>(c[idx])));
 }
 
 // Binary64 exp probe: out[i] = sd_exp_exact_hi(from_f64_bits(x[i])).
@@ -1136,18 +1275,18 @@ kernel void r4d_attn_rope_neox_exact(device uint *vec [[buffer(0)]],
     uint i1 = i0 + (p.n_rot >> 1);
     uint x0b = vec[i0];
     uint x1b = vec[i1];
-    Sd x0 = sd_from_f32_bits(x0b);
-    Sd x1 = sd_from_f32_bits(x1b);
-    Sd sv = sd_from_f64_bits(sbits);
-    Sd cv = sd_from_f64_bits(cbits);
+    Sd x0 = r4d_sd_from_f32(x0b);
+    Sd x1 = r4d_sd_from_f32(x1b);
+    Sd sv = r4d_sd_from_f64(sbits);
+    Sd cv = r4d_sd_from_f64(cbits);
     Sd p0 = r4d_b64_mul(x0, cv);
     Sd p1 = r4d_b64_mul(x1, sv);
     Sd r0 = r4d_b64_add(p0, sd_neg(p1));
     Sd p2 = r4d_b64_mul(x0, sv);
     Sd p3 = r4d_b64_mul(x1, cv);
     Sd r1 = r4d_b64_add(p2, p3);
-    vec[i0] = sd_to_f32_bits_signed(r0);
-    vec[i1] = sd_to_f32_bits_signed(r1);
+    vec[i0] = r4d_sd_to_f32_bits(r0);
+    vec[i1] = r4d_sd_to_f32_bits(r1);
 }
 
 // ---------------------------------------------------------------------------
@@ -1251,27 +1390,20 @@ struct R4dSoftmaxParams {
 };
 
 static inline uint r4d_fmax_f32_bits(uint a, uint b) {
+    // Gforth fmax semantics: (a < b) ? b : a  (returns a for equal values,
+    // signed zeros and whenever either operand is NaN).
     bool an = r4d_f32_is_nan(a);
     bool bn = r4d_f32_is_nan(b);
-    if (an && bn) return r4d_f32_quiet(a);
-    if (an) return b;
-    if (bn) return a;
-    uint ea = (a >> 23) & 0xffu, eb = (b >> 23) & 0xffu;
-    bool azero = (ea == 0u) && ((a & 0x7fffffu) == 0u);
-    bool bzero = (eb == 0u) && ((b & 0x7fffffu) == 0u);
-    if (azero && bzero) {
-        // +0 if either is +0, else -0
-        if ((a | b) & 0x7fffffffu) return b; // one is nonzero? impossible for zero branch
-        return (a & b) & 0x80000000u ? 0x80000000u : 0u;
-    }
-    // Compare sign/magnitude including subnormals (bit pattern order works for
-    // same sign; opposite signs: positive larger unless negative zero).
+    if (an || bn) return a;
     uint as = a >> 31, bs = b >> 31;
-    if (as != bs) return (as == 1u) ? b : a; // negative < positive (zeros handled)
     uint maga = a & 0x7fffffffu;
     uint magb = b & 0x7fffffffu;
-    if (as == 0u) return (maga >= magb) ? a : b;
-    return (maga <= magb) ? a : b; // both negative: smaller magnitude is larger
+    if (maga == 0u && magb == 0u) return a;
+    if (as != bs) return (as == 1u) ? b : a; // a negative, b nonnegative -> a<b
+    bool a_lt_b;
+    if (as == 0u) a_lt_b = (maga < magb);
+    else a_lt_b = (maga > magb);
+    return a_lt_b ? b : a;
 }
 
 kernel void r4d_attn_softmax_max_f32(
@@ -1313,10 +1445,10 @@ kernel void r4d_attn_exp_f64_exact(
     uint nvalid = p.slot0 + b + 1u;
     if (i >= nvalid) return;
     uint sbits = probs_bits[(ulong)row * (ulong)p.prob_stride + (ulong)i];
-    Sd ss = sd_from_f32_bits(sbits);
-    Sd sm = sd_from_f32_bits(max_bits[row]);
+    Sd ss = r4d_sd_from_f32(sbits);
+    Sd sm = r4d_sd_from_f32(max_bits[row]);
     Sd d = r4d_b64_add(ss, sd_neg(sm));
-    ulong db = sd_to_f64_bits(d);
+    ulong db = r4d_f64_bits(d);
     exp_bits[(ulong)row * (ulong)p.prob_stride + (ulong)i] = r4d_libm_exp_bits(db);
 }
 
@@ -1342,16 +1474,16 @@ kernel void r4d_attn_softmax_norm_f32_exact(
     ulong base = (ulong)row * (ulong)p.prob_stride;
     Sd total = sd_zero(0u);
     for (uint i = 0u; i < nvalid; ++i) {
-        Sd e = sd_from_f64_bits(exp_bits[base + (ulong)i]);
+        Sd e = r4d_sd_from_f64(exp_bits[base + (ulong)i]);
         total = r4d_b64_add(total, e);
     }
     Sd inv = sd_div_exact(SD_ONE, total);
     for (uint i = 0u; i < nvalid; ++i) {
-        Sd e = sd_from_f64_bits(exp_bits[base + (ulong)i]);
-        uint ybits = sd_to_f32_bits_signed(e);
-        Sd y = sd_from_f32_bits(ybits);
+        Sd e = r4d_sd_from_f64(exp_bits[base + (ulong)i]);
+        uint ybits = r4d_sd_to_f32_bits(e);
+        Sd y = r4d_sd_from_f32(ybits);
         Sd pr = r4d_b64_mul(y, inv);
-        probs_out[base + (ulong)i] = sd_to_f32_bits_signed(pr);
+        probs_out[base + (ulong)i] = r4d_sd_to_f32_bits(pr);
     }
 }
 
@@ -1397,7 +1529,6 @@ kernel void r4d_attn_vsum_f32_exact(
     device const uint *pr = probs_bits + (ulong)row * (ulong)p.prob_stride;
     for (uint i = 0u; i < nvalid; ++i) {
         uint pb = pr[i];
-        if ((pb & 0x7fffffffu) == 0u) continue; // +0 probability
         device const uint *vv = kv_v + (ulong)i * (ulong)p.kvdim
                               + (ulong)hkv * (ulong)p.hd + (ulong)d0;
         for (uint j = 0u; j < cnt; ++j) {
@@ -1424,25 +1555,6 @@ struct R4dGateParams {
     uint pad1;
 };
 
-static inline ulong r4d_f32_to_f64_bits(uint fb) {
-    uint sign = fb >> 31;
-    uint e = (fb >> 23) & 0xffu;
-    uint f = fb & 0x7fffffu;
-    ulong sb = ((ulong)sign) << 63;
-    if (e == 0xffu) {
-        return sb | 0x7ff0000000000000UL | ((ulong)f << 29);
-    }
-    if (e == 0u) {
-        if (f == 0u) return sb;
-        uint p = 31u - (uint)clz(f); // msb index 0..22
-        uint de = p + 874u;
-        ulong df = ((ulong)f << (52u - p)) & 0x000fffffffffffffUL;
-        return sb | ((ulong)de << 52) | df;
-    }
-    uint de = e + 896u;
-    ulong df = ((ulong)f) << 29;
-    return sb | ((ulong)de << 52) | df;
-}
 
 static inline uint r4d_sigmoid_mul_exact_bits(uint xb, uint gb) {
     ulong xd = r4d_f32_to_f64_bits(xb);
@@ -1450,12 +1562,12 @@ static inline uint r4d_sigmoid_mul_exact_bits(uint xb, uint gb) {
     // Native binary64 sequence: -g -> _exp -> +1 -> 1/den -> x*s -> f32
     ulong ng = gd ^ 0x8000000000000000UL;
     ulong eb = r4d_libm_exp_bits(ng);
-    Sd e = sd_from_f64_bits(eb);
+    Sd e = r4d_sd_from_f64(eb);
     Sd den = r4d_b64_add(e, SD_ONE);
     Sd s = sd_div_exact(SD_ONE, den);
-    Sd sx = sd_from_f64_bits(xd);
+    Sd sx = r4d_sd_from_f64(xd);
     Sd res = r4d_b64_mul(sx, s);
-    return sd_to_f32_bits_signed(res);
+    return r4d_sd_to_f32_bits(res);
 }
 
 kernel void r4d_gate_probe(device const uint *x [[buffer(0)]],

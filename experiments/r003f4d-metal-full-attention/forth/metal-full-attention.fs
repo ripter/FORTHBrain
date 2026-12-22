@@ -1,3 +1,4 @@
+s" mt4-full-attn-loaded" find-name 0= [IF]
 \ R003.F.4D — GPU-resident full attention + persistent KV cache (graph=4)
 \
 \ Forth-owned orchestration on top of the archived R003.F.4C.3 Metal backend.
@@ -579,16 +580,10 @@ Variable g4rf-p
     then
   loop ;
 
-: mt4-kv-reset ( -- )
-  g4-default-ctx 0= if exit then
-  g4-dims-match-model? 0= if
-    g4-drain-gx
-    g4-default-ctx g4-ctx-destroy
-    0 to g4-default-ctx
-    exit
-  then
-  g4-drain-gx
-  g4-default-ctx { g4 | nclear nfull layer bytes off kptr vptr }
+: g4-kv-reset-buffers ( g4 -- )
+  dup 0= if drop exit then
+  { g4 | nclear nfull layer bytes off kptr vptr }
+  g4 G4-OFF-NFULL + @ 0<= if exit then
   g4 G4-OFF-LEN + @ g4 G4-OFF-DIRTY + @ max
   g4 G4-OFF-CAP + @ min to nclear
   g4 G4-OFF-NFULL + @ to nfull
@@ -606,6 +601,17 @@ Variable g4rf-p
   0 g4 G4-OFF-LEN + !
   0 g4 G4-OFF-DIRTY + !
   nfull 0 ?do G4-KV-CPU g4 i g4-owner! loop ;
+
+: mt4-kv-reset ( -- )
+  g4-default-ctx 0= if exit then
+  g4-dims-match-model? 0= if
+    g4-drain-gx
+    g4-default-ctx g4-ctx-destroy
+    0 to g4-default-ctx
+    exit
+  then
+  g4-drain-gx
+  g4-default-ctx g4-kv-reset-buffers ;
 
 : mt4-kv-invalidate ( -- )
   g4-default-ctx ?dup 0= if exit then
@@ -1108,3 +1114,6 @@ Variable mt4-selected 0 mt4-selected !
   g4-default-ctx 0= if 0 exit then
   g4-default-ctx { g4 }
   g4 G4-OFF-LEN + @ g4 G4-OFF-KVDIM + @ * 8 * ;
+
+: mt4-full-attn-loaded ( -- ) ;
+[THEN]

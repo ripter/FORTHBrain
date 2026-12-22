@@ -74,6 +74,14 @@ Variable pipe0
     n-a 4 * 2 mk-buf-out
     queue0 @ pipe0 @ hb 3 pbuf 8 n-a 1 1 128 1 1 metal-dispatch
     hb 2 cells + @ fbm-buffer-contents n-a 4 * write-result
+  else op-a op-u s" fma_hw" str= if
+    s" r4d_f32_fma_hw_probe" make-pipe
+    in-b 8 + n-a 4 * 0 mk-buf
+    in-b 8 + n-a 4 * + n-a 4 * 1 mk-buf
+    in-b 8 + n-a 8 * + n-a 4 * 2 mk-buf
+    n-a 4 * 3 mk-buf-out
+    queue0 @ pipe0 @ hb 4 pbuf 8 n-a 1 1 128 1 1 metal-dispatch
+    hb 3 cells + @ fbm-buffer-contents n-a 4 * write-result
   else op-a op-u s" gate" str= if
     s" r4d_gate_probe" make-pipe
     in-b 8 + n-a 4 * 0 mk-buf
@@ -109,13 +117,19 @@ Variable pipe0
     n-a 16 * 1 mk-buf-out
     queue0 @ pipe0 @ hb 2 pbuf 8 n-a 1 1 128 1 1 metal-dispatch
     hb 1 cells + @ fbm-buffer-contents n-a 16 * write-result
+  else op-a op-u s" expold" str= if
+    s" r4d_exp_archived_probe" make-pipe
+    in-b 8 + n-a 8 * 0 mk-buf
+    n-a 8 * 1 mk-buf-out
+    queue0 @ pipe0 @ hb 2 pbuf 8 n-a 1 1 128 1 1 metal-dispatch
+    hb 1 cells + @ fbm-buffer-contents n-a 8 * write-result
   else
     s" r4d_exp_f64_probe" make-pipe
     in-b 8 + n-a 8 * 0 mk-buf
     n-a 8 * 1 mk-buf-out
     queue0 @ pipe0 @ hb 2 pbuf 8 n-a 1 1 128 1 1 metal-dispatch
     hb 1 cells + @ fbm-buffer-contents n-a 8 * write-result
-  then then then then then then then then
+  then then then then then then then then then then
   4 0 ?do hb i cells + @ ?dup if fbm-buffer-release then loop
   pipe0 @ fbm-release
   lib0 @ fbm-release
