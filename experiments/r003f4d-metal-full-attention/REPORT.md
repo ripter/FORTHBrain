@@ -271,7 +271,73 @@ lifecycle or programmability gates. See `R003G-HANDOFF.md`.
 
 ### Completion metadata
 
-@@COMPLETION_METADATA@@
+- **Starting commit:** `e0e70117f14f3425212d51e10a5e3621e3bd89e4` (R003.F.4C.3
+  closeout on local `main`).
+- **Milestone commits:** `b15dd23` (M1 inventory/dependency graph), `6af66c6`
+  (strict kernels, persistent KV context, graph=4 hooks and interface parsing),
+  `894685d` (kernel NaN semantics/qualification and whole-model logs),
+  `53121f6` (58-check persistent KV state units), `9a95734` (final
+  qualification, CLI/server demos, benchmarks, charts, tests and docs);
+  feature branch merged into local `main` by normal non-fast-forward merge
+  **`f90eb35`**. The final closeout metadata commit adding this section and the
+  post-merge smoke logs is the current `main` HEAD reported in the completion
+  response.
+- **Final branch/merge status:** all mandatory gates passed; feature branch
+  merged into local `main` via normal `--no-ff` merge `f90eb35` (no history
+  rewrite, no push/tag/release). Integrated `main` was verified with bounded
+  `make metal-build` and a real-model 0.8B graph=4 CLI smoke (13-token prompt,
+  4 generated tokens, prefill 0.23 s, decode 0.16 s/18.97 tok/s, 232 waits =
+  4 forwards × 58, attn_blocks=12, attn_fallbacks=11 first-forward fallback
+  count, kv_writes=48, kv_alloc=6291456 B, kv_pop=65536 B,
+  cpu_q8_fallbacks=0, clean unload; raw logs
+  `evidence/final-main-build.log`, `evidence/final-main-smoke.log`). Working
+  tree clean on `main`; single worktree; no external clones/directories.
+- **Regression counts:** focused regression runner **15/15 suites passed** (0
+  failed, 0 skipped; **42 Python unittest cases executed**, 0 skipped),
+  including R003.F.4D suite (8/8 tests), R003.F.4C.3 suite, R003.F.4A/B,
+  contract/elementwise regressions, CLI lifecycle and server JSON/HTTP/reuse,
+  and portable startup. Qualification counts: kernel probes 21 kernel fixtures
+  (18 strict fixtures, 120,323 elements, 0 diffs; 3 negative controls nonzero)
+  plus normal-domain fast-path check 15,189 cases 0 diffs; whole-model graph=4
+  **17/17 cases on 0.8B and 17/17 on 27B** (34 total; 248,320 logits each;
+  8,442,880 compared f32 words, all `diffs=0 tok_diffs=0 ngen_eq=1`), complete
+  KV/conv/rec state comparisons 0 diffs on both; state units 58/58; taps/custom
+  and fault/cancellation/lifecycle scripts pass both models; memory
+  characterization 4/4 runs `all_ok=true`; benchmark campaign 27 runs (0.8B) +
+  36 runs (27B) all `ok=true` with independent recalc `all_ok=true`; multi-turn
+  reuse contrast all checks pass; CLI 27B session and 7-request server demo
+  pass with zero Q8 fallbacks. Raw details in
+  `evidence/focused-regressions.{json,log}`,
+  `evidence/verification-summary.json`, `evidence/performance-summary.json`,
+  and `evidence/cli-server/server-27b-graph4.json`.
+- **Archive integrity:** **4,774** historical tracked files under `experiments/`
+  (excluding the new R003.F.4D directory) verified by SHA-256 against baseline
+  `e0e70117f14f3425212d51e10a5e3621e3bd89e4`: **0 changed, 0 missing, 0
+  untracked historical**. Top-level production hook changes are strictly the
+  additive files `forthbrain.fs`, `src/batch-config.fs`, `src/qwen35-block.fs`,
+  `src/qwen35-model.fs`, `tools/cli/cli.fs`, `tools/server/api.fs`. See
+  `evidence/archive-integrity.json`.
+- **Cleanup/process ownership:** no assignment-owned benchmark/capture/server
+  processes remain; all `tools/bench-pids.py` ownership records were verified
+  (`verify_no_owned=True`) and removed; disposable assignment scratch under
+  `build/tmp/r003f4d/` was deleted after archiving raw evidence. Shared build
+  products (`build/libforthbrain_metal.dylib`, `build/cache/`) remain build
+  outputs, not assignment scratch. No owner process or historical model file was
+  modified; `git worktree list` shows only this repository on `main`.
+- **Model identity/provider/duration/expenditure:** agent model **DeepSeek
+  Flash Latest** (`~deepseek/deepseek-flash-latest`, provider **OpenRouter**,
+  variant `max`), read from the OpenCode session database. Evaluated models
+  (read-only GGUF): `Qwen3.5-0.8B-UD-Q8_K_XL.gguf` (1,186,443,520 bytes; SHA-256
+  `167183aecc0735359970e977c21a88c7d69112be06aa5d2df27c0d2a23662805`) and
+  `Qwen3.8-27B-UD-Q8_K_XL.gguf` (31,457,991,680 bytes; SHA-256
+  `af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377`), confirmed
+  by the M1 GGUF inventory and runtime memory/whole-model logs. Wall-clock
+  duration from first session message 16:11:10 to closeout ~18:47 local
+  ≈ **2 h 36 min** (~9,360 s). Recorded session expenditure in the OpenCode
+  session DB at closeout retrieval (18:44 local): **$2.2840349692 USD** (tokens:
+  input 3,051,732; output 341,784; reasoning 518,889; cache read 292,075,008;
+  cache write 0). No paid cloud renders or external inference services were
+  used; all benchmarks ran locally on the M3 Max.
 
 ## 3. Deliverables
 
