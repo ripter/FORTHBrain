@@ -1,0 +1,75 @@
+PIPELINES_OK
+SIG_CPU_OK
+S-OOP-DIAG
+ idx=14 ref=$FFC00000 gpu=$7FC00000 $80000000 
+ total=1 
+FAIL sigmoid_edges_oop diffs=1 
+S-IP-DIAG
+ idx=14 ref=$FFC00000 gpu=$7FC00000 $80000000 
+ total=1 
+FAIL sigmoid_edges_inplace diffs=1 
+SIG_DONE
+PASS gate_g_f32_exact diffs=0
+PASS gate_decay_f64_exact diffs=0
+PASS decay_from_g_f64_exact diffs=0
+GATE_DONE
+ [ensure]
+ [hist-init]
+ [slots]
+ [begin]
+ [enc-conv]
+ [pre-sync]
+ [post-sync]
+ [downloads]
+conv-diffs=0 
+canary-out=0 
+PASS conv1d_k1_b1_cd32 diffs=0
+ [ensure]
+ [hist-init]
+ [slots]
+ [begin]
+ [enc-conv]
+ [commit]
+ [pre-sync]
+ [post-sync]
+ [downloads]
+conv-diffs=0 
+ idx=0 ref=$BF807EE0 gpu=$DEADBEEF $612DC00F 
+ idx=1 ref=$BF939300 gpu=$DEADBEEF $613E2DEF 
+ idx=2 ref=$3F395BC0 gpu=$DEADBEEF $E194E52F 
+ idx=3 ref=$BFE9DF80 gpu=$DEADBEEF $6144616F 
+ idx=4 ref=$B9100000 gpu=$DEADBEEF $67BDBEEF 
+ idx=5 ref=$BD916C00 gpu=$DEADBEEF $633CD2EF 
+hist-diffs=32 
+canary-out=0 
+canary-hist=0 
+FAIL conv1d_k2_b4_cd32 diffs=32 
+ [ensure]
+ [hist-init]
+ [slots]
+ [begin]
+ [enc-conv]
+ [commit]
+ [pre-sync]
+ [post-sync]
+ [downloads]
+conv-diffs=0 
+ idx=0 ref=$0 gpu=$DEADBEEF $DEADBEEF 
+ idx=1 ref=$0 gpu=$DEADBEEF $DEADBEEF 
+ idx=2 ref=$0 gpu=$DEADBEEF $DEADBEEF 
+ idx=3 ref=$0 gpu=$DEADBEEF $DEADBEEF 
+ idx=4 ref=$0 gpu=$DEADBEEF $DEADBEEF 
+ idx=5 ref=$80000000 gpu=$DEADBEEF $5EADBEEF 
+hist-diffs=96 
+canary-out=0 
+canary-hist=0 
+FAIL conv1d_k4_b1_cd32_zero diffs=96 
+ [ensure]
+ [hist-init]
+ [slots]
+ [begin]
+ [enc-conv]
+ [commit]
+ [pre-sync]
+ [post-sync]
+
