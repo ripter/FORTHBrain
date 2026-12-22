@@ -756,7 +756,7 @@ kernel void rmsnorm_head_f32_exact(device const uint *x_bits [[buffer(0)]],
         DdPair mean = dd_div({sum_hi, sum_lo}, {(float)p.cols, 0.0f});
         DdPair ve = dd_add(mean, eps_dd);
         uint ve_e = (as_type<uint>(ve.hi) >> 23) & 0xffu;
-        if (ve_e >= 40u && ve_e <= 214u && ve.hi > 0.0f) {
+        if (ve_e >= 48u && ve_e <= 214u && ve.hi > 0.0f) {
             DdPair inv_dd = dd_inv_sqrt_fast(ve);
             uint ie = (as_type<uint>(inv_dd.hi) >> 23) & 0xffu;
             if (ie >= 40u && ie <= 214u && isfinite(inv_dd.hi) && isfinite(inv_dd.lo)) {
