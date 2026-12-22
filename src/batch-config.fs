@@ -66,6 +66,22 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
 : op-ffn-chain-none ( tu tg td post down B d ff blk pos -- false )
   2drop 2drop 2drop 2drop 2drop false ;
 
+\ Default GPU-resident layer-connection hooks (R003.F.4B).
+\ Portable/CPU backends return false/noop so the incumbent path runs unchanged.
+\   op-layer-pre    ( inp xnorm o0 o1 o2 o3 B blk pos full? -- handled? )
+\   op-layer-post   ( gated inp out B blk pos full? -- handled? )
+\   op-final-norm   ( last-x dst-x B blk pos -- handled? )
+\   op-final-logits ( logits -- handled? )
+\   op-graph-flush  ( -- )
+: op-layer-pre-none    ( inp xnorm o0 o1 o2 o3 B blk pos full? -- false )
+  2drop 2drop 2drop 2drop 2drop false ;
+: op-layer-post-none   ( gated inp out B blk pos full? -- false )
+  2drop 2drop 2drop drop false ;
+: op-final-norm-none   ( last-x dst-x B blk pos -- false )
+  2drop 2drop drop false ;
+: op-final-logits-none ( logits -- false )
+  drop false ;
+
 Defer op-backend-state-ok? ( -- flag )
 Defer op-backend-exec-id   ( -- u )
 Defer op-backend-reuse-ok? ( -- flag )
@@ -73,6 +89,11 @@ Defer op-backend-req-begin ( -- )
 Defer op-backend-req-end   ( -- )
 Defer op-proj-group-bf16?  ( -- flag )
 Defer op-ffn-chain         ( tu tg td post down B d ff blk pos -- handled? )
+Defer op-layer-pre         ( inp xnorm o0 o1 o2 o3 B blk pos full? -- handled? )
+Defer op-layer-post        ( gated inp out B blk pos full? -- handled? )
+Defer op-final-norm        ( last-x dst-x B blk pos -- handled? )
+Defer op-final-logits      ( logits -- handled? )
+Defer op-graph-flush       ( -- )
 
 \ Reset all backend state-compatibility and request-stats hooks to CPU defaults.
 \   Data stack:  ( -- )
@@ -84,7 +105,12 @@ Defer op-ffn-chain         ( tu tg td post down B d ff blk pos -- handled? )
   ['] noop is op-backend-req-begin
   ['] noop is op-backend-req-end
   ['] proj-group-bf16-no is op-proj-group-bf16?
-  ['] op-ffn-chain-none is op-ffn-chain ;
+  ['] op-ffn-chain-none is op-ffn-chain
+  ['] op-layer-pre-none is op-layer-pre
+  ['] op-layer-post-none is op-layer-post
+  ['] op-final-norm-none is op-final-norm
+  ['] op-final-logits-none is op-final-logits
+  ['] noop is op-graph-flush ;
 
 op-backend-hooks-reset
 

@@ -1,0 +1,2257 @@
+{
+  "assignment": "R003.F.4B",
+  "milestone": 1,
+  "parser": "tests/gguf_ref.py (read-only header/directory scan)",
+  "models": {
+    "qwen35_08b": {
+      "model_key": "qwen35_08b",
+      "file_size_bytes": 1186443520,
+      "dimensions": {
+        "trunk_layers": 24,
+        "full_layers": 6,
+        "linear_layers": 18,
+        "nextn_mtp_layers": 0,
+        "d_model": 1024,
+        "d_ff": 3584,
+        "n_head": 8,
+        "n_kv": 2,
+        "head_dim": 256,
+        "n_rot": 64,
+        "eps": 9.999999974752427e-07,
+        "ssm_state_size": 128,
+        "ssm_group_count": 16,
+        "ssm_dt_rank": 16,
+        "ssm_conv_kernel": 4,
+        "vocab_size": 248320,
+        "output_weight_name": "token_embd.weight",
+        "output_weight_type": "f16"
+      },
+      "layers": [
+        {
+          "blk": 0,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 1,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 2,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 3,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_q": "f16",
+            "attn_k": "f16",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 4,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 5,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 6,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 7,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "q8_0",
+            "attn_k": "q8_0",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 8,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 9,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 10,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 11,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "q8_0",
+            "attn_k": "q8_0",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 12,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 13,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 14,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 15,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_q": "f16",
+            "attn_k": "f16",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 16,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 17,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 18,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 19,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "q8_0",
+            "attn_k": "q8_0",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 20,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 21,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 22,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "out_proj": "f16",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 23,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_q": "f16",
+            "attn_k": "f16",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        }
+      ],
+      "residual_and_norm_ops": [
+        {
+          "category": "initial_input_norm",
+          "name": "blk.<l>.attn_norm",
+          "weight_tensor": "blk.<l>.attn_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[B, 1024]",
+          "cpu_binding": "op-rmsnorm (rms-norm-f32 / rms-norm-f32-forth-neon)",
+          "contract": "binary64 left-to-right sum(x^2), inv_rms=1/sqrt(sum/n+eps), y[i]=(float)((x[i]*inv_rms)*w[i])",
+          "eps": 9.999999974752427e-07,
+          "in_place": false,
+          "aliasing": "inp must remain intact for post-attention residual add",
+          "freq_per_token": 24,
+          "gpu_resident_r003f4b": true,
+          "note": "Chains onto previous block's res2 and feeds block's GPU pre-projections (or downloads xnorm for CPU QKV)."
+        },
+        {
+          "category": "attention_q_norm",
+          "name": "blk.<l>.attn_q_norm",
+          "weight_tensor": "blk.<l>.attn_q_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[8 heads x 256] per token",
+          "cpu_binding": "op-rmsnorm (per-head loop)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "in-place on q35-b-q[h]",
+          "freq_per_token": 48,
+          "gpu_resident_r003f4b": false,
+          "note": "Surrounded by CPU Q/gate split and CPU NEOX RoPE + KV/GQA; offloading saves 0 waits."
+        },
+        {
+          "category": "attention_k_norm",
+          "name": "blk.<l>.attn_k_norm",
+          "weight_tensor": "blk.<l>.attn_k_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[2 heads x 256] per token",
+          "cpu_binding": "op-rmsnorm (per-head loop)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "in-place on q35-b-k[h]",
+          "freq_per_token": 12,
+          "gpu_resident_r003f4b": false,
+          "note": "Surrounded by CPU K unpack and CPU NEOX RoPE + KV/GQA; offloading saves 0 waits."
+        },
+        {
+          "category": "arch_variant_deltanet_l2",
+          "name": "q35r-l2 (Q/K L2 normalization)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "dimensions": "[2 x 16 heads x 128] per token",
+          "cpu_binding": "op-ssm-l2 (ssm-l2-f32 / ssm-l2-f32-forth-neon)",
+          "contract": "binary64 x / sqrt(sum(x^2) + eps) (no /n, no weight)",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "in-place on q35r-b-q[h] and q35r-b-k[h]",
+          "freq_per_token": 576,
+          "gpu_resident_r003f4b": false,
+          "note": "Surrounded by CPU conv1d and CPU DeltaNet recurrence; out of scope for R003.F.4B."
+        },
+        {
+          "category": "arch_variant_deltanet_ssm_norm",
+          "name": "blk.<l>.ssm_norm",
+          "weight_tensor": "blk.<l>.ssm_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[16 heads x 128] per token",
+          "cpu_binding": "op-rmsnorm (per-head loop in q35r-gate-out)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": false,
+          "aliasing": "reads q35r-b-attn[h], writes q35r-b-swiglu[h] (staging for op-silu-mul)",
+          "freq_per_token": 288,
+          "gpu_resident_r003f4b": false,
+          "note": "Immediately follows CPU DeltaNet; offloading saves 0 sync waits (retained with CPU DeltaNet for R003.F.4C)."
+        },
+        {
+          "category": "residual_post_attn",
+          "name": "residual_add_1 (inp + attn_output / ssm_out)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "dimensions": "[B, 1024]",
+          "cpu_binding": "op-vec-add (vec-add-f32 / vec-add-f32-forth-neon / pool-vec-add)",
+          "contract": "dst[i] = (float)((double)a[i] + (double)b[i])",
+          "eps": null,
+          "in_place": false,
+          "aliasing": "out-of-place to res (or in-place into GPU x slot once attn_norm is complete, saving res for res2)",
+          "freq_per_token": 24,
+          "gpu_resident_r003f4b": true,
+          "note": "Directly follows GPU attn_output/ssm_out and feeds post_attention_norm -> FFN chain."
+        },
+        {
+          "category": "ffn_input_norm",
+          "name": "blk.<l>.post_attention_norm",
+          "weight_tensor": "blk.<l>.post_attention_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[B, 1024]",
+          "cpu_binding": "op-rmsnorm (rms-norm-f32 / rms-norm-f32-forth-neon)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": false,
+          "aliasing": "reads res (must stay intact for res2), writes post",
+          "freq_per_token": 24,
+          "gpu_resident_r003f4b": true,
+          "note": "Directly feeds quant_q8(post) -> (ffn_up, ffn_gate) inside the extended chain."
+        },
+        {
+          "category": "residual_post_ffn",
+          "name": "residual_add_2 (res + ffn_down)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "dimensions": "[B, 1024]",
+          "cpu_binding": "op-vec-add (vec-add-f32 / vec-add-f32-forth-neon / pool-vec-add)",
+          "contract": "dst[i] = (float)((double)a[i] + (double)b[i])",
+          "eps": null,
+          "in_place": true,
+          "aliasing": "can write in-place into GX-SLOT-RES (or out-of-place to GX-SLOT-X); res is dead after res2",
+          "freq_per_token": 24,
+          "gpu_resident_r003f4b": true,
+          "note": "Directly follows ffn_down and feeds next block's attn_norm (or final output_norm); respects q35m-layer-hook."
+        },
+        {
+          "category": "final_output_norm",
+          "name": "output_norm (q35m-final-norm)",
+          "weight_tensor": "output_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[1, 1024] (last token only)",
+          "cpu_binding": "op-rmsnorm (in-place q35m-x -> q35m-x)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "final normalized vector must also populate host q35m-x for q35m-hidden",
+          "freq_per_token": 1,
+          "gpu_resident_r003f4b": true,
+          "note": "Chains blk.(N-1) res2 -> output_norm -> output.weight (BF16 on 27B, Q8_0 on 0.8B)."
+        }
+      ],
+      "sync_scenarios": {
+        "auto_decode_b1": {
+          "bf16_mode": "auto",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 68,
+          "g1_waits": 49,
+          "g2_waits": 27,
+          "saved_vs_g1": 22,
+          "saved_vs_g0": 41,
+          "pct_reduction_vs_g1": 44.9,
+          "pct_reduction_vs_g0": 60.29,
+          "g2_intra_merged": 3,
+          "g2_inter_merged": 19,
+          "g2_final_merged": 0,
+          "g2_ffn_res2_only": 0
+        },
+        "auto_prefill_b32_mid": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": false,
+          "g0_waits": 68,
+          "g1_waits": 49,
+          "g2_waits": 27,
+          "saved_vs_g1": 22,
+          "saved_vs_g0": 41,
+          "pct_reduction_vs_g1": 44.9,
+          "pct_reduction_vs_g0": 60.29,
+          "g2_intra_merged": 3,
+          "g2_inter_merged": 19,
+          "g2_final_merged": 0,
+          "g2_ffn_res2_only": 0
+        },
+        "auto_prefill_b32_last": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": true,
+          "g0_waits": 68,
+          "g1_waits": 49,
+          "g2_waits": 27,
+          "saved_vs_g1": 22,
+          "saved_vs_g0": 41,
+          "pct_reduction_vs_g1": 44.9,
+          "pct_reduction_vs_g0": 60.29,
+          "g2_intra_merged": 3,
+          "g2_inter_merged": 19,
+          "g2_final_merged": 0,
+          "g2_ffn_res2_only": 0
+        }
+      }
+    },
+    "qwen38_27b": {
+      "model_key": "qwen38_27b",
+      "file_size_bytes": 31457991680,
+      "dimensions": {
+        "trunk_layers": 64,
+        "full_layers": 16,
+        "linear_layers": 48,
+        "nextn_mtp_layers": 1,
+        "d_model": 5120,
+        "d_ff": 17408,
+        "n_head": 24,
+        "n_kv": 4,
+        "head_dim": 256,
+        "n_rot": 64,
+        "eps": 9.999999974752427e-07,
+        "ssm_state_size": 128,
+        "ssm_group_count": 16,
+        "ssm_dt_rank": 48,
+        "ssm_conv_kernel": 4,
+        "vocab_size": 248320,
+        "output_weight_name": "output.weight",
+        "output_weight_type": "bf16"
+      },
+      "layers": [
+        {
+          "blk": 0,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 1,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 2,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 3,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 4,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 5,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 6,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 7,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 8,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 9,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 10,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 11,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 12,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 13,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 14,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 15,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 16,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 17,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 18,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 19,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 20,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 21,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 22,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 23,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 24,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 25,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 26,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 27,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 28,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 29,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 30,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 31,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 32,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 33,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 34,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 35,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 36,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 37,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 38,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 39,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 40,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 41,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 42,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 43,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 44,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 45,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 46,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 47,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 48,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 49,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 50,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 51,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 52,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 53,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 54,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 55,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 56,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 57,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 58,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 59,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        },
+        {
+          "blk": 60,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 61,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 62,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "ssm_norm": "f32"
+          }
+        },
+        {
+          "blk": 63,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0",
+          "extra_norms": {
+            "attn_q_norm": "f32",
+            "attn_k_norm": "f32"
+          }
+        }
+      ],
+      "residual_and_norm_ops": [
+        {
+          "category": "initial_input_norm",
+          "name": "blk.<l>.attn_norm",
+          "weight_tensor": "blk.<l>.attn_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[B, 5120]",
+          "cpu_binding": "op-rmsnorm (rms-norm-f32 / rms-norm-f32-forth-neon)",
+          "contract": "binary64 left-to-right sum(x^2), inv_rms=1/sqrt(sum/n+eps), y[i]=(float)((x[i]*inv_rms)*w[i])",
+          "eps": 9.999999974752427e-07,
+          "in_place": false,
+          "aliasing": "inp must remain intact for post-attention residual add",
+          "freq_per_token": 64,
+          "gpu_resident_r003f4b": true,
+          "note": "Chains onto previous block's res2 and feeds block's GPU pre-projections (or downloads xnorm for CPU QKV)."
+        },
+        {
+          "category": "attention_q_norm",
+          "name": "blk.<l>.attn_q_norm",
+          "weight_tensor": "blk.<l>.attn_q_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[24 heads x 256] per token",
+          "cpu_binding": "op-rmsnorm (per-head loop)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "in-place on q35-b-q[h]",
+          "freq_per_token": 384,
+          "gpu_resident_r003f4b": false,
+          "note": "Surrounded by CPU Q/gate split and CPU NEOX RoPE + KV/GQA; offloading saves 0 waits."
+        },
+        {
+          "category": "attention_k_norm",
+          "name": "blk.<l>.attn_k_norm",
+          "weight_tensor": "blk.<l>.attn_k_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[4 heads x 256] per token",
+          "cpu_binding": "op-rmsnorm (per-head loop)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "in-place on q35-b-k[h]",
+          "freq_per_token": 64,
+          "gpu_resident_r003f4b": false,
+          "note": "Surrounded by CPU K unpack and CPU NEOX RoPE + KV/GQA; offloading saves 0 waits."
+        },
+        {
+          "category": "arch_variant_deltanet_l2",
+          "name": "q35r-l2 (Q/K L2 normalization)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "dimensions": "[2 x 16 heads x 128] per token",
+          "cpu_binding": "op-ssm-l2 (ssm-l2-f32 / ssm-l2-f32-forth-neon)",
+          "contract": "binary64 x / sqrt(sum(x^2) + eps) (no /n, no weight)",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "in-place on q35r-b-q[h] and q35r-b-k[h]",
+          "freq_per_token": 1536,
+          "gpu_resident_r003f4b": false,
+          "note": "Surrounded by CPU conv1d and CPU DeltaNet recurrence; out of scope for R003.F.4B."
+        },
+        {
+          "category": "arch_variant_deltanet_ssm_norm",
+          "name": "blk.<l>.ssm_norm",
+          "weight_tensor": "blk.<l>.ssm_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[48 heads x 128] per token",
+          "cpu_binding": "op-rmsnorm (per-head loop in q35r-gate-out)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": false,
+          "aliasing": "reads q35r-b-attn[h], writes q35r-b-swiglu[h] (staging for op-silu-mul)",
+          "freq_per_token": 2304,
+          "gpu_resident_r003f4b": false,
+          "note": "Immediately follows CPU DeltaNet; offloading saves 0 sync waits (retained with CPU DeltaNet for R003.F.4C)."
+        },
+        {
+          "category": "residual_post_attn",
+          "name": "residual_add_1 (inp + attn_output / ssm_out)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "dimensions": "[B, 5120]",
+          "cpu_binding": "op-vec-add (vec-add-f32 / vec-add-f32-forth-neon / pool-vec-add)",
+          "contract": "dst[i] = (float)((double)a[i] + (double)b[i])",
+          "eps": null,
+          "in_place": false,
+          "aliasing": "out-of-place to res (or in-place into GPU x slot once attn_norm is complete, saving res for res2)",
+          "freq_per_token": 64,
+          "gpu_resident_r003f4b": true,
+          "note": "Directly follows GPU attn_output/ssm_out and feeds post_attention_norm -> FFN chain."
+        },
+        {
+          "category": "ffn_input_norm",
+          "name": "blk.<l>.post_attention_norm",
+          "weight_tensor": "blk.<l>.post_attention_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[B, 5120]",
+          "cpu_binding": "op-rmsnorm (rms-norm-f32 / rms-norm-f32-forth-neon)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": false,
+          "aliasing": "reads res (must stay intact for res2), writes post",
+          "freq_per_token": 64,
+          "gpu_resident_r003f4b": true,
+          "note": "Directly feeds quant_q8(post) -> (ffn_up, ffn_gate) inside the extended chain."
+        },
+        {
+          "category": "residual_post_ffn",
+          "name": "residual_add_2 (res + ffn_down)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "dimensions": "[B, 5120]",
+          "cpu_binding": "op-vec-add (vec-add-f32 / vec-add-f32-forth-neon / pool-vec-add)",
+          "contract": "dst[i] = (float)((double)a[i] + (double)b[i])",
+          "eps": null,
+          "in_place": true,
+          "aliasing": "can write in-place into GX-SLOT-RES (or out-of-place to GX-SLOT-X); res is dead after res2",
+          "freq_per_token": 64,
+          "gpu_resident_r003f4b": true,
+          "note": "Directly follows ffn_down and feeds next block's attn_norm (or final output_norm); respects q35m-layer-hook."
+        },
+        {
+          "category": "final_output_norm",
+          "name": "output_norm (q35m-final-norm)",
+          "weight_tensor": "output_norm.weight",
+          "weight_format": "F32",
+          "dimensions": "[1, 5120] (last token only)",
+          "cpu_binding": "op-rmsnorm (in-place q35m-x -> q35m-x)",
+          "contract": "binary64 left-to-right RMSNorm",
+          "eps": 9.999999974752427e-07,
+          "in_place": true,
+          "aliasing": "final normalized vector must also populate host q35m-x for q35m-hidden",
+          "freq_per_token": 1,
+          "gpu_resident_r003f4b": true,
+          "note": "Chains blk.(N-1) res2 -> output_norm -> output.weight (BF16 on 27B, Q8_0 on 0.8B)."
+        }
+      ],
+      "sync_scenarios": {
+        "auto_decode_b1": {
+          "bf16_mode": "auto",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 241,
+          "g1_waits": 177,
+          "g2_waits": 65,
+          "saved_vs_g1": 112,
+          "saved_vs_g0": 176,
+          "pct_reduction_vs_g1": 63.28,
+          "pct_reduction_vs_g0": 73.03,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 47,
+          "g2_final_merged": 1,
+          "g2_ffn_res2_only": 16
+        },
+        "strict_decode_b1": {
+          "bf16_mode": "strict",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 257,
+          "g1_waits": 193,
+          "g2_waits": 65,
+          "saved_vs_g1": 128,
+          "saved_vs_g0": 192,
+          "pct_reduction_vs_g1": 66.32,
+          "pct_reduction_vs_g0": 74.71,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 63,
+          "g2_final_merged": 1,
+          "g2_ffn_res2_only": 0
+        },
+        "output_decode_b1": {
+          "bf16_mode": "output",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 241,
+          "g1_waits": 177,
+          "g2_waits": 65,
+          "saved_vs_g1": 112,
+          "saved_vs_g0": 176,
+          "pct_reduction_vs_g1": 63.28,
+          "pct_reduction_vs_g0": 73.03,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 47,
+          "g2_final_merged": 1,
+          "g2_ffn_res2_only": 16
+        },
+        "off_decode_b1": {
+          "bf16_mode": "off",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 240,
+          "g1_waits": 176,
+          "g2_waits": 65,
+          "saved_vs_g1": 111,
+          "saved_vs_g0": 175,
+          "pct_reduction_vs_g1": 63.07,
+          "pct_reduction_vs_g0": 72.92,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 47,
+          "g2_final_merged": 0,
+          "g2_ffn_res2_only": 17
+        },
+        "auto_prefill_b32_mid": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": false,
+          "g0_waits": 256,
+          "g1_waits": 192,
+          "g2_waits": 65,
+          "saved_vs_g1": 127,
+          "saved_vs_g0": 191,
+          "pct_reduction_vs_g1": 66.15,
+          "pct_reduction_vs_g0": 74.61,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 63,
+          "g2_final_merged": 0,
+          "g2_ffn_res2_only": 0
+        },
+        "auto_prefill_b32_last": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": true,
+          "g0_waits": 257,
+          "g1_waits": 193,
+          "g2_waits": 65,
+          "saved_vs_g1": 128,
+          "saved_vs_g0": 192,
+          "pct_reduction_vs_g1": 66.32,
+          "pct_reduction_vs_g0": 74.71,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 63,
+          "g2_final_merged": 1,
+          "g2_ffn_res2_only": 0
+        },
+        "strict_prefill_b32_last": {
+          "bf16_mode": "strict",
+          "B": 32,
+          "include_logits": true,
+          "g0_waits": 257,
+          "g1_waits": 193,
+          "g2_waits": 65,
+          "saved_vs_g1": 128,
+          "saved_vs_g0": 192,
+          "pct_reduction_vs_g1": 66.32,
+          "pct_reduction_vs_g0": 74.71,
+          "g2_intra_merged": 64,
+          "g2_inter_merged": 63,
+          "g2_final_merged": 1,
+          "g2_ffn_res2_only": 0
+        }
+      }
+    }
+  }
+}
