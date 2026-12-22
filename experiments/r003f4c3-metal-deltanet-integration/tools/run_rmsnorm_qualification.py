@@ -270,6 +270,11 @@ def main() -> int:
     ev_cases.mkdir(exist_ok=True)
     for p in sorted(qual_dir.glob("*.json")):
         shutil.copy2(p, ev_cases / p.name)
+    # copy raw per-case runner logs (required primary evidence)
+    ev_logs = EV / "rmsnorm-logs"
+    ev_logs.mkdir(exist_ok=True)
+    for p in sorted(log_dir.glob("*.run.log")):
+        shutil.copy2(p, ev_logs / p.name)
 
     print(f"RMSNORM_QUALIFICATION all_pass={all_ok} cases={len(records)}")
     return 0 if all_ok else 1
