@@ -1,0 +1,25 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+META model=qwen35-0.8b backend=metal bf16=auto bf16_grp=1 graph=layer-conn workers=8 batch=32 ctx=4096 warmup=1 load_us=74932 mapped_b=1186447360 copied_b=0 weight_bufs=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=142351 decode_us=21610 ttft_us=143208 total_us=163961 gpu_calls=186 dispatches=516 cmd_bufs=54 sync_waits=54 grouped_cmds=48 graph_chains=38 graph_saved_waits=82 graph_barriers=412 arena_b=1427200 rec_arena_b=0 total_gpu_b=1427200 gpu_exec_us=14715 gpu_wait_us=126359 gpu_submit_us=744 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=272 copy_hits=0 arith_ok=1 rec_owner=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=381,264
+*   **Unified Memory Bandwidth:** Autoregressive models process tokens sequentially, requiring the model to maintain a sliding window of context and update the next token based on the current one. This continuous stream of data forces the GPU to access memory in
+MEASURED prompt_n=55 reused_n=0 new_n=55 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=234412 decode_us=994293 ttft_us=235312 total_us=1228705 gpu_calls=4557 dispatches=12642 cmd_bufs=1323 sync_waits=1323 grouped_cmds=1176 graph_chains=931 graph_saved_waits=2009 graph_barriers=10094 arena_b=6521856 rec_arena_b=0 total_gpu_b=6521856 gpu_exec_us=218223 gpu_wait_us=549902 gpu_submit_us=14552 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=6936 copy_hits=0 arith_ok=1 rec_owner=0 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 ids=9,256,2972,82428,13453,16439,2998,64700,233593,45157,3983,1817,10885,91291,11,21998,279,1558,310,10000,264,32713,3136,314,2193,321,2560,279,1727,3817,3018,383,279,1428,799,13,1061,18677,4129,314,795,8177,279,21966,310,2528,4779,303
+CLOSE live_bufs=0 live_grps=0
+        1.55 real         5.02 user         0.35 sys
+           890208256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               58285  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+               21088  involuntary context switches
+         85924218190  instructions retired
+         18976996150  cycles elapsed
+          1058702968  peak memory footprint

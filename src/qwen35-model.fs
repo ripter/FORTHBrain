@@ -106,8 +106,8 @@ Defer q35m-layer-hook ( addr n layer -- )
   rec CONTRACT-RAW rec contract-gemm-raw-xt @     q35m-sig-kernel
   rec CONTRACT-INLINE rec contract-gemm-single-xt @ q35m-sig-kernel ;
 
-\ Five scalar cells, 48 token/target pairs, and three 25-cell family records.
-5 48 2 * + 3 25 * + cells constant /q35m-sig
+\ Five scalar cells, 52 token/target pairs, and three 25-cell family records.
+5 52 2 * + 3 25 * + cells constant /q35m-sig
 Create q35m-sig /q35m-sig allot
 Create q35m-cur-sig /q35m-sig allot
 
@@ -165,6 +165,10 @@ Create q35m-cur-sig /q35m-sig allot
   action-of op-final-norm         q35m-sig-xt
   action-of op-final-logits       q35m-sig-xt
   action-of op-graph-flush        q35m-sig-xt
+  action-of op-layer-linear-core  q35m-sig-xt
+  action-of op-rec-state-reset    q35m-sig-xt
+  action-of op-rec-state-sync     q35m-sig-xt
+  action-of op-rec-state-invalidate q35m-sig-xt
   kernel-contract-q8              q35m-sig-family
   kernel-contract-f16             q35m-sig-family
   kernel-contract-bf16            q35m-sig-family ;
@@ -574,6 +578,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   0 q35m-expect-logits !
   0 q35m-in-forward !
   ['] op-proj-group-abort catch drop
+  ['] op-rec-state-invalidate catch drop
   0 q35m-valid !
   0 q35-kv-valid !
   0 q35r-valid ! ;

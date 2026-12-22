@@ -1,0 +1,26 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+META model=qwen35-27b backend=metal bf16=auto bf16_grp=1 graph=layer-conn workers=10 batch=32 ctx=4096 warmup=1 load_us=166152 mapped_b=31458000896 copied_b=0 weight_bufs=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=2605982 decode_us=160423 ttft_us=2606875 total_us=2766405 gpu_calls=896 dispatches=2020 cmd_bufs=130 sync_waits=130 grouped_cmds=130 graph_chains=128 graph_saved_waits=352 graph_barriers=1474 arena_b=2227200 rec_arena_b=0 total_gpu_b=2227200 gpu_exec_us=277496 gpu_wait_us=2661982 gpu_submit_us=1886 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=1156 copy_hits=0 arith_ok=1 rec_owner=0 bf16_gpu_calls=2 bf16_gemv=2 bf16_gemm=0 bf16_cpu_calls=96 bf16_exec_us=0 ids=381,264
+<think>
+The user is asking me to summarize in two concise sentences how weight reuse scales across a 1,200-token log, based on the engineering review notes they've provided. They're still in the context of our ship conversation
+MEASURED prompt_n=1352 reused_n=0 new_n=1352 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=75514136 decode_us=10138984 ttft_us=75515020 total_us=85653120 gpu_calls=40320 dispatches=91488 cmd_bufs=5850 sync_waits=5850 grouped_cmds=5850 graph_chains=5760 graph_saved_waits=16470 graph_barriers=66918 arena_b=18597888 rec_arena_b=0 total_gpu_b=18597888 gpu_exec_us=46388149 gpu_wait_us=49666470 gpu_submit_us=81858 cpu_q8_calls=0 rec_core_gpu_layers=0 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=0 rec_state_downloads=0 rec_state_upload_b=0 rec_state_download_b=0 nocopy_hits=53764 copy_hits=0 arith_ok=1 rec_owner=0 bf16_gpu_calls=720 bf16_gemv=48 bf16_gemm=672 bf16_cpu_calls=3648 bf16_exec_us=0 ids=248068,198,760,1156,369,9859,728,310,59987,303,1330,61446,22157,1204,4528,25147,27477,3808,264,220,16,11,17,15,15,33686,1433,11,3018,383,279,14246,3286,8129,781,2908,3766,13,2302,2224,1990,303,279,2193,314,1004,8026,10125
+CLOSE live_bufs=0 live_grps=0
+       88.82 real       129.22 user         5.98 sys
+          2783903744  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              173831  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+              409524  involuntary context switches
+       2303098270002  instructions retired
+        471335575748  cycles elapsed
+          2953319656  peak memory footprint

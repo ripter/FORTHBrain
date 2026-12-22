@@ -1,0 +1,2467 @@
+{
+  "assignment": "R003.F.4C",
+  "milestone": 1,
+  "parser": "tests/gguf_ref.py (read-only header/directory scan)",
+  "models": {
+    "qwen35_08b": {
+      "model_key": "qwen35_08b",
+      "file_size_bytes": 1186443520,
+      "dimensions": {
+        "trunk_layers": 24,
+        "full_layers": 6,
+        "linear_layers": 18,
+        "nextn_mtp_layers": 0,
+        "d_model": 1024,
+        "d_ff": 3584,
+        "n_head": 8,
+        "n_kv": 2,
+        "head_dim": 256,
+        "eps": 9.999999974752427e-07,
+        "ssm_state_size": 128,
+        "ssm_group_count": 16,
+        "ssm_dt_rank": 16,
+        "ssm_conv_kernel": 4,
+        "ssm_conv_hist_taps": 3,
+        "ssm_key_dim": 2048,
+        "ssm_value_dim": 2048,
+        "ssm_conv_dim": 6144,
+        "vocab_size": 248320,
+        "output_weight_type": "f16"
+      },
+      "persistent_state_bytes": {
+        "conv_layer_bytes": 73728,
+        "conv_total_bytes": 1327104,
+        "conv_total_mib": 1.266,
+        "conv_total_mb_decimal": 1.327,
+        "rec_layer_bytes": 1048576,
+        "rec_total_bytes": 18874368,
+        "rec_total_mib": 18.0,
+        "rec_total_mb_decimal": 18.874,
+        "total_bytes": 20201472,
+        "total_mib": 19.266,
+        "total_mb_decimal": 20.201
+      },
+      "linear_ops": [
+        {
+          "order": 1,
+          "op": "attn_norm",
+          "weight_tensor": "blk.<l>.attn_norm.weight",
+          "weight_format": "F32",
+          "input_shape": "[B, 1024] F32",
+          "output_shape": "[B, 1024] F32",
+          "cpu_binding": "op-rmsnorm (rms-norm-f32 / rms-norm-f32-forth-neon)",
+          "contract": "binary64 L->R sum(x^2), inv=1/sqrt(sum/n+eps), y=(float)((x*inv)*w)",
+          "mutable_state": "none",
+          "state_update_scope": "none",
+          "parallelism": "independent across (row)",
+          "aliasing": "out-of-place (x preserved for residual_add_1)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-ATTN-NORM (6)"
+        },
+        {
+          "order": 2,
+          "op": "attn_qkv / attn_gate / ssm_beta / ssm_alpha",
+          "weight_tensor": "blk.<l>.{attn_qkv,attn_gate,ssm_beta,ssm_alpha}.weight",
+          "weight_format": "{'attn_qkv': 'q8_0', 'attn_gate': 'f16', 'ssm_beta': 'f16', 'ssm_alpha': 'f16'}",
+          "input_shape": "[B, 1024] F32 (or Q8_0)",
+          "output_shape": "qkv:[B,6144], z:[B,2048], beta:[B,16], alpha:[B,16] F32",
+          "cpu_binding": "q35-gemv-shared / q35-gemm-shared",
+          "contract": "Q8_0 TIER-METAL-FUSED2-EXP (GPU) or F16 CPU",
+          "mutable_state": "none",
+          "state_update_scope": "none",
+          "parallelism": "all 4 projections independent",
+          "aliasing": "disjoint output slots GX-SLOT-PRE0..3",
+          "r003f4c_gpu": false,
+          "tap": "GX-TAP-PRE-CONV (8) on qkv"
+        },
+        {
+          "order": 3,
+          "op": "op-ssm-sigmoid",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "[B, 16] F32",
+          "output_shape": "[B, 16] F32",
+          "cpu_binding": "ssm-sigmoid-f32",
+          "contract": "beta[i] = (float)(1.0 / (1.0 + exp(-(double)raw[i])))",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, h)",
+          "aliasing": "safe in-place or out-of-place (PRE2 -> GX-SLOT-BETA)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-BETA (10)"
+        },
+        {
+          "order": 4,
+          "op": "op-ssm-gate + decay=exp(g)",
+          "weight_tensor": "blk.<l>.ssm_dt.bias, blk.<l>.ssm_a",
+          "weight_format": "F32, F32",
+          "input_shape": "alpha:[B, 16] F32, dtb:[16] F32, a:[16] F32",
+          "output_shape": "g:[B, 16] F32, decay:[B, 16] F64",
+          "cpu_binding": "ssm-gate-f32 + Gforth fexp",
+          "contract": "x=alpha+dtb (f64); sp=(x>20)?x:ln(exp(x)+1); g=(float)(sp*a); decay=exp((double)g)",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, h)",
+          "aliasing": "out-of-place (PRE3 -> GX-SLOT-G, GX-SLOT-DECAY)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-G (11)"
+        },
+        {
+          "order": 5,
+          "op": "op-ssm-conv (depthwise causal Conv1D + SiLU + rolling history)",
+          "weight_tensor": "blk.<l>.ssm_conv1d.weight",
+          "weight_format": "F32",
+          "input_shape": "qkv:[B, 6144] F32, hist:[6144, 3] F32, w:[6144, 4] F32",
+          "output_shape": "conv:[B, 6144] F32, newhist:[6144, 3] F32",
+          "cpu_binding": "ssm-conv-f32 / ssm-conv-f32-forth-neon / pool-ssm-conv",
+          "contract": "binary64 L->R tap sum (hist[0..nh-1] then x) \u2014 note (double)a*(double)b is exact for finite FP32 so fmadd matches mul+add \u2014 then SiLU from f64 acc -> single RNE F32; newhist = window[1:]",
+          "mutable_state": "conv_history [6144, 3] F32 (73728 B/layer)",
+          "state_update_scope": "per-token logical; batched kernel reads t-nh..t from [hist|qkv] and commits final window[B..B+nh-1] once via ssm_conv1d_commit_hist",
+          "parallelism": "independent across (t, ch) because conv reads immutable hist_in and writes disjoint conv_out / newhist_out",
+          "aliasing": "staged newhist_out avoids WAR hazard between t and hist_in",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-POST-CONV (9) + legacy q35r-conv-hook"
+        },
+        {
+          "order": 6,
+          "op": "q35r-split + op-ssm-l2 (Q/K per-head L2 norm)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "conv:[B, 6144] F32 (Q:[0:2048), K:[2048:4096))",
+          "output_shape": "qk:[B, 4096] F32",
+          "cpu_binding": "ssm-l2-f32",
+          "contract": "binary64 L->R sum(x^2), inv=1/sqrt(sum+eps) (NO /n, NO weight), y=(float)(x*inv)",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, q/k head)",
+          "aliasing": "out-of-place (GX-SLOT-CONV preserved for V slice)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-QK (12)"
+        },
+        {
+          "order": 7,
+          "op": "op-ssm-delta (Gated DeltaNet recurrence)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "state:[16,128,128] F32, qk:[B,4096] F32, v:[B,2048] (strided in conv), decay:[B,16] F64, beta:[B,16] F32",
+          "output_shape": "attn:[B, 2048] F32, state:[16,128,128] F32 updated in-place",
+          "cpu_binding": "ssm-delta-f32 (L->R) / ssm-delta-f32-native (4-lane f64 FMA, ssm_delta_f32_forth_neon) / pool-ssm-delta",
+          "contract": "M=(float)((double)M*decay); p=dot_4lane_f64(M,k); delta=(float)((v-p)*beta); M=(float)(M+delta*k); o=(float)(dot_4lane_f64(M,q)*(1/sqrt(s_k))); hk=h mod n_k",
+          "mutable_state": "recurrent_state [16,128,128] F32 transposed M[j][i]=S[i][j] (1048576 B/layer)",
+          "state_update_scope": "strictly sequential across tokens t=0..B-1; independent across (h, row)",
+          "parallelism": "independent across (h, row); SIMD cooperative across col=0..s_k-1; sequential across t",
+          "aliasing": "state updated in-place in persistent GPU buffer (regs hold row across t=0..B-1)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-ATTN (13)"
+        },
+        {
+          "order": 8,
+          "op": "ssm_norm (per-head gated output RMSNorm)",
+          "weight_tensor": "blk.<l>.ssm_norm.weight",
+          "weight_format": "F32",
+          "input_shape": "attn:[B*16, 128] F32, w:[128] F32",
+          "output_shape": "normed:[B*16, 128] F32",
+          "cpu_binding": "op-rmsnorm (per-head loop)",
+          "contract": "binary64 L->R RMSNorm (identical to attn_norm / post_attention_norm)",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, h)",
+          "aliasing": "out-of-place (GX-SLOT-SSM-ATTN -> GX-SLOT-SSM-NORM)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-NORM (14)"
+        },
+        {
+          "order": 9,
+          "op": "op-silu-mul (gated output silu(z) * normed)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "z:[B, 2048] F32, normed:[B, 2048] F32",
+          "output_shape": "gated:[B, 2048] F32",
+          "cpu_binding": "op-silu-mul (silu-mul-f32 / silu-mul-f32-forth-neon)",
+          "contract": "binary64 (z / (exp(-z) + 1.0)) * normed -> single RNE F32",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across all B*value_dim elements",
+          "aliasing": "out-of-place (PRE1, GX-SLOT-SSM-NORM -> GX-SLOT-GATED)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-GATED (15)"
+        },
+        {
+          "order": 10,
+          "op": "ssm_out + res1 + post_attention_norm + FFN + res2",
+          "weight_tensor": "blk.<l>.{ssm_out,post_attention_norm,ffn_up,ffn_gate,ffn_down}.weight",
+          "weight_format": "ssm_out=f16, ffn=(q8_0,q8_0,q8_0)",
+          "input_shape": "gated:[B, 2048] F32, x:[B, 1024] F32",
+          "output_shape": "out:[B, 1024] F32",
+          "cpu_binding": "op-layer-post (R003.F.4B GPU chain when Q8_0)",
+          "contract": "Preserved from R003.F.4B",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "R003.F.4B connected chain",
+          "aliasing": "GX-SLOT-GATED consumed in-place without host upload on 27B",
+          "r003f4c_gpu": false,
+          "tap": "GX-TAP-PRE-RES1..POST-RES2 (1..5)"
+        }
+      ],
+      "sync_scenarios": {
+        "auto_decode_b1": {
+          "bf16_mode": "auto",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 68,
+          "g1_waits": 49,
+          "g2_waits": 27,
+          "g3_waits": 45,
+          "delta_g3_vs_g2": 18,
+          "saved_g3_vs_g2": -18,
+          "pct_reduction_vs_g2": -66.67,
+          "pct_reduction_vs_g1": 8.16,
+          "pct_reduction_vs_g0": 33.82,
+          "g3_linear_fused_pre": 0,
+          "g3_linear_fused_post": 0,
+          "g3_linear_cpu_pre_sync": 18,
+          "g3_linear_cpu_out_sync": 18
+        },
+        "auto_prefill_b32_mid": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": false,
+          "g0_waits": 68,
+          "g1_waits": 49,
+          "g2_waits": 27,
+          "g3_waits": 45,
+          "delta_g3_vs_g2": 18,
+          "saved_g3_vs_g2": -18,
+          "pct_reduction_vs_g2": -66.67,
+          "pct_reduction_vs_g1": 8.16,
+          "pct_reduction_vs_g0": 33.82,
+          "g3_linear_fused_pre": 0,
+          "g3_linear_fused_post": 0,
+          "g3_linear_cpu_pre_sync": 18,
+          "g3_linear_cpu_out_sync": 18
+        },
+        "auto_prefill_b32_last": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": true,
+          "g0_waits": 68,
+          "g1_waits": 49,
+          "g2_waits": 27,
+          "g3_waits": 45,
+          "delta_g3_vs_g2": 18,
+          "saved_g3_vs_g2": -18,
+          "pct_reduction_vs_g2": -66.67,
+          "pct_reduction_vs_g1": 8.16,
+          "pct_reduction_vs_g0": 33.82,
+          "g3_linear_fused_pre": 0,
+          "g3_linear_fused_post": 0,
+          "g3_linear_cpu_pre_sync": 18,
+          "g3_linear_cpu_out_sync": 18
+        }
+      },
+      "layers": [
+        {
+          "blk": 0,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 1,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 2,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 3,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_q": "f16",
+            "attn_k": "f16",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 4,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 5,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 6,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 7,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "q8_0",
+            "attn_k": "q8_0",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 8,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 9,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 10,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 11,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "q8_0",
+            "attn_k": "q8_0",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 12,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 13,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 14,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 15,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_q": "f16",
+            "attn_k": "f16",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 16,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 17,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 18,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 19,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "q8_0",
+            "attn_k": "q8_0",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 20,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 21,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 22,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "f16",
+            "ssm_beta": "f16",
+            "ssm_alpha": "f16"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "f16"
+        },
+        {
+          "blk": 23,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "f16",
+          "ffn_gate": "f16",
+          "ffn_down": "f16",
+          "ffn_all_q8": false,
+          "pre_projs": {
+            "attn_q": "f16",
+            "attn_k": "f16",
+            "attn_v": "q8_0"
+          },
+          "out_proj": "q8_0"
+        }
+      ]
+    },
+    "qwen38_27b": {
+      "model_key": "qwen38_27b",
+      "file_size_bytes": 31457991680,
+      "dimensions": {
+        "trunk_layers": 64,
+        "full_layers": 16,
+        "linear_layers": 48,
+        "nextn_mtp_layers": 1,
+        "d_model": 5120,
+        "d_ff": 17408,
+        "n_head": 24,
+        "n_kv": 4,
+        "head_dim": 256,
+        "eps": 9.999999974752427e-07,
+        "ssm_state_size": 128,
+        "ssm_group_count": 16,
+        "ssm_dt_rank": 48,
+        "ssm_conv_kernel": 4,
+        "ssm_conv_hist_taps": 3,
+        "ssm_key_dim": 2048,
+        "ssm_value_dim": 6144,
+        "ssm_conv_dim": 10240,
+        "vocab_size": 248320,
+        "output_weight_type": "bf16"
+      },
+      "persistent_state_bytes": {
+        "conv_layer_bytes": 122880,
+        "conv_total_bytes": 5898240,
+        "conv_total_mib": 5.625,
+        "conv_total_mb_decimal": 5.898,
+        "rec_layer_bytes": 3145728,
+        "rec_total_bytes": 150994944,
+        "rec_total_mib": 144.0,
+        "rec_total_mb_decimal": 150.995,
+        "total_bytes": 156893184,
+        "total_mib": 149.625,
+        "total_mb_decimal": 156.893
+      },
+      "linear_ops": [
+        {
+          "order": 1,
+          "op": "attn_norm",
+          "weight_tensor": "blk.<l>.attn_norm.weight",
+          "weight_format": "F32",
+          "input_shape": "[B, 5120] F32",
+          "output_shape": "[B, 5120] F32",
+          "cpu_binding": "op-rmsnorm (rms-norm-f32 / rms-norm-f32-forth-neon)",
+          "contract": "binary64 L->R sum(x^2), inv=1/sqrt(sum/n+eps), y=(float)((x*inv)*w)",
+          "mutable_state": "none",
+          "state_update_scope": "none",
+          "parallelism": "independent across (row)",
+          "aliasing": "out-of-place (x preserved for residual_add_1)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-ATTN-NORM (6)"
+        },
+        {
+          "order": 2,
+          "op": "attn_qkv / attn_gate / ssm_beta / ssm_alpha",
+          "weight_tensor": "blk.<l>.{attn_qkv,attn_gate,ssm_beta,ssm_alpha}.weight",
+          "weight_format": "{'attn_qkv': 'q8_0', 'attn_gate': 'q8_0', 'ssm_beta': 'q8_0', 'ssm_alpha': 'q8_0'}",
+          "input_shape": "[B, 5120] F32 (or Q8_0)",
+          "output_shape": "qkv:[B,10240], z:[B,6144], beta:[B,48], alpha:[B,48] F32",
+          "cpu_binding": "q35-gemv-shared / q35-gemm-shared",
+          "contract": "Q8_0 TIER-METAL-FUSED2-EXP (GPU) or F16 CPU",
+          "mutable_state": "none",
+          "state_update_scope": "none",
+          "parallelism": "all 4 projections independent",
+          "aliasing": "disjoint output slots GX-SLOT-PRE0..3",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-PRE-CONV (8) on qkv"
+        },
+        {
+          "order": 3,
+          "op": "op-ssm-sigmoid",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "[B, 48] F32",
+          "output_shape": "[B, 48] F32",
+          "cpu_binding": "ssm-sigmoid-f32",
+          "contract": "beta[i] = (float)(1.0 / (1.0 + exp(-(double)raw[i])))",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, h)",
+          "aliasing": "safe in-place or out-of-place (PRE2 -> GX-SLOT-BETA)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-BETA (10)"
+        },
+        {
+          "order": 4,
+          "op": "op-ssm-gate + decay=exp(g)",
+          "weight_tensor": "blk.<l>.ssm_dt.bias, blk.<l>.ssm_a",
+          "weight_format": "F32, F32",
+          "input_shape": "alpha:[B, 48] F32, dtb:[48] F32, a:[48] F32",
+          "output_shape": "g:[B, 48] F32, decay:[B, 48] F64",
+          "cpu_binding": "ssm-gate-f32 + Gforth fexp",
+          "contract": "x=alpha+dtb (f64); sp=(x>20)?x:ln(exp(x)+1); g=(float)(sp*a); decay=exp((double)g)",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, h)",
+          "aliasing": "out-of-place (PRE3 -> GX-SLOT-G, GX-SLOT-DECAY)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-G (11)"
+        },
+        {
+          "order": 5,
+          "op": "op-ssm-conv (depthwise causal Conv1D + SiLU + rolling history)",
+          "weight_tensor": "blk.<l>.ssm_conv1d.weight",
+          "weight_format": "F32",
+          "input_shape": "qkv:[B, 10240] F32, hist:[10240, 3] F32, w:[10240, 4] F32",
+          "output_shape": "conv:[B, 10240] F32, newhist:[10240, 3] F32",
+          "cpu_binding": "ssm-conv-f32 / ssm-conv-f32-forth-neon / pool-ssm-conv",
+          "contract": "binary64 L->R tap sum (hist[0..nh-1] then x) \u2014 note (double)a*(double)b is exact for finite FP32 so fmadd matches mul+add \u2014 then SiLU from f64 acc -> single RNE F32; newhist = window[1:]",
+          "mutable_state": "conv_history [10240, 3] F32 (122880 B/layer)",
+          "state_update_scope": "per-token logical; batched kernel reads t-nh..t from [hist|qkv] and commits final window[B..B+nh-1] once via ssm_conv1d_commit_hist",
+          "parallelism": "independent across (t, ch) because conv reads immutable hist_in and writes disjoint conv_out / newhist_out",
+          "aliasing": "staged newhist_out avoids WAR hazard between t and hist_in",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-POST-CONV (9) + legacy q35r-conv-hook"
+        },
+        {
+          "order": 6,
+          "op": "q35r-split + op-ssm-l2 (Q/K per-head L2 norm)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "conv:[B, 10240] F32 (Q:[0:2048), K:[2048:4096))",
+          "output_shape": "qk:[B, 4096] F32",
+          "cpu_binding": "ssm-l2-f32",
+          "contract": "binary64 L->R sum(x^2), inv=1/sqrt(sum+eps) (NO /n, NO weight), y=(float)(x*inv)",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, q/k head)",
+          "aliasing": "out-of-place (GX-SLOT-CONV preserved for V slice)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-QK (12)"
+        },
+        {
+          "order": 7,
+          "op": "op-ssm-delta (Gated DeltaNet recurrence)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "state:[48,128,128] F32, qk:[B,4096] F32, v:[B,6144] (strided in conv), decay:[B,48] F64, beta:[B,48] F32",
+          "output_shape": "attn:[B, 6144] F32, state:[48,128,128] F32 updated in-place",
+          "cpu_binding": "ssm-delta-f32 (L->R) / ssm-delta-f32-native (4-lane f64 FMA, ssm_delta_f32_forth_neon) / pool-ssm-delta",
+          "contract": "M=(float)((double)M*decay); p=dot_4lane_f64(M,k); delta=(float)((v-p)*beta); M=(float)(M+delta*k); o=(float)(dot_4lane_f64(M,q)*(1/sqrt(s_k))); hk=h mod n_k",
+          "mutable_state": "recurrent_state [48,128,128] F32 transposed M[j][i]=S[i][j] (3145728 B/layer)",
+          "state_update_scope": "strictly sequential across tokens t=0..B-1; independent across (h, row)",
+          "parallelism": "independent across (h, row); SIMD cooperative across col=0..s_k-1; sequential across t",
+          "aliasing": "state updated in-place in persistent GPU buffer (regs hold row across t=0..B-1)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-ATTN (13)"
+        },
+        {
+          "order": 8,
+          "op": "ssm_norm (per-head gated output RMSNorm)",
+          "weight_tensor": "blk.<l>.ssm_norm.weight",
+          "weight_format": "F32",
+          "input_shape": "attn:[B*48, 128] F32, w:[128] F32",
+          "output_shape": "normed:[B*48, 128] F32",
+          "cpu_binding": "op-rmsnorm (per-head loop)",
+          "contract": "binary64 L->R RMSNorm (identical to attn_norm / post_attention_norm)",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across (t, h)",
+          "aliasing": "out-of-place (GX-SLOT-SSM-ATTN -> GX-SLOT-SSM-NORM)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-NORM (14)"
+        },
+        {
+          "order": 9,
+          "op": "op-silu-mul (gated output silu(z) * normed)",
+          "weight_tensor": null,
+          "weight_format": "none",
+          "input_shape": "z:[B, 6144] F32, normed:[B, 6144] F32",
+          "output_shape": "gated:[B, 6144] F32",
+          "cpu_binding": "op-silu-mul (silu-mul-f32 / silu-mul-f32-forth-neon)",
+          "contract": "binary64 (z / (exp(-z) + 1.0)) * normed -> single RNE F32",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "independent across all B*value_dim elements",
+          "aliasing": "out-of-place (PRE1, GX-SLOT-SSM-NORM -> GX-SLOT-GATED)",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-SSM-GATED (15)"
+        },
+        {
+          "order": 10,
+          "op": "ssm_out + res1 + post_attention_norm + FFN + res2",
+          "weight_tensor": "blk.<l>.{ssm_out,post_attention_norm,ffn_up,ffn_gate,ffn_down}.weight",
+          "weight_format": "ssm_out=q8_0, ffn=(q8_0,q8_0,q8_0)",
+          "input_shape": "gated:[B, 6144] F32, x:[B, 5120] F32",
+          "output_shape": "out:[B, 5120] F32",
+          "cpu_binding": "op-layer-post (R003.F.4B GPU chain when Q8_0)",
+          "contract": "Preserved from R003.F.4B",
+          "mutable_state": "none",
+          "state_update_scope": "per-token independent",
+          "parallelism": "R003.F.4B connected chain",
+          "aliasing": "GX-SLOT-GATED consumed in-place without host upload on 27B",
+          "r003f4c_gpu": true,
+          "tap": "GX-TAP-PRE-RES1..POST-RES2 (1..5)"
+        }
+      ],
+      "sync_scenarios": {
+        "auto_decode_b1": {
+          "bf16_mode": "auto",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 241,
+          "g1_waits": 177,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 90.4,
+          "pct_reduction_vs_g0": 92.95,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        },
+        "strict_decode_b1": {
+          "bf16_mode": "strict",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 257,
+          "g1_waits": 193,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 91.19,
+          "pct_reduction_vs_g0": 93.39,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        },
+        "output_decode_b1": {
+          "bf16_mode": "output",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 241,
+          "g1_waits": 177,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 90.4,
+          "pct_reduction_vs_g0": 92.95,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        },
+        "off_decode_b1": {
+          "bf16_mode": "off",
+          "B": 1,
+          "include_logits": true,
+          "g0_waits": 240,
+          "g1_waits": 176,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 90.34,
+          "pct_reduction_vs_g0": 92.92,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        },
+        "auto_prefill_b32_mid": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": false,
+          "g0_waits": 256,
+          "g1_waits": 192,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 91.15,
+          "pct_reduction_vs_g0": 93.36,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        },
+        "auto_prefill_b32_last": {
+          "bf16_mode": "auto",
+          "B": 32,
+          "include_logits": true,
+          "g0_waits": 257,
+          "g1_waits": 193,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 91.19,
+          "pct_reduction_vs_g0": 93.39,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        },
+        "strict_prefill_b32_last": {
+          "bf16_mode": "strict",
+          "B": 32,
+          "include_logits": true,
+          "g0_waits": 257,
+          "g1_waits": 193,
+          "g2_waits": 65,
+          "g3_waits": 17,
+          "delta_g3_vs_g2": -48,
+          "saved_g3_vs_g2": 48,
+          "pct_reduction_vs_g2": 73.85,
+          "pct_reduction_vs_g1": 91.19,
+          "pct_reduction_vs_g0": 93.39,
+          "g3_linear_fused_pre": 48,
+          "g3_linear_fused_post": 48,
+          "g3_linear_cpu_pre_sync": 0,
+          "g3_linear_cpu_out_sync": 0
+        }
+      },
+      "layers": [
+        {
+          "blk": 0,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 1,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 2,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 3,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 4,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 5,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 6,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 7,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 8,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 9,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 10,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 11,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 12,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 13,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 14,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 15,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 16,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 17,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 18,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 19,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 20,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 21,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 22,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 23,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 24,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 25,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 26,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 27,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 28,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 29,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 30,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 31,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 32,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 33,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 34,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 35,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 36,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 37,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 38,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 39,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 40,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 41,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 42,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 43,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 44,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 45,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 46,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 47,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 48,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 49,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 50,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 51,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 52,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 53,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 54,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 55,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 56,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 57,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 58,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 59,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 60,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 61,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 62,
+          "kind": "linear",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_qkv": "q8_0",
+            "attn_gate": "q8_0",
+            "ssm_beta": "q8_0",
+            "ssm_alpha": "q8_0"
+          },
+          "ssm_params": {
+            "ssm_conv1d": "f32",
+            "ssm_dt": "f32",
+            "ssm_a": "f32",
+            "ssm_norm": "f32"
+          },
+          "out_proj": "q8_0"
+        },
+        {
+          "blk": 63,
+          "kind": "full",
+          "attn_norm": "f32",
+          "post_attention_norm": "f32",
+          "ffn_up": "q8_0",
+          "ffn_gate": "q8_0",
+          "ffn_down": "q8_0",
+          "ffn_all_q8": true,
+          "pre_projs": {
+            "attn_q": "bf16",
+            "attn_k": "bf16",
+            "attn_v": "bf16"
+          },
+          "out_proj": "q8_0"
+        }
+      ]
+    }
+  }
+}

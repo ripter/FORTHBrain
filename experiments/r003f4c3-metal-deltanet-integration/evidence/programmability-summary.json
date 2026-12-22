@@ -1,0 +1,416 @@
+{
+  "source": "recalculated by tools/summarize_evidence.py from raw graph3-interactions logs",
+  "state_units": {
+    "raw_log": "evidence/state-units.log",
+    "passed": 20,
+    "failed": 0,
+    "checks": [
+      "ctxA_layer1_outputs",
+      "ctxB_layer0_outputs",
+      "ctxA_owner_gpu_after_encode",
+      "ctxB_owner_gpu_after_encode",
+      "ctxA_layer1_state",
+      "ctxB_layer0_state",
+      "ctxA_layer0_state_untouched",
+      "ctxB_layer1_state_untouched",
+      "owner_both_clean_after_download",
+      "ctxA_zero_after_independent_reset",
+      "ctxB_state_survives_A_reset",
+      "zero_nlin_rejected",
+      "live_buffers_return_to_baseline",
+      "live_groups_zero_after_destroy",
+      "delta_unit_stack_balanced",
+      "injected_state_alloc_failure_caught",
+      "state_alloc_failure_no_buffer_leak",
+      "retry_alloc_after_fault_ok",
+      "fault_cleanup_live_buffers",
+      "fault_cleanup_no_live_groups"
+    ],
+    "summary": "SUMMARY passed=20 failed=0 live_bufs=0 live_grps=0 depth=0 fdepth=0 ",
+    "all_pass": true
+  },
+  "models": {
+    "08b": {
+      "raw_logs": [
+        "evidence/graph3-interactions/taps-custom-08b.log",
+        "evidence/graph3-interactions/faults-08b.log"
+      ],
+      "tap_observations": [
+        {
+          "name": "pre_convtap=8",
+          "nelem": 6144,
+          "expected": 6144,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "post_convtap=9",
+          "nelem": 6144,
+          "expected": 6144,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "betatap=10",
+          "nelem": 16,
+          "expected": 16,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "gtap=11",
+          "nelem": 16,
+          "expected": 16,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "qktap=12",
+          "nelem": 4096,
+          "expected": 4096,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "attntap=13",
+          "nelem": 2048,
+          "expected": 2048,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "ssm_normtap=14",
+          "nelem": 2048,
+          "expected": 2048,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "gatedtap=15",
+          "nelem": 2048,
+          "expected": 2048,
+          "logit_diffs": 0,
+          "waits_delta": 0
+        }
+      ],
+      "tap_interventions": [
+        {
+          "name": "gatedtap=15",
+          "effect_diffs": 248320,
+          "restore_diffs": 0,
+          "waits_delta": 0
+        },
+        {
+          "name": "g_pos1",
+          "tap": 11,
+          "effect_diffs": 248320,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "pre_convtap=8",
+          "effect_diffs": 248320,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "attntap=13",
+          "effect_diffs": 248320,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        }
+      ],
+      "custom_and_signature": {
+        "CUSTOM_DELTA": {
+          "hits": 18,
+          "logit_diffs": 0,
+          "chains_delta": 0,
+          "sig_before": -1,
+          "sig_after_bind": 0,
+          "sig_after_restore": -1
+        },
+        "CUSTOM_RMSNORM": {
+          "hits": 397,
+          "logit_diffs": 0
+        },
+        "SIG_INT": {
+          "before": -1,
+          "after_set": 0,
+          "after_reset": -1
+        },
+        "cleanup": {
+          "GI_LIVE_BUFS_CLOSED": 0,
+          "GI_LIVE_GRPS_CLOSED": 0,
+          "GI_DEPTH": 0,
+          "GI_FDEPTH": 0
+        }
+      },
+      "faults": {
+        "FAULT_DL": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "FAULT_UP": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "FAULT_MID": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1,
+          "owner": 0
+        },
+        "MID_FAULT_RESET_DIFFS": {
+          "MID_FAULT_RESET_DIFFS": 0
+        },
+        "FAULT_ALLOC": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "ALLOC_FAULT_RESET_DIFFS": {
+          "ALLOC_FAULT_RESET_DIFFS": 0
+        },
+        "CANCEL": {
+          "ngen": 2,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "CANCEL_RESET_DIFFS": {
+          "CANCEL_RESET_DIFFS": 0
+        },
+        "UNLOAD_OPEN_GROUP": {
+          "live_bufs": 0,
+          "live_grps": 0,
+          "depth": 0,
+          "fdepth": 0
+        }
+      },
+      "taps_custom_all_pass": true,
+      "faults_all_pass": true
+    },
+    "27b": {
+      "raw_logs": [
+        "evidence/graph3-interactions/taps-custom-27b.log",
+        "evidence/graph3-interactions/faults-27b.log"
+      ],
+      "tap_observations": [
+        {
+          "name": "pre_convtap=8",
+          "nelem": 10240,
+          "expected": 10240,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "post_convtap=9",
+          "nelem": 10240,
+          "expected": 10240,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "betatap=10",
+          "nelem": 48,
+          "expected": 48,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "gtap=11",
+          "nelem": 48,
+          "expected": 48,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "qktap=12",
+          "nelem": 4096,
+          "expected": 4096,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "attntap=13",
+          "nelem": 6144,
+          "expected": 6144,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "ssm_normtap=14",
+          "nelem": 6144,
+          "expected": 6144,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "gatedtap=15",
+          "nelem": 6144,
+          "expected": 6144,
+          "logit_diffs": 0,
+          "waits_delta": 1
+        }
+      ],
+      "tap_interventions": [
+        {
+          "name": "gatedtap=15",
+          "effect_diffs": 248316,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "g_pos1",
+          "tap": 11,
+          "effect_diffs": 248316,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "pre_convtap=8",
+          "effect_diffs": 248316,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        },
+        {
+          "name": "attntap=13",
+          "effect_diffs": 248318,
+          "restore_diffs": 0,
+          "waits_delta": 1
+        }
+      ],
+      "custom_and_signature": {
+        "CUSTOM_DELTA": {
+          "hits": 48,
+          "logit_diffs": 0,
+          "chains_delta": 0,
+          "sig_before": -1,
+          "sig_after_bind": 0,
+          "sig_after_restore": -1
+        },
+        "CUSTOM_RMSNORM": {
+          "hits": 2881,
+          "logit_diffs": 0
+        },
+        "SIG_INT": {
+          "before": -1,
+          "after_set": 0,
+          "after_reset": -1
+        },
+        "cleanup": {
+          "GI_LIVE_BUFS_CLOSED": 0,
+          "GI_LIVE_GRPS_CLOSED": 0,
+          "GI_DEPTH": 0,
+          "GI_FDEPTH": 0
+        }
+      },
+      "faults": {
+        "FAULT_DL": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "FAULT_UP": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "FAULT_MID": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1,
+          "owner": 0
+        },
+        "MID_FAULT_RESET_DIFFS": {
+          "MID_FAULT_RESET_DIFFS": 0
+        },
+        "FAULT_ALLOC": {
+          "caught": -1,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "ALLOC_FAULT_RESET_DIFFS": {
+          "ALLOC_FAULT_RESET_DIFFS": 0
+        },
+        "CANCEL": {
+          "ngen": 2,
+          "live_grps": 0,
+          "quiescent": -1
+        },
+        "CANCEL_RESET_DIFFS": {
+          "CANCEL_RESET_DIFFS": 0
+        },
+        "UNLOAD_OPEN_GROUP": {
+          "live_bufs": 0,
+          "live_grps": 0,
+          "depth": 0,
+          "fdepth": 0
+        }
+      },
+      "taps_custom_all_pass": true,
+      "faults_all_pass": true
+    }
+  },
+  "bridge_fault_phases": {
+    "all_pass": true,
+    "phases": [
+      {
+        "phase": "normal",
+        "rc": 0,
+        "caught": 0,
+        "ok": true
+      },
+      {
+        "phase": "buffer",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_command",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_encoder",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_encode",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_barrier",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_commit",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_wait",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      },
+      {
+        "phase": "group_gpu_error",
+        "rc": 0,
+        "caught": -1,
+        "ok": true
+      }
+    ]
+  },
+  "all_pass": true
+}

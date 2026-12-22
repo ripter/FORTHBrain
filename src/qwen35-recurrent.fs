@@ -373,6 +373,7 @@ Create q35r-sig 18 cells allot
   0 to q35-gemv-bf16-scratch
   q35r-conv-base q35r-free-one 0 to q35r-conv-base
   q35r-rec-base q35r-free-one  0 to q35r-rec-base
+  ['] op-rec-state-invalidate catch drop
   0 q35r-mem-sz !  0 q35r-valid !  0 q35r-ready !  0 q35r-len ! ;
 
 : q35r-reset ( -- )
@@ -380,6 +381,7 @@ Create q35r-sig 18 cells allot
   0 q35r-len !  -1 q35r-last-pos !
   q35r-conv-base q35r-n-linear @ q35r-conv-layer-bytes * 0 fill
   q35r-rec-base  q35r-n-linear @ q35r-rec-layer-bytes * 0 fill
+  op-rec-state-reset
   q35r-snapshot
   1 q35r-valid ! ;
 
@@ -767,6 +769,39 @@ Create ssm-ggml-acc 64 allot
   inp q35r-b-xnorm q35r-b-qkv q35r-b-z q35r-b-beta q35r-b-alpha 1 blk pos false op-layer-pre if
     t q35r-prof-proj-us q35r-t+
     q35r-t0 to t
+    q35r-b-qkv q35r-b-z q35r-b-beta q35r-b-alpha q35r-b-gated 1 blk pos op-layer-linear-core if
+      t q35r-prof-delta-us q35r-t+
+      q35r-t0 to t
+      q35r-b-gated inp out 1 blk pos false op-layer-post if
+        t q35r-prof-ffn-us q35r-t+
+      else
+        blk 6 s" ssm_out.weight" q35r-rtid q35r-b-gated q35r-b-out q35-gemv
+        t q35r-prof-outproj-us q35r-t+
+        inp q35r-b-out q35r-b-res d op-vec-add
+        q35r-b-res
+        blk 1 s" post_attention_norm.weight" q35r-rtid brain-tensor-data drop
+        q35r-b-post d q35r-eps f@ op-rmsnorm
+        q35r-t0 to t
+        blk 8 s" ffn_up.weight" q35r-rtid
+        blk 7 s" ffn_gate.weight" q35r-rtid
+        blk 9 s" ffn_down.weight" q35r-rtid
+        q35r-b-post q35r-b-down 1 d ff blk pos op-ffn-chain 0= if
+          q35-prep-reset
+          op-proj-group-begin
+          blk 8 s" ffn_up.weight"   q35r-rtid q35r-b-post q35r-b-up   q35-gemv-shared
+          blk 7 s" ffn_gate.weight" q35r-rtid q35r-b-post q35r-b-gate q35-gemv-shared
+          op-proj-group-commit
+          op-proj-group-wait
+          q35r-b-gate q35r-b-up q35r-b-swiglu ff op-silu-mul
+          q35r-b-swiglu ff q35-ffn-act-hook
+          blk 9 s" ffn_down.weight" q35r-rtid q35r-b-swiglu q35r-b-down q35-gemv
+        then
+        t q35r-prof-ffn-us q35r-t+
+        q35r-b-res q35r-b-down out d op-vec-add
+      then
+      exit
+    then
+    op-rec-state-sync
     q35r-b-beta q35r-n-v @ q35r-sigmoid
     q35r-b-alpha
     blk 11 s" ssm_dt.bias" q35r-rtid brain-tensor-data drop
@@ -840,6 +875,7 @@ Create ssm-ggml-acc 64 allot
   then
   then
 
+  op-rec-state-sync
   q35r-t0 to t
   blk q35r-b-qkv q35r-conv-step
   q35r-split
@@ -914,6 +950,7 @@ Variable q35r-t-blk 0 q35r-t-blk !
     \ while discarding the four restored arguments.
     >r 2drop 2drop
     ['] op-proj-group-abort catch drop
+    ['] op-rec-state-invalidate catch drop
     q35r-save-len @ q35r-len !
     q35r-save-pos @ q35r-last-pos !
     0 q35r-valid !
@@ -1004,8 +1041,14 @@ Variable q35r-bb-blk 0 q35r-bb-blk !
 
   \ 1 & 2. Batched input RMSNorm + attn_qkv/gate/beta/alpha projections
   q35r-t0 { tp }
+  0 { lc-done }
   inp q35b-norm q35b-bufa q35b-bufb q35b-beta q35b-alpha B blk q35r-bb-pos @ false op-layer-pre if
     tp q35r-prof-proj-us q35r-t+
+    q35r-t0 to tp
+    q35b-bufa q35b-bufb q35b-beta q35b-alpha q35b-bufc B blk q35r-bb-pos @ op-layer-linear-core if
+      1 to lc-done
+      tp q35r-prof-delta-us q35r-t+
+    then
   else
   blk 0 s" attn_norm.weight" q35r-rtid brain-tensor-data drop q35r-bb-an !
   B 0 ?do
@@ -1051,15 +1094,18 @@ Variable q35r-bb-blk 0 q35r-bb-blk !
   then
 
   \ 3. Causal recurrent conv1d + DeltaNet state updates -> q35b-bufc [B, value_dim]
-  q35r-t0 to tp
-  blk 11 s" ssm_dt.bias"       q35r-rtid brain-tensor-data drop q35r-bb-dtb !
-  blk 12 s" ssm_a"             q35r-rtid brain-tensor-data drop q35r-bb-a   !
-  blk 10 s" ssm_conv1d.weight" q35r-rtid brain-tensor-data drop q35r-bb-cw  !
-  blk 13 s" ssm_norm.weight"   q35r-rtid brain-tensor-data drop q35r-bb-nw  !
-  B 0 ?do
-    i blk q35r-block-batch-rec-step
-  loop
-  tp q35r-prof-delta-us q35r-t+
+  lc-done 0= if
+    op-rec-state-sync
+    q35r-t0 to tp
+    blk 11 s" ssm_dt.bias"       q35r-rtid brain-tensor-data drop q35r-bb-dtb !
+    blk 12 s" ssm_a"             q35r-rtid brain-tensor-data drop q35r-bb-a   !
+    blk 10 s" ssm_conv1d.weight" q35r-rtid brain-tensor-data drop q35r-bb-cw  !
+    blk 13 s" ssm_norm.weight"   q35r-rtid brain-tensor-data drop q35r-bb-nw  !
+    B 0 ?do
+      i blk q35r-block-batch-rec-step
+    loop
+    tp q35r-prof-delta-us q35r-t+
+  then
 
   \ 4 & 5. Batched ssm_out + res1 + post_attn_norm + FFN + final residual -> out
   q35r-t0 to tp
@@ -1117,6 +1163,7 @@ Variable q35r-bb-blk 0 q35r-bb-blk !
   ['] q35r-block-batch-inner catch ?dup if
     >r 2drop 2drop
     ['] op-proj-group-abort catch drop
+    ['] op-rec-state-invalidate catch drop
     q35r-save-len @ q35r-len !
     q35r-save-pos @ q35r-last-pos !
     0 q35r-valid !

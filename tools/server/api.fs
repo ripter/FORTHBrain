@@ -74,6 +74,8 @@ Variable cfg-effort             \ -1 unset 0 xhigh 1 medium 2 low
 Variable cfg-preserve           \ -1 unset 0 off 1 on
 Create cfg-serializer 64 allot
 Variable cfg-serializer-len
+Create cfg-graph 16 allot
+Variable cfg-graph-len
 Variable cfg-log-stats
 Variable cfg-loaded             \ 1 after a successful load
 Variable cfg-start-us           \ utime at startup (uptime base)
@@ -82,6 +84,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   0 cfg-model-len !  0 cfg-alias-len !  0 cfg-host-len !
   0 cfg-serializer-len !
   s" 127.0.0.1" dup cfg-host-len ! cfg-host swap cmove
+  0 cfg-graph-len !
   FB-DEFAULT-PORT cfg-port !
   FB-DEFAULT-CONTEXT cfg-context !
   1 cfg-workers !
@@ -210,7 +213,36 @@ Create api-model-buf 512 allot
 \ Engine configuration and model loading
 \ ---------------------------------------------------------------------------
 
+: cfg-graph-canonical ( a u -- ca cu )
+  { a u }
+  a u s" 0" str= if s" 0" exit then
+  a u s" off" str= if s" 0" exit then
+  a u s" 1" str= if s" 1" exit then
+  a u s" ffn" str= if s" 1" exit then
+  a u s" 2" str= if s" 2" exit then
+  a u s" on" str= if s" 2" exit then
+  a u s" layer" str= if s" 2" exit then
+  a u s" 3" str= if s" 3" exit then
+  a u s" rec" str= if s" 3" exit then
+  a u s" rec-deltanet" str= if s" 3" exit then
+  a u s" linear-core" str= if s" 3" exit then
+  s" server: invalid graph (0|1|2|3|off|ffn|layer|rec)" exception throw ;
+
+: cfg-store-graph-string ( ca cu -- )
+  { ga gu }
+  gu 16 > if s" server: graph value too long" exception throw then
+  ga cfg-graph gu move gu cfg-graph-len ! ;
+
+: api-apply-graph-env ( -- )
+  { | xt }
+  cfg-graph-len @ 0= if exit then
+  s" setenv" find-name ?dup if
+    name>interpret to xt
+    s" FORTHBRAIN_METAL_GRAPH" cfg-graph cfg-graph-len @ 1 xt execute drop
+  else drop then ;
+
 : api-apply-exec-config ( -- )
+  api-apply-graph-env
   \ backend first (fb-select-backend records the choice; a loaded model
   \ would be re-bound, nothing is loaded yet)
   cfg-backend @ case
@@ -1105,7 +1137,10 @@ Variable cp-seed
   s" FORTHBRAIN_PRESERVE" cfg-env-off? if 0 cfg-preserve ! then
   s" FORTHBRAIN_LOG_STATS" cfg-env-on? if 1 cfg-log-stats ! then
   s" FORTHBRAIN_LOG_STATS" cfg-env-off? if 0 cfg-log-stats ! then
-  s" FORTHBRAIN_CHAT_SERIALIZER" cfg-serializer 64 cfg-serializer-len cfg-env-str ;
+  s" FORTHBRAIN_CHAT_SERIALIZER" cfg-serializer 64 cfg-serializer-len cfg-env-str
+  s" FORTHBRAIN_METAL_GRAPH" getenv dup 0> if
+    cfg-graph-canonical cfg-store-graph-string
+  else 2drop then ;
 
 \ -- arguments ---------------------------------------------------------------
 
@@ -1217,6 +1252,9 @@ Variable cfg-arg-pushed?
     v vn s" incumbent" str= if 0 cfg-elem ! exit then
     v vn s" native" str= if 1 cfg-elem ! exit then
     s" server: invalid elem (incumbent|native)" exception throw
+  then
+  a u s" --graph" str= if
+    cfg-arg-value cfg-graph-canonical cfg-store-graph-string exit
   then
   a u s" --reuse" str= if
     cfg-arg-value to vn to v
@@ -1986,8 +2024,15 @@ Variable api-lfd
     ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
     ."   kernel: " fb-gpu-kernel$ type
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
-    ."   Metal scope: Q8_0 projections on GPU for qwen35-0.8b/qwen35-27b (TIER-METAL-FUSED2-EXP, qualified B=1..16, weights="
-    fb-gpu-weight-mode$ type ." ); all other operations on CPU" cr
+    ."   effective graph: " fb-gpu-graph-mode$ type
+    ."   weights=" fb-gpu-weight-mode$ type cr
+    ."   Metal scope: Q8_0 projections on GPU for qwen35-0.8b/qwen38-27b (TIER-METAL-FUSED2-EXP, weights="
+    fb-gpu-weight-mode$ type
+    fb-gpu-graph-mode$ s" rec-deltanet" str= if
+      ." ); graph=3 keeps connected residual/RMSNorm/Conv1D/Gated DeltaNet layers GPU-resident; full attention/KV/final logits on CPU" cr
+    else
+      ." ); graph=2 keeps connected residual/RMSNorm/FFN layer connections GPU-resident; linear-attention recurrence/full attention/KV on CPU" cr
+    then
   then
   cfg-strict @ ?dup if ."   strict: " . then
   cfg-gemm @ 0<> if ."   gemm: " api-gemm-name$ type then

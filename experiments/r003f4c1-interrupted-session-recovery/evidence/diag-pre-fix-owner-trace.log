@@ -1,0 +1,44 @@
+PIPELINES_OK
+SIG_CPU_OK
+FAIL sigmoid_edges_oop diffs=1 
+FAIL sigmoid_edges_inplace diffs=1 
+SIG_DONE
+PASS gate_g_f32_exact diffs=0
+PASS gate_decay_f64_exact diffs=0
+PASS decay_from_g_f64_exact diffs=0
+GATE_DONE
+ [ensure] owner=0 
+ [hist-init] owner=3 
+ [pre-sync]
+ [post-sync] owner=3 state=0 depth=0 
+ [dl-slot-ok]
+PASS conv1d_k1_b1_cd32 diffs=0
+ [ensure] owner=3 
+ [hist-init] owner=3 
+ [commit]
+ [commit-post] owner=2 
+ [pre-sync]
+ [post-sync] owner=2 state=0 depth=0 
+ [dl-slot-ok]
+ [pre-rec-dl] owner=2 state=0 depth=0 fd=0 
+ [post-rec-dl] owner=2 depth=-3 
+FAIL conv1d_k2_b4_cd32 diffs=32 
+ [ensure] owner=0 
+ [hist-init] owner=3 
+ [commit]
+ [commit-post] owner=2 
+ [pre-sync]
+ [post-sync] owner=2 state=0 depth=-3 
+ [dl-slot-ok]
+ [pre-rec-dl] owner=2 state=0 depth=-3 fd=0 
+ [post-rec-dl] owner=2 depth=-6 
+FAIL conv1d_k4_b1_cd32_zero diffs=96 
+ [ensure] owner=2 
+ [hist-init] owner=3 
+ [commit]
+ [commit-post] owner=2 
+ [pre-sync]
+ [post-sync] owner=2 state=0 depth=-6 
+ [dl-slot-ok]
+ [pre-rec-dl] owner=2 state=0 depth=-6 fd=0 
+

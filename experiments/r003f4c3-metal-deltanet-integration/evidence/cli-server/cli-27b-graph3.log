@@ -1,0 +1,35 @@
+R003.F.4C.3 Metal and native CPU libraries are ready in /Users/chrisrichards/dev/FORTHBrain-public/build
+cd "/Users/chrisrichards/dev/FORTHBrain-public" && TMPDIR="/Users/chrisrichards/dev/FORTHBrain-public/build/tmp/r003f4c3" XDG_CACHE_HOME="/Users/chrisrichards/dev/FORTHBrain-public/build/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/FORTHBrain-public/build" FORTHBRAIN_QWEN35_08B="/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf" FORTHBRAIN_QWEN38_27B="/Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf" FORTHBRAIN_MODELS_DIR="/Users/chrisrichards/dev/localGGUF/" FORTHBRAIN_METAL_MODE="grouped" FORTHBRAIN_METAL_WEIGHT_MODE="nocopy" FORTHBRAIN_METAL_KERNEL="opt" FORTHBRAIN_METAL_BF16="auto" FORTHBRAIN_METAL_BF16_GROUP="1" FORTHBRAIN_METAL_GRAPH="3" FORTHBRAIN_CONFIG=metal FORTHBRAIN_STATS=1 \
+		FORTHBRAIN_MODEL="qwen38-27b" \
+		FORTHBRAIN_WORKERS="10" \
+		FORTHBRAIN_BATCH_SIZE="32" \
+		FORTHBRAIN_CONTEXT="4096" \
+		FORTHBRAIN_STATE_REUSE="on" \
+		 \
+		FORTHBRAIN_GEMM="r002" \
+		FORTHBRAIN_ELEM="native" \
+		/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast /Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/chat.fs
+FORTHBrain Metal chat (R003.F.4C.3 GPU-resident residuals, RMSNorm, layer connections & recurrent DeltaNet)
+Q8_0 (TIER-METAL-FUSED2-EXP) + strict BF16 (TIER-FUSED2) + exact GPU residual/RMSNorm/layer graph (GRAPH=2 default; GRAPH=3 adds GPU-resident Conv1D/DeltaNet; 1=FFN-only, 0=off).
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.8-27B arch=qwen35 config=qwen35-27b class=supported layers=64  width=5120  vocab=248320  context=262144  cache=0 /4096  exec=3  params=unknown quant=f32=360 q8_0=453 bf16=53  work=693886976 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=(metal-bf16-gemv) attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: text trunk only (the trailing MTP block and vision tensors are not executed); large footprint (about 27.7 GiB process RSS on the tested host, mostly mmap); engine working set 425,410,560 B at context capacity 2048 (165,324,032 B at capacity 64; capacity-dependent by design); compiled incumbent defaults run slower than opt-in --gemm r002 --elem native (on tested Apple M3 Max CPU: ~18.3-20.4 tok/s prefill, ~4.0 tok/s committed decode); context >4096 not latency-benchmarked; keep workloads bounded
+profile: precision  backend: METAL / experimental hybrid  workers: 10   batch: 32 
+note: Qwen3.8-27B active; large model — use /thinking off and small /max-tokens for faster turns.
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, model=qwen35-27b, mode=grouped, kernel=opt, bf16=auto, graph=rec-deltanet, weights=nocopy, batch=32, context=4096, reuse=on, serializer=qwen38-27b)
+GPU device: Apple M3 Max
+Effective graph: rec-deltanet
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> /max-tokens 8 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /graph 3 graph selected: rec-deltanet(state reset)
+fb> What is the capital of France? Answer in one short sentence. prompt: 65 tokens
+
+We need to answer user: "What
+stats: prompt_tokens=65 reused=0 new_prompt=65 replay=full(empty-state) batch=32/32
+  tokenize=0.0001s prefill=5.07s prefill_rate=12.83/s ttft=5.07s
+  generated=8 decode=1.47s decode_rate=4.78/s engine_total=6.53s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped kernel=opt projections=4480 gemm=896 gemv=3584 tok_proj=32256 dispatches=13968 cmd_buffers=170 commits=170 sync_waits=170 cpu_q8_fallbacks=0
+  gpu_execution=3.61s gpu_command=6.08s gpu_submit=0.0079s gpu_wait=6.08s grouped=170 overlapped=0 weight_buffers=0
+fb> /quit unloaded

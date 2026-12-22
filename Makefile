@@ -37,10 +37,10 @@ METAL_CHAT_SERIALIZER ?=
 METAL_GEMM ?=
 METAL_ELEM ?=
 metal-build:
-	@$(MAKE) -C experiments/r003f4b-metal-residual-rmsnorm metal-build
+	@$(MAKE) -C experiments/r003f4c3-metal-deltanet-integration metal-build
 
 metal-chat:
-	@$(MAKE) -C experiments/r003f4b-metal-residual-rmsnorm metal-chat \
+	@$(MAKE) -C experiments/r003f4c3-metal-deltanet-integration metal-chat \
 		METAL_MODEL="$(METAL_MODEL)" METAL_MODE="$(METAL_MODE)" \
 		METAL_WEIGHT_MODE="$(METAL_WEIGHT_MODE)" METAL_KERNEL="$(METAL_KERNEL)" \
 		METAL_BF16="$(METAL_BF16)" METAL_BF16_GROUP="$(METAL_BF16_GROUP)" \

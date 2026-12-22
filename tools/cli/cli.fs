@@ -979,6 +979,37 @@ Create cli-qwen27-buf 512 allot
     exit
   then
   s" /gemm expects incumbent or r002" exception throw ;
+: cli-graph-command ( -- )
+  cli-arg$ dup 0= if 2drop
+    fb-loaded? 0= if ." no Brain loaded" cr exit then
+    cli-style-ok ." graph: " fb-gpu-graph-mode$ type cli-style-reset cr exit
+  then
+  { ga gu }
+  fb-loaded? 0= if s" /graph requires a loaded Metal Brain" exception throw then
+  fb-config @ 3 <> if s" /graph requires the Metal backend" exception throw then
+  gu 0<> if
+    ga gu s" 0" str= ga gu s" off" str= or if
+      s" metal-use-graph-off" find-name ?dup 0= if s" /graph unavailable" exception throw then
+      name>interpret execute
+    else
+    ga gu s" 1" str= ga gu s" ffn" str= or if
+      s" metal-use-graph-ffn" find-name ?dup 0= if s" /graph unavailable" exception throw then
+      name>interpret execute
+    else
+    ga gu s" 2" str= ga gu s" on" str= or ga gu s" layer" str= or if
+      s" metal-use-graph-layer" find-name ?dup 0= if s" /graph unavailable" exception throw then
+      name>interpret execute
+    else
+    ga gu s" 3" str= ga gu s" rec" str= or ga gu s" rec-deltanet" str= or if
+      s" metal-use-graph-rec" find-name ?dup 0= if s" /graph unavailable" exception throw then
+      name>interpret execute
+    else
+      s" /graph expects 0|1|2|3|off|ffn|layer|rec" exception throw
+    then then then then
+  then
+  fb-reset
+  cli-style-ok ." graph selected: " fb-gpu-graph-mode$ type ." (state reset)" cli-style-reset cr ;
+
 : cli-elem-show ( -- )
   ." elem: " cli-elem @ 0<> if ." native" else ." incumbent" then cr ;
 : cli-elem-command ( -- )
@@ -1158,6 +1189,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-profile-command ['] cli-comp-profile ['] cli-brain-loaded? 2 false cli-register
   s" /ops" s" show active numerical operations" s" /ops"
   ['] cli-ops ['] cli-comp-none ['] cli-brain-loaded? 2 false cli-register
+  s" /graph" s" show or set Metal execution graph (0|1|2|3)" s" /graph [0|1|2|3|off|ffn|layer|rec]"
+  ['] cli-graph-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /portable" s" select portable execution" s" /portable"
   ['] cli-portable-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /native" s" select compatible native execution" s" /native"

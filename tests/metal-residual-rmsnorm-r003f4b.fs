@@ -131,7 +131,9 @@ Variable add-hits  Variable norm-hits
   norm-hits @ 300 > s" custom op-rmsnorm must not be bypassed" must
 
   \ 5. Invalid slot & partial aliasing safety guards
-  ctx 16 s" gx-check-slot" dyn-xt catch if 2drop 1 to caught else 0 to caught then
+  \ R003.F.4C.3 extends the shared gx-ctx slot space from 16 to 25 slots
+  \ (0..24); slot 25 remains invalid.
+  ctx 25 s" gx-check-slot" dyn-xt catch if 2drop 1 to caught else 0 to caught then
   caught 1 = s" invalid slot index must throw" must
   l0 l0 4 + 64 s" gx-check-no-partial-overlap" dyn-xt catch if 2drop drop 1 to caught else 0 to caught then
   caught 1 = s" partial overlapping buffer must throw" must
