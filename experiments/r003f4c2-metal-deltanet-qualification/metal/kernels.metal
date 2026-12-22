@@ -6915,9 +6915,13 @@ struct DeltaNetParams {
     uint r7;
 };
 
+// R003.F.4C.2: exact zeros are *excluded* from the fast domain.  The fast
+// path reduces in a different order from the incumbent, and the sign of an
+// exactly-zero accumulation is order dependent (IEEE: (+0)+(-0) = +0 but
+// (-0)+(-0) = -0), so a magnitude-only certificate cannot cover it.
 static inline bool f32_is_nice_normal(uint b) {
     uint e = (b >> 23) & 0xffu;
-    return (e >= 50u && e <= 204u) || ((b & 0x7fffffffu) == 0u);
+    return (e >= 50u && e <= 204u);
 }
 
 // R003.F.4C.2 fast-path guard correction (see GUARD-ANALYSIS.md).
@@ -7089,7 +7093,8 @@ kernel void ssm_delta_f32_exact(device uint *state_bits         [[buffer(0)]],
             }
             uint delta_b = 0u;
             uint delta_ok = 0u;
-            if (lane == 0u && sg_bad == 0u && isfinite(acc.hi) && isfinite(acc.lo) && isfinite(abs_sum)) {
+            if (lane == 0u && sg_bad == 0u && acc.hi != 0.0f && isfinite(acc.hi)
+                && isfinite(acc.lo) && isfinite(abs_sum)) {
                 float vf = as_type<float>(v_b);
                 float betf = as_type<float>(bet_b);
                 DdPair diff = dd_add({vf, 0.0f}, {-acc.hi, -acc.lo});
@@ -7193,7 +7198,8 @@ kernel void ssm_delta_f32_exact(device uint *state_bits         [[buffer(0)]],
             }
             uint out_b = 0u;
             uint out_ok = 0u;
-            if (lane == 0u && sg_bad == 0u && isfinite(acc.hi) && isfinite(acc.lo) && isfinite(abs_sum)) {
+            if (lane == 0u && sg_bad == 0u && acc.hi != 0.0f && isfinite(acc.hi)
+                && isfinite(acc.lo) && isfinite(abs_sum)) {
                 DdPair o_dd = dd_mul(acc, scale_dd);
                 uint hb = as_type<uint>(o_dd.hi);
                 uint he = (hb >> 23) & 0xffu;

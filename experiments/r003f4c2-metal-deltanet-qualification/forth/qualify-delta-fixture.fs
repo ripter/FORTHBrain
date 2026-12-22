@@ -34,6 +34,7 @@ require ../../r003f4c-metal-deltanet-conv1d/forth/metal-exec-graph.fs
 0 Value ogpu     0 Value ogpu2    0 Value sgpu     0 Value sgpu2
 0 Value ocpu     0 Value scpu
 0 Value nchunks
+0 Value repflag
 
 Create hbuf 8 cells allot
 Create chunk-arr 64 cells allot
@@ -82,7 +83,7 @@ Create chunk-arr 64 cells allot
 
 : main ( -- )
   { | d0 fd0 fix res pa pu pz fd n-bytes fix-a fix-u
-      out-diffs st-diffs rep-out rep-st ca cu }
+      out-diffs st-diffs rep-out rep-st ca cu repflag }
   depth to d0 fdepth to fd0
   0 to rep-out  0 to rep-st
 
@@ -166,8 +167,10 @@ Create chunk-arr 64 cells allot
   ctx stbuf stbuf gx-rec-download-to-cpu
   stbuf sgpu nv sk * sk * 4 * move
 
-  s" R4C2_REPEAT" getenv dup if s" 1" compare 0= else drop 0 then
-  if
+  0 to repflag
+  s" R4C2_REPEAT" getenv dup 0<> if s" 1" str= if 1 to repflag then
+                           else 2drop then
+  repflag if
     ogpu ogpu2 bt nv * sk * 4 * move
     sgpu sgpu2 nv sk * sk * 4 * move
     ctx st-pristine st-pristine gx-rec-upload-from-cpu

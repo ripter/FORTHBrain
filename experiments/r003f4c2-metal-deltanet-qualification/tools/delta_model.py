@@ -60,6 +60,23 @@ def sgn(x: float) -> bool:
     return struct.pack("<f", float(x))[3] & 0x80 != 0
 
 
+def fma64(a: float, b: float, c: float) -> float:
+    """IEEE-754 binary64 fused multiply-add (payloads not modelled)."""
+    if (math.isnan(a) or math.isnan(b) or math.isnan(c)
+            or math.isinf(a) or math.isinf(b) or math.isinf(c)):
+        if math.isnan(a) or math.isnan(b) or math.isnan(c):
+            return float("nan")
+        if math.isinf(a) or math.isinf(b):
+            p = math.copysign(math.inf, a) * (1 if b > 0 or
+                                              (b == 0 and False) else -1)
+            prod = (math.inf if (a > 0) == (b > 0) else -math.inf)
+            if math.isinf(c) and (c > 0) != (prod > 0):
+                return float("nan")
+            return prod
+        return c
+    return math.fma(a, b, c)
+
+
 def cast(x) -> float:
     """f64 value -> f32 value, correctly rounded (models fcvtn / float cast)."""
     return float(F32(float(x)))
@@ -154,13 +171,13 @@ def neon4_reduce(m_bits, x_bits, sk: int) -> float:
     tail = 0.0
     c = 0
     while c + 3 < sk:
-        a0 = math.fma(b2f(m_bits[c]), b2f(x_bits[c]), a0)
-        a1 = math.fma(b2f(m_bits[c + 1]), b2f(x_bits[c + 1]), a1)
-        a2 = math.fma(b2f(m_bits[c + 2]), b2f(x_bits[c + 2]), a2)
-        a3 = math.fma(b2f(m_bits[c + 3]), b2f(x_bits[c + 3]), a3)
+        a0 = fma64(b2f(m_bits[c]), b2f(x_bits[c]), a0)
+        a1 = fma64(b2f(m_bits[c + 1]), b2f(x_bits[c + 1]), a1)
+        a2 = fma64(b2f(m_bits[c + 2]), b2f(x_bits[c + 2]), a2)
+        a3 = fma64(b2f(m_bits[c + 3]), b2f(x_bits[c + 3]), a3)
         c += 4
     while c < sk:
-        tail = math.fma(b2f(m_bits[c]), b2f(x_bits[c]), tail)
+        tail = fma64(b2f(m_bits[c]), b2f(x_bits[c]), tail)
         c += 1
     return ((a0 + a2) + (a1 + a3)) + tail
 
@@ -194,7 +211,7 @@ def incumbent_token(state, qk, v, decay, beta, n_v, n_k, s_k, v_stride,
             row = rows[r]
             d = b2f(delta[r])
             for c in range(s_k):
-                row[c] = f2b(cast(math.fma(d, b2f(krow[c]), b2f(row[c]))))
+                row[c] = f2b(cast(fma64(d, b2f(krow[c]), b2f(row[c]))))
             s = neon4_reduce(row, qrow, s_k)
             outs.append(f2b(cast(s * sc)))
         for r in range(s_k):
@@ -232,8 +249,9 @@ set_guard("corrected")
 
 
 def nice(b: int, lo: int = NICE_LO, hi: int = NICE_HI) -> bool:
+    # R003.F.4C.2: zeros excluded (signed-zero reduction-order dependence)
     e = (b >> 23) & 0xFF
-    return (lo <= e <= hi) or ((b & 0x7FFFFFFF) == 0)
+    return lo <= e <= hi
 
 
 def half_ulp(hb: int, lo) -> float:
@@ -311,8 +329,8 @@ def fast_row_128(row, krow, qrow, vb, decb, betab, st: Stats,
         bad = [1] * 32
     a0, s0 = _butterfly(acc, abs_sum)
     delta_b, ok = 0, 0
-    if sum(bad) == 0 and np.isfinite(a0[0]) and np.isfinite(a0[1]) \
-       and np.isfinite(s0):
+    if sum(bad) == 0 and float(a0[0]) != 0.0 and np.isfinite(a0[0]) \
+       and np.isfinite(a0[1]) and np.isfinite(s0):
         vf, betf = b2f(vb), b2f(betab)
         diff = dd_add((F32(vf), F32(0.0)), (-a0[0], -a0[1]))
         dl = dd_mul_f32(diff, F32(betf))
@@ -366,14 +384,14 @@ def fast_row_128(row, krow, qrow, vb, decb, betab, st: Stats,
                     mn[c] = hb
                     st.corr_fast += 1
                     continue
-        mn[c] = f2b(cast(math.fma(delf, b2f(krow[c]), b2f(md[c]))))
+        mn[c] = f2b(cast(fma64(delf, b2f(krow[c]), b2f(md[c]))))
         st.corr_exact += 1
 
     acc, abs_sum, bad = _dot(mn, qrow, lo, hi)
     a0, s0 = _butterfly(acc, abs_sum)
     out_b, ok = 0, 0
-    if sum(bad) == 0 and np.isfinite(a0[0]) and np.isfinite(a0[1]) \
-       and np.isfinite(s0):
+    if sum(bad) == 0 and float(a0[0]) != 0.0 and np.isfinite(a0[0]) \
+       and np.isfinite(a0[1]) and np.isfinite(s0):
         o_dd = dd_mul(a0, scale_dd)
         hb = f2b(o_dd[0])
         he = (hb >> 23) & 0xFF
