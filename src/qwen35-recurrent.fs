@@ -875,6 +875,7 @@ Create ssm-ggml-acc 64 allot
   then
   then
 
+  op-rec-state-sync
   q35r-t0 to t
   blk q35r-b-qkv q35r-conv-step
   q35r-split
