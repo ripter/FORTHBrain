@@ -1398,13 +1398,16 @@ Variable tsp-len  Variable tsp-blk  Variable tsp-pos   Variable tsp-lbl  Variabl
   obsm intm or hkm or 0= if false exit then
 
   tsp-b @ tsp-len @ * { nelem }
-  tsp-ctx @ gx-sync
-  mt-record-success
-  mt-gx-sync-counters
-  1 mt-cmd-buffers +!
-  1 mt-cmd-commits +!
-  1 mt-sync-waits +!
-  1 mt-gx-sync-splits +!
+  tsp-ctx @ GX-OFF-OP-CNT + @ 0<> { need-sync? }
+  need-sync? if
+    tsp-ctx @ gx-sync
+    mt-record-success
+    mt-gx-sync-counters
+    1 mt-cmd-buffers +!
+    1 mt-cmd-commits +!
+    1 mt-sync-waits +!
+    1 mt-gx-sync-splits +!
+  then
   obsm if
     tsp-ctx @ tsp-slot @ nelem gx-obs-capture
   then
@@ -1425,10 +1428,10 @@ Variable tsp-len  Variable tsp-blk  Variable tsp-pos   Variable tsp-lbl  Variabl
     tsp-ctx @ tsp-slot @ tsp-ctx @ GX-OFF-OBS-BUF + @ nelem 4 * gx-upload-slot
     1 mt-input-uploads +!
   then
-  tsp-reopen @ if
+  need-sync? tsp-reopen @ and if
     tsp-ctx @ tsp-lbl @ gx-begin
   then
-  true ;
+  need-sync? ;
 
 : mt-ffn-chain ( tu tg td post down B d ff blk pos -- handled? )
   mfc-pos ! mfc-blk ! mfc-ff ! mfc-d ! mfc-b !
@@ -1941,11 +1944,23 @@ Variable mpo-tout  Variable mpo-tpn Variable mpo-tup Variable mpo-tgt Variable m
 \ Boundary 3: Final output_norm (`q35m-final-norm`).
 \   Data stack: ( last-x dst-x B blk pos -- handled? )
 : mt-final-norm ( last-x dst-x B blk pos -- handled? )
-  { lx dx B blk pos | ctx d wbuf woff head-gpu? }
+  { lx dx B blk pos | ctx d wbuf woff head-gpu? obsm intm }
   B mt-layer-graph-eligible? 0= if false exit then
   gx-default-ctx to ctx
-  ctx GX-OFF-DEFERRED + @ 0= ctx GX-OFF-X-VALID + @ 0= or if false exit then
   q35-d-model @ to d
+  ctx GX-OFF-DEFERRED + @ 0= ctx GX-OFF-X-VALID + @ 0= or if
+    \ Last block ran on CPU (e.g. 0.8B blk.23 F16 FFN): still honor OUTPUT-NORM tap!
+    ctx GX-TAP-OUTPUT-NORM blk pos 1 gx-tap-obs-match? to obsm
+    ctx GX-TAP-OUTPUT-NORM blk pos 1 gx-tap-int-match? to intm
+    obsm intm or 0= if false exit then
+    lx q35m-norm-data dx d q35-eps f@ op-rmsnorm
+    obsm if
+      ctx GX-SLOT-NORM dx d 4 * gx-upload-slot
+      ctx GX-SLOT-NORM d gx-obs-capture
+    then
+    intm if ctx dx d gx-apply-int then
+    true exit
+  then
   q35m-norm-data d mt-resolve-weight-f32 to woff to wbuf
 
   \ Extract last token row (B-1)*d*4 directly from GPU-resident GX-SLOT-X!
