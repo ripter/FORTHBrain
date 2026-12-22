@@ -147,6 +147,10 @@ Variable mt-rec-cpu-fallbacks 0 mt-rec-cpu-fallbacks !
 Variable mt-rec-pre-uploads 0 mt-rec-pre-uploads !
 Variable mt-rec-state-uploads 0 mt-rec-state-uploads !
 Variable mt-rec-state-downloads 0 mt-rec-state-downloads !
+\ Deterministic test-only fault injection hooks (default 0; tests only).
+Variable mt-fault-rec-upload 0 mt-fault-rec-upload !
+Variable mt-fault-rec-download 0 mt-fault-rec-download !
+Variable mt-fault-rec-midlayer 0 mt-fault-rec-midlayer !
 Variable mt-bf16-overlaid 0 mt-bf16-overlaid !
 0 Value mt-save-bf16-mv
 0 Value mt-save-bf16-mm
@@ -1921,6 +1925,9 @@ Variable mpo-gpu-gated
   need-ensure? if
     ctx nlin cdim nh nv nk sk gx-rec-ensure
   then
+  mt-fault-rec-upload @ 0<> if
+    s" metal: injected recurrent state upload failure" exception throw
+  then
   ctx q35r-conv-base q35r-rec-base gx-rec-upload-from-cpu
   1 mt-rec-state-uploads +! ;
 
@@ -1932,6 +1939,9 @@ Variable mpo-gpu-gated
   q35r-ready @ 0= if ctx gx-rec-mark-cpu exit then
   ctx mt-drop-empty-group
   ctx gx-rec-owner GX-REC-GPU = if
+    mt-fault-rec-download @ 0<> if
+      s" metal: injected recurrent state download failure" exception throw
+    then
     ctx q35r-conv-base q35r-rec-base gx-rec-download-to-cpu
     1 mt-rec-state-downloads +!
   then
@@ -2024,6 +2034,9 @@ Variable mpo-gpu-gated
     GX-SLOT-BETA GX-SLOT-SSM-ATTN B nv nk sk conv_dim key_dim 2 *
     gx-rec-ssm-delta
   GX-TAP-SSM-ATTN GX-SLOT-SSM-ATTN value_dim mt-rec-tap
+  mt-fault-rec-midlayer @ 0<> if
+    s" metal: injected mid-layer recurrent failure" exception throw
+  then
 
   \ 6. head-wise RMSNorm; tap NORM
   ctx mt-pipe-ssm-norm GX-SLOT-SSM-ATTN 0

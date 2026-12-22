@@ -247,6 +247,7 @@ Create gx-eps-buf 8 allot
 : gx-rec-owner ( ctx -- n )
   dup 0= if drop GX-REC-INVALID exit then
   GX-OFF-REC-OWNER + @ ;
+Variable gx-fault-rec-alloc 0 gx-fault-rec-alloc !
 
 : gx-rec-destroy ( ctx -- )
   dup 0= if drop exit then
@@ -431,6 +432,11 @@ Create gx-eps-buf 8 allot
     ctx GX-OFF-DEV + @ cb ['] metal-buffer catch ?dup if
       >r 2drop ctx gx-rec-invalidate r> throw
     then to cbuf
+  then
+  gx-fault-rec-alloc @ 0<> if
+    cbuf ?dup if fbm-buffer-release then
+    ctx gx-rec-invalidate
+    s" gx: injected recurrent state allocation failure" exception throw
   then
   ctx GX-OFF-DEV + @ sb ['] metal-buffer catch ?dup if
     >r 2drop cbuf ?dup if fbm-buffer-release then ctx gx-rec-invalidate r> throw

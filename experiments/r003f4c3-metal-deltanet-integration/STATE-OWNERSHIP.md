@@ -75,5 +75,35 @@ Per `gx-ctx` (one context per model/conversation), allocated lazily by
 
 `gx-ctx-create` allocates a dedicated queue, arena table, and persistent
 recurrent buffers per context. Two contexts can be interleaved with distinct
-state/dims without cross-talk; resets and destroys are independent. Validation
-evidence is recorded in the M3 qualification results.
+state/dims without cross-talk; resets and destroys are independent.
+
+## 5. Measured validation
+
+- `forth/qualify-state-units.fs` (`evidence/state-units.log`, summarized in
+  `evidence/programmability-summary.json`): **20/20 PASS**, including
+  per-context layer-1/layer-0 output and state isolation, owner transitions
+  (GPU → BOTH-CLEAN after download), independent reset survival/zeroing,
+  `n_lin = 0` rejection, allocation-fault cleanup/retry, live-buffer/group
+  return to baseline (`live_bufs=0 live_grps=0 depth=0 fdepth=0`).
+- `forth/qualify-graph3-model.fs` (`evidence/numerical-graph3-{08b,27b}.log`):
+  full persistent state comparison after a 17-token prefill (B=8, 4 decode
+  tokens) between graph=2 and graph=3:
+  - 0.8B: 1,327,104 conv-history bytes + 18,874,368 DeltaNet-state bytes,
+    `conv_diffs=0 rec_diffs=0`;
+  - 27B: 5,898,240 conv-history bytes + 150,994,944 DeltaNet-state bytes,
+    `conv_diffs=0 rec_diffs=0`.
+  The 27B measured GPU `rec_arena_bytes` is 156,893,184 bytes per context
+  (independent of sequence length), matching the exact sum in §1.
+- Incremental re-use after graph=3 generation reused 20 tokens with 0 logit
+  differences; edited history forced full replay (`full_replay=-1`) and
+  matched a fresh graph=0 run; graph=3→graph=2 and graph=2→graph=3
+  incremental transitions both forced full replay (`-1`) and matched fresh
+  runs; overflow recovery was caught (`caught=1`) and the following run
+  matched graph=0.
+- Fault injection (`forth/qualify-graph3-faults.fs`,
+  `forth/qualify-graph3-fault-phases.fs`): injected upload/download/mid-layer/
+  allocation/bridge-phase failures were caught (`-1`), left zero live groups
+  and `quiescent=-1`; reset after mid-layer/allocation/cancellation faults
+  produced 0 differences against graph=0; unloading with an open group left
+  `live_bufs=0 live_grps=0 depth=0 fdepth=0`. See
+  [`PROGRAMMABILITY-VALIDATION.md`](PROGRAMMABILITY-VALIDATION.md).
