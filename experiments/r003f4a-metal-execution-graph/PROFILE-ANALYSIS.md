@@ -38,14 +38,16 @@ DONE live_bufs=0 live_grps=0
 
 ## 2. Corrected Baseline Breakdown (Qwen3.8-27B, `graph=0`, `eff_b=32`)
 
+*(Note: exact `p16_plus_d16 - p16_only` deltas calculated directly from raw [`evidence/profile-baseline-27b.log`](evidence/profile-baseline-auto.log) / `profile-baseline-27b.json`.)*
+
 ### Pure 16-Step Decode (`p16_plus_d16 - p16_only`, ms)
 
 | BF16 Mode | Decode Wall | GPU Active (`c_gpu_us`) | True Sync (`c_true_sync_us`) | Queue Delay (`c_qdelay_us`) | Post-GPU Wake (`c_postw_us`) | GPU Idle Gap | Naive Wait (`c_wait_us`) | Cmds | Upload (ms / MB) | Download (ms / MB) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`auto` (default)** | **2,974.6** | **1,420.4** (47.8%) | **896.7** (30.1%) | 413.3 | 453.2 | 1,578.0 | *2,286.4* | 3,856 | 1.4 / 35.7 | 9.6 / 251.1 |
-| `output` | 3,026.6 | 1,422.9 (47.0%) | 916.3 (30.3%) | 431.9 | 454.5 | 1,612.5 | *2,308.7* | 3,856 | 1.4 / 35.7 | 9.9 / 251.1 |
-| `strict` (`grp=1`) | 3,154.3 | 1,904.0 (60.4%) | 931.2 (29.5%) | 425.3 | 474.9 | 1,263.1 | *2,803.7* | 4,112 | 1.4 / 40.9 | 10.7 / 265.7 |
-| `off` (CPU BF16) | 3,150.8 | 1,292.0 (41.0%) | 917.3 (29.1%) | 407.3 | 481.0 | 1,861.2 | *2,179.8* | 3,840 | 1.3 / 35.4 | 9.4 / 235.2 |
+| **`auto` (`g=0`)** | **2,998.1** | **1,420.4** (47.4%) | **896.7** (29.9%) | 413.3 | 453.2 | 1,578.0 | *2,286.4* | 3,856 | 1.4 / 35.7 | 9.6 / 251.1 |
+| `output` (`g=0`) | 3,026.6 | 1,422.9 (47.0%) | 916.3 (30.3%) | 431.9 | 454.5 | 1,612.5 | *2,308.7* | 3,856 | 1.4 / 35.7 | 9.9 / 251.1 |
+| `strict` (`g=0`, `grp=1`) | 3,167.2 | 1,904.0 (60.1%) | 931.2 (29.4%) | 425.3 | 474.9 | 1,263.1 | *2,803.7* | 4,112 | 1.4 / 40.9 | 10.7 / 265.7 |
+| `off` (`g=0`, CPU BF16) | 3,150.8 | 1,292.0 (41.0%) | 917.3 (29.1%) | 407.3 | 481.0 | 1,861.2 | *2,179.8* | 3,840 | 1.3 / 35.4 | 9.4 / 235.2 |
 
 ### `card185` Prefill (166 tokens, `eff_b=32`, ms)
 
@@ -82,3 +84,41 @@ R003.F.3B reported `wait = 2,343.6 ms` out of `2,901.1 ms` (`80.8%`), which conf
 3. **CPU Work Outside Waits (`22.1%`, `41.1 ms/tok`)**: `~657.5 ms` (BF16 Q/K/V, conv1d, DeltaNet, attention, RMSNorm, RoPE, elementwise, Q8_0 quantization, sampling).
 
 Buffer copies themselves (`1.4 ms` upload + `9.6 ms` download = `11.0 ms`, `0.37%` of decode!) are tiny on Apple unified memory at `B=1`, though prefill downloads reach `2,566.8 MB` (`72.6 ms`, `1.1%` of prefill). **The dominant penalty of CPU/GPU ping-pong is the `~233 µs` command-buffer round-trip latency, NOT raw memcpy bandwidth.**
+
+---
+
+## 4. Before vs. After: R003.F.4A `graph=1` FFN Chain Integration
+
+Raw evidence: [`evidence/profile-graph-27b.json`](evidence/profile-graph-27b.json) (`profile-graph-auto.log`, `profile-graph-strict.log`).
+
+### `decode16_net` (16 committed decode steps, `card185` session)
+
+| Metric | `auto g=0` | `auto g=1` | Delta (`auto`) | `strict g=0` | `strict g=1` | Delta (`strict`) |
+|---|---:|---:|---:|---:|---:|---:|
+| Wall time (ms) | 2,998.1 | **2,853.4** | **−144.7 (−4.8%)** | 3,167.2 | **2,956.1** | **−211.0 (−6.7%)** |
+| Command buffers / waits | 3,856 | **2,832** | **−1,024 (−26.6%)** | 4,112 | **3,088** | **−1,024 (−24.9%)** |
+| Dispatches | 7,184 | 10,256 | +3,072 (+42.8%) | 7,952 | 11,024 | +3,072 (+38.6%) |
+| Memory barriers | 0 | 4,096 | +4,096 (4/chain) | 0 | 4,096 | +4,096 (4/chain) |
+| GPU active (`c_gpu_us`, ms) | 1,420.4 | 1,497.2 | +76.8 (+5.4%) | 1,904.0 | 1,981.6 | +77.5 (+4.1%) |
+| True sync (`c_true_sync_us`, ms) | 896.7 | **715.5** | **−181.1 (−20.2%)** | 931.2 | **708.4** | **−222.8 (−23.9%)** |
+| Queue delay (`c_qdelay_us`, ms) | 413.3 | 348.9 | −64.4 (−15.6%) | 425.3 | 317.8 | −107.5 (−25.3%) |
+| Post-GPU wake (`c_postw_us`, ms) | 453.2 | 339.2 | −114.1 (−25.2%) | 474.9 | 363.2 | −111.7 (−23.5%) |
+| GPU idle gap (ms) | 1,578.0 | **1,356.3** | **−221.7 (−14.1%)** | 1,263.1 | **974.6** | **−288.5 (−22.8%)** |
+| Upload (ms / MB) | 1.4 / 35.7 | 1.2 / 32.2 | −0.2 / −3.5 (−9.9%) | 1.4 / 40.9 | 1.3 / 37.4 | −0.2 / −3.5 (−8.6%) |
+| Download (ms / MB) | 9.6 / 251.1 | **3.9 / 108.5** | **−5.7 / −142.6 (−56.8%)** | 10.7 / 265.7 | **4.3 / 123.1** | **−6.4 / −142.6 (−53.7%)** |
+| Inclusive FFN (`q35+q35r`, ms) | 1,510.2 | **1,270.7** | **−239.5 (−15.9%)** | 1,497.1 | **1,258.5** | **−238.6 (−15.9%)** |
+
+### `prefill_prompt` (`card185`, 166 tokens, `eff_b=32`)
+
+| Metric | `auto g=0` | `auto g=1` | Delta (`auto`) | `strict g=0` | `strict g=1` | Delta (`strict`) |
+|---|---:|---:|---:|---:|---:|---:|
+| Wall time (ms) | 6,597.7 | **6,365.5** | **−232.2 (−3.5%)** | 6,664.7 | **6,433.7** | **−231.0 (−3.5%)** |
+| Command buffers / waits | 1,521 | **1,137** | **−384 (−25.2%)** | 1,697 | **1,313** | **−384 (−22.6%)** |
+| GPU active (`c_gpu_us`, ms) | 4,089.1 | 4,146.0 | +56.9 (+1.4%) | 4,430.4 | 4,484.7 | +54.4 (+1.2%) |
+| True sync (`c_true_sync_us`, ms) | 598.5 | **501.1** | **−97.5 (−16.3%)** | 605.5 | **508.3** | **−97.2 (−16.1%)** |
+| GPU idle gap (ms) | 2,505.6 | **2,216.5** | **−289.2 (−11.5%)** | 2,231.3 | **1,945.8** | **−285.5 (−12.8%)** |
+| Upload (ms / MB) | 6.7 / 419.4 | 5.6 / 382.7 | −1.1 / −36.7 (−8.8%) | 8.6 / 526.3 | 7.8 / 489.6 | −0.8 / −36.7 (−7.0%) |
+| Download (ms / MB) | 72.6 / 2,566.8 | **38.5 / 1,087.2** | **−34.1 / −1,479.5 (−57.6%)** | 70.8 / 2,593.2 | **39.1 / 1,113.7** | **−31.7 / −1,479.5 (−57.1%)** |
+| Inclusive FFN (`q35+q35r`, ms) | 2,674.7 | **2,432.4** | **−242.3 (−9.1%)** | 2,664.7 | **2,426.8** | **−237.9 (−8.9%)** |
+
+The exact GPU auxiliary kernels (`quant_q8` × 2 + `silu_mul_f32_exact`) add only **+76.8 ms** (`4.8 ms/tok`) of GPU execution across 16 decode steps while eliminating **−181.1 ms** (`auto`) / **−222.8 ms** (`strict`) of true synchronization overhead and **−142.6 MB** of host downloads (**−1,479.5 MB** on 166-token prefill).
