@@ -59,12 +59,20 @@ Variable arch-last-batch-fb      ARCH-BATCH-FB-SEQUENTIAL arch-last-batch-fb !
 \   FP stack:    ( -- )
 : proj-group-bf16-no ( -- flag ) false ;
 
+\ Default GPU-resident FFN chain hook (R003.F.4A).
+\ Portable/CPU backends return false so the caller executes the incumbent path.
+\   Data stack:  ( tid-up tid-gate tid-down post down B d ff blk pos -- handled? )
+\   FP stack:    ( -- )
+: op-ffn-chain-none ( tu tg td post down B d ff blk pos -- false )
+  2drop 2drop 2drop 2drop 2drop false ;
+
 Defer op-backend-state-ok? ( -- flag )
 Defer op-backend-exec-id   ( -- u )
 Defer op-backend-reuse-ok? ( -- flag )
 Defer op-backend-req-begin ( -- )
 Defer op-backend-req-end   ( -- )
 Defer op-proj-group-bf16?  ( -- flag )
+Defer op-ffn-chain         ( tu tg td post down B d ff blk pos -- handled? )
 
 \ Reset all backend state-compatibility and request-stats hooks to CPU defaults.
 \   Data stack:  ( -- )
@@ -75,7 +83,8 @@ Defer op-proj-group-bf16?  ( -- flag )
   ['] op-backend-reuse-ok-default is op-backend-reuse-ok?
   ['] noop is op-backend-req-begin
   ['] noop is op-backend-req-end
-  ['] proj-group-bf16-no is op-proj-group-bf16? ;
+  ['] proj-group-bf16-no is op-proj-group-bf16?
+  ['] op-ffn-chain-none is op-ffn-chain ;
 
 op-backend-hooks-reset
 

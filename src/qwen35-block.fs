@@ -956,15 +956,20 @@ Variable q35-cur-pos  -1 q35-cur-pos !
   q35-b-post d q35-eps f@ op-rmsnorm
 
   q35-t0 to t
-  q35-prep-reset
-  op-proj-group-begin
-  blk 9 s" ffn_up.weight" q35-ftid q35-b-post q35-b-up q35-gemv-shared
-  blk 8 s" ffn_gate.weight" q35-ftid q35-b-post q35-b-ffngate q35-gemv-shared
-  op-proj-group-commit
-  op-proj-group-wait
-  q35-b-ffngate q35-b-up q35-b-swiglu ff op-silu-mul
-  q35-b-swiglu ff q35-ffn-act-hook
-  blk 10 s" ffn_down.weight" q35-ftid q35-b-swiglu q35-b-down q35-gemv
+  blk 9 s" ffn_up.weight" q35-ftid
+  blk 8 s" ffn_gate.weight" q35-ftid
+  blk 10 s" ffn_down.weight" q35-ftid
+  q35-b-post q35-b-down 1 d ff blk pos op-ffn-chain 0= if
+    q35-prep-reset
+    op-proj-group-begin
+    blk 9 s" ffn_up.weight" q35-ftid q35-b-post q35-b-up q35-gemv-shared
+    blk 8 s" ffn_gate.weight" q35-ftid q35-b-post q35-b-ffngate q35-gemv-shared
+    op-proj-group-commit
+    op-proj-group-wait
+    q35-b-ffngate q35-b-up q35-b-swiglu ff op-silu-mul
+    q35-b-swiglu ff q35-ffn-act-hook
+    blk 10 s" ffn_down.weight" q35-ftid q35-b-swiglu q35-b-down q35-gemv
+  then
   t q35-prof-ffn-us q35-t+
 
   q35-b-res q35-b-down out d op-vec-add ;
@@ -1124,14 +1129,19 @@ Variable q35-fb-an
 
   \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
   q35-t0 to tp
-  q35-bprep-reset
-  op-proj-group-begin
-  blk 9 s" ffn_up.weight"   q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
-  blk 8 s" ffn_gate.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
-  op-proj-group-commit
-  op-proj-group-wait
-  q35b-bufb q35b-bufa q35b-bufc B q35-fb-ff @ * op-silu-mul
-  blk 10 s" ffn_down.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
+  blk 9 s" ffn_up.weight" q35-ftid
+  blk 8 s" ffn_gate.weight" q35-ftid
+  blk 10 s" ffn_down.weight" q35-ftid
+  q35b-norm q35b-norm B q35-fb-d @ q35-fb-ff @ blk pos0 op-ffn-chain 0= if
+    q35-bprep-reset
+    op-proj-group-begin
+    blk 9 s" ffn_up.weight"   q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
+    blk 8 s" ffn_gate.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
+    op-proj-group-commit
+    op-proj-group-wait
+    q35b-bufb q35b-bufa q35b-bufc B q35-fb-ff @ * op-silu-mul
+    blk 10 s" ffn_down.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
+  then
   tp q35-prof-ffn-us q35-t+
   q35-t0 to tp
   q35b-res q35b-norm out B q35-fb-d @ * op-vec-add

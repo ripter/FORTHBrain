@@ -30,6 +30,7 @@
 
 s" metal-backend-active" find-name 0= [IF]
 s" experiments/r003f4a-metal-execution-graph/forth/metal.fs" arch-source-abs included
+s" experiments/r003f4a-metal-execution-graph/forth/metal-exec-graph.fs" arch-source-abs included
 
 1024    constant MT-MAX-WEIGHTS
 8       constant MT-GROUP-MAX-OPS
@@ -82,6 +83,10 @@ $ffffffff constant MT-FNV-MASK
 0 Value mt-pipe-bf16-ddb4
 0 Value mt-pipe-bf16-f32v
 0 Value mt-pipe-bf16-f32m
+\ R003.F.4A exact auxiliary pipelines & default per-context execution graph
+0 Value mt-pipe-silu-exact
+0 Value mt-pipe-quant-q8
+0 Value gx-default-ctx
 \ Owned strings
 0 Value mt-source-z
 0 Value mt-entry-z
@@ -99,6 +104,8 @@ $ffffffff constant MT-FNV-MASK
 0 Value mt-entry-bf16-ddb4-z
 0 Value mt-entry-bf16-f32v-z
 0 Value mt-entry-bf16-f32m-z
+0 Value mt-entry-silu-exact-z
+0 Value mt-entry-quant-q8-z
 \ Scratch buffers
 0 Value mt-input
 0 Value mt-output
@@ -115,6 +122,7 @@ Variable mt-weight-mode 1 mt-weight-mode !  \ 1=nocopy mmap wrapper (default), 0
 Variable mt-kernel-id MT-KERN-OPT mt-kernel-id !
 Variable mt-bf16-mode MT-BF16-AUTO mt-bf16-mode !
 Variable mt-bf16-group-enabled 1 mt-bf16-group-enabled !
+Variable mt-graph-enabled 1 mt-graph-enabled !
 Variable mt-bf16-overlaid 0 mt-bf16-overlaid !
 0 Value mt-save-bf16-mv
 0 Value mt-save-bf16-mm
@@ -179,6 +187,11 @@ Variable mt-bf16-gemm-calls 0 mt-bf16-gemm-calls !
 Variable mt-bf16-cpu-calls 0 mt-bf16-cpu-calls !
 Variable mt-bf16-exec-us 0 mt-bf16-exec-us !
 
+Variable mt-gx-chains 0 mt-gx-chains !
+Variable mt-gx-saved-waits 0 mt-gx-saved-waits !
+Variable mt-gx-barriers 0 mt-gx-barriers !
+Variable mt-gx-sync-splits 0 mt-gx-sync-splits !
+
 Variable mt-gpu-encode-us 0 mt-gpu-encode-us !
 Variable mt-gpu-commit-us 0 mt-gpu-commit-us !
 Variable mt-gpu-wait-us 0 mt-gpu-wait-us !
@@ -204,6 +217,10 @@ Variable mt-base-bf16-gemv-calls 0 mt-base-bf16-gemv-calls !
 Variable mt-base-bf16-gemm-calls 0 mt-base-bf16-gemm-calls !
 Variable mt-base-bf16-cpu-calls 0 mt-base-bf16-cpu-calls !
 Variable mt-base-bf16-exec-us 0 mt-base-bf16-exec-us !
+Variable mt-base-gx-chains 0 mt-base-gx-chains !
+Variable mt-base-gx-saved-waits 0 mt-base-gx-saved-waits !
+Variable mt-base-gx-barriers 0 mt-base-gx-barriers !
+Variable mt-base-gx-sync-splits 0 mt-base-gx-sync-splits !
 Variable mt-base-encode-us 0 mt-base-encode-us !
 Variable mt-base-commit-us 0 mt-base-commit-us !
 Variable mt-base-wait-us 0 mt-base-wait-us !
@@ -227,6 +244,10 @@ Variable mt-req-bf16-gemv-calls 0 mt-req-bf16-gemv-calls !
 Variable mt-req-bf16-gemm-calls 0 mt-req-bf16-gemm-calls !
 Variable mt-req-bf16-cpu-calls 0 mt-req-bf16-cpu-calls !
 Variable mt-req-bf16-exec-us 0 mt-req-bf16-exec-us !
+Variable mt-req-gx-chains 0 mt-req-gx-chains !
+Variable mt-req-gx-saved-waits 0 mt-req-gx-saved-waits !
+Variable mt-req-gx-barriers 0 mt-req-gx-barriers !
+Variable mt-req-gx-sync-splits 0 mt-req-gx-sync-splits !
 Variable mt-req-encode-us 0 mt-req-encode-us !
 Variable mt-req-commit-us 0 mt-req-commit-us !
 Variable mt-req-wait-us 0 mt-req-wait-us !
@@ -252,6 +273,15 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   s" FORTHBRAIN_METAL_BF16_GROUP" getenv dup 0= if 2drop else
     2dup s" 0" str= if 2drop 0 mt-bf16-group-enabled ! else
       2dup s" 1" str= if 2drop 1 mt-bf16-group-enabled ! else 2drop then
+    then
+  then
+  s" FORTHBRAIN_METAL_GRAPH" getenv dup 0= if 2drop else
+    2dup s" 0" str= if 2drop 0 mt-graph-enabled ! else
+      2dup s" off" str= if 2drop 0 mt-graph-enabled ! else
+        2dup s" 1" str= if 2drop 1 mt-graph-enabled ! else
+          2dup s" on" str= if 2drop 1 mt-graph-enabled ! else 2drop then
+        then
+      then
     then
   then
   s" FORTHBRAIN_METAL_BF16" getenv dup 0= if 2drop else
@@ -310,6 +340,10 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   MT-BF16-F32-EXP     = if      s" f32_exp" exit then
   s" unknown" ;
 
+: metal-graph-mode$ ( -- a u )
+  mt-ready @ 0= if s" none" exit then
+  mt-graph-enabled @ if s" ffn-chain" else s" off" then ;
+
 : mt-bf16-strict-mode? ( -- flag )
   mt-bf16-mode @
   dup MT-BF16-OFF = swap
@@ -349,6 +383,7 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   0 mt-grp-commit-utime ! ;
 
 : mt-group-abort ( -- )
+  gx-default-ctx ?dup if gx-abort then
   mt-grp-handle ?dup if metal-group-release then
   mt-group-reset-fields ;
 
@@ -357,7 +392,8 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   ['] noop is op-proj-group-commit
   ['] noop is op-proj-group-wait
   ['] noop is op-proj-group-abort
-  ['] proj-group-bf16-no is op-proj-group-bf16? ;
+  ['] proj-group-bf16-no is op-proj-group-bf16?
+  ['] op-ffn-chain-none is op-ffn-chain ;
 
 : mt-hash-step ( hash val -- hash' )
   xor MT-FNV-PRIME * MT-FNV-MASK and ;
@@ -386,7 +422,11 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   mt-pipe-bf16-dd mt-hash-step
   mt-pipe-bf16-ddb4 mt-hash-step
   mt-pipe-bf16-f32v mt-hash-step
-  mt-pipe-bf16-f32m mt-hash-step ;
+  mt-pipe-bf16-f32m mt-hash-step
+  mt-graph-enabled @ 0<> 1 and mt-hash-step
+  mt-pipe-silu-exact mt-hash-step
+  mt-pipe-quant-q8 mt-hash-step
+  gx-default-ctx ?dup if gx-int-gen else 0 then mt-hash-step ;
 
 : mt-state-quiescent? ( -- flag )
   mt-ready @ 0<>
@@ -394,6 +434,7 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   mt-grp-state @ 0= and
   mt-grp-handle 0= and
   mt-grp-depth @ 0= and
+  gx-default-ctx gx-ctx-quiescent? and
   metal-live-groups 0= and
   mt-weight-gen @ brain-gen-id @ = and ;
 
@@ -417,6 +458,7 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   0 mt-req-input-uploads !  0 mt-req-cpu-q8-calls !
   0 mt-req-bf16-gpu-calls ! 0 mt-req-bf16-gemv-calls !
   0 mt-req-bf16-gemm-calls ! 0 mt-req-bf16-cpu-calls ! 0 mt-req-bf16-exec-us !
+  0 mt-req-gx-chains ! 0 mt-req-gx-saved-waits ! 0 mt-req-gx-barriers ! 0 mt-req-gx-sync-splits !
   0 mt-req-encode-us !      0 mt-req-commit-us !    0 mt-req-wait-us !
   0 mt-req-command-us !     0 mt-req-exec-us ! ;
 
@@ -439,6 +481,10 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   mt-bf16-gemm-calls @       mt-base-bf16-gemm-calls !
   mt-bf16-cpu-calls @        mt-base-bf16-cpu-calls !
   mt-bf16-exec-us @          mt-base-bf16-exec-us !
+  mt-gx-chains @             mt-base-gx-chains !
+  mt-gx-saved-waits @        mt-base-gx-saved-waits !
+  mt-gx-barriers @           mt-base-gx-barriers !
+  mt-gx-sync-splits @        mt-base-gx-sync-splits !
   mt-gpu-encode-us @         mt-base-encode-us !
   mt-gpu-commit-us @         mt-base-commit-us !
   mt-gpu-wait-us @           mt-base-wait-us !
@@ -466,6 +512,10 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   mt-bf16-gemm-calls @       mt-base-bf16-gemm-calls @ -  0 max mt-req-bf16-gemm-calls !
   mt-bf16-cpu-calls @        mt-base-bf16-cpu-calls @ -   0 max mt-req-bf16-cpu-calls !
   mt-bf16-exec-us @          mt-base-bf16-exec-us @ -     0 max mt-req-bf16-exec-us !
+  mt-gx-chains @             mt-base-gx-chains @ -        0 max mt-req-gx-chains !
+  mt-gx-saved-waits @        mt-base-gx-saved-waits @ -   0 max mt-req-gx-saved-waits !
+  mt-gx-barriers @           mt-base-gx-barriers @ -      0 max mt-req-gx-barriers !
+  mt-gx-sync-splits @        mt-base-gx-sync-splits @ -   0 max mt-req-gx-sync-splits !
   mt-gpu-encode-us @         mt-base-encode-us @ -        0 max mt-req-encode-us !
   mt-gpu-commit-us @         mt-base-commit-us @ -        0 max mt-req-commit-us !
   mt-gpu-wait-us @           mt-base-wait-us @ -          0 max mt-req-wait-us !
@@ -516,8 +566,11 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   ['] noop is brain-before-unmap
   mt-release-mapped
   mt-release-weights
+  gx-default-ctx ?dup if gx-ctx-destroy 0 to gx-default-ctx then
   mt-output mt-release-buffer       0 to mt-output       0 to mt-output-cap
   mt-input mt-release-buffer        0 to mt-input        0 to mt-input-cap
+  mt-pipe-quant-q8 mt-release       0 to mt-pipe-quant-q8
+  mt-pipe-silu-exact mt-release     0 to mt-pipe-silu-exact
   mt-pipe-bf16-f32m mt-release      0 to mt-pipe-bf16-f32m
   mt-pipe-bf16-f32v mt-release      0 to mt-pipe-bf16-f32v
   mt-pipe-bf16-ddb4 mt-release      0 to mt-pipe-bf16-ddb4
@@ -534,6 +587,8 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   mt-pipeline-batch mt-release      0 to mt-pipeline-batch
   mt-pipeline mt-release            0 to mt-pipeline
   mt-library mt-release             0 to mt-library
+  mt-entry-quant-q8-z mt-free       0 to mt-entry-quant-q8-z
+  mt-entry-silu-exact-z mt-free     0 to mt-entry-silu-exact-z
   mt-entry-bf16-f32m-z mt-free      0 to mt-entry-bf16-f32m-z
   mt-entry-bf16-f32v-z mt-free      0 to mt-entry-bf16-f32v-z
   mt-entry-bf16-ddb4-z mt-free      0 to mt-entry-bf16-ddb4-z
@@ -567,6 +622,7 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   0 mt-cpu-q8-calls !
   0 mt-bf16-gpu-calls ! 0 mt-bf16-gemv-calls !
   0 mt-bf16-gemm-calls ! 0 mt-bf16-cpu-calls ! 0 mt-bf16-exec-us !
+  0 mt-gx-chains ! 0 mt-gx-saved-waits ! 0 mt-gx-barriers ! 0 mt-gx-sync-splits !
   0 mt-nocopy-hits !    0 mt-copy-hits !
   0 mt-gpu-encode-us !  0 mt-gpu-commit-us !
   0 mt-gpu-wait-us !    0 mt-gpu-command-us !
@@ -615,6 +671,8 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   s" bf16_b1_dd_tree_s8_b4"           >z to mt-entry-bf16-ddb4-z
   s" bf16_c1_f32_gemv_s32"            >z to mt-entry-bf16-f32v-z
   s" bf16_c2_f32_gemm_t8_r4_b4"       >z to mt-entry-bf16-f32m-z
+  s" silu_mul_f32_exact"              >z to mt-entry-silu-exact-z
+  s" quantize_f32_q8_0_exact"         >z to mt-entry-quant-q8-z
   mt-device mt-source-z 0 metal-library to mt-library
   mt-device mt-library mt-entry-z           metal-pipeline to mt-pipeline
   mt-device mt-library mt-entry-batch-z     metal-pipeline to mt-pipeline-batch
@@ -631,6 +689,9 @@ Variable mt-req-exec-us 0 mt-req-exec-us !
   mt-device mt-library mt-entry-bf16-ddb4-z metal-pipeline to mt-pipe-bf16-ddb4
   mt-device mt-library mt-entry-bf16-f32v-z metal-pipeline to mt-pipe-bf16-f32v
   mt-device mt-library mt-entry-bf16-f32m-z metal-pipeline to mt-pipe-bf16-f32m
+  mt-device mt-library mt-entry-silu-exact-z metal-pipeline to mt-pipe-silu-exact
+  mt-device mt-library mt-entry-quant-q8-z   metal-pipeline to mt-pipe-quant-q8
+  mt-device gx-ctx-create to gx-default-ctx
   MT-DEFAULT-INPUT-CAP mt-ensure-input
   MT-DEFAULT-OUTPUT-CAP mt-ensure-output
   mt-init-mode-env
@@ -1189,6 +1250,180 @@ Variable mbg-in   Variable mbg-out  Variable mbg-ioff  Variable mbg-ooff  Variab
     W X Y B M K mt-save-bf16-mm execute
   then ;
 
+\ ---------------------------------------------------------------------------
+\ R003.F.4A Bounded Real-Model GPU-Resident FFN Chain (`op-ffn-chain`)
+\   quant_q8_exact(post) -> (ffn_up, ffn_gate) -> silu_mul_exact
+\     -> [selective split ONLY if q35-ffn-act-hook / gx-obs / gx-int targets (blk,pos)]
+\     -> quant_q8_exact(swiglu) -> ffn_down
+\ ---------------------------------------------------------------------------
+Variable mfc-tu   Variable mfc-tg   Variable mfc-td
+Variable mfc-post Variable mfc-down Variable mfc-b
+Variable mfc-d    Variable mfc-ff   Variable mfc-blk  Variable mfc-pos
+0 Value mfc-wup   Variable mfc-oup
+0 Value mfc-wgt   Variable mfc-ogt
+0 Value mfc-wdn   Variable mfc-odn
+0 Value mfc-pipe  Variable mfc-gx   Variable mfc-gy  Variable mfc-tx
+
+: mt-ffn-silu-ok? ( -- flag )
+  action-of op-silu-mul { xt }
+  s" silu-mul-f32" find-name ?dup if name>interpret xt = if true exit then then
+  s" silu-mul-f32-forth-neon" find-name ?dup if name>interpret xt = if true exit then then
+  s" pool-silu-mul" find-name ?dup if name>interpret xt = if true exit then then
+  false ;
+
+: mt-ffn-quant-ok? ( -- flag )
+  action-of op-quant-q8_0 { xt }
+  action-of op-quant-q8_0-batch ['] quantize-f32>q8_0-batch-default <> if false exit then
+  s" quantize-f32>q8_0-scalar" find-name ?dup if name>interpret xt = if true exit then then
+  s" quantize-f32>q8_0-forth-neon" find-name ?dup if name>interpret xt = if true exit then then
+  false ;
+
+: mt-ffn-chain-eligible? ( -- flag )
+  mt-graph-enabled @ 0= if false exit then
+  mt-ready @ 0= if false exit then
+  gx-default-ctx 0= if false exit then
+  mt-grp-state @ 0<> if false exit then
+  mt-kernel-id @ { kid }
+  kid MT-KERN-OPT <> kid MT-KERN-OPT-F1 <> and kid MT-KERN-B1 <> and if false exit then
+  mfc-b @ dup 1 < swap MT-MAX-QUALIFIED-BATCH > or if false exit then
+  mfc-d @ dup 0<= swap 31 and 0<> or if false exit then
+  mfc-ff @ dup 0<= swap 31 and 0<> or if false exit then
+  mfc-tu @ brain-tensor-type 8 <> if false exit then
+  mfc-tg @ brain-tensor-type 8 <> if false exit then
+  mfc-td @ brain-tensor-type 8 <> if false exit then
+  action-of op-matvec-q8_0 ['] (metal-gemv) <> if false exit then
+  action-of op-matmul-q8_0 ['] (metal-gemm) <> if false exit then
+  mt-ffn-silu-ok? 0= if false exit then
+  mt-ffn-quant-ok? ;
+
+: mt-ffn-hook-active? ( -- flag )
+  mfc-b @ 1 = action-of q35-ffn-act-hook ['] 2drop <> and ;
+
+: mt-ffn-obs-match? ( -- flag )
+  gx-default-ctx { ctx }
+  ctx GX-OFF-OBS-ON + @ 0= if false exit then
+  ctx GX-OFF-OBS-BLK + @ { cb }
+  ctx GX-OFF-OBS-POS + @ { cp }
+  cb -1 <> cb mfc-blk @ <> and if false exit then
+  cp -1 = if true exit then
+  cp mfc-pos @ >= cp mfc-pos @ mfc-b @ + < and ;
+
+: mt-ffn-int-match? ( -- flag )
+  gx-default-ctx { ctx }
+  ctx GX-OFF-INT-ON + @ 0= if false exit then
+  ctx GX-OFF-INT-BLK + @ { cb }
+  ctx GX-OFF-INT-POS + @ { cp }
+  cb -1 <> cb mfc-blk @ <> and if false exit then
+  cp -1 = if true exit then
+  cp mfc-pos @ >= cp mfc-pos @ mfc-b @ + < and ;
+
+: mt-ffn-apply-split ( -- )
+  gx-default-ctx { ctx }
+  mfc-b @ mfc-ff @ * { nelem }
+  ctx gx-sync
+  mt-record-success
+  1 mt-cmd-buffers +!
+  1 mt-cmd-commits +!
+  1 mt-sync-waits +!
+  1 mt-gx-sync-splits +!
+  mt-ffn-obs-match? if
+    ctx GX-SLOT-SWIGLU nelem gx-obs-capture
+  then
+  mt-ffn-int-match? if
+    ctx GX-SLOT-SWIGLU nelem gx-obs-capture
+    \ Apply intervention to each matching token row inside [pos0 .. pos0+B-1]
+    ctx GX-OFF-INT-POS + @ { cp }
+    mfc-b @ 0 ?do
+      cp -1 = cp mfc-pos @ i + = or if
+        ctx ctx GX-OFF-OBS-BUF + @ i mfc-ff @ * 4 * + mfc-ff @ gx-apply-int
+      then
+    loop
+    ctx GX-SLOT-SWIGLU ctx GX-OFF-OBS-BUF + @ nelem 4 * gx-upload-slot
+    1 mt-input-uploads +!
+  then
+  mt-ffn-hook-active? if
+    \ Legacy single-token hook (`q35-ffn-act-hook` expects host q35-b-swiglu or q35r-b-swiglu)
+    ctx GX-SLOT-SWIGLU nelem gx-obs-capture
+    ctx GX-OFF-OBS-BUF + @ nelem q35-ffn-act-hook
+    ctx GX-SLOT-SWIGLU ctx GX-OFF-OBS-BUF + @ nelem 4 * gx-upload-slot
+    1 mt-input-uploads +!
+  then
+  ctx 12 gx-begin ;
+
+\ Forth-controlled GPU-resident FFN chain (`op-ffn-chain`).
+\ Returns true if handled on Metal, false to fall back to incumbent path.
+\   Data stack:  ( tu tg td post down B d ff blk pos -- handled? )
+\   FP stack:    ( -- )
+: mt-ffn-chain ( tu tg td post down B d ff blk pos -- handled? )
+  mfc-pos ! mfc-blk ! mfc-ff ! mfc-d ! mfc-b !
+  mfc-down ! mfc-post ! mfc-td ! mfc-tg ! mfc-tu !
+  mt-ffn-chain-eligible? 0= if false exit then
+  mt-check-brain
+  gx-default-ctx { ctx }
+  ctx GX-OFF-BARRIERS + @ { bar0 }
+  mfc-b @ mfc-d @ * { nd }
+  mfc-b @ mfc-ff @ * { nf }
+  mfc-b @ mfc-d @ 5 rshift 34 * * { q8d }
+  mfc-b @ mfc-ff @ 5 rshift 34 * * { q8f }
+
+  \ Resolve zero-copy mmap weight slices (read-only Tier 1)
+  mfc-tu @ brain-tensor-data drop mfc-ff @ mfc-d @ mt-resolve-weight mfc-oup ! to mfc-wup
+  mfc-tg @ brain-tensor-data drop mfc-ff @ mfc-d @ mt-resolve-weight mfc-ogt ! to mfc-wgt
+  mfc-td @ brain-tensor-data drop mfc-d @ mfc-ff @ mt-resolve-weight mfc-odn ! to mfc-wdn
+
+  \ Ensure lazily grown arena slots (Tier 2 per-context)
+  ctx GX-SLOT-IN-Q8     q8d    gx-ensure-slot
+  ctx GX-SLOT-UP        nf 4 * gx-ensure-slot
+  ctx GX-SLOT-GATE      nf 4 * gx-ensure-slot
+  ctx GX-SLOT-SWIGLU    nf 4 * gx-ensure-slot
+  ctx GX-SLOT-SWIGLU-Q8 q8f    gx-ensure-slot
+  ctx GX-SLOT-OUT       nd 4 * gx-ensure-slot
+
+  \ Upload post [B, d] F32 (aliasing-safe even when post == down!)
+  ctx GX-SLOT-IN-F32 mfc-post @ nd 4 * gx-upload-slot
+  1 mt-input-uploads +!
+
+  \ Record 6-op GPU-resident chain with automatic minimal RAW/WAR/WAW barriers
+  ctx 12 gx-begin
+  ctx mt-pipe-quant-q8 GX-SLOT-IN-F32 GX-SLOT-IN-Q8 nd gx-rec-quant-q8
+
+  mfc-b @ mfc-ff @ mt-select-dispatch mfc-tx ! mfc-gy ! mfc-gx ! to mfc-pipe
+  ctx mfc-pipe mfc-gx @ mfc-gy @ mfc-tx @
+  mfc-wup mfc-oup @ GX-SLOT-IN-Q8 GX-SLOT-UP mfc-b @ mfc-ff @ mfc-d @ gx-rec-q8-proj
+  ctx mfc-pipe mfc-gx @ mfc-gy @ mfc-tx @
+  mfc-wgt mfc-ogt @ GX-SLOT-IN-Q8 GX-SLOT-GATE mfc-b @ mfc-ff @ mfc-d @ gx-rec-q8-proj
+
+  ctx mt-pipe-silu-exact GX-SLOT-GATE GX-SLOT-UP GX-SLOT-SWIGLU nf gx-rec-silu-mul
+
+  \ Selective host synchronization ONLY when hook/obs/int targets this (blk, pos)
+  mt-ffn-hook-active? mt-ffn-obs-match? or mt-ffn-int-match? or dup { split? } if
+    mt-ffn-apply-split
+  then
+
+  ctx mt-pipe-quant-q8 GX-SLOT-SWIGLU GX-SLOT-SWIGLU-Q8 nf gx-rec-quant-q8
+
+  mfc-b @ mfc-d @ mt-select-dispatch mfc-tx ! mfc-gy ! mfc-gx ! to mfc-pipe
+  ctx mfc-pipe mfc-gx @ mfc-gy @ mfc-tx @
+  mfc-wdn mfc-odn @ GX-SLOT-SWIGLU-Q8 GX-SLOT-OUT mfc-b @ mfc-d @ mfc-ff @ gx-rec-q8-proj
+
+  ctx gx-sync
+  mt-record-success
+  ctx GX-SLOT-OUT mfc-down @ nd 4 * gx-download-slot
+
+  \ Update counters accurately
+  3 mt-gpu-calls +!
+  mfc-b @ 1 = if 3 mt-gemv-calls +! else 3 mt-gemm-calls +! then
+  mfc-b @ 3 * mt-gpu-token-projections +!
+  6 mt-gpu-dispatches +!
+  1 mt-cmd-buffers +!
+  1 mt-cmd-commits +!
+  1 mt-sync-waits +!
+  1 mt-grouped-cmds +!
+  1 mt-gx-chains +!
+  split? 0= if 1 mt-gx-saved-waits +! then
+  ctx GX-OFF-BARRIERS + @ bar0 - mt-gx-barriers +!
+  true ;
+
 : mt-install-group-hooks ( -- )
   mt-grouping-enabled @ if
     ['] mt-group-begin is op-proj-group-begin
@@ -1198,6 +1433,11 @@ Variable mbg-in   Variable mbg-out  Variable mbg-ioff  Variable mbg-ooff  Variab
     ['] mt-bf16-group-qkv? is op-proj-group-bf16?
   else
     mt-uninstall-group-hooks
+  then
+  mt-graph-enabled @ if
+    ['] mt-ffn-chain is op-ffn-chain
+  else
+    ['] op-ffn-chain-none is op-ffn-chain
   then ;
 
 : mt-publish-bf16-contract ( -- )
@@ -1270,6 +1510,8 @@ Variable mbg-in   Variable mbg-out  Variable mbg-ioff  Variable mbg-ooff  Variab
 : metal-use-bf16-dd-exp  ( -- ) mt-group-abort MT-BF16-DD-EXP  mt-bf16-mode ! mt-ready @ if mt-overlay-bf16 then ;
 : metal-use-bf16-f32-exp ( -- ) mt-group-abort MT-BF16-F32-EXP mt-bf16-mode ! mt-ready @ if mt-overlay-bf16 then ;
 : metal-use-bf16-group   ( flag -- ) mt-group-abort 0<> if 1 else 0 then mt-bf16-group-enabled ! ;
+: metal-use-graph-on     ( -- ) mt-group-abort 1 mt-graph-enabled ! mt-ready @ if ['] mt-ffn-chain is op-ffn-chain then ;
+: metal-use-graph-off    ( -- ) mt-group-abort 0 mt-graph-enabled ! ['] op-ffn-chain-none is op-ffn-chain ;
 
 : metal-use-nocopy ( -- ) mt-group-abort 1 mt-weight-mode ! ;
 : metal-use-copy   ( -- ) mt-group-abort mt-release-mapped 0 mt-weight-mode ! ;
@@ -1324,6 +1566,7 @@ Variable mbg-in   Variable mbg-out  Variable mbg-ioff  Variable mbg-ooff  Variab
   ." , kernel=" metal-kernel$ type
   ." , bf16=" metal-bf16-mode$ type
   ." , bf16_grp=" mt-bf16-group-enabled @ if ." on" else ." off" then
+  ." , graph=" metal-graph-mode$ type
   ." , reuse_qualified=" mt-reuse-qualified? if ." yes" else ." no" then ." )" cr
   ."   GPU device: " metal-device$ type cr
   ."   Q8 projections (cum): " mt-gpu-calls @ .
@@ -1340,6 +1583,10 @@ Variable mbg-in   Variable mbg-out  Variable mbg-ioff  Variable mbg-ooff  Variab
   ."   grouped cmds: " mt-grouped-cmds @ .
   ."  overlapped cmds: " mt-overlapped-cmds @ .
   ."  input uploads: " mt-input-uploads @ . cr
+  ."   graph chains: " mt-gx-chains @ .
+  ."  saved waits: " mt-gx-saved-waits @ .
+  ."  barriers: " mt-gx-barriers @ .
+  ."  sync splits: " mt-gx-sync-splits @ . cr
   ."   mapped nocopy: " mt-mapped-bytes @ . ."  bytes"
   ."  (hits=" mt-nocopy-hits @ . ."  copy_hits=" mt-copy-hits @ . ." )" cr
   ."   GPU execution: " mt-gpu-exec-us @ . ."  us" cr
