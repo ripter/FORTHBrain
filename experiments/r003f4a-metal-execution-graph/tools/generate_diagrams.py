@@ -225,6 +225,92 @@ def build_diagram2() -> None:
     render_png(s, p)
 
 
+def build_diagram5() -> None:
+    """Diagram 5: Long-Context & Sustained Performance Characterization (Milestone 3)."""
+    inv = json.loads((EVID / "sustained-perf-investigation.json").read_text())
+    W, H = 1200, 560
+    b = [defs_arrows()]
+
+    # Panel A (left): Warmup / Idle Hysteresis (Exp 3B) — stacked GPU Active vs True Sync
+    b.append('<rect x="30" y="72" width="560" height="414" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>')
+    b.append('<text x="50" y="96" font-size="12.5" font-weight="700" fill="#0f172a">A. Cold / Idle Hysteresis (w3_short, 55t + 32 gen)</text>')
+    b.append('<text x="50" y="113" font-size="9.5" fill="#475569">GPU execution stays flat (4,175–4,183 ms); qdelay drives 100% of the cliff</text>')
+
+    items_3b = [x for x in inv["exp3b_warmup_cooldown"] if x["label"] in ("sameproc_cold_w3", "sameproc_hot1_w3", "sameproc_hot2_w3", "sameproc_cool30s_w3")]
+    labels_3b = {"sameproc_cold_w3": "No Warmup", "sameproc_hot1_w3": "Hot #1", "sameproc_hot2_w3": "Hot #2", "sameproc_cool30s_w3": "30s Idle"}
+    max_ms = 9200.0
+    x0, y_base, bar_w, gap, max_h = 88.0, 405.0, 76.0, 44.0, 250.0
+    # Y grid
+    for v in (0, 2000, 4000, 6000, 8000):
+        yy = y_base - v / max_ms * max_h
+        b.append(f'<line x1="72" y1="{yy:.1f}" x2="565" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        b.append(f'<text x="66" y="{yy+3.5:.1f}" text-anchor="end" font-size="9" fill="#64748b">{v//1000}s</text>')
+    for idx, it in enumerate(items_3b):
+        xx = x0 + idx * (bar_w + gap)
+        gpu_ms = it["c_gpu_us"] / 1e3
+        qd_ms = it["c_qdelay_us"] / 1e3
+        sync_rest_ms = max(0.0, it["c_true_sync_us"] / 1e3 - qd_ms)
+        h_gpu = gpu_ms / max_ms * max_h
+        h_qd = qd_ms / max_ms * max_h
+        h_sr = sync_rest_ms / max_ms * max_h
+        b.append(f'<rect x="{xx:.1f}" y="{y_base-h_gpu:.1f}" width="{bar_w:.1f}" height="{h_gpu:.1f}" fill="#2563eb" rx="2"/>')
+        b.append(f'<rect x="{xx:.1f}" y="{y_base-h_gpu-h_qd:.1f}" width="{bar_w:.1f}" height="{h_qd:.1f}" fill="#dc2626" rx="2"/>')
+        b.append(f'<rect x="{xx:.1f}" y="{y_base-h_gpu-h_qd-h_sr:.1f}" width="{bar_w:.1f}" height="{h_sr:.1f}" fill="#f59e0b" rx="2"/>')
+        b.append(f'<text x="{xx+bar_w/2:.1f}" y="{y_base-h_gpu/2+4:.1f}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">{gpu_ms/1e3:.2f}s</text>')
+        b.append(f'<text x="{xx+bar_w/2:.1f}" y="{y_base-h_gpu-h_qd-h_sr-8:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">{it["prefill_tok_s"]:.1f} t/s</text>')
+        b.append(f'<text x="{xx+bar_w/2:.1f}" y="{y_base+16:.1f}" text-anchor="middle" font-size="9.5" fill="#1e293b">{labels_3b[it["label"]]}</text>')
+        b.append(f'<text x="{xx+bar_w/2:.1f}" y="{y_base+29:.1f}" text-anchor="middle" font-size="8.2" fill="#dc2626">qd={qd_ms:.0f}ms</text>')
+
+    # Mini legend A
+    b.append('<rect x="88" y="452" width="10" height="10" fill="#2563eb" rx="2"/><text x="103" y="461" font-size="9.5" fill="#334155">GPU Active</text>')
+    b.append('<rect x="182" y="452" width="10" height="10" fill="#dc2626" rx="2"/><text x="197" y="461" font-size="9.5" fill="#334155">Queue Delay (qdelay)</text>')
+    b.append('<rect x="330" y="452" width="10" height="10" fill="#f59e0b" rx="2"/><text x="345" y="461" font-size="9.5" fill="#334155">Encode + Commit + Post-Wait</text>')
+
+    # Panel B (right): Context-Length Scaling (Exp 3C paused15s_cont — 16 decode tokens)
+    b.append('<rect x="610" y="72" width="560" height="414" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>')
+    b.append('<text x="630" y="96" font-size="12.5" font-weight="700" fill="#0f172a">B. Retained Context Scaling (16-tok Decode, Post-15s Pause)</text>')
+    b.append('<text x="630" y="113" font-size="9.5" fill="#475569">GPU &amp; DeltaNet stay flat; CPU KV-attention scales linearly with context</text>')
+
+    ctxs = [("ctx64", "64"), ("ctx256", "256"), ("ctx547", "547"), ("ctx1352", "1,315")]
+    max_b = 1800.0
+    bx0, by_base, bbar_w, bgap, bmax_h = 668.0, 405.0, 76.0, 44.0, 250.0
+    for v in (0, 500, 1000, 1500):
+        yy = by_base - v / max_b * bmax_h
+        b.append(f'<line x1="652" y1="{yy:.1f}" x2="1145" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        b.append(f'<text x="646" y="{yy+3.5:.1f}" text-anchor="end" font-size="9" fill="#64748b">{v}</text>')
+    for idx, (ck, clbl) in enumerate(ctxs):
+        row = inv["exp3c_context_scaling"][ck][f"{ck}_paused15s_cont"]
+        xx = bx0 + idx * (bbar_w + bgap)
+        gpu_ms = row["c_gpu_us"] / 1e3
+        attn_ms = row["q35_attn_us"] / 1e3
+        delta_ms = row["q35r_delta_us"] / 1e3
+        # Grouped 3 slim bars per context
+        sw = 22.0
+        for si, (val, col) in enumerate(((gpu_ms, "#2563eb"), (attn_ms, "#dc2626"), (delta_ms, "#059669"))):
+            hh = min(bmax_h, val / max_b * bmax_h)
+            sx = xx + si * (sw + 3)
+            b.append(f'<rect x="{sx:.1f}" y="{by_base-hh:.1f}" width="{sw:.1f}" height="{hh:.1f}" fill="{col}" rx="2"/>')
+            b.append(f'<text x="{sx+sw/2:.1f}" y="{by_base-hh-4:.1f}" text-anchor="middle" font-size="7.5" fill="#1e293b">{val:.0f}</text>')
+        b.append(f'<text x="{xx+36:.1f}" y="{by_base+16:.1f}" text-anchor="middle" font-size="9.5" fill="#1e293b">{clbl} tok</text>')
+        b.append(f'<text x="{xx+36:.1f}" y="{by_base+29:.1f}" text-anchor="middle" font-size="8.2" fill="#475569">{row["decode_tok_s"]:.2f} t/s</text>')
+
+    b.append('<rect x="668" y="452" width="10" height="10" fill="#2563eb" rx="2"/><text x="683" y="461" font-size="9.5" fill="#334155">GPU Active (ms)</text>')
+    b.append('<rect x="795" y="452" width="10" height="10" fill="#dc2626" rx="2"/><text x="810" y="461" font-size="9.5" fill="#334155">CPU KV Attn (ms)</text>')
+    b.append('<rect x="920" y="452" width="10" height="10" fill="#059669" rx="2"/><text x="935" y="461" font-size="9.5" fill="#334155">CPU DeltaNet (ms)</text>')
+
+    # Bottom banner
+    b.append('<rect x="30" y="500" width="1140" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>')
+    b.append('<text x="600" y="519" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Key finding: Zero thermal downclocking across 80s continuous run (BF16 output Q4/Q1 = 0.974, attn_q = 1.010, decode GPU flat ±0.27%)</text>')
+    b.append('<text x="600" y="535" text-anchor="middle" font-size="9.5" fill="#475569">Historical R003.F.3B 2× bimodality did not reproduce on quiet host. Nonprivileged ioreg lacks live GPU MHz/W counters (powermetrics not invoked).</text>')
+
+    svg = svg_wrap(W, H, "Long-Context & Sustained Performance Characterization (Qwen3.8-27B)",
+                   "Direct CLOCK_UPTIME_RAW / GPUStartTime hardware timestamp attribution on Apple M3 Max (quiet host, zero thermal warning)", b)
+    s = EVID / "diagram5-long-context-characterization.svg"
+    p = EVID / "diagram5-long-context-characterization.png"
+    s.write_text(svg)
+    render_png(s, p)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--milestone", type=int, choices=[1, 3, 7], default=0)
@@ -234,6 +320,8 @@ def main() -> int:
     if args.milestone == 1 or args.all:
         build_diagram1()
         build_diagram2()
+    if args.milestone == 3 or args.all:
+        build_diagram5()
     return 0
 
 
