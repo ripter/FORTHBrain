@@ -131,7 +131,10 @@ No benchmark campaign, no 27B whole-model runs (out of scope).
 
 - Branch `feature/metal-deltanet-conv1d` (not merged to `main`; see below).
 - Commits: `8ddc414` (recovery checkpoint) → `eca5592` (M3) → `e6291b6` (M4)
-  → closeout commit (docs/checksums). Starting main was `4d9b354`.
+  → `4c417a0` (closeout documents + checksum manifest) → hash-record commit
+  (branch tip; replaces the placeholder references to the final hashes with
+  their exact values). Starting main was `4d9b354`; the interrupted session's
+  own commits are `0608256` and `d6a0f8b`.
 - Working tree clean at closeout except intentionally retained ignored
   material (documented below); `git worktree list` single entry.
 - Merge decision: **not merged into local `main`.** The work is
@@ -172,8 +175,9 @@ No benchmark campaign, no 27B whole-model runs (out of scope).
    `op-layer-linear-core` integration design/implementation (REMAINING-WORK.md
    ordering).
 8. **Repository status / continuation commit:** branch
-   `feature/metal-deltanet-conv1d`, clean, continuation at the closeout commit
-   (see `git log -1`; recorded in R003F4C-HANDOFF.md).
+   `feature/metal-deltanet-conv1d`, clean, unmerged; continuation at the
+   branch tip (hash-record follow-up to closeout commit `4c417a0`; the last
+   content commits are `8ddc414` → `eca5592` → `e6291b6` → `4c417a0`).
 9. **Agent identity/duration/expenditure:** agent model DeepSeek V4.1 Flash
    (provider `openrouter`, model `deepseek/deepseek-v4-flash`); no Claude/
    Anthropic models, subagents, or local advisors were used (repository
