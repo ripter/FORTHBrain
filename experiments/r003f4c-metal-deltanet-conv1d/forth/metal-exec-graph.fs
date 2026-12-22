@@ -1053,7 +1053,7 @@ Variable gxq-b    Variable gxq-m     Variable gxq-k
   0                                 gx-offsets 1 cells + !
   0                                 gx-offsets 2 cells + !
   gx-params 16 0 fill
-  gxq-b @ gxq-params l!  gxq-m @ gxq-params 4 + l!  gxq-k @ gxq-params 8 + l!
+  gxq-b @ gx-params l!  gxq-m @ gx-params 4 + l!  gxq-k @ gx-params 8 + l!
   gxq-ctx @ GX-OFF-GROUP + @ gxq-pipe @ gx-handles gx-offsets 3 gx-params 16
   gxq-gx @ gxq-gy @ 1 gxq-tx @ 1 1 ['] metal-group-encode catch ?dup if
     >r gxq-ctx @ gx-abort r> throw
@@ -1076,7 +1076,7 @@ Variable gxq-b    Variable gxq-m     Variable gxq-k
   0                                 gx-offsets 1 cells + !
   0                                 gx-offsets 2 cells + !
   gx-params 16 0 fill
-  gxq-b @ gxq-params l!  gxq-m @ gxq-params 4 + l!  gxq-k @ gxq-params 8 + l!  gxq-m @ gx-params 12 + l!
+  gxq-b @ gx-params l!  gxq-m @ gx-params 4 + l!  gxq-k @ gx-params 8 + l!  gxq-m @ gx-params 12 + l!
   gxq-ctx @ GX-OFF-GROUP + @ gxq-pipe @ gx-handles gx-offsets 3 gx-params 16
   gxq-gx @ gxq-gy @ 1 gxq-tx @ 1 1 ['] metal-group-encode catch ?dup if
     >r gxq-ctx @ gx-abort r> throw
