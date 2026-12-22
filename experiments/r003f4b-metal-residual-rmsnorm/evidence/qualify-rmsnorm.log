@@ -1,0 +1,61 @@
+RMS R1_edge_8x5120 B=8 n=5120 diffs=0 gpu_us=9260
+RMS R2_edge_8x5120 B=8 n=5120 diffs=0 gpu_us=4888
+RMS R3_edge_8x5120 B=8 n=5120 diffs=0 gpu_us=3751
+RMS R4_edge_8x5120 B=8 n=5120 diffs=0 gpu_us=3653
+RMS R4_edge_eps0 B=8 n=5120 diffs=0 gpu_us=3663
+RMS R1_reduction_trap B=4 n=5120 diffs=0 gpu_us=1232
+RMS R2_reduction_trap B=4 n=5120 diffs=0 gpu_us=108
+RMS R3_reduction_trap B=4 n=5120 diffs=0 gpu_us=59
+RMS R4_reduction_trap B=4 n=5120 diffs=0 gpu_us=23
+RMS R1_killer_lr_trap B=1 n=5120 diffs=0 gpu_us=874
+RMS R2_killer_lr_trap B=1 n=5120 diffs=0 gpu_us=1032
+RMS R3_killer_lr_trap B=1 n=5120 diffs=0 gpu_us=981
+RMS R4_killer_lr_trap B=1 n=5120 diffs=0 gpu_us=630
+RMS_INPLACE R4_killer_trap_y_eq_x diffs=0
+RMS_INPLACE R4_killer_trap_y_eq_w diffs=0
+RMS R4_odd_1 B=1 n=1 diffs=0 gpu_us=15
+RMS R4_odd_3 B=1 n=3 diffs=0 gpu_us=14
+RMS R4_odd_7 B=1 n=7 diffs=0 gpu_us=15
+RMS R4_odd_31 B=1 n=31 diffs=0 gpu_us=11
+RMS R4_odd_33 B=1 n=33 diffs=0 gpu_us=10
+RMS R4_odd_127 B=1 n=127 diffs=0 gpu_us=11
+RMS R4_head_128 B=1 n=128 diffs=0 gpu_us=10
+RMS R4_head_256 B=1 n=256 diffs=0 gpu_us=16
+RMS R4_odd_1023 B=1 n=1023 diffs=0 gpu_us=19
+RMS R4_08b_b1 B=1 n=1024 diffs=0 gpu_us=18
+RMS R4_08b_b7 B=7 n=1024 diffs=0 gpu_us=17
+RMS R4_08b_b32 B=32 n=1024 diffs=0 gpu_us=18
+RMS R4_odd_5119 B=1 n=5119 diffs=0 gpu_us=1127
+RMS R4_27b_b1 B=1 n=5120 diffs=0 gpu_us=81
+RMS R4_odd_5121 B=1 n=5121 diffs=0 gpu_us=27
+RMS R4_27b_b7 B=7 n=5120 diffs=0 gpu_us=81
+RMS R4_27b_b17 B=17 n=5120 diffs=0 gpu_us=81
+RMS R4_27b_b32 B=32 n=5120 diffs=0 gpu_us=1141
+RMS R4_f64_eps1e5 B=1 n=5120 diffs=0 gpu_us=1125
+RMS R2_08b_b1 B=1 n=1024 diffs=0 gpu_us=64
+RMS R2_27b_b32 B=32 n=5120 diffs=0 gpu_us=1507
+RMS R3_08b_b1 B=1 n=1024 diffs=0 gpu_us=43
+RMS R3_27b_b32 B=32 n=5120 diffs=0 gpu_us=1416
+RMS_INPLACE R4_y_eq_x_b1 diffs=0
+RMS_INPLACE R4_y_eq_x_b32 diffs=0
+RMS_INPLACE R4_y_eq_w_b1 diffs=0
+RMS_INPLACE R4_y_eq_xw_b1 diffs=0
+RMS R4_repeat1 B=32 n=5120 diffs=0 gpu_us=1142
+RMS R4_repeat2 B=32 n=5120 diffs=0 gpu_us=1134
+REPEATABILITY_OK=1
+--- Benchmark on tie-triggering row 0 (fallback latency) ---
+BENCH R1_27b_fb B=1 n=5120 avg_gpu_us=1242.65
+BENCH R4_27b_fb B=1 n=5120 avg_gpu_us=84.10
+BENCH R4_27b_fb B=32 n=5120 avg_gpu_us=1120.25
+--- Benchmark on clean certified rows (fast-path latency) ---
+BENCH R1_08b_clean B=1 n=1024 avg_gpu_us=267.40
+BENCH R2_08b_clean B=1 n=1024 avg_gpu_us=49.35
+BENCH R3_08b_clean B=1 n=1024 avg_gpu_us=36.5
+BENCH R4_08b_clean B=1 n=1024 avg_gpu_us=12.75
+BENCH R4_08b_clean B=32 n=1024 avg_gpu_us=12.25
+BENCH R1_27b_clean B=1 n=5120 avg_gpu_us=1227.50
+BENCH R2_27b_clean B=1 n=5120 avg_gpu_us=97.90
+BENCH R3_27b_clean B=1 n=5120 avg_gpu_us=58.60
+BENCH R4_27b_clean B=1 n=5120 avg_gpu_us=23.15
+BENCH R4_27b_clean B=32 n=5120 avg_gpu_us=1120.30
+QUALIFY_RMSNORM_PASS live_bufs=0 live_grps=0 stack_balanced=1
