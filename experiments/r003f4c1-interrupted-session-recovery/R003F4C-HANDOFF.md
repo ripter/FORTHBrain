@@ -4,11 +4,11 @@ To the next session continuing the GPU-resident Gated DeltaNet & Conv1D work.
 
 ## Where things stand
 
-Branch `feature/metal-deltanet-conv1d`, continuation commit = the branch tip
-at handoff time: the hash-record follow-up to closeout commit `4c417a0`
-(last content commit; the recovery content commits are
-`8ddc414` → `eca5592` → `e6291b6` → `4c417a0`). Local `main` remains at
-`4d9b354`; this branch is **not** merged and is intentionally unmerged.
+Branch `feature/metal-deltanet-conv1d`, continuation commit = the current
+branch tip (`git log --oneline -1`): the recovery content commits are
+`8ddc414` → `eca5592` → `e6291b6` → `4c417a0`, followed only by trivial
+documentation hash/duration records. Local `main` remains at `4d9b354`;
+this branch is **not** merged and is intentionally unmerged.
 
 **Read first:** `REPORT.md`, `CONV1D-QUALIFICATION.md`,
 `DELTANET-FEASIBILITY.md`, `RECURRENT-STATE-DESIGN.md`, `REMAINING-WORK.md`

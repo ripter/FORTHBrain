@@ -131,10 +131,12 @@ No benchmark campaign, no 27B whole-model runs (out of scope).
 
 - Branch `feature/metal-deltanet-conv1d` (not merged to `main`; see below).
 - Commits: `8ddc414` (recovery checkpoint) → `eca5592` (M3) → `e6291b6` (M4)
-  → `4c417a0` (closeout documents + checksum manifest) → hash-record commit
-  (branch tip; replaces the placeholder references to the final hashes with
-  their exact values). Starting main was `4d9b354`; the interrupted session's
-  own commits are `0608256` and `d6a0f8b`.
+  → `4c417a0` (closeout documents + checksum manifest), followed by
+  hash/duration record commits at the branch tip. Starting main was
+  `4d9b354`; the interrupted session's own commits are `0608256` and
+  `d6a0f8b`. The exact tip hash is whatever `git log --oneline -1` reports
+  at continuation time (it can only differ from these records by trivial
+  documentation bookkeeping).
 - Working tree clean at closeout except intentionally retained ignored
   material (documented below); `git worktree list` single entry.
 - Merge decision: **not merged into local `main`.** The work is
@@ -176,8 +178,9 @@ No benchmark campaign, no 27B whole-model runs (out of scope).
    ordering).
 8. **Repository status / continuation commit:** branch
    `feature/metal-deltanet-conv1d`, clean, unmerged; continuation at the
-   branch tip (hash-record follow-up to closeout commit `4c417a0`; the last
-   content commits are `8ddc414` → `eca5592` → `e6291b6` → `4c417a0`).
+   current branch tip (recovery content commits: `8ddc414` → `eca5592` →
+   `e6291b6` → `4c417a0`, followed only by documentation hash/duration
+   records at the tip).
 9. **Agent identity/duration/expenditure:** agent model DeepSeek V4.1 Flash
    (provider `openrouter`, model `deepseek/deepseek-v4-flash`); no Claude/
    Anthropic models, subagents, or local advisors were used (repository
