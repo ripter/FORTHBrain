@@ -44,6 +44,252 @@ static uint64_t fbm_now_ns(void) {
 static _Atomic(uint64_t) fbm_live_buffers = 0;
 static _Atomic(uint64_t) fbm_live_groups = 0;
 
+// ---------------------------------------------------------------------------
+// R003.F.4A Zero-overhead-when-disabled C-side command-buffer timeline profiler.
+// Shares exact CLOCK_UPTIME_RAW / CACurrentMediaTime() monotonic epoch with
+// MTLCommandBuffer.GPUStartTime / GPUEndTime (verified <0.2 us diff by probe).
+// Note: MTLCommandBuffer.kernelStartTime/EndTime measure host/kernel-driver
+// submission time, NOT GPU shader duration; both pairs are stored separately.
+// ---------------------------------------------------------------------------
+#define FBM_PROF_MAX_RECORDS 65536
+
+typedef struct fbm_prof_rec_s {
+    uint64_t cmd_idx;
+    uint32_t label_id;
+    uint32_t dispatches;
+    uint32_t barriers;
+    uint32_t reserved;
+    uint64_t enc_start_ns;
+    uint64_t enc_end_ns;
+    uint64_t commit_start_ns;
+    uint64_t commit_end_ns;
+    uint64_t wait_start_ns;
+    uint64_t wait_end_ns;
+    uint64_t gpu_start_ns;
+    uint64_t gpu_end_ns;
+    uint64_t drv_kstart_ns;
+    uint64_t drv_kend_ns;
+    uint8_t  gpu_valid;
+    uint8_t  drv_valid;
+    uint8_t  is_group;
+    uint8_t  pad[5];
+} fbm_prof_rec_t;
+
+static int fbm_prof_enabled = 0;
+static fbm_prof_rec_t *fbm_prof_buf = NULL;
+static uint64_t fbm_prof_len = 0;
+static uint64_t fbm_prof_seq = 0;
+static uint64_t fbm_prof_dropped = 0;
+static uint32_t fbm_prof_next_label = 0;
+static uint64_t fbm_prof_upload_bytes = 0;
+static uint64_t fbm_prof_upload_ns = 0;
+static uint64_t fbm_prof_download_bytes = 0;
+static uint64_t fbm_prof_download_ns = 0;
+static uint64_t fbm_prof_upload_count = 0;
+static uint64_t fbm_prof_download_count = 0;
+
+static uint64_t fbm_sec_to_ns(double s) {
+    if (!(s > 0.0)) return 0;
+    return (uint64_t)(s * 1.0e9 + 0.5);
+}
+
+static void fbm_prof_push(const fbm_prof_rec_t *rec) {
+    if (!fbm_prof_enabled || !fbm_prof_buf) return;
+    if (fbm_prof_len < FBM_PROF_MAX_RECORDS) {
+        fbm_prof_buf[fbm_prof_len++] = *rec;
+    } else {
+        fbm_prof_dropped++;
+    }
+}
+
+void fbm_prof_set_enabled(int enabled) {
+    if (enabled) {
+        if (!fbm_prof_buf) {
+            fbm_prof_buf = (fbm_prof_rec_t *)calloc(FBM_PROF_MAX_RECORDS,
+                                                    sizeof(fbm_prof_rec_t));
+        }
+        fbm_prof_enabled = (fbm_prof_buf != NULL) ? 1 : 0;
+    } else {
+        fbm_prof_enabled = 0;
+    }
+}
+
+int fbm_prof_is_enabled(void) {
+    return fbm_prof_enabled;
+}
+
+void fbm_prof_reset(void) {
+    fbm_prof_len = 0;
+    fbm_prof_seq = 0;
+    fbm_prof_dropped = 0;
+    fbm_prof_next_label = 0;
+    fbm_prof_upload_bytes = 0;
+    fbm_prof_upload_ns = 0;
+    fbm_prof_download_bytes = 0;
+    fbm_prof_download_ns = 0;
+    fbm_prof_upload_count = 0;
+    fbm_prof_download_count = 0;
+}
+
+void fbm_prof_free(void) {
+    fbm_prof_enabled = 0;
+    if (fbm_prof_buf) {
+        free(fbm_prof_buf);
+        fbm_prof_buf = NULL;
+    }
+    fbm_prof_reset();
+}
+
+void fbm_prof_set_next_label(uint32_t label_id) {
+    fbm_prof_next_label = label_id;
+}
+
+void fbm_prof_record_transfer(int dir, uint64_t bytes, uint64_t ns) {
+    if (!fbm_prof_enabled) return;
+    if (dir == 0) {
+        fbm_prof_upload_bytes += bytes;
+        fbm_prof_upload_ns += ns;
+        fbm_prof_upload_count++;
+    } else {
+        fbm_prof_download_bytes += bytes;
+        fbm_prof_download_ns += ns;
+        fbm_prof_download_count++;
+    }
+}
+
+uint64_t fbm_prof_count(void) {
+    return fbm_prof_len;
+}
+
+// Summary array (20 doubles, all times in microseconds):
+//  0: total_cmds
+//  1: total_dispatches
+//  2: total_barriers
+//  3: dropped_records
+//  4: encode_us
+//  5: commit_us
+//  6: host_wait_us
+//  7: gpu_active_us            sum(GPUEnd - GPUStart)
+//  8: driver_kernel_us         sum(kernelEnd - kernelStart) [CPU driver, NOT GPU]
+//  9: queue_delay_us           sum(max(0, GPUStart - commit_end))
+// 10: post_gpu_wait_us         sum(max(0, wait_end - GPUEnd))
+// 11: gpu_overlap_with_cpu_us  sum(max(0, min(GPUEnd, wait_start) - max(GPUStart, commit_end)))
+// 12: useful_gpu_during_wait_us sum(max(0, min(GPUEnd, wait_end) - max(GPUStart, wait_start)))
+// 13: true_sync_overhead_us    encode + commit + sum(max(0, wait_dur - useful_gpu_during_wait))
+// 14: gpu_idle_gap_us          sum(max(0, cmd[i].GPUStart - cmd[i-1].GPUEnd))
+// 15: upload_us
+// 16: upload_bytes
+// 17: download_us
+// 18: download_bytes
+// 19: gpu_valid_cmds
+int fbm_prof_get_summary(double *out, uint64_t count) {
+    if (!out || count < 20) return -1;
+    for (uint64_t i = 0; i < count; i++) out[i] = 0.0;
+    uint64_t total_disp = 0, total_bar = 0, gpu_valid_n = 0;
+    uint64_t enc_ns = 0, com_ns = 0, wait_ns = 0;
+    uint64_t gpu_ns = 0, drv_ns = 0;
+    uint64_t qdelay_ns = 0, post_wait_ns = 0;
+    uint64_t overlap_cpu_ns = 0, useful_wait_ns = 0, sync_wait_only_ns = 0;
+    uint64_t idle_gap_ns = 0;
+    uint64_t prev_gpu_end = 0;
+    int have_prev = 0;
+    for (uint64_t i = 0; i < fbm_prof_len; i++) {
+        const fbm_prof_rec_t *r = &fbm_prof_buf[i];
+        total_disp += r->dispatches;
+        total_bar += r->barriers;
+        if (r->enc_end_ns >= r->enc_start_ns) enc_ns += (r->enc_end_ns - r->enc_start_ns);
+        if (r->commit_end_ns >= r->commit_start_ns) com_ns += (r->commit_end_ns - r->commit_start_ns);
+        uint64_t wdur = (r->wait_end_ns >= r->wait_start_ns) ? (r->wait_end_ns - r->wait_start_ns) : 0;
+        wait_ns += wdur;
+        if (r->drv_valid && r->drv_kend_ns >= r->drv_kstart_ns) {
+            drv_ns += (r->drv_kend_ns - r->drv_kstart_ns);
+        }
+        uint64_t useful = 0;
+        if (r->gpu_valid && r->gpu_end_ns >= r->gpu_start_ns) {
+            gpu_valid_n++;
+            gpu_ns += (r->gpu_end_ns - r->gpu_start_ns);
+            if (r->gpu_start_ns > r->commit_end_ns) {
+                qdelay_ns += (r->gpu_start_ns - r->commit_end_ns);
+            }
+            if (r->wait_end_ns > r->gpu_end_ns) {
+                post_wait_ns += (r->wait_end_ns - r->gpu_end_ns);
+            }
+            uint64_t o0 = (r->gpu_start_ns > r->commit_end_ns) ? r->gpu_start_ns : r->commit_end_ns;
+            uint64_t o1 = (r->gpu_end_ns < r->wait_start_ns) ? r->gpu_end_ns : r->wait_start_ns;
+            if (o1 > o0) overlap_cpu_ns += (o1 - o0);
+            uint64_t u0 = (r->gpu_start_ns > r->wait_start_ns) ? r->gpu_start_ns : r->wait_start_ns;
+            uint64_t u1 = (r->gpu_end_ns < r->wait_end_ns) ? r->gpu_end_ns : r->wait_end_ns;
+            if (u1 > u0) useful = (u1 - u0);
+            useful_wait_ns += useful;
+            if (have_prev && r->gpu_start_ns > prev_gpu_end) {
+                idle_gap_ns += (r->gpu_start_ns - prev_gpu_end);
+            }
+            if (!have_prev || r->gpu_end_ns > prev_gpu_end) {
+                prev_gpu_end = r->gpu_end_ns;
+                have_prev = 1;
+            }
+        }
+        if (wdur > useful) sync_wait_only_ns += (wdur - useful);
+    }
+    out[0] = (double)fbm_prof_len;
+    out[1] = (double)total_disp;
+    out[2] = (double)total_bar;
+    out[3] = (double)fbm_prof_dropped;
+    out[4] = (double)enc_ns / 1000.0;
+    out[5] = (double)com_ns / 1000.0;
+    out[6] = (double)wait_ns / 1000.0;
+    out[7] = (double)gpu_ns / 1000.0;
+    out[8] = (double)drv_ns / 1000.0;
+    out[9] = (double)qdelay_ns / 1000.0;
+    out[10] = (double)post_wait_ns / 1000.0;
+    out[11] = (double)overlap_cpu_ns / 1000.0;
+    out[12] = (double)useful_wait_ns / 1000.0;
+    out[13] = (double)(enc_ns + com_ns + sync_wait_only_ns) / 1000.0;
+    out[14] = (double)idle_gap_ns / 1000.0;
+    out[15] = (double)fbm_prof_upload_ns / 1000.0;
+    out[16] = (double)fbm_prof_upload_bytes;
+    out[17] = (double)fbm_prof_download_ns / 1000.0;
+    out[18] = (double)fbm_prof_download_bytes;
+    out[19] = (double)gpu_valid_n;
+    return 0;
+}
+
+int fbm_prof_dump_csv(const char *path, char *error, uint64_t error_capacity) {
+    fbm_clear_error(error, error_capacity);
+    if (!path || !path[0]) {
+        fbm_set_error(error, error_capacity, @"empty CSV trace path");
+        return -1;
+    }
+    FILE *fp = fopen(path, "w");
+    if (!fp) {
+        fbm_set_error(error, error_capacity, @"failed to open CSV trace path");
+        return -2;
+    }
+    fprintf(fp, "cmd_idx,label_id,is_group,dispatches,barriers,"
+                "enc_start_ns,enc_end_ns,commit_start_ns,commit_end_ns,"
+                "wait_start_ns,wait_end_ns,gpu_start_ns,gpu_end_ns,"
+                "drv_kstart_ns,drv_kend_ns,gpu_valid,drv_valid\n");
+    for (uint64_t i = 0; i < fbm_prof_len; i++) {
+        const fbm_prof_rec_t *r = &fbm_prof_buf[i];
+        fprintf(fp, "%llu,%u,%u,%u,%u,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%u,%u\n",
+                (unsigned long long)r->cmd_idx, r->label_id, (unsigned)r->is_group,
+                r->dispatches, r->barriers,
+                (unsigned long long)r->enc_start_ns,
+                (unsigned long long)r->enc_end_ns,
+                (unsigned long long)r->commit_start_ns,
+                (unsigned long long)r->commit_end_ns,
+                (unsigned long long)r->wait_start_ns,
+                (unsigned long long)r->wait_end_ns,
+                (unsigned long long)r->gpu_start_ns,
+                (unsigned long long)r->gpu_end_ns,
+                (unsigned long long)r->drv_kstart_ns,
+                (unsigned long long)r->drv_kend_ns,
+                (unsigned)r->gpu_valid, (unsigned)r->drv_valid);
+    }
+    fclose(fp);
+    return 0;
+}
+
 void *fbm_device_create(char *error, uint64_t error_capacity) {
     fbm_clear_error(error, error_capacity);
     @autoreleasepool {
@@ -435,7 +681,35 @@ int fbm_dispatch_offsets(void *queue_handle, void *pipeline_handle,
             timings[1] = (double)(t2 - t1) / 1.0e6;
             timings[2] = (double)(t3 - t2) / 1.0e6;
             timings[3] = (double)(t3 - t0) / 1.0e6;
-            timings[4] = (double)(command.GPUEndTime - command.GPUStartTime) * 1.0e3;
+            double gs = command.GPUStartTime, ge = command.GPUEndTime;
+            timings[4] = (gs > 0.0 && ge >= gs) ? (ge - gs) * 1.0e3 : 0.0;
+        }
+        if (fbm_prof_enabled) {
+            fbm_prof_rec_t rec;
+            memset(&rec, 0, sizeof(rec));
+            rec.cmd_idx = fbm_prof_seq++;
+            rec.label_id = fbm_prof_next_label;
+            fbm_prof_next_label = 0;
+            rec.dispatches = 1;
+            rec.enc_start_ns = t0;
+            rec.enc_end_ns = t1;
+            rec.commit_start_ns = t1;
+            rec.commit_end_ns = t2;
+            rec.wait_start_ns = t2;
+            rec.wait_end_ns = t3;
+            double gs = command.GPUStartTime, ge = command.GPUEndTime;
+            if (gs > 0.0 && ge >= gs) {
+                rec.gpu_start_ns = fbm_sec_to_ns(gs);
+                rec.gpu_end_ns = fbm_sec_to_ns(ge);
+                rec.gpu_valid = 1;
+            }
+            double ks = command.kernelStartTime, ke = command.kernelEndTime;
+            if (ks > 0.0 && ke >= ks) {
+                rec.drv_kstart_ns = fbm_sec_to_ns(ks);
+                rec.drv_kend_ns = fbm_sec_to_ns(ke);
+                rec.drv_valid = 1;
+            }
+            fbm_prof_push(&rec);
         }
         if (command.status == MTLCommandBufferStatusError) {
             fbm_set_error(error, error_capacity,
@@ -525,7 +799,35 @@ int fbm_dispatch(void *queue_handle, void *pipeline_handle,
             timings[1] = (double)(t2 - t1) / 1.0e6;
             timings[2] = (double)(t3 - t2) / 1.0e6;
             timings[3] = (double)(t3 - t0) / 1.0e6;
-            timings[4] = (double)(command.GPUEndTime - command.GPUStartTime) * 1.0e3;
+            double gs = command.GPUStartTime, ge = command.GPUEndTime;
+            timings[4] = (gs > 0.0 && ge >= gs) ? (ge - gs) * 1.0e3 : 0.0;
+        }
+        if (fbm_prof_enabled) {
+            fbm_prof_rec_t rec;
+            memset(&rec, 0, sizeof(rec));
+            rec.cmd_idx = fbm_prof_seq++;
+            rec.label_id = fbm_prof_next_label;
+            fbm_prof_next_label = 0;
+            rec.dispatches = 1;
+            rec.enc_start_ns = t0;
+            rec.enc_end_ns = t1;
+            rec.commit_start_ns = t1;
+            rec.commit_end_ns = t2;
+            rec.wait_start_ns = t2;
+            rec.wait_end_ns = t3;
+            double gs = command.GPUStartTime, ge = command.GPUEndTime;
+            if (gs > 0.0 && ge >= gs) {
+                rec.gpu_start_ns = fbm_sec_to_ns(gs);
+                rec.gpu_end_ns = fbm_sec_to_ns(ge);
+                rec.gpu_valid = 1;
+            }
+            double ks = command.kernelStartTime, ke = command.kernelEndTime;
+            if (ks > 0.0 && ke >= ks) {
+                rec.drv_kstart_ns = fbm_sec_to_ns(ks);
+                rec.drv_kend_ns = fbm_sec_to_ns(ke);
+                rec.drv_valid = 1;
+            }
+            fbm_prof_push(&rec);
         }
         if (command.status == MTLCommandBufferStatusError) {
             fbm_set_error(error, error_capacity,
@@ -557,8 +859,14 @@ typedef struct fbm_group_s {
     void *command_retained; // (__bridge_retained id<MTLCommandBuffer>)
     void *encoder_retained; // (__bridge_retained id<MTLComputeCommandEncoder>) or NULL
     int state;
+    uint32_t label_id;
+    uint32_t barrier_count;
     uint64_t dispatch_count;
     uint64_t encode_ns_accum;
+    uint64_t enc_start_ns;
+    uint64_t enc_end_ns;
+    uint64_t commit_start_ns;
+    uint64_t commit_end_ns;
     uint64_t commit_ns;
 } fbm_group_t;
 
@@ -607,11 +915,59 @@ void *fbm_group_begin(void *queue_handle, char *error, uint64_t error_capacity) 
         grp->command_retained = (__bridge_retained void *)command;
         grp->encoder_retained = (__bridge_retained void *)encoder;
         grp->state = FBM_GROUP_OPEN;
+        grp->label_id = fbm_prof_next_label;
+        fbm_prof_next_label = 0;
+        grp->barrier_count = 0;
         grp->dispatch_count = 0;
         grp->encode_ns_accum = (t1 >= t0) ? (t1 - t0) : 0;
+        grp->enc_start_ns = t0;
+        grp->enc_end_ns = t1;
+        grp->commit_start_ns = 0;
+        grp->commit_end_ns = 0;
         grp->commit_ns = 0;
         atomic_fetch_add_explicit(&fbm_live_groups, 1, memory_order_relaxed);
         return grp;
+    }
+}
+
+void fbm_group_set_label(void *group_handle, uint32_t label_id) {
+    if (!group_handle) return;
+    ((fbm_group_t *)group_handle)->label_id = label_id;
+}
+
+int fbm_group_memory_barrier(void *group_handle, char *error,
+                             uint64_t error_capacity) {
+    fbm_clear_error(error, error_capacity);
+    if (!group_handle) {
+        fbm_set_error(error, error_capacity, @"null group handle");
+        return -1;
+    }
+    fbm_group_t *grp = (fbm_group_t *)group_handle;
+    if (grp->state != FBM_GROUP_OPEN || !grp->encoder_retained) {
+        fbm_set_error(error, error_capacity, @"group is not open for barrier");
+        return -2;
+    }
+    if (fbm_fault("group_barrier")) {
+        grp->state = FBM_GROUP_FAILED;
+        @autoreleasepool {
+            id<MTLComputeCommandEncoder> enc =
+                (__bridge_transfer id<MTLComputeCommandEncoder>)grp->encoder_retained;
+            grp->encoder_retained = NULL;
+            [enc endEncoding];
+        }
+        fbm_set_error(error, error_capacity,
+                      @"injected Metal group barrier failure");
+        return -8;
+    }
+    @autoreleasepool {
+        uint64_t t0 = fbm_now_ns();
+        id<MTLComputeCommandEncoder> encoder =
+            (__bridge id<MTLComputeCommandEncoder>)grp->encoder_retained;
+        [encoder memoryBarrierWithScope:MTLBarrierScopeBuffers];
+        uint64_t t1 = fbm_now_ns();
+        grp->encode_ns_accum += (t1 >= t0) ? (t1 - t0) : 0;
+        grp->barrier_count++;
+        return 0;
     }
 }
 
@@ -731,6 +1087,9 @@ int fbm_group_commit(void *group_handle, char *error, uint64_t error_capacity) {
         [command commit];
         uint64_t t2 = fbm_now_ns();
         grp->encode_ns_accum += (t1 >= t0) ? (t1 - t0) : 0;
+        grp->enc_end_ns = t1;
+        grp->commit_start_ns = t1;
+        grp->commit_end_ns = t2;
         grp->commit_ns = (t2 >= t1) ? (t2 - t1) : 0;
         grp->state = FBM_GROUP_COMMITTED;
         return 0;
@@ -766,8 +1125,36 @@ int fbm_group_wait(void *group_handle, double *timings,
             timings[1] = (double)grp->commit_ns / 1.0e6;
             timings[2] = (double)wait_ns / 1.0e6;
             timings[3] = (double)(grp->encode_ns_accum + grp->commit_ns + wait_ns) / 1.0e6;
-            double gpu_s = command.GPUEndTime - command.GPUStartTime;
-            timings[4] = (gpu_s > 0.0) ? (gpu_s * 1.0e3) : 0.0;
+            double gs = command.GPUStartTime, ge = command.GPUEndTime;
+            timings[4] = (gs > 0.0 && ge >= gs) ? (ge - gs) * 1.0e3 : 0.0;
+        }
+        if (fbm_prof_enabled) {
+            fbm_prof_rec_t rec;
+            memset(&rec, 0, sizeof(rec));
+            rec.cmd_idx = fbm_prof_seq++;
+            rec.label_id = grp->label_id;
+            rec.dispatches = (uint32_t)grp->dispatch_count;
+            rec.barriers = grp->barrier_count;
+            rec.is_group = 1;
+            rec.enc_start_ns = grp->enc_start_ns;
+            rec.enc_end_ns = grp->enc_end_ns;
+            rec.commit_start_ns = grp->commit_start_ns;
+            rec.commit_end_ns = grp->commit_end_ns;
+            rec.wait_start_ns = t0;
+            rec.wait_end_ns = t1;
+            double gs = command.GPUStartTime, ge = command.GPUEndTime;
+            if (gs > 0.0 && ge >= gs) {
+                rec.gpu_start_ns = fbm_sec_to_ns(gs);
+                rec.gpu_end_ns = fbm_sec_to_ns(ge);
+                rec.gpu_valid = 1;
+            }
+            double ks = command.kernelStartTime, ke = command.kernelEndTime;
+            if (ks > 0.0 && ke >= ks) {
+                rec.drv_kstart_ns = fbm_sec_to_ns(ks);
+                rec.drv_kend_ns = fbm_sec_to_ns(ke);
+                rec.drv_valid = 1;
+            }
+            fbm_prof_push(&rec);
         }
         if (fbm_fault("group_wait")) {
             grp->state = FBM_GROUP_FAILED;

@@ -389,6 +389,8 @@ Variable q35-prof-attn-us  0 q35-prof-attn-us !
 Variable q35-prof-gate-us  0 q35-prof-gate-us !
 Variable q35-prof-ffn-us   0 q35-prof-ffn-us !
 Variable q35-prof-kv-us    0 q35-prof-kv-us !
+Variable q35-prof-elem-us  0 q35-prof-elem-us !
+Variable q35-prof-quant-us 0 q35-prof-quant-us !
 
 0 Value q35-k-base   \ [n_full, cap, n_kv*head_dim] F32
 0 Value q35-v-base
@@ -438,7 +440,7 @@ Variable q35b-bytes     0 q35b-bytes !
 : q35-prof-reset ( -- )
   0 q35-prof-norm-us !  0 q35-prof-proj-us !  0 q35-prof-rope-us !
   0 q35-prof-attn-us !  0 q35-prof-gate-us !  0 q35-prof-ffn-us !
-  0 q35-prof-kv-us ! ;
+  0 q35-prof-kv-us !    0 q35-prof-elem-us !  0 q35-prof-quant-us ! ;
 
 : q35-t0 ( -- u ) q35-prof-on @ if utime drop else 0 then ;
 : q35-t+ ( t0 var -- ) q35-prof-on @ if utime drop rot - swap +! else 2drop then ;
@@ -1061,6 +1063,7 @@ Variable q35-fb-an
   q35b-bf16 to q35-gemm-bf16-scratch
 
   \ 1. Batched input RMSNorm -> q35b-norm [B, d_model]
+  q35-t0 { tp }
   blk 0 s" attn_norm.weight" q35-ftid brain-tensor-data drop q35-fb-an !
   B 0 ?do
     inp       i q35-fb-d @ * 4 * +
@@ -1068,8 +1071,10 @@ Variable q35-fb-an
     q35b-norm i q35-fb-d @ * 4 * +
     q35-fb-d @ q35-eps f@ op-rmsnorm
   loop
+  tp q35-prof-norm-us q35-t+
 
   \ 2. Batched QG, K, V projections (single weight sweep per matrix, grouped/overlapped)
+  q35-t0 to tp
   q35-bprep-reset
   blk 2 s" attn_q.weight" q35-ftid brain-tensor-type dup 8 = swap 30 = op-proj-group-bf16? and or
   blk 3 s" attn_k.weight" q35-ftid brain-tensor-type dup 8 = swap 30 = op-proj-group-bf16? and or or if
@@ -1089,26 +1094,36 @@ Variable q35-fb-an
     blk 3 s" attn_k.weight" q35-ftid q35b-norm q35b-bufb B q35-gemm-shared
     op-proj-group-wait
   then
+  tp q35-prof-proj-us q35-t+
 
   \ 3. Causal per-token Q/K norm, RoPE, KV write, causal GQA, sigmoid gate -> q35b-bufc
+  q35-t0 to tp
   blk 6 s" attn_q_norm.weight" q35-ftid brain-tensor-data drop q35-fb-qn !
   blk 7 s" attn_k_norm.weight" q35-ftid brain-tensor-data drop q35-fb-kn !
   B 0 ?do
     i pos0 blk q35-block-batch-attn-step
   loop
+  tp q35-prof-attn-us q35-t+
 
   \ 4. Batched attn_output -> q35b-norm, residual -> q35b-res, post_attn_norm -> q35b-norm
+  q35-t0 to tp
   blk 5 s" attn_output.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
+  tp q35-prof-proj-us q35-t+
+  q35-t0 to tp
   blk 1 s" post_attention_norm.weight" q35-ftid brain-tensor-data drop q35-fb-an !
   inp q35b-norm q35b-res B q35-fb-d @ * op-vec-add
+  tp q35-prof-elem-us q35-t+
+  q35-t0 to tp
   B 0 ?do
     q35b-res  i q35-fb-d @ * 4 * +
     q35-fb-an @
     q35b-norm i q35-fb-d @ * 4 * +
     q35-fb-d @ q35-eps f@ op-rmsnorm
   loop
+  tp q35-prof-norm-us q35-t+
 
   \ 5. Batched FFN (ffn_up, ffn_gate, SwiGLU, ffn_down) + final residual -> out
+  q35-t0 to tp
   q35-bprep-reset
   op-proj-group-begin
   blk 9 s" ffn_up.weight"   q35-ftid q35b-norm q35b-bufa B q35-gemm-shared
@@ -1117,7 +1132,10 @@ Variable q35-fb-an
   op-proj-group-wait
   q35b-bufb q35b-bufa q35b-bufc B q35-fb-ff @ * op-silu-mul
   blk 10 s" ffn_down.weight" q35-ftid q35b-bufc q35b-norm B q35-gemm
-  q35b-res q35b-norm out B q35-fb-d @ * op-vec-add ;
+  tp q35-prof-ffn-us q35-t+
+  q35-t0 to tp
+  q35b-res q35b-norm out B q35-fb-d @ * op-vec-add
+  tp q35-prof-elem-us q35-t+ ;
 
 : q35-block-batch ( inp out pos0 B blk -- )
   ?q35-kv-valid
