@@ -28,7 +28,7 @@ METAL_WEIGHT_MODE ?= nocopy
 METAL_KERNEL ?= opt
 METAL_BF16 ?= auto
 METAL_BF16_GROUP ?= 1
-METAL_GRAPH ?= 1
+METAL_GRAPH ?= 2
 METAL_BATCH ?= 32
 METAL_WORKERS ?= 8
 METAL_CONTEXT ?= 2048
@@ -37,10 +37,10 @@ METAL_CHAT_SERIALIZER ?=
 METAL_GEMM ?=
 METAL_ELEM ?=
 metal-build:
-	@$(MAKE) -C experiments/r003f4a-metal-execution-graph metal-build
+	@$(MAKE) -C experiments/r003f4b-metal-residual-rmsnorm metal-build
 
 metal-chat:
-	@$(MAKE) -C experiments/r003f4a-metal-execution-graph metal-chat \
+	@$(MAKE) -C experiments/r003f4b-metal-residual-rmsnorm metal-chat \
 		METAL_MODEL="$(METAL_MODEL)" METAL_MODE="$(METAL_MODE)" \
 		METAL_WEIGHT_MODE="$(METAL_WEIGHT_MODE)" METAL_KERNEL="$(METAL_KERNEL)" \
 		METAL_BF16="$(METAL_BF16)" METAL_BF16_GROUP="$(METAL_BF16_GROUP)" \

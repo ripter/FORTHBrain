@@ -1,4 +1,4 @@
-\ R003.F.4A Forth-owned Metal interface with grouped command buffers,
+\ R003.F.4B Forth-owned Metal interface with grouped command buffers,
 \ explicit memory barriers, optional zero-copy wrapping of page-aligned
 \ read-only mmap storage, and zero-overhead-when-off C-side timeline profiler.
 \ All object handles are explicit values; callers must release every non-zero
@@ -6,7 +6,7 @@
 \ (which safely ends encoding or drains committed GPU work before releasing).
 
 require libcc.fs
-c-library fb-r003f4a-metal
+c-library fb-r003f4b-metal
 \c #include <stdint.h>
 \c extern void *fbm_device_create(char *, uint64_t);
 \c extern void *fbm_queue_create(void *, char *, uint64_t);

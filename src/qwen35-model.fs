@@ -56,6 +56,8 @@ Variable q35m-out-type    0 q35m-out-type !
 Variable q35m-mem-sz      0 q35m-mem-sz !
 Variable q35m-bound-map   0 q35m-bound-map !
 Variable q35m-bound-gen   0 q35m-bound-gen !
+Variable q35m-expect-logits 0 q35m-expect-logits !
+Variable q35m-in-forward    0 q35m-in-forward !
 
 0 Value q35m-tok-data
 0 Value q35m-norm-data
@@ -104,8 +106,8 @@ Defer q35m-layer-hook ( addr n layer -- )
   rec CONTRACT-RAW rec contract-gemm-raw-xt @     q35m-sig-kernel
   rec CONTRACT-INLINE rec contract-gemm-single-xt @ q35m-sig-kernel ;
 
-\ Five scalar cells, 43 token/target pairs, and three 25-cell family records.
-5 43 2 * + 3 25 * + cells constant /q35m-sig
+\ Five scalar cells, 48 token/target pairs, and three 25-cell family records.
+5 48 2 * + 3 25 * + cells constant /q35m-sig
 Create q35m-sig /q35m-sig allot
 Create q35m-cur-sig /q35m-sig allot
 
@@ -158,6 +160,11 @@ Create q35m-cur-sig /q35m-sig allot
   action-of op-backend-exec-id    q35m-sig-xt
   action-of op-backend-reuse-ok?  q35m-sig-xt
   action-of op-ffn-chain          q35m-sig-xt
+  action-of op-layer-pre          q35m-sig-xt
+  action-of op-layer-post         q35m-sig-xt
+  action-of op-final-norm         q35m-sig-xt
+  action-of op-final-logits       q35m-sig-xt
+  action-of op-graph-flush        q35m-sig-xt
   kernel-contract-q8              q35m-sig-family
   kernel-contract-f16             q35m-sig-family
   kernel-contract-bf16            q35m-sig-family ;
@@ -230,7 +237,7 @@ Create q35m-cur-sig /q35m-sig allot
 : q35m-recurrent-scratch-bytes ( -- n ) q35r-scratch-bytes ;
 : q35m-batch-scratch-bytes ( -- n ) q35b-bytes @ ;
 : q35m-history ( -- addr len ) q35m-toks q35m-len-v @ ;
-: q35m-hidden ( -- addr n ) q35m-x q35-d-model @ 4 * ;
+: q35m-hidden ( -- addr n ) op-graph-flush q35m-x q35-d-model @ 4 * ;
 
 \ ---- metadata / tensor validation ----------------------------------------
 
@@ -527,6 +534,8 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 
 : q35m-reset ( -- )
   ?q35m-ready
+  0 q35m-expect-logits !
+  0 q35m-in-forward !
   ['] op-proj-group-abort catch drop
   0 q35r-len !  -1 q35r-last-pos !
   0 q35m-len-v !  0 q35m-pos0-v !
@@ -562,6 +571,8 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   q35m-reset ;
 
 : q35m-invalidate ( -- )
+  0 q35m-expect-logits !
+  0 q35m-in-forward !
   ['] op-proj-group-abort catch drop
   0 q35m-valid !
   0 q35-kv-valid !
@@ -621,8 +632,15 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 
 : q35m-logits ( logits -- )
   { logits }
+  logits 0= if op-graph-flush ?q35m-valid exit then
+  q35m-ready? q35m-valid @ 0<> and q35m-sig-matches? and
+  q35-kv-valid @ 0<> and q35-sig-matches? and
+  q35r-valid @ 0<> and q35r-sig-matches? and
+  q35m-lengths-consistent? and if
+    logits op-final-logits if ?q35m-valid exit then
+  then
+  op-graph-flush
   ?q35m-valid
-  logits 0= if exit then
   q35-b-q8 to q35-gemv-q8-scratch
   q35-ensure-bf16-scratch
   q35-b-bf16 to q35-gemv-bf16-scratch
@@ -654,10 +672,15 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   { tok | pos }
   q35m-len-v @ q35m-pos0-v @ + to pos
   tok q35m-x q35m-embedding
+  1 q35m-in-forward !
   q35-n-layer @ 0 ?do
     pos i q35m-layer
   loop
-  q35m-final-norm
+  0 q35m-in-forward !
+  q35m-x q35m-x 1 q35-n-layer @ 1- pos op-final-norm 0= if
+    op-graph-flush
+    q35m-final-norm
+  then
   tok q35m-toks q35m-len-v @ cells + !
   q35m-len-v @ 1+ q35m-len-v !
   q35m-len-v @ q35-kv-len-v !
@@ -683,25 +706,36 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 : q35m-step ( tok logits-or-0 -- )
   { tok logits | before }
   q35m-len-v @ to before
+  logits 0<> if 1 else 0 then q35m-expect-logits !
   tok ['] q35m-core catch ?dup if
+    0 q35m-expect-logits !
     nip throw
   then
+  0 q35m-expect-logits !
   logits 0<> if
     logits ['] q35m-logits catch ?dup if
       nip
       before q35m-txn-rollback
       throw
     then
+  else
+    op-graph-flush
   then ;
 
 : q35m-prefill-seq ( ids n logits-or-0 -- )
   { ids n logits }
   PROGRESS-PREFILL 0 n progress
+  0 q35m-expect-logits !
   n 1- 0 ?do
     ids i cells + @ q35m-core
+    op-graph-flush
     PROGRESS-PREFILL i 1+ n progress
   loop
-  ids n 1- cells + @ q35m-core
+  logits 0<> if 1 else 0 then q35m-expect-logits !
+  ids n 1- cells + @ ['] q35m-core catch ?dup if
+    0 q35m-expect-logits ! nip throw
+  then
+  0 q35m-expect-logits !
   PROGRESS-PREFILL n n progress
   logits q35m-logits ;
 
@@ -789,6 +823,7 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
 
   q35b-xa to cur
   q35b-xb to nxt
+  1 q35m-in-forward !
   q35-n-layer @ 0 ?do
     i q35-full? if
       L0 q35-kv-len-v !
@@ -800,10 +835,16 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
     then
     cur nxt to cur to nxt
   loop
+  0 q35m-in-forward !
 
   last? if
-    cur B 1- d * 4 * +  q35m-x  d 4 *  move
-    q35m-final-norm
+    cur B 1- d * 4 * + q35m-x B q35-n-layer @ 1- pos0 B + 1- op-final-norm 0= if
+      op-graph-flush
+      cur B 1- d * 4 * +  q35m-x  d 4 *  move
+      q35m-final-norm
+    then
+  else
+    op-graph-flush
   then
 
   B 0 ?do
@@ -823,11 +864,18 @@ Variable q35b-staged-bytes 0 q35b-staged-bytes !
   0 to off
   begin off n < while
     n off - bcfg min to bsz
+    off bsz + n = logits 0<> and if 1 else 0 then q35m-expect-logits !
     bsz 1 = if
-      ids off cells + @ q35m-core
+      ids off cells + @ ['] q35m-core catch ?dup if
+        0 q35m-expect-logits ! nip throw
+      then
+      off bsz + n < if op-graph-flush then
     else
-      ids off cells +  bsz  off bsz + n =  q35m-chunk-core
+      ids off cells +  bsz  off bsz + n =  ['] q35m-chunk-core catch ?dup if
+        0 q35m-expect-logits ! 2drop drop throw
+      then
     then
+    0 q35m-expect-logits !
     off bsz + to off
     PROGRESS-PREFILL off n progress
   repeat
