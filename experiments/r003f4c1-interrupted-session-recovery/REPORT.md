@@ -181,7 +181,8 @@ No benchmark campaign, no 27B whole-model runs (out of scope).
 9. **Agent identity/duration/expenditure:** agent model DeepSeek V4.1 Flash
    (provider `openrouter`, model `deepseek/deepseek-v4-flash`); no Claude/
    Anthropic models, subagents, or local advisors were used (repository
-   policy). Wall-clock duration of this recovery session ≈ 11:09–11:55
-   (~46 min, from first repository inspection to closeout commit; exact
-   commit timestamps in git). Expenditure: no reliable token/cost accounting
-   is available in this environment — not reported rather than estimated.
+   policy). Wall-clock duration of this recovery session ≈ 30 min (first
+   repository inspection ≈ 11:09 to the hash-record commit ≈ 11:39 EST
+   2026-12-22; exact per-commit timestamps in git). Expenditure: no reliable
+   token/cost accounting is available in this environment — not reported
+   rather than estimated.
