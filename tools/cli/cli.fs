@@ -542,6 +542,7 @@ Create cli-qwen27-buf 512 allot
     ."   metal: device=" fb-gpu-device$ type
     ."  mode=" fb-gpu-mode$ type
     ."  kernel=" fb-gpu-kernel$ type
+    ."  vsum=" fb-gpu-vsum$ type
     ."  projections=" fb-last-gpu-projection-calls cli-dec.
     ."  gemm=" fb-last-gpu-gemm-calls cli-dec.
     ."  gemv=" fb-last-gpu-gemv-calls cli-dec.
@@ -553,6 +554,10 @@ Create cli-qwen27-buf 512 allot
     ."  cpu_q8_fallbacks=" fb-cpu-q8-projection-calls cli-dec.
     fb-g4-graph-enabled? if
       ."  graph_mode=" fb-gpu-graph-mode$ type
+      ."  vsum_selector=" fb-gpu-vsum-selector$ type
+      ."  vsum_opt_calls=" fb-g4-vsum-opt-calls cli-dec.
+      ."  vsum_inc_calls=" fb-g4-vsum-inc-calls cli-dec.
+      ."  vsum_fallbacks=" fb-g4-vsum-fallbacks cli-dec.
       ."  attn_blocks=" fb-g4-attn-blocks cli-dec.
       ."  attn_fallbacks=" fb-g4-attn-fallbacks cli-dec.
       ."  kv_writes=" fb-g4-kv-writes cli-dec.
@@ -1024,6 +1029,37 @@ Create cli-qwen27-buf 512 allot
   fb-reset
   cli-style-ok ." graph selected: " fb-gpu-graph-mode$ type ." (state reset)" cli-style-reset cr ;
 
+: cli-vsum-command ( -- )
+  cli-arg$ dup 0= if 2drop
+    fb-loaded? 0= if ." no Brain loaded" cr exit then
+    cli-style-ok ." vsum: " fb-gpu-vsum$ type
+    ."  selector=" fb-gpu-vsum-selector$ type cli-style-reset cr exit
+  then
+  { va vu }
+  fb-loaded? 0= if s" /vsum requires a loaded Metal Brain" exception throw then
+  fb-config @ 3 <> if s" /vsum requires the Metal backend" exception throw then
+  vu 0<> if
+    va vu s" optimized" str= va vu s" opt" str= or va vu s" parallel" str= or va vu s" 1" str= or if
+      s" metal-use-vsum-optimized" find-name ?dup 0= if s" /vsum unavailable" exception throw then
+      name>interpret execute
+    else
+      va vu s" incumbent" str= va vu s" inc" str= or va vu s" original" str= or va vu s" 0" str= or if
+        s" metal-use-vsum-incumbent" find-name ?dup 0= if s" /vsum unavailable" exception throw then
+        name>interpret execute
+      else
+        va vu s" auto" str= va vu s" default" str= or if
+          s" metal-use-vsum-auto" find-name ?dup 0= if s" /vsum unavailable" exception throw then
+          name>interpret execute
+        else
+          s" /vsum expects incumbent|optimized|auto" exception throw
+        then
+      then
+    then
+  then
+  fb-reset
+  cli-style-ok ." vsum selected: " fb-gpu-vsum$ type
+  ."  (selector " fb-gpu-vsum-selector$ type ." , state reset)" cli-style-reset cr ;
+
 : cli-elem-show ( -- )
   ." elem: " cli-elem @ 0<> if ." native" else ." incumbent" then cr ;
 : cli-elem-command ( -- )
@@ -1205,6 +1241,8 @@ Variable cli-registered 0 cli-registered !
   ['] cli-ops ['] cli-comp-none ['] cli-brain-loaded? 2 false cli-register
   s" /graph" s" show or set Metal execution graph (0|1|2|3|4)" s" /graph [0|1|2|3|4|off|ffn|layer|rec|attn]"
   ['] cli-graph-command ['] cli-comp-none ['] cli-always 2 false cli-register
+  s" /vsum" s" show or set Metal graph=4 V-accumulation kernel" s" /vsum [incumbent|optimized|auto]"
+  ['] cli-vsum-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /portable" s" select portable execution" s" /portable"
   ['] cli-portable-command ['] cli-comp-none ['] cli-always 2 false cli-register
   s" /native" s" select compatible native execution" s" /native"

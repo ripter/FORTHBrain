@@ -1,0 +1,1074 @@
+{
+  "description": "R003.G.2A graph=4 profiles with the existing R003.G.1 instrumentation (diagnostic bridge; non-wrapping timeline/CPU timers/host-only kernel dispatch counters)",
+  "cases": {
+    "27b-g4-opt-card185-prefill": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 14.855,
+      "log": "evidence/profile/27b-g4-opt-card185-prefill.log",
+      "csv": "27b-g4-opt-card185-prefill.csv",
+      "selector": "optimized",
+      "workload": "card185",
+      "max_new": 1,
+      "label": "card185-prefill-opt",
+      "prof_line": "PROF label=card185-prefill-opt backend=metal bf16=auto graph=attn-full vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=128 vsum_inc_calls=0 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=6285647 prompt_n=166 gen_n=1 decode_steps=0 prefill_us=6278390 decode_us=896 ttft_us=6279274 total_us=6279286 c_cmds=6 c_disp=9698 c_bar=7196 c_drop=0 c_enc_us=8714 c_com_us=62 c_wait_us=6266258 c_gpu_us=6258931 c_drv_us=3603 c_qdelay_us=6215 c_postw_us=1116 c_ovl_cpu_us=0 c_use_wait_us=6258931 c_true_sync_us=16102 c_idle_gap_us=15887 c_ul_us=74 c_ul_b=3399680 c_dl_us=162 c_dl_b=4290560 c_gpu_valid=6 gpu_calls=2688 dispatches=9698 cmd_bufs=6 sync_waits=6 grouped_cmds=6 graph_chains=672 graph_saved_waits=1243 graph_barriers=7196 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=6258931 gpu_wait_us=6266258 gpu_submit_us=3651 bf16_gpu_calls=289 bf16_gemv=1 bf16_gemm=288 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=384 rec_cpu_fallbacks=0 attn_blocks=128 attn_batch_blocks=112 attn_fallbacks=0 kv_writes=2704 kv_alloc_b=536870912 kv_populated_b=1359872 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=2435 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=2077 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=2672 q35r_state_us=0 q35r_elem_us=0 ids=248068",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 769,
+          "threads": 5439744
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 1440,
+          "threads": 345407488
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 2688,
+          "threads": 308797440
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 288,
+          "threads": 387072
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 288,
+          "threads": 387072
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 288,
+          "threads": 81592320
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 288,
+          "threads": 2211840
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 288,
+          "threads": 8159232
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 288,
+          "threads": 56623104
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 288,
+          "threads": 12238848
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 672,
+          "threads": 233897984
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 768,
+          "threads": 108789760
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 240,
+          "threads": 73400320
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 192,
+          "threads": 2379776
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 192,
+          "threads": 2379776
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 96,
+          "threads": 2719744
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 96,
+          "threads": 6280704
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 96,
+          "threads": 63744
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 96,
+          "threads": 6280704
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 96,
+          "threads": 63744
+        },
+        "r4d_attn_vsum_f32_exact_perdim": {
+          "dispatches": 96,
+          "threads": 16318464
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 96,
+          "threads": 16318464
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 49,
+          "threads": 12996608
+        }
+      }
+    },
+    "27b-g4-inc-card185-prefill": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 10.888,
+      "log": "evidence/profile/27b-g4-inc-card185-prefill.log",
+      "csv": "27b-g4-inc-card185-prefill.csv",
+      "selector": "incumbent",
+      "workload": "card185",
+      "max_new": 1,
+      "label": "card185-prefill-inc",
+      "prof_line": "PROF label=card185-prefill-inc backend=metal bf16=auto graph=attn-full vsum_kernel=incumbent vsum_selector=incumbent vsum_opt_calls=0 vsum_inc_calls=128 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=6431701 prompt_n=166 gen_n=1 decode_steps=0 prefill_us=6429475 decode_us=891 ttft_us=6430365 total_us=6430367 c_cmds=6 c_disp=9698 c_bar=7196 c_drop=0 c_enc_us=8734 c_com_us=54 c_wait_us=6417470 c_gpu_us=6411566 c_drv_us=2383 c_qdelay_us=4834 c_postw_us=1074 c_ovl_cpu_us=0 c_use_wait_us=6411566 c_true_sync_us=14691 c_idle_gap_us=14875 c_ul_us=89 c_ul_b=3399680 c_dl_us=164 c_dl_b=4290560 c_gpu_valid=6 gpu_calls=2688 dispatches=9698 cmd_bufs=6 sync_waits=6 grouped_cmds=6 graph_chains=672 graph_saved_waits=1243 graph_barriers=7196 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=6411567 gpu_wait_us=6417469 gpu_submit_us=3635 bf16_gpu_calls=289 bf16_gemv=1 bf16_gemm=288 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=384 rec_cpu_fallbacks=0 attn_blocks=128 attn_batch_blocks=112 attn_fallbacks=0 kv_writes=2704 kv_alloc_b=536870912 kv_populated_b=1359872 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=2313 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=2113 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=2587 q35r_state_us=0 q35r_elem_us=0 ids=248068",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 769,
+          "threads": 5439744
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 1440,
+          "threads": 345407488
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 2688,
+          "threads": 308797440
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 288,
+          "threads": 387072
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 288,
+          "threads": 387072
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 288,
+          "threads": 81592320
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 288,
+          "threads": 2211840
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 288,
+          "threads": 8159232
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 288,
+          "threads": 56623104
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 288,
+          "threads": 12238848
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 672,
+          "threads": 233897984
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 768,
+          "threads": 108789760
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 240,
+          "threads": 73400320
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 192,
+          "threads": 2379776
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 192,
+          "threads": 2379776
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 96,
+          "threads": 2719744
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 96,
+          "threads": 6280704
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 96,
+          "threads": 63744
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 96,
+          "threads": 6280704
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 96,
+          "threads": 63744
+        },
+        "r4d_attn_vsum_f32_exact": {
+          "dispatches": 96,
+          "threads": 254976
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 96,
+          "threads": 16318464
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 49,
+          "threads": 12996608
+        }
+      }
+    },
+    "27b-g4-opt-long512-prefill": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 33.336,
+      "log": "evidence/profile/27b-g4-opt-long512-prefill.log",
+      "csv": "27b-g4-opt-long512-prefill.csv",
+      "selector": "optimized",
+      "workload": "long512",
+      "max_new": 1,
+      "label": "long512-prefill-opt",
+      "prof_line": "PROF label=long512-prefill-opt backend=metal bf16=auto graph=attn-full vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=320 vsum_inc_calls=0 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=24005742 prompt_n=547 gen_n=1 decode_steps=0 prefill_us=24003297 decode_us=967 ttft_us=24004262 total_us=24004264 c_cmds=18 c_disp=29090 c_bar=21584 c_drop=0 c_enc_us=25501 c_com_us=91 c_wait_us=23968283 c_gpu_us=23949940 c_drv_us=13965 c_qdelay_us=15565 c_postw_us=2788 c_ovl_cpu_us=0 c_use_wait_us=23949940 c_true_sync_us=43936 c_idle_gap_us=50401 c_ul_us=187 c_ul_b=11202560 c_dl_us=308 c_dl_b=12154880 c_gpu_valid=18 gpu_calls=8064 dispatches=29090 cmd_bufs=18 sync_waits=18 grouped_cmds=18 graph_chains=2016 graph_saved_waits=3727 graph_barriers=21584 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=23949939 gpu_wait_us=23968284 gpu_submit_us=10781 bf16_gpu_calls=865 bf16_gemv=1 bf16_gemm=864 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=960 rec_cpu_fallbacks=0 attn_blocks=320 attn_batch_blocks=304 attn_fallbacks=0 kv_writes=8800 kv_alloc_b=536870912 kv_populated_b=4481024 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=6635 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=6394 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=6912 q35r_state_us=0 q35r_elem_us=0 ids=271",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 2305,
+          "threads": 17924352
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 4320,
+          "threads": 1138180096
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 7616,
+          "threads": 999915520
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 864,
+          "threads": 1265664
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 864,
+          "threads": 1265664
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 864,
+          "threads": 268861440
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 864,
+          "threads": 6635520
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 864,
+          "threads": 26886144
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 864,
+          "threads": 169869312
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 864,
+          "threads": 40329216
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 2016,
+          "threads": 770736128
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 2304,
+          "threads": 358481920
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 816,
+          "threads": 249561088
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 576,
+          "threads": 7841792
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 576,
+          "threads": 7841792
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 288,
+          "threads": 8962048
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 288,
+          "threads": 60792192
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 288,
+          "threads": 210048
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 288,
+          "threads": 60792192
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 288,
+          "threads": 210048
+        },
+        "r4d_attn_vsum_f32_exact_perdim": {
+          "dispatches": 288,
+          "threads": 53772288
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 288,
+          "threads": 53772288
+        },
+        "q8_0_projection_fused2_t8_r2_b8": {
+          "dispatches": 448,
+          "threads": 14698496
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 49,
+          "threads": 7491584
+        }
+      }
+    },
+    "27b-g4-inc-long512-prefill": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 28.948,
+      "log": "evidence/profile/27b-g4-inc-long512-prefill.log",
+      "csv": "27b-g4-inc-long512-prefill.csv",
+      "selector": "incumbent",
+      "workload": "long512",
+      "max_new": 1,
+      "label": "long512-prefill-inc",
+      "prof_line": "PROF label=long512-prefill-inc backend=metal bf16=auto graph=attn-full vsum_kernel=incumbent vsum_selector=incumbent vsum_opt_calls=0 vsum_inc_calls=320 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=21939992 prompt_n=547 gen_n=1 decode_steps=0 prefill_us=21937646 decode_us=892 ttft_us=21938536 total_us=21938538 c_cmds=18 c_disp=29090 c_bar=21584 c_drop=0 c_enc_us=24982 c_com_us=131 c_wait_us=21903377 c_gpu_us=21881549 c_drv_us=10114 c_qdelay_us=18607 c_postw_us=3231 c_ovl_cpu_us=0 c_use_wait_us=21881549 c_true_sync_us=46941 c_idle_gap_us=53091 c_ul_us=178 c_ul_b=11202560 c_dl_us=287 c_dl_b=12154880 c_gpu_valid=18 gpu_calls=8064 dispatches=29090 cmd_bufs=18 sync_waits=18 grouped_cmds=18 graph_chains=2016 graph_saved_waits=3727 graph_barriers=21584 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=21881548 gpu_wait_us=21903377 gpu_submit_us=10831 bf16_gpu_calls=865 bf16_gemv=1 bf16_gemm=864 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=960 rec_cpu_fallbacks=0 attn_blocks=320 attn_batch_blocks=304 attn_fallbacks=0 kv_writes=8800 kv_alloc_b=536870912 kv_populated_b=4481024 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=6466 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=6238 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=6834 q35r_state_us=0 q35r_elem_us=0 ids=271",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 2305,
+          "threads": 17924352
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 4320,
+          "threads": 1138180096
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 7616,
+          "threads": 999915520
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 864,
+          "threads": 1265664
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 864,
+          "threads": 1265664
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 864,
+          "threads": 268861440
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 864,
+          "threads": 6635520
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 864,
+          "threads": 26886144
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 864,
+          "threads": 169869312
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 864,
+          "threads": 40329216
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 2016,
+          "threads": 770736128
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 2304,
+          "threads": 358481920
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 816,
+          "threads": 249561088
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 576,
+          "threads": 7841792
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 576,
+          "threads": 7841792
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 288,
+          "threads": 8962048
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 288,
+          "threads": 60792192
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 288,
+          "threads": 210048
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 288,
+          "threads": 60792192
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 288,
+          "threads": 210048
+        },
+        "r4d_attn_vsum_f32_exact": {
+          "dispatches": 288,
+          "threads": 840192
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 288,
+          "threads": 53772288
+        },
+        "q8_0_projection_fused2_t8_r2_b8": {
+          "dispatches": 448,
+          "threads": 14698496
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 49,
+          "threads": 7491584
+        }
+      }
+    },
+    "27b-g4-opt-card185-full": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 22.254,
+      "log": "evidence/profile/27b-g4-opt-card185-full.log",
+      "csv": "27b-g4-opt-card185-full.csv",
+      "selector": "optimized",
+      "workload": "card185",
+      "max_new": 48,
+      "label": "card185-full-opt",
+      "prof_line": "PROF label=card185-full-opt backend=metal bf16=auto graph=attn-full vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=880 vsum_inc_calls=0 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=16233024 prompt_n=166 gen_n=48 decode_steps=47 prefill_us=6283920 decode_us=9947743 ttft_us=6284812 total_us=16231663 c_cmds=53 c_disp=85744 c_bar=63643 c_drop=0 c_enc_us=75572 c_com_us=383 c_wait_us=16105790 c_gpu_us=16057435 c_drv_us=6551 c_qdelay_us=39223 c_postw_us=9158 c_ovl_cpu_us=0 c_use_wait_us=16057435 c_true_sync_us=124311 c_idle_gap_us=170214 c_ul_us=173 c_ul_b=4362240 c_dl_us=1374 c_dl_b=51937280 c_gpu_valid=53 gpu_calls=23744 dispatches=85744 cmd_bufs=53 sync_waits=53 grouped_cmds=53 graph_chains=5936 graph_saved_waits=11019 graph_barriers=63643 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=16057434 gpu_wait_us=16105793 gpu_submit_us=34386 bf16_gpu_calls=2592 bf16_gemv=2304 bf16_gemm=288 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=2640 rec_cpu_fallbacks=0 attn_blocks=880 attn_batch_blocks=112 attn_fallbacks=0 kv_writes=3456 kv_alloc_b=536870912 kv_populated_b=1744896 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=17659 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=18868 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=21097 q35r_state_us=0 q35r_elem_us=0 ids=248068,198,760,1156,369,9859,728,11,430,20661,184645,88126,11,310,8290,3315,310,11263,3199,310,23331,264,2607,300,823,30805,3043,37222,466,10000,33534,364,47437,1544,14880,13,2302,1318,264,9522,11,42873,14996,440,1330,87941,2519,11",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 6832,
+          "threads": 6991872
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 12720,
+          "threads": 443203584
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 2688,
+          "threads": 308797440
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 2544,
+          "threads": 675840
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 2544,
+          "threads": 675840
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 2544,
+          "threads": 104693760
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 2544,
+          "threads": 19537920
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 2544,
+          "threads": 10469376
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 2544,
+          "threads": 500170752
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 2544,
+          "threads": 15704064
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 5936,
+          "threads": 300122112
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 6784,
+          "threads": 139591680
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 240,
+          "threads": 73400320
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 1696,
+          "threads": 3053568
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 1696,
+          "threads": 3053568
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 848,
+          "threads": 3489792
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 848,
+          "threads": 9709824
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 848,
+          "threads": 81792
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 848,
+          "threads": 9709824
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 848,
+          "threads": 81792
+        },
+        "r4d_attn_vsum_f32_exact_perdim": {
+          "dispatches": 848,
+          "threads": 20938752
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 848,
+          "threads": 20938752
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 2352,
+          "threads": 192610304
+        },
+        "q8_0_projection_fused2_s32_r1": {
+          "dispatches": 21056,
+          "threads": 5526634496
+        }
+      }
+    },
+    "27b-g4-inc-card185-full": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 25.469,
+      "log": "evidence/profile/27b-g4-inc-card185-full.log",
+      "csv": "27b-g4-inc-card185-full.csv",
+      "selector": "incumbent",
+      "workload": "card185",
+      "max_new": 48,
+      "label": "card185-full-inc",
+      "prof_line": "PROF label=card185-full-inc backend=metal bf16=auto graph=attn-full vsum_kernel=incumbent vsum_selector=incumbent vsum_opt_calls=0 vsum_inc_calls=880 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=19094342 prompt_n=166 gen_n=48 decode_steps=47 prefill_us=6433051 decode_us=12659949 ttft_us=6433972 total_us=19093000 c_cmds=53 c_disp=85744 c_bar=63643 c_drop=0 c_enc_us=78143 c_com_us=428 c_wait_us=18962529 c_gpu_us=18917772 c_drv_us=8238 c_qdelay_us=36076 c_postw_us=8709 c_ovl_cpu_us=0 c_use_wait_us=18917772 c_true_sync_us=123328 c_idle_gap_us=171160 c_ul_us=155 c_ul_b=4362240 c_dl_us=1362 c_dl_b=51937280 c_gpu_valid=53 gpu_calls=23744 dispatches=85744 cmd_bufs=53 sync_waits=53 grouped_cmds=53 graph_chains=5936 graph_saved_waits=11019 graph_barriers=63643 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=18917771 gpu_wait_us=18962533 gpu_submit_us=34733 bf16_gpu_calls=2592 bf16_gemv=2304 bf16_gemm=288 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=2640 rec_cpu_fallbacks=0 attn_blocks=880 attn_batch_blocks=112 attn_fallbacks=0 kv_writes=3456 kv_alloc_b=536870912 kv_populated_b=1744896 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=19022 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=19292 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=21540 q35r_state_us=0 q35r_elem_us=0 ids=248068,198,760,1156,369,9859,728,11,430,20661,184645,88126,11,310,8290,3315,310,11263,3199,310,23331,264,2607,300,823,30805,3043,37222,466,10000,33534,364,47437,1544,14880,13,2302,1318,264,9522,11,42873,14996,440,1330,87941,2519,11",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 6832,
+          "threads": 6991872
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 12720,
+          "threads": 443203584
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 2688,
+          "threads": 308797440
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 2544,
+          "threads": 675840
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 2544,
+          "threads": 675840
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 2544,
+          "threads": 104693760
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 2544,
+          "threads": 19537920
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 2544,
+          "threads": 10469376
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 2544,
+          "threads": 500170752
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 2544,
+          "threads": 15704064
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 5936,
+          "threads": 300122112
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 6784,
+          "threads": 139591680
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 240,
+          "threads": 73400320
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 1696,
+          "threads": 3053568
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 1696,
+          "threads": 3053568
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 848,
+          "threads": 3489792
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 848,
+          "threads": 9709824
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 848,
+          "threads": 81792
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 848,
+          "threads": 9709824
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 848,
+          "threads": 81792
+        },
+        "r4d_attn_vsum_f32_exact": {
+          "dispatches": 848,
+          "threads": 327168
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 848,
+          "threads": 20938752
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 2352,
+          "threads": 192610304
+        },
+        "q8_0_projection_fused2_s32_r1": {
+          "dispatches": 21056,
+          "threads": 5526634496
+        }
+      }
+    },
+    "27b-g4-opt-long512-full": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 28.644,
+      "log": "evidence/profile/27b-g4-opt-long512-full.log",
+      "csv": "27b-g4-opt-long512-full.csv",
+      "selector": "optimized",
+      "workload": "long512",
+      "max_new": 8,
+      "label": "long512-full-opt",
+      "prof_line": "PROF label=long512-full-opt backend=metal bf16=auto graph=attn-full vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=432 vsum_inc_calls=0 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=22097518 prompt_n=547 gen_n=8 decode_steps=7 prefill_us=20535546 decode_us=1560361 ttft_us=20536438 total_us=22095907 c_cmds=25 c_disp=40416 c_bar=29991 c_drop=0 c_enc_us=35015 c_com_us=179 c_wait_us=22043654 c_gpu_us=22016573 c_drv_us=9846 c_qdelay_us=22726 c_postw_us=4369 c_ovl_cpu_us=0 c_use_wait_us=22016573 c_true_sync_us=62275 c_idle_gap_us=75522 c_ul_us=199 c_ul_b=11345920 c_dl_us=467 c_dl_b=19251200 c_gpu_valid=25 gpu_calls=11200 dispatches=40416 cmd_bufs=25 sync_waits=25 grouped_cmds=25 graph_chains=2800 graph_saved_waits=5183 graph_barriers=29991 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=22016575 gpu_wait_us=22043655 gpu_submit_us=15407 bf16_gpu_calls=1208 bf16_gemv=344 bf16_gemm=864 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=1296 rec_cpu_fallbacks=0 attn_blocks=432 attn_batch_blocks=304 attn_fallbacks=0 kv_writes=8912 kv_alloc_b=536870912 kv_populated_b=4538368 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=8782 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=8768 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=9651 q35r_state_us=0 q35r_elem_us=0 ids=271,27775,383,279,3766,8129,11,279",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 3208,
+          "threads": 18155520
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 6000,
+          "threads": 1152745472
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 7616,
+          "threads": 999915520
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 1200,
+          "threads": 1308672
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 1200,
+          "threads": 1308672
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 1200,
+          "threads": 272302080
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 1200,
+          "threads": 9216000
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 1200,
+          "threads": 27230208
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 1200,
+          "threads": 235929600
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 1200,
+          "threads": 40845312
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 2800,
+          "threads": 780599296
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 3200,
+          "threads": 363069440
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 816,
+          "threads": 249561088
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 800,
+          "threads": 7942144
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 800,
+          "threads": 7942144
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 400,
+          "threads": 9076736
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 400,
+          "threads": 62273280
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 400,
+          "threads": 212736
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 400,
+          "threads": 62273280
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 400,
+          "threads": 212736
+        },
+        "r4d_attn_vsum_f32_exact_perdim": {
+          "dispatches": 400,
+          "threads": 54460416
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 400,
+          "threads": 54460416
+        },
+        "q8_0_projection_fused2_t8_r2_b8": {
+          "dispatches": 448,
+          "threads": 14698496
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 392,
+          "threads": 34242560
+        },
+        "q8_0_projection_fused2_s32_r1": {
+          "dispatches": 3136,
+          "threads": 823115776
+        }
+      }
+    },
+    "27b-g4-inc-long512-full": {
+      "ok": true,
+      "exit_code": 0,
+      "wall_s": 34.752,
+      "log": "evidence/profile/27b-g4-inc-long512-full.log",
+      "csv": "27b-g4-inc-long512-full.csv",
+      "selector": "incumbent",
+      "workload": "long512",
+      "max_new": 8,
+      "label": "long512-full-inc",
+      "prof_line": "PROF label=long512-full-inc backend=metal bf16=auto graph=attn-full vsum_kernel=incumbent vsum_selector=incumbent vsum_opt_calls=0 vsum_inc_calls=432 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=27529552 prompt_n=547 gen_n=8 decode_steps=7 prefill_us=24573727 decode_us=2954507 ttft_us=24574600 total_us=27528234 c_cmds=25 c_disp=40416 c_bar=29991 c_drop=0 c_enc_us=35483 c_com_us=108 c_wait_us=27475017 c_gpu_us=27454286 c_drv_us=13630 c_qdelay_us=16864 c_postw_us=3881 c_ovl_cpu_us=0 c_use_wait_us=27454286 c_true_sync_us=56322 c_idle_gap_us=69967 c_ul_us=180 c_ul_b=11345920 c_dl_us=576 c_dl_b=19251200 c_gpu_valid=25 gpu_calls=11200 dispatches=40416 cmd_bufs=25 sync_waits=25 grouped_cmds=25 graph_chains=2800 graph_saved_waits=5183 graph_barriers=29991 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=27454285 gpu_wait_us=27475018 gpu_submit_us=15233 bf16_gpu_calls=1208 bf16_gemv=344 bf16_gemm=864 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=1296 rec_cpu_fallbacks=0 attn_blocks=432 attn_batch_blocks=304 attn_fallbacks=0 kv_writes=8912 kv_alloc_b=536870912 kv_populated_b=4538368 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=9008 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=8867 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=9647 q35r_state_us=0 q35r_elem_us=0 ids=271,27775,383,279,3766,8129,11,279",
+      "kprof": {
+        "rmsnorm_f32_exact": {
+          "dispatches": 3208,
+          "threads": 18155520
+        },
+        "quantize_f32_q8_0_exact": {
+          "dispatches": 6000,
+          "threads": 1152745472
+        },
+        "q8_0_projection_fused2_t8_r4_b4": {
+          "dispatches": 7616,
+          "threads": 999915520
+        },
+        "ssm_sigmoid_f32_exact": {
+          "dispatches": 1200,
+          "threads": 1308672
+        },
+        "ssm_gate_decay_f32_exact": {
+          "dispatches": 1200,
+          "threads": 1308672
+        },
+        "ssm_conv1d_silu_f32_exact": {
+          "dispatches": 1200,
+          "threads": 272302080
+        },
+        "ssm_conv1d_commit_hist": {
+          "dispatches": 1200,
+          "threads": 9216000
+        },
+        "ssm_l2_norm_f32_exact": {
+          "dispatches": 1200,
+          "threads": 27230208
+        },
+        "ssm_delta_f32_exact": {
+          "dispatches": 1200,
+          "threads": 235929600
+        },
+        "rmsnorm_head_f32_exact": {
+          "dispatches": 1200,
+          "threads": 40845312
+        },
+        "silu_mul_f32_exact": {
+          "dispatches": 2800,
+          "threads": 780599296
+        },
+        "vec_add_f32_exact": {
+          "dispatches": 3200,
+          "threads": 363069440
+        },
+        "bf16_a6_strict_dd_cert_s8_b4": {
+          "dispatches": 816,
+          "threads": 249561088
+        },
+        "r4d_attn_rmsnorm_head_f32_exact": {
+          "dispatches": 800,
+          "threads": 7942144
+        },
+        "r4d_attn_rope_neox_exact": {
+          "dispatches": 800,
+          "threads": 7942144
+        },
+        "r4d_attn_kv_write": {
+          "dispatches": 400,
+          "threads": 9076736
+        },
+        "r4d_attn_scores_f32_exact": {
+          "dispatches": 400,
+          "threads": 62273280
+        },
+        "r4d_attn_softmax_max_f32": {
+          "dispatches": 400,
+          "threads": 212736
+        },
+        "r4d_attn_exp_f64_exact": {
+          "dispatches": 400,
+          "threads": 62273280
+        },
+        "r4d_attn_softmax_norm_f32_exact": {
+          "dispatches": 400,
+          "threads": 212736
+        },
+        "r4d_attn_vsum_f32_exact": {
+          "dispatches": 400,
+          "threads": 850944
+        },
+        "r4d_attn_gate_sigmoid_mul_f32_exact": {
+          "dispatches": 400,
+          "threads": 54460416
+        },
+        "q8_0_projection_fused2_t8_r2_b8": {
+          "dispatches": 448,
+          "threads": 14698496
+        },
+        "bf16_a6_strict_dd_cert_s8": {
+          "dispatches": 392,
+          "threads": 34242560
+        },
+        "q8_0_projection_fused2_s32_r1": {
+          "dispatches": 3136,
+          "threads": 823115776
+        }
+      }
+    }
+  },
+  "all_ok": true,
+  "no_owned_remain": true,
+  "host_before": {
+    "date_utc": "2026-12-23T22:53:15Z",
+    "time_local": "2026-12-23 17:53:15 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 2047091,
+      "pages_inactive": 1498770,
+      "pages_speculative": 5479,
+      "available_bytes_est": 58185154560,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  2047091.\nPages active:                                 748127.\nPages inactive:                              1498770.\nPages speculative:                              5479.\nPages throttled:                                   0.\nPages wired down:                            3346268.\nPages purgeable:                                2713.\n\"Translation faults\":                      410075823.\nPages copy-on-write:                       132924140.\nPages zero filled:                         401989756.\nPages reactivated:                          51961180.\nPages purged:                               28333914.\nFile-backed pages:                           1850183.\nAnonymous pages:                              402193.\nPages stored in compressor:                  1149487.\nPages occupied by compressor:                 666607.\nDecompressions:                            537388866.\nCompressions:                              572324308.\nPageins:                                    91846352.\nPageouts:                                       7324.\nSwapins:                                    52224007.\nSwapouts:                                   66640993."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 51%",
+      "free_percentage": 51
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 985.50M  free = 1062.50M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 985.5,
+      "free_mib": 1062.5
+    },
+    "loadavg": {
+      "raw": "{ 2.30 2.37 2.69 }",
+      "load1": 2.3,
+      "load5": 2.37,
+      "load15": 2.69
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=39977059)\t84%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by coreaudiod, Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 54,
+        "Tiler Utilization %": 54,
+        "In use system memory": 51240763392,
+        "Alloc system memory": 55312416768
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 66848,
+        "cpu_pct": 28.3,
+        "rss_kb": 408272,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 17.0,
+        "rss_kb": 5940080,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 1692,
+        "cpu_pct": 13.1,
+        "rss_kb": 71856,
+        "state": "R",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      },
+      {
+        "pid": 987,
+        "cpu_pct": 8.1,
+        "rss_kb": 278288,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 66839,
+        "cpu_pct": 7.4,
+        "rss_kb": 88016,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 66917,
+        "cpu_pct": 7.0,
+        "rss_kb": 418368,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"
+      },
+      {
+        "pid": 49897,
+        "cpu_pct": 5.3,
+        "rss_kb": 778160,
+        "state": "S+",
+        "comm": "opencode"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-23T22:55:21Z",
+    "time_local": "2026-12-23 17:55:21 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 46339,
+      "pages_inactive": 1487734,
+      "pages_speculative": 1114,
+      "available_bytes_est": 25152503808,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    46339.\nPages active:                                 904150.\nPages inactive:                              1487734.\nPages speculative:                              1114.\nPages throttled:                                   0.\nPages wired down:                            5224382.\nPages purgeable:                               15564.\n\"Translation faults\":                      410596709.\nPages copy-on-write:                       140619519.\nPages zero filled:                         402949048.\nPages reactivated:                          51963377.\nPages purged:                               28348302.\nFile-backed pages:                           1854125.\nAnonymous pages:                              538873.\nPages stored in compressor:                  1125851.\nPages occupied by compressor:                 648623.\nDecompressions:                            537442062.\nCompressions:                              572353981.\nPageins:                                    93799089.\nPageouts:                                       7333.\nSwapins:                                    52224019.\nSwapouts:                                   66640993."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 29%",
+      "free_percentage": 29
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 985.50M  free = 1062.50M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 985.5,
+      "free_mib": 1062.5
+    },
+    "loadavg": {
+      "raw": "{ 1.39 2.12 2.55 }",
+      "load1": 1.39,
+      "load5": 2.12,
+      "load15": 2.55
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=39977059)\t85%; charging; 1:37 remaining present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by coreaudiod, Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 99,
+        "Renderer Utilization %": 95,
+        "Tiler Utilization %": 95,
+        "In use system memory": 51226443776,
+        "Alloc system memory": 55337861120
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 66848,
+        "cpu_pct": 17.7,
+        "rss_kb": 451504,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 737,
+        "cpu_pct": 15.7,
+        "rss_kb": 15488,
+        "state": "Ss",
+        "comm": "/usr/libexec/airportd"
+      },
+      {
+        "pid": 987,
+        "cpu_pct": 15.1,
+        "rss_kb": 242048,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 14.1,
+        "rss_kb": 6416400,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 66839,
+        "cpu_pct": 12.3,
+        "rss_kb": 128992,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 1692,
+        "cpu_pct": 10.5,
+        "rss_kb": 72880,
+        "state": "S",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      }
+    ]
+  }
+}

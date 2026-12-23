@@ -1,0 +1,373 @@
+{
+  "description": "Milestone 1 reproduction of R003.G.1 diagnostic output-parallel strict vsum",
+  "production_shader": "experiments/r003f4d-metal-full-attention/metal/kernels.metal",
+  "production_shader_sha256": "5eafb57112d3956ad29aeb84ffe2736c90166205f451e256b97c481eee0dd6e5",
+  "diagnostic_shader": "experiments/r003g1-metal-performance-characterization/metal/r003g1-diag-kernels.metal",
+  "diagnostic_shader_sha256": "4707e3f626c6c82dff126ed685fe9f17ff7e8fc6793baf9fa1c32bb068fd8bd1",
+  "fixture": {
+    "model_shape": "27B",
+    "B": 1,
+    "L": 547,
+    "nh": 24,
+    "nkv": 4,
+    "hd": 256,
+    "qdim": 6144,
+    "kvdim": 1024,
+    "slot0": 546,
+    "groups": 4,
+    "prob_stride": 547,
+    "domain": "normal finite F32 Q/K/V and strict exact softmax probabilities (seeds 201/202/203)"
+  },
+  "production_geometry": {
+    "kernel": "r4d_attn_vsum_f32_exact",
+    "grid": [
+      4,
+      24,
+      1
+    ],
+    "threads": [
+      32,
+      1,
+      1
+    ]
+  },
+  "diagnostic_geometry": {
+    "kernel": "diag_attn_vsum_f32_exact_perdim",
+    "grid": [
+      256,
+      24,
+      1
+    ],
+    "threads": [
+      32,
+      1,
+      1
+    ]
+  },
+  "timing_boundary": "same synchronous single-dispatch path (fbm_dispatch_offsets via metal_ctypes.dispatch); GPU = command GPUEnd-GPUStart; client = command wait/command_ms; identical buffers, params, warmup=2, reps=9",
+  "timings": {
+    "incumbent": {
+      "reps": 9,
+      "warmup": 2,
+      "geometry": {
+        "grid": [
+          4,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ]
+      },
+      "gpu_ms_median": 5.798166661406867,
+      "gpu_ms_min": 5.751958335167728,
+      "gpu_ms_max": 7.003250007983297,
+      "command_ms_median": 6.074834,
+      "command_ms_min": 6.00825,
+      "command_ms_max": 7.272292,
+      "wait_ms_median": 6.061709,
+      "wait_ms_min": 6.000917,
+      "wait_ms_max": 7.253834,
+      "gpu_samples_ms": [
+        5.751958335167728,
+        5.753541670856066,
+        5.76050000381656,
+        5.762000000686385,
+        5.798166661406867,
+        5.830916677950881,
+        5.842750004376285,
+        5.861916666617617,
+        7.003250007983297
+      ],
+      "command_samples_ms": [
+        6.00825,
+        6.027166,
+        6.044958,
+        6.074417,
+        6.074834,
+        6.083333,
+        6.086584,
+        6.100958,
+        7.272292
+      ],
+      "wait_samples_ms": [
+        6.000917,
+        6.020625,
+        6.026208,
+        6.061375,
+        6.061709,
+        6.071583,
+        6.071709,
+        6.078917,
+        7.253834
+      ]
+    },
+    "diagnostic_perdim": {
+      "reps": 9,
+      "warmup": 2,
+      "geometry": {
+        "grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ]
+      },
+      "gpu_ms_median": 0.18975000421050936,
+      "gpu_ms_min": 0.18791666661854833,
+      "gpu_ms_max": 0.28175000625196844,
+      "command_ms_median": 0.399166,
+      "command_ms_min": 0.356083,
+      "command_ms_max": 0.50875,
+      "wait_ms_median": 0.394166,
+      "wait_ms_min": 0.349792,
+      "wait_ms_max": 0.503708,
+      "gpu_samples_ms": [
+        0.18791666661854833,
+        0.18812499183695763,
+        0.18816666852217168,
+        0.18862501019611955,
+        0.18975000421050936,
+        0.18983334302902222,
+        0.18995832942891866,
+        0.19024999346584082,
+        0.28175000625196844
+      ],
+      "command_samples_ms": [
+        0.356083,
+        0.365291,
+        0.376542,
+        0.38625,
+        0.399166,
+        0.402584,
+        0.424542,
+        0.4485,
+        0.50875
+      ],
+      "wait_samples_ms": [
+        0.349792,
+        0.359125,
+        0.371209,
+        0.380917,
+        0.394166,
+        0.397625,
+        0.419417,
+        0.441209,
+        0.503708
+      ]
+    }
+  },
+  "speedup_gpu_median": 30.55687237284253,
+  "speedup_client_command_median": 15.218816231843393,
+  "errors": {
+    "diagnostic_vs_incumbent_compact_stride": {
+      "elements": 6144,
+      "bitwise_different_elements": 0,
+      "first_diff_indices": [],
+      "ref_nonfinite": 0,
+      "alt_nonfinite": 0,
+      "max_abs_error": 0.0
+    },
+    "diagnostic_vs_incumbent_production_stride_4096_poisoned": {
+      "elements": 6144,
+      "bitwise_different_elements": 0,
+      "first_diff_indices": [],
+      "ref_nonfinite": 0,
+      "alt_nonfinite": 0,
+      "max_abs_error": 0.0
+    }
+  },
+  "repeatability": {
+    "incumbent_identical": true,
+    "optimized_identical": true
+  },
+  "weights_read_per_dispatch_bytes": 2240512,
+  "logical_vsum_fma_count": 3360768,
+  "all_ok": true,
+  "host_before": {
+    "date_utc": "2026-12-23T21:53:50Z",
+    "time_local": "2026-12-23 16:53:50 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 100275,
+      "pages_inactive": 2319600,
+      "pages_speculative": 1241,
+      "available_bytes_est": 39667564544,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                   100275.\nPages active:                                2289420.\nPages inactive:                              2319600.\nPages speculative:                              1241.\nPages throttled:                                   0.\nPages wired down:                            3363974.\nPages purgeable:                               19267.\n\"Translation faults\":                      376605015.\nPages copy-on-write:                        11850491.\nPages zero filled:                         382535742.\nPages reactivated:                          41208648.\nPages purged:                               28174908.\nFile-backed pages:                           3216464.\nAnonymous pages:                             1393797.\nPages stored in compressor:                   405106.\nPages occupied by compressor:                 237832.\nDecompressions:                            533620963.\nCompressions:                              567234132.\nPageins:                                    57170494.\nPageouts:                                       4702.\nSwapins:                                    52222173.\nSwapouts:                                   66640901."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 56%",
+      "free_percentage": 56
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 1016.06M  free = 1031.94M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 1016.06,
+      "free_mib": 1031.94
+    },
+    "loadavg": {
+      "raw": "{ 2.12 2.48 2.65 }",
+      "load1": 2.12,
+      "load5": 2.48,
+      "load15": 2.65
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=39977059)\t84%; discharging; 20:00 remaining present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            10\n sleep                1 (sleep prevented by coreaudiod, coreaudiod, powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         2\n tcpkeepalive         1\n powermode            0\n womp                 0",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 0,
+        "Renderer Utilization %": 0,
+        "Tiler Utilization %": 0,
+        "In use system memory": 51189415936,
+        "Alloc system memory": 54996303872
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 79051,
+        "cpu_pct": 24.3,
+        "rss_kb": 36320,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 987,
+        "cpu_pct": 14.8,
+        "rss_kb": 278880,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 769,
+        "cpu_pct": 13.2,
+        "rss_kb": 21872,
+        "state": "Ss",
+        "comm": "/usr/libexec/syspolicyd"
+      },
+      {
+        "pid": 668,
+        "cpu_pct": 9.7,
+        "rss_kb": 230016,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 49897,
+        "cpu_pct": 5.0,
+        "rss_kb": 383552,
+        "state": "S+",
+        "comm": "opencode"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 0.3,
+        "rss_kb": 21481312,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-23T21:53:50Z",
+    "time_local": "2026-12-23 16:53:50 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 84734,
+      "pages_inactive": 2319711,
+      "pages_speculative": 1288,
+      "available_bytes_est": 39415529472,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    84734.\nPages active:                                2291035.\nPages inactive:                              2319711.\nPages speculative:                              1288.\nPages throttled:                                   0.\nPages wired down:                            3377744.\nPages purgeable:                               19249.\n\"Translation faults\":                      376617154.\nPages copy-on-write:                        11852298.\nPages zero filled:                         382553622.\nPages reactivated:                          41208648.\nPages purged:                               28174908.\nFile-backed pages:                           3216886.\nAnonymous pages:                             1395148.\nPages stored in compressor:                   405104.\nPages occupied by compressor:                 237830.\nDecompressions:                            533620965.\nCompressions:                              567234132.\nPageins:                                    57170816.\nPageouts:                                       4702.\nSwapins:                                    52222173.\nSwapouts:                                   66640901."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 56%",
+      "free_percentage": 56
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 1016.06M  free = 1031.94M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 1016.06,
+      "free_mib": 1031.94
+    },
+    "loadavg": {
+      "raw": "{ 2.12 2.48 2.65 }",
+      "load1": 2.12,
+      "load5": 2.48,
+      "load15": 2.65
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=39977059)\t84%; discharging; 20:00 remaining present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            10\n sleep                1 (sleep prevented by coreaudiod, coreaudiod, powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         2\n tcpkeepalive         1\n powermode            0\n womp                 0",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 87,
+        "Renderer Utilization %": 29,
+        "Tiler Utilization %": 29,
+        "In use system memory": 51374718976,
+        "Alloc system memory": 55221387264
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 79051,
+        "cpu_pct": 18.6,
+        "rss_kb": 73040,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 987,
+        "cpu_pct": 16.5,
+        "rss_kb": 278960,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 769,
+        "cpu_pct": 13.9,
+        "rss_kb": 21888,
+        "state": "Ss",
+        "comm": "/usr/libexec/syspolicyd"
+      },
+      {
+        "pid": 1692,
+        "cpu_pct": 13.1,
+        "rss_kb": 162032,
+        "state": "R",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      },
+      {
+        "pid": 668,
+        "cpu_pct": 11.0,
+        "rss_kb": 230208,
+        "state": "Rs",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 0.1,
+        "rss_kb": 21481312,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      }
+    ]
+  }
+}

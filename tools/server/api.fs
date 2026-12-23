@@ -76,6 +76,8 @@ Create cfg-serializer 64 allot
 Variable cfg-serializer-len
 Create cfg-graph 16 allot
 Variable cfg-graph-len
+Create cfg-vsum 16 allot
+Variable cfg-vsum-len
 Variable cfg-log-stats
 Variable cfg-loaded             \ 1 after a successful load
 Variable cfg-start-us           \ utime at startup (uptime base)
@@ -85,6 +87,7 @@ Variable cfg-start-us           \ utime at startup (uptime base)
   0 cfg-serializer-len !
   s" 127.0.0.1" dup cfg-host-len ! cfg-host swap cmove
   0 cfg-graph-len !
+  0 cfg-vsum-len !
   FB-DEFAULT-PORT cfg-port !
   FB-DEFAULT-CONTEXT cfg-context !
   1 cfg-workers !
@@ -245,8 +248,38 @@ Create api-model-buf 512 allot
     s" FORTHBRAIN_METAL_GRAPH" cfg-graph cfg-graph-len @ 1 xt execute drop
   else drop then ;
 
+: cfg-vsum-canonical ( a u -- ca cu )
+  { a u }
+  a u s" incumbent" str= if s" incumbent" exit then
+  a u s" inc" str= if s" incumbent" exit then
+  a u s" original" str= if s" incumbent" exit then
+  a u s" orig" str= if s" incumbent" exit then
+  a u s" 0" str= if s" incumbent" exit then
+  a u s" optimized" str= if s" optimized" exit then
+  a u s" opt" str= if s" optimized" exit then
+  a u s" parallel" str= if s" optimized" exit then
+  a u s" perdim" str= if s" optimized" exit then
+  a u s" 1" str= if s" optimized" exit then
+  a u s" auto" str= if s" auto" exit then
+  a u s" default" str= if s" auto" exit then
+  s" server: invalid vsum (incumbent|optimized|auto)" exception throw ;
+
+: cfg-store-vsum-string ( ca cu -- )
+  { va vu }
+  vu 16 > if s" server: vsum value too long" exception throw then
+  va cfg-vsum vu move vu cfg-vsum-len ! ;
+
+: api-apply-vsum-env ( -- )
+  { | xt }
+  cfg-vsum-len @ 0= if exit then
+  s" setenv" find-name ?dup if
+    name>interpret to xt
+    s" FORTHBRAIN_METAL_VSUM" cfg-vsum cfg-vsum-len @ 1 xt execute drop
+  else drop then ;
+
 : api-apply-exec-config ( -- )
   api-apply-graph-env
+  api-apply-vsum-env
   \ backend first (fb-select-backend records the choice; a loaded model
   \ would be re-bound, nothing is loaded yet)
   cfg-backend @ case
@@ -978,6 +1011,8 @@ Variable cp-seed
   s" strict" json-key cfg-strict @ s>d json-put-int
   s" gemm" json-key api-gemm-name$ json-put-str
   s" elem" json-key api-elem-name$ json-put-str
+  s" metal_vsum" json-key fb-gpu-vsum$ json-put-str
+  s" metal_vsum_selector" json-key fb-gpu-vsum-selector$ json-put-str
   s" chat_serializer" json-key chat-active-id json-put-str
   s" engine_bytes" json-key fb-model-bytes s>d json-put-int
   json-end
@@ -1144,6 +1179,9 @@ Variable cp-seed
   s" FORTHBRAIN_CHAT_SERIALIZER" cfg-serializer 64 cfg-serializer-len cfg-env-str
   s" FORTHBRAIN_METAL_GRAPH" getenv dup 0> if
     cfg-graph-canonical cfg-store-graph-string
+  else 2drop then
+  s" FORTHBRAIN_METAL_VSUM" getenv dup 0> if
+    cfg-vsum-canonical cfg-store-vsum-string
   else 2drop then ;
 
 \ -- arguments ---------------------------------------------------------------
@@ -1259,6 +1297,9 @@ Variable cfg-arg-pushed?
   then
   a u s" --graph" str= if
     cfg-arg-value cfg-graph-canonical cfg-store-graph-string exit
+  then
+  a u s" --vsum" str= if
+    cfg-arg-value cfg-vsum-canonical cfg-store-vsum-string exit
   then
   a u s" --reuse" str= if
     cfg-arg-value to vn to v
@@ -1399,6 +1440,8 @@ Variable cfg-arg-pushed?
   cfg-backend @ 3 = if
     ."  metal_mode=" fb-gpu-mode$ type
     ."  metal_kernel=" fb-gpu-kernel$ type
+    ."  metal_vsum=" fb-gpu-vsum$ type
+    ."  metal_vsum_selector=" fb-gpu-vsum-selector$ type
     ."  batch_fb=" fb-last-batch-fallback$ type
     ."  gpu_req_q8_calls=" fb-last-gpu-projection-calls 0 .r
     ."  gpu_req_gemm=" fb-last-gpu-gemm-calls 0 .r
@@ -1505,7 +1548,12 @@ Variable cfg-arg-pushed?
   cfg-backend @ 3 = if
     s" metal_mode" json-key fb-gpu-mode$ json-put-str
     s" metal_kernel" json-key fb-gpu-kernel$ json-put-str
+    s" metal_vsum" json-key fb-gpu-vsum$ json-put-str
+    s" metal_vsum_selector" json-key fb-gpu-vsum-selector$ json-put-str
     s" effective_graph" json-key fb-gpu-graph-mode$ json-put-str
+    s" g4_vsum_opt_calls" json-key fb-g4-vsum-opt-calls s>d json-put-int
+    s" g4_vsum_inc_calls" json-key fb-g4-vsum-inc-calls s>d json-put-int
+    s" g4_vsum_fallbacks" json-key fb-g4-vsum-fallbacks s>d json-put-int
     s" g4_attn_blocks" json-key fb-g4-attn-blocks s>d json-put-int
     s" g4_attn_fallbacks" json-key fb-g4-attn-fallbacks s>d json-put-int
     s" g4_kv_allocated_bytes" json-key fb-g4-kv-allocated-bytes s>d json-put-int
@@ -2042,6 +2090,7 @@ Variable api-lfd
   cfg-backend @ 3 = if
     ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
     ."   kernel: " fb-gpu-kernel$ type
+    ."   vsum: " fb-gpu-vsum$ type ."  (" fb-gpu-vsum-selector$ type ." )"
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
     ."   effective graph: " fb-gpu-graph-mode$ type
     ."   weights=" fb-gpu-weight-mode$ type cr

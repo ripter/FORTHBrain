@@ -1,0 +1,2727 @@
+{
+  "description": "R003.G.2A isolated production strict vsum kernel benchmarks (global GPU times; not whole-model throughput)",
+  "shader": "experiments/r003g2a-metal-parallel-vsum/metal/kernels.metal",
+  "shader_sha256": "72c372f3d5f22d71bc66882c938abf3efa54d5c27ec24a0d16fee9cc2612b54d",
+  "pipeline_properties": {
+    "r4d_attn_vsum_f32_exact": {
+      "max_total_threads_per_threadgroup": 1024,
+      "thread_execution_width": 32
+    },
+    "r4d_attn_vsum_f32_exact_perdim": {
+      "max_total_threads_per_threadgroup": 1024,
+      "thread_execution_width": 32
+    }
+  },
+  "timing_methodology": {
+    "sync": "identical buffers/params; warmup=2 reps=5; fbm_dispatch_offsets; GPU from GPUStart/End; client=command_ms; group repeated command buffer with barriers for secondary GPU estimate",
+    "group_repeats": "adaptive per case: target ~60 ms incumbent command time, same repeats for both kernels, cap 200",
+    "bandwidth": "logical bytes from contract access pattern (includes GQA amplification), not physical memory counters"
+  },
+  "cases": [
+    {
+      "name": "27b_decode_L55",
+      "model": "27b",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 54,
+        "L_max": 55,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 96,
+          "threadgroups": 24
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 6144,
+          "threadgroups": 192
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.9590416739229113,
+          "gpu_ms_min": 0.9237916674464941,
+          "gpu_ms_max": 0.9943750046659261,
+          "command_ms_median": 1.1185,
+          "command_ms_min": 1.102417,
+          "command_ms_max": 1.161458,
+          "wait_ms_median": 1.112125,
+          "wait_ms_min": 1.096084,
+          "wait_ms_max": 1.149333,
+          "encode_ms_median": 0.003667,
+          "commit_ms_median": 0.002583
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.13208332529757172,
+          "gpu_ms_min": 0.037333331420086324,
+          "gpu_ms_max": 0.1345000055152923,
+          "command_ms_median": 0.302292,
+          "command_ms_min": 0.234875,
+          "command_ms_max": 0.332209,
+          "wait_ms_median": 0.296333,
+          "wait_ms_min": 0.227167,
+          "wait_ms_max": 0.322167,
+          "encode_ms_median": 0.004417,
+          "commit_ms_median": 0.003291
+        },
+        "group_incumbent": {
+          "repeats_per_command": 63,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.9414656085446329,
+          "gpu_ms_command_median": 59.31233333831187,
+          "gpu_ms_command_min": 59.07287501031533,
+          "gpu_ms_command_max": 59.817749992362224
+        },
+        "group_optimized": {
+          "repeats_per_command": 63,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.03126455033900186,
+          "gpu_ms_command_median": 1.9696666713571176,
+          "gpu_ms_command_min": 1.6718749975552782,
+          "gpu_ms_command_max": 2.5614166806917638
+        }
+      },
+      "speedup_gpu_median": 7.260883777435779,
+      "speedup_client_command_median": 3.700064837971233,
+      "speedup_group_gpu_median": 30.11287859049022,
+      "numerical": {
+        "elements": 6144,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 1351680,
+        "unique_v": 225280,
+        "gqa_amplification": 6.0,
+        "probabilities_read": 5280,
+        "output_write": 24576,
+        "total_logical": 1381536,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 1.4094069494092176,
+        "v_read_optimized": 10.233540054770637,
+        "total_incumbent": 1.4405380262036969,
+        "total_optimized": 10.459579185241779
+      },
+      "logical_fma_count": 337920
+    },
+    {
+      "name": "27b_decode_L166",
+      "model": "27b",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 165,
+        "L_max": 166,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 96,
+          "threadgroups": 24
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 6144,
+          "threadgroups": 192
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 2.59574998926837,
+          "gpu_ms_min": 2.5344166642753407,
+          "gpu_ms_max": 2.6441250083735213,
+          "command_ms_median": 2.796958,
+          "command_ms_min": 2.74775,
+          "command_ms_max": 2.851333,
+          "wait_ms_median": 2.791333,
+          "wait_ms_min": 2.742833,
+          "wait_ms_max": 2.845667,
+          "encode_ms_median": 0.00325,
+          "commit_ms_median": 0.002375
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.07933333108667284,
+          "gpu_ms_min": 0.06183332880027592,
+          "gpu_ms_max": 0.25404167536180466,
+          "command_ms_median": 0.293625,
+          "command_ms_min": 0.24825,
+          "command_ms_max": 0.512541,
+          "wait_ms_median": 0.279458,
+          "wait_ms_min": 0.243083,
+          "wait_ms_max": 0.507125,
+          "encode_ms_median": 0.003333,
+          "commit_ms_median": 0.002042
+        },
+        "group_incumbent": {
+          "repeats_per_command": 23,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 2.6908677530667298,
+          "gpu_ms_command_median": 61.88995832053479,
+          "gpu_ms_command_min": 60.194749996298924,
+          "gpu_ms_command_max": 62.43074999656528
+        },
+        "group_optimized": {
+          "repeats_per_command": 23,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.08616847828860678,
+          "gpu_ms_command_median": 1.981875000637956,
+          "gpu_ms_command_min": 1.6612499894108623,
+          "gpu_ms_command_max": 2.6159999979427084
+        }
+      },
+      "speedup_gpu_median": 32.71953860644619,
+      "speedup_client_command_median": 9.525612601106854,
+      "speedup_group_gpu_median": 31.227982743923157,
+      "numerical": {
+        "elements": 6144,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 4079616,
+        "unique_v": 679936,
+        "gqa_amplification": 6.0,
+        "probabilities_read": 15936,
+        "output_write": 24576,
+        "total_logical": 4120128,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 1.571652130161375,
+        "v_read_optimized": 51.423732548718505,
+        "total_incumbent": 1.5872591802114526,
+        "total_optimized": 51.93438802536476
+      },
+      "logical_fma_count": 1019904
+    },
+    {
+      "name": "27b_decode_L547",
+      "model": "27b",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 546,
+        "L_max": 547,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 96,
+          "threadgroups": 24
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 6144,
+          "threadgroups": 192
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 8.623083325801417,
+          "gpu_ms_min": 6.775500005460344,
+          "gpu_ms_max": 9.673374996054918,
+          "command_ms_median": 8.908583,
+          "command_ms_min": 7.062209,
+          "command_ms_max": 9.865167,
+          "wait_ms_median": 8.896167,
+          "wait_ms_min": 7.055959,
+          "wait_ms_max": 9.85825,
+          "encode_ms_median": 0.004792,
+          "commit_ms_median": 0.00275
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.31975000456441194,
+          "gpu_ms_min": 0.2755416644504294,
+          "gpu_ms_max": 0.36212499253451824,
+          "command_ms_median": 0.481,
+          "command_ms_min": 0.46,
+          "command_ms_max": 0.571625,
+          "wait_ms_median": 0.475292,
+          "wait_ms_min": 0.454291,
+          "wait_ms_max": 0.566167,
+          "encode_ms_median": 0.003292,
+          "commit_ms_median": 0.002417
+        },
+        "group_incumbent": {
+          "repeats_per_command": 7,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 8.444642855985355,
+          "gpu_ms_command_median": 59.112499991897494,
+          "gpu_ms_command_min": 55.38779166818131,
+          "gpu_ms_command_max": 62.72266666928772
+        },
+        "group_optimized": {
+          "repeats_per_command": 7,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.31439285625570584,
+          "gpu_ms_command_median": 2.200749993789941,
+          "gpu_ms_command_min": 2.113166672643274,
+          "gpu_ms_command_max": 2.2722083376720548
+        }
+      },
+      "speedup_gpu_median": 26.96820391777146,
+      "speedup_client_command_median": 18.520962577962578,
+      "speedup_group_gpu_median": 26.860161380756868,
+      "numerical": {
+        "elements": 6144,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 13443072,
+        "unique_v": 2240512,
+        "gqa_amplification": 6.0,
+        "probabilities_read": 52512,
+        "output_write": 24576,
+        "total_logical": 13520160,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 1.5589634811687987,
+        "v_read_optimized": 42.042445060519036,
+        "total_incumbent": 1.5679032069127612,
+        "total_optimized": 42.283533407351165
+      },
+      "logical_fma_count": 3360768
+    },
+    {
+      "name": "27b_decode_L1352",
+      "model": "27b",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 1351,
+        "L_max": 1352,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 96,
+          "threadgroups": 24
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 6144,
+          "threadgroups": 192
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 20.28729167068377,
+          "gpu_ms_min": 15.978249997715466,
+          "gpu_ms_max": 22.604166661039926,
+          "command_ms_median": 20.603542,
+          "command_ms_min": 16.206792,
+          "command_ms_max": 22.88275,
+          "wait_ms_median": 20.561375,
+          "wait_ms_min": 16.186875,
+          "wait_ms_max": 22.847458,
+          "encode_ms_median": 0.022209,
+          "commit_ms_median": 0.007125
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.752499996451661,
+          "gpu_ms_min": 0.7026250095805153,
+          "gpu_ms_max": 0.8519583352608606,
+          "command_ms_median": 0.944459,
+          "command_ms_min": 0.868166,
+          "command_ms_max": 1.049875,
+          "wait_ms_median": 0.936834,
+          "wait_ms_min": 0.86175,
+          "wait_ms_max": 1.038417,
+          "encode_ms_median": 0.004209,
+          "commit_ms_median": 0.003416
+        },
+        "group_incumbent": {
+          "repeats_per_command": 3,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 21.359874997870065,
+          "gpu_ms_command_median": 64.0796249936102,
+          "gpu_ms_command_min": 55.23374999756925,
+          "gpu_ms_command_max": 64.66037499194499
+        },
+        "group_optimized": {
+          "repeats_per_command": 3,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.7624166658691441,
+          "gpu_ms_command_median": 2.2872499976074323,
+          "gpu_ms_command_min": 1.1203750036656857,
+          "gpu_ms_command_max": 2.478000009432435
+        }
+      },
+      "speedup_gpu_median": 26.9598561679023,
+      "speedup_client_command_median": 21.8151788484201,
+      "speedup_group_gpu_median": 28.016012705493672,
+      "numerical": {
+        "elements": 6144,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 33226752,
+        "unique_v": 5537792,
+        "gqa_amplification": 6.0,
+        "probabilities_read": 129792,
+        "output_write": 24576,
+        "total_logical": 33381120,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 1.6378111252777248,
+        "v_read_optimized": 44.15515236767767,
+        "total_incumbent": 1.645420223747141,
+        "total_optimized": 44.360292567980544
+      },
+      "logical_fma_count": 8306688
+    },
+    {
+      "name": "27b_decode_L2048",
+      "model": "27b",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 2047,
+        "L_max": 2048,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 96,
+          "threadgroups": 24
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            24,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 6144,
+          "threadgroups": 192
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 29.833333333954215,
+          "gpu_ms_min": 22.803916668635793,
+          "gpu_ms_max": 31.82175000256393,
+          "command_ms_median": 30.237,
+          "command_ms_min": 22.9945,
+          "command_ms_max": 32.023167,
+          "wait_ms_median": 30.214792,
+          "wait_ms_min": 22.977333,
+          "wait_ms_max": 32.007042,
+          "encode_ms_median": 0.013584,
+          "commit_ms_median": 0.003875
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              24,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 1.1457916698418558,
+          "gpu_ms_min": 1.0783750039990991,
+          "gpu_ms_max": 1.203499996336177,
+          "command_ms_median": 1.390333,
+          "command_ms_min": 1.275875,
+          "command_ms_max": 2.138708,
+          "wait_ms_median": 1.369291,
+          "wait_ms_min": 1.270041,
+          "wait_ms_max": 2.133375,
+          "encode_ms_median": 0.008292,
+          "commit_ms_median": 0.005167
+        },
+        "group_incumbent": {
+          "repeats_per_command": 2,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 28.632187502807938,
+          "gpu_ms_command_median": 57.264375005615875,
+          "gpu_ms_command_min": 51.68637499446049,
+          "gpu_ms_command_max": 64.3664166709641
+        },
+        "group_optimized": {
+          "repeats_per_command": 2,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 1.232062502822373,
+          "gpu_ms_command_median": 2.464125005644746,
+          "gpu_ms_command_min": 2.261250003357418,
+          "gpu_ms_command_max": 2.8268750029383227
+        }
+      },
+      "speedup_gpu_median": 26.03731037604058,
+      "speedup_client_command_median": 21.74802727116453,
+      "speedup_group_gpu_median": 23.239232942499388,
+      "numerical": {
+        "elements": 6144,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 50331648,
+        "unique_v": 8388608,
+        "gqa_amplification": 6.0,
+        "probabilities_read": 196608,
+        "output_write": 24576,
+        "total_logical": 50552832,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 1.687094346333604,
+        "v_read_optimized": 43.92739912915135,
+        "total_incumbent": 1.6945083351602652,
+        "total_optimized": 44.12043945735562
+      },
+      "logical_fma_count": 12582912
+    },
+    {
+      "name": "27b_batch32_chunk0",
+      "model": "27b",
+      "shape": {
+        "B": 32,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 0,
+        "L_max": 32,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            768,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 3072,
+          "threadgroups": 768
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            768,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 196608,
+          "threadgroups": 6144
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              768,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.571374999708496,
+          "gpu_ms_min": 0.5157916602911428,
+          "gpu_ms_max": 0.6125000072643161,
+          "command_ms_median": 0.776667,
+          "command_ms_min": 0.729334,
+          "command_ms_max": 1.092375,
+          "wait_ms_median": 0.766083,
+          "wait_ms_min": 0.718959,
+          "wait_ms_max": 1.083625,
+          "encode_ms_median": 0.006125,
+          "commit_ms_median": 0.004459
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              768,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.05595832772087306,
+          "gpu_ms_min": 0.04774999979417771,
+          "gpu_ms_max": 0.15100000018719584,
+          "command_ms_median": 0.262708,
+          "command_ms_min": 0.233667,
+          "command_ms_max": 0.353584,
+          "wait_ms_median": 0.256666,
+          "wait_ms_min": 0.228292,
+          "wait_ms_max": 0.347125,
+          "encode_ms_median": 0.003375,
+          "commit_ms_median": 0.002667
+        },
+        "group_incumbent": {
+          "repeats_per_command": 105,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.6114182539195532,
+          "gpu_ms_command_median": 64.19891666155308,
+          "gpu_ms_command_min": 63.65291666588746,
+          "gpu_ms_command_max": 64.39758333726786
+        },
+        "group_optimized": {
+          "repeats_per_command": 105,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.06688611119032084,
+          "gpu_ms_command_median": 7.023041674983688,
+          "gpu_ms_command_min": 6.8361250014277175,
+          "gpu_ms_command_max": 7.2853333404054865
+        }
+      },
+      "speedup_gpu_median": 10.210723282485924,
+      "speedup_client_command_median": 2.956388842364907,
+      "speedup_group_gpu_median": 9.14118406704488,
+      "numerical": {
+        "elements": 196608,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 12976128,
+        "unique_v": 131072,
+        "gqa_amplification": 99.0,
+        "probabilities_read": 50688,
+        "output_write": 786432,
+        "total_logical": 13813248,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 22.710353107189075,
+        "v_read_optimized": 231.88913122505204,
+        "total_incumbent": 24.17545046081337,
+        "total_optimized": 246.84883488481216
+      },
+      "logical_fma_count": 3244032
+    },
+    {
+      "name": "27b_batch32_slot512",
+      "model": "27b",
+      "shape": {
+        "B": 32,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 512,
+        "L_max": 544,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            768,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 3072,
+          "threadgroups": 768
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            768,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 196608,
+          "threadgroups": 6144
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              768,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 13.332166665350087,
+          "gpu_ms_min": 11.66658331931103,
+          "gpu_ms_max": 13.582125000539236,
+          "command_ms_median": 13.5245,
+          "command_ms_min": 11.981667,
+          "command_ms_max": 13.7785,
+          "wait_ms_median": 13.5135,
+          "wait_ms_min": 11.958833,
+          "wait_ms_max": 13.767583,
+          "encode_ms_median": 0.012375,
+          "commit_ms_median": 0.003125
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              768,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 1.1308333341730759,
+          "gpu_ms_min": 0.9937916620401666,
+          "gpu_ms_max": 1.2760833342326805,
+          "command_ms_median": 1.464541,
+          "command_ms_min": 1.186292,
+          "command_ms_max": 1.575791,
+          "wait_ms_median": 1.4475,
+          "wait_ms_min": 1.179083,
+          "wait_ms_max": 1.561666,
+          "encode_ms_median": 0.00525,
+          "commit_ms_median": 0.006542
+        },
+        "group_incumbent": {
+          "repeats_per_command": 5,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 10.361724998801947,
+          "gpu_ms_command_median": 51.80862499400973,
+          "gpu_ms_command_min": 51.67654166871216,
+          "gpu_ms_command_max": 54.47312499745749
+        },
+        "group_optimized": {
+          "repeats_per_command": 5,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 1.085366666666232,
+          "gpu_ms_command_median": 5.42683333333116,
+          "gpu_ms_command_min": 4.956000004312955,
+          "gpu_ms_command_max": 6.121500002336688
+        }
+      },
+      "speedup_gpu_median": 11.7896831146203,
+      "speedup_client_command_median": 9.234633922846816,
+      "speedup_group_gpu_median": 9.546750712944409,
+      "numerical": {
+        "elements": 196608,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 415629312,
+        "unique_v": 2228224,
+        "gqa_amplification": 186.529,
+        "probabilities_read": 1623552,
+        "output_write": 786432,
+        "total_logical": 418039296,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 31.17492620912162,
+        "v_read_optimized": 367.54250112721496,
+        "total_incumbent": 31.35569082604345,
+        "total_optimized": 369.6736586790591
+      },
+      "logical_fma_count": 103907328
+    },
+    {
+      "name": "27b_batch7_partial547",
+      "model": "27b",
+      "shape": {
+        "B": 7,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "slot0": 540,
+        "L_max": 547,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 6,
+        "qdim": 6144,
+        "kvdim": 1024
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            168,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 672,
+          "threadgroups": 168
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            168,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 43008,
+          "threadgroups": 1344
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              168,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 5.799583334010094,
+          "gpu_ms_min": 5.791374991531484,
+          "gpu_ms_max": 5.826333333970979,
+          "command_ms_median": 6.015375,
+          "command_ms_min": 6.013333,
+          "command_ms_max": 6.085208,
+          "wait_ms_median": 6.004042,
+          "wait_ms_min": 5.99225,
+          "wait_ms_max": 6.066333,
+          "encode_ms_median": 0.010292,
+          "commit_ms_median": 0.00575
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              168,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.28900000324938446,
+          "gpu_ms_min": 0.27099999715574086,
+          "gpu_ms_max": 0.28966667014174163,
+          "command_ms_median": 0.472583,
+          "command_ms_min": 0.461083,
+          "command_ms_max": 0.513041,
+          "wait_ms_median": 0.46,
+          "wait_ms_min": 0.455208,
+          "wait_ms_max": 0.484083,
+          "encode_ms_median": 0.009041,
+          "commit_ms_median": 0.003542
+        },
+        "group_incumbent": {
+          "repeats_per_command": 10,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 7.956312500755303,
+          "gpu_ms_command_median": 79.56312500755303,
+          "gpu_ms_command_min": 76.92049999604933,
+          "gpu_ms_command_max": 82.28829166910145
+        },
+        "group_optimized": {
+          "repeats_per_command": 10,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.6153249996714294,
+          "gpu_ms_command_median": 6.153249996714294,
+          "gpu_ms_command_min": 3.635375003796071,
+          "gpu_ms_command_max": 16.872000007424504
+        }
+      },
+      "speedup_gpu_median": 20.06776217578623,
+      "speedup_client_command_median": 12.728716437112634,
+      "speedup_group_gpu_median": 12.930260439611272,
+      "numerical": {
+        "elements": 43008,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 93585408,
+        "unique_v": 2240512,
+        "gqa_amplification": 41.77,
+        "probabilities_read": 365568,
+        "output_write": 172032,
+        "total_logical": 94123008,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 16.136574407198115,
+        "v_read_optimized": 323.82493753553035,
+        "total_incumbent": 16.2292707215777,
+        "total_optimized": 325.6851451270718
+      },
+      "logical_fma_count": 23396352
+    },
+    {
+      "name": "08b_decode_L55",
+      "model": "08b",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 54,
+        "L_max": 55,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 32,
+          "threadgroups": 8
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 2048,
+          "threadgroups": 64
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.931875008973293,
+          "gpu_ms_min": 0.8548750047339126,
+          "gpu_ms_max": 1.102125010220334,
+          "command_ms_median": 1.182875,
+          "command_ms_min": 1.069,
+          "command_ms_max": 1.328083,
+          "wait_ms_median": 1.171917,
+          "wait_ms_min": 1.058417,
+          "wait_ms_max": 1.316083,
+          "encode_ms_median": 0.005625,
+          "commit_ms_median": 0.004041
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.05025000427849591,
+          "gpu_ms_min": 0.0319166574627161,
+          "gpu_ms_max": 0.608125003054738,
+          "command_ms_median": 0.22125,
+          "command_ms_min": 0.203041,
+          "command_ms_max": 1.244458,
+          "wait_ms_median": 0.212667,
+          "wait_ms_min": 0.197666,
+          "wait_ms_max": 1.239083,
+          "encode_ms_median": 0.003292,
+          "commit_ms_median": 0.002167
+        },
+        "group_incumbent": {
+          "repeats_per_command": 64,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 1.201333333256116,
+          "gpu_ms_command_median": 76.88533332839143,
+          "gpu_ms_command_min": 73.79883332760073,
+          "gpu_ms_command_max": 81.11250000365544
+        },
+        "group_optimized": {
+          "repeats_per_command": 64,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.06529687516376725,
+          "gpu_ms_command_median": 4.179000010481104,
+          "gpu_ms_command_min": 1.8336250068387017,
+          "gpu_ms_command_max": 7.307500010938384
+        }
+      },
+      "speedup_gpu_median": 18.544774718996024,
+      "speedup_client_command_median": 5.346327683615819,
+      "speedup_group_gpu_median": 18.398021807982733,
+      "numerical": {
+        "elements": 2048,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 450560,
+        "unique_v": 112640,
+        "gqa_amplification": 4.0,
+        "probabilities_read": 1760,
+        "output_write": 8192,
+        "total_logical": 460512,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 0.4834983186172265,
+        "v_read_optimized": 8.966367395769826,
+        "total_incumbent": 0.49417786244463824,
+        "total_optimized": 9.164417130150822
+      },
+      "logical_fma_count": 112640
+    },
+    {
+      "name": "08b_decode_L166",
+      "model": "08b",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 165,
+        "L_max": 166,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 32,
+          "threadgroups": 8
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 2048,
+          "threadgroups": 64
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 2.821999994921498,
+          "gpu_ms_min": 2.321583335287869,
+          "gpu_ms_max": 3.459583327639848,
+          "command_ms_median": 3.038125,
+          "command_ms_min": 2.602125,
+          "command_ms_max": 3.723417,
+          "wait_ms_median": 3.027875,
+          "wait_ms_min": 2.583084,
+          "wait_ms_max": 3.711208,
+          "encode_ms_median": 0.009,
+          "commit_ms_median": 0.003209
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.34037498699035496,
+          "gpu_ms_min": 0.07624999852851033,
+          "gpu_ms_max": 1.0384583292761818,
+          "command_ms_median": 0.806834,
+          "command_ms_min": 0.258,
+          "command_ms_max": 1.46825,
+          "wait_ms_median": 0.791292,
+          "wait_ms_min": 0.246791,
+          "wait_ms_max": 1.454167,
+          "encode_ms_median": 0.007625,
+          "commit_ms_median": 0.002917
+        },
+        "group_incumbent": {
+          "repeats_per_command": 21,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 3.184809524100274,
+          "gpu_ms_command_median": 66.88100000610575,
+          "gpu_ms_command_min": 59.11495833424851,
+          "gpu_ms_command_max": 67.43162500788458
+        },
+        "group_optimized": {
+          "repeats_per_command": 21,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.18658134892272452,
+          "gpu_ms_command_median": 3.918208327377215,
+          "gpu_ms_command_min": 2.948624998680316,
+          "gpu_ms_command_max": 5.0187083397759125
+        }
+      },
+      "speedup_gpu_median": 8.29085597585778,
+      "speedup_client_command_median": 3.765489555472377,
+      "speedup_group_gpu_median": 17.06928126786837,
+      "numerical": {
+        "elements": 2048,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 1359872,
+        "unique_v": 339968,
+        "gqa_amplification": 4.0,
+        "probabilities_read": 5312,
+        "output_write": 8192,
+        "total_logical": 1373376,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 0.48188235380837724,
+        "v_read_optimized": 3.9952171927325963,
+        "total_incumbent": 0.48666761249877477,
+        "total_optimized": 4.034891083341905
+      },
+      "logical_fma_count": 339968
+    },
+    {
+      "name": "08b_decode_L547",
+      "model": "08b",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 546,
+        "L_max": 547,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 32,
+          "threadgroups": 8
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 2048,
+          "threadgroups": 64
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 8.363000000827014,
+          "gpu_ms_min": 8.160583325661719,
+          "gpu_ms_max": 8.748041655053385,
+          "command_ms_median": 8.603875,
+          "command_ms_min": 8.430167,
+          "command_ms_max": 9.017042,
+          "wait_ms_median": 8.5905,
+          "wait_ms_min": 8.414542,
+          "wait_ms_max": 9.010334,
+          "encode_ms_median": 0.007875,
+          "commit_ms_median": 0.003083
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.9327083389507607,
+          "gpu_ms_min": 0.272749995929189,
+          "gpu_ms_max": 1.597416659933515,
+          "command_ms_median": 1.136084,
+          "command_ms_min": 0.583417,
+          "command_ms_max": 1.856541,
+          "wait_ms_median": 1.13025,
+          "wait_ms_min": 0.570167,
+          "wait_ms_max": 1.85125,
+          "encode_ms_median": 0.003375,
+          "commit_ms_median": 0.002208
+        },
+        "group_incumbent": {
+          "repeats_per_command": 7,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 8.075273809871371,
+          "gpu_ms_command_median": 56.52691666909959,
+          "gpu_ms_command_min": 53.926166670862585,
+          "gpu_ms_command_max": 63.207500003045425
+        },
+        "group_optimized": {
+          "repeats_per_command": 7,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.32573214308026116,
+          "gpu_ms_command_median": 2.280125001561828,
+          "gpu_ms_command_min": 0.9892500092973933,
+          "gpu_ms_command_max": 5.5995000002440065
+        }
+      },
+      "speedup_gpu_median": 8.966361349609969,
+      "speedup_client_command_median": 7.57327363117516,
+      "speedup_group_gpu_median": 24.791148130203425,
+      "numerical": {
+        "elements": 2048,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 4481024,
+        "unique_v": 1120256,
+        "gqa_amplification": 4.0,
+        "probabilities_read": 17504,
+        "output_write": 8192,
+        "total_logical": 4506720,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 0.5358153772039785,
+        "v_read_optimized": 4.80431428868844,
+        "total_incumbent": 0.538887958813145,
+        "total_optimized": 4.831864165672393
+      },
+      "logical_fma_count": 1120256
+    },
+    {
+      "name": "08b_decode_L1352",
+      "model": "08b",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 1351,
+        "L_max": 1352,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 32,
+          "threadgroups": 8
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 2048,
+          "threadgroups": 64
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 15.685083330026828,
+          "gpu_ms_min": 14.364166680024937,
+          "gpu_ms_max": 21.862208333914168,
+          "command_ms_median": 15.993375,
+          "command_ms_min": 14.538542,
+          "command_ms_max": 28.187167,
+          "wait_ms_median": 15.984416,
+          "wait_ms_min": 14.52825,
+          "wait_ms_max": 28.174292,
+          "encode_ms_median": 0.007917,
+          "commit_ms_median": 0.004
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.7164166599977762,
+          "gpu_ms_min": 0.6501666648546234,
+          "gpu_ms_max": 1.3762500020675361,
+          "command_ms_median": 11.513208,
+          "command_ms_min": 0.923458,
+          "command_ms_max": 16.155959,
+          "wait_ms_median": 11.500375,
+          "wait_ms_min": 0.916833,
+          "wait_ms_max": 16.147917,
+          "encode_ms_median": 0.004875,
+          "commit_ms_median": 0.003167
+        },
+        "group_incumbent": {
+          "repeats_per_command": 4,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 20.659718749811873,
+          "gpu_ms_command_median": 82.63887499924749,
+          "gpu_ms_command_min": 78.89074999548029,
+          "gpu_ms_command_max": 89.94999999413267
+        },
+        "group_optimized": {
+          "repeats_per_command": 4,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 1.0969062495860271,
+          "gpu_ms_command_median": 4.3876249983441085,
+          "gpu_ms_command_min": 3.0312916642287746,
+          "gpu_ms_command_max": 6.683291663648561
+        }
+      },
+      "speedup_gpu_median": 21.893800362034458,
+      "speedup_client_command_median": 1.3891328116368609,
+      "speedup_group_gpu_median": 18.83453463557971,
+      "numerical": {
+        "elements": 2048,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 11075584,
+        "unique_v": 2768896,
+        "gqa_amplification": 4.0,
+        "probabilities_read": 43264,
+        "output_write": 8192,
+        "total_logical": 11127040,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 0.7061221012959105,
+        "v_read_optimized": 15.459696316992936,
+        "total_incumbent": 0.7094026704148194,
+        "total_optimized": 15.531520442356184
+      },
+      "logical_fma_count": 2768896
+    },
+    {
+      "name": "08b_decode_L2048",
+      "model": "08b",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 2047,
+        "L_max": 2048,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 32,
+          "threadgroups": 8
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            8,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 2048,
+          "threadgroups": 64
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 32.63408334169071,
+          "gpu_ms_min": 30.39833332877606,
+          "gpu_ms_max": 33.82291666639503,
+          "command_ms_median": 32.85225,
+          "command_ms_min": 30.675958,
+          "command_ms_max": 34.050792,
+          "wait_ms_median": 32.83725,
+          "wait_ms_min": 30.665208,
+          "wait_ms_max": 34.03525,
+          "encode_ms_median": 0.008541,
+          "commit_ms_median": 0.002583
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              8,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 1.1322499922243878,
+          "gpu_ms_min": 1.000625008600764,
+          "gpu_ms_max": 1.2008333287667483,
+          "command_ms_median": 1.340709,
+          "command_ms_min": 1.212459,
+          "command_ms_max": 1.3935,
+          "wait_ms_median": 1.334417,
+          "wait_ms_min": 1.197459,
+          "wait_ms_max": 1.377708,
+          "encode_ms_median": 0.004708,
+          "commit_ms_median": 0.002667
+        },
+        "group_incumbent": {
+          "repeats_per_command": 2,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 31.77172916184645,
+          "gpu_ms_command_median": 63.5434583236929,
+          "gpu_ms_command_min": 56.927499987068586,
+          "gpu_ms_command_max": 66.49254167859908
+        },
+        "group_optimized": {
+          "repeats_per_command": 2,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 1.2134999997215346,
+          "gpu_ms_command_median": 2.426999999443069,
+          "gpu_ms_command_min": 2.0726249931612983,
+          "gpu_ms_command_max": 2.9854999884264544
+        }
+      },
+      "speedup_gpu_median": 28.822330373859106,
+      "speedup_client_command_median": 24.503639492238808,
+      "speedup_group_gpu_median": 26.181894659363167,
+      "numerical": {
+        "elements": 2048,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 16777216,
+        "unique_v": 4194304,
+        "gqa_amplification": 4.0,
+        "probabilities_read": 65536,
+        "output_write": 8192,
+        "total_logical": 16850944,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 0.5141010343185206,
+        "v_read_optimized": 14.817589856671082,
+        "total_incumbent": 0.5163602673794907,
+        "total_optimized": 14.882706218345906
+      },
+      "logical_fma_count": 4194304
+    },
+    {
+      "name": "08b_batch32_chunk0",
+      "model": "08b",
+      "shape": {
+        "B": 32,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 0,
+        "L_max": 32,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            256,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 1024,
+          "threadgroups": 256
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            256,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 65536,
+          "threadgroups": 2048
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              256,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.5389166617533192,
+          "gpu_ms_min": 0.3691666788654402,
+          "gpu_ms_max": 0.6744166603311896,
+          "command_ms_median": 0.72,
+          "command_ms_min": 0.569292,
+          "command_ms_max": 0.923208,
+          "wait_ms_median": 0.713208,
+          "wait_ms_min": 0.560917,
+          "wait_ms_max": 0.9175,
+          "encode_ms_median": 0.003625,
+          "commit_ms_median": 0.002334
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              256,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.035124990972690284,
+          "gpu_ms_min": 0.025000001187436283,
+          "gpu_ms_max": 0.05949998740106821,
+          "command_ms_median": 0.223417,
+          "command_ms_min": 0.177291,
+          "command_ms_max": 0.418875,
+          "wait_ms_median": 0.217834,
+          "wait_ms_min": 0.172583,
+          "wait_ms_max": 0.413833,
+          "encode_ms_median": 0.003167,
+          "commit_ms_median": 0.001958
+        },
+        "group_incumbent": {
+          "repeats_per_command": 111,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.5316159910541279,
+          "gpu_ms_command_median": 59.0093750070082,
+          "gpu_ms_command_min": 58.53345833020285,
+          "gpu_ms_command_max": 60.20304167759605
+        },
+        "group_optimized": {
+          "repeats_per_command": 111,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.03348798795208872,
+          "gpu_ms_command_median": 3.717166662681848,
+          "gpu_ms_command_min": 2.9145833250368014,
+          "gpu_ms_command_max": 3.8913749885978177
+        }
+      },
+      "speedup_gpu_median": 15.342827053602019,
+      "speedup_client_command_median": 3.2226732970185794,
+      "speedup_group_gpu_median": 15.87482627546066,
+      "numerical": {
+        "elements": 65536,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 4325376,
+        "unique_v": 65536,
+        "gqa_amplification": 66.0,
+        "probabilities_read": 16896,
+        "output_write": 262144,
+        "total_logical": 4604416,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 8.026057286719917,
+        "v_read_optimized": 123.14240887244596,
+        "total_incumbent": 8.543836787342828,
+        "total_optimized": 131.0866102024037
+      },
+      "logical_fma_count": 1081344
+    },
+    {
+      "name": "08b_batch32_slot512",
+      "model": "08b",
+      "shape": {
+        "B": 32,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 512,
+        "L_max": 544,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            256,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 1024,
+          "threadgroups": 256
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            256,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 65536,
+          "threadgroups": 2048
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              256,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 7.682249997742474,
+          "gpu_ms_min": 7.602583325933665,
+          "gpu_ms_max": 7.790124989696778,
+          "command_ms_median": 7.9505,
+          "command_ms_min": 7.801709,
+          "command_ms_max": 7.986625,
+          "wait_ms_median": 7.937083,
+          "wait_ms_min": 7.784875,
+          "wait_ms_max": 7.975292,
+          "encode_ms_median": 0.009833,
+          "commit_ms_median": 0.003584
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              256,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.45700000191573054,
+          "gpu_ms_min": 0.40987499232869595,
+          "gpu_ms_max": 0.6930416711838916,
+          "command_ms_median": 0.6565,
+          "command_ms_min": 0.643042,
+          "command_ms_max": 0.946792,
+          "wait_ms_median": 0.650958,
+          "wait_ms_min": 0.629167,
+          "wait_ms_max": 0.933333,
+          "encode_ms_median": 0.007959,
+          "commit_ms_median": 0.005458
+        },
+        "group_incumbent": {
+          "repeats_per_command": 8,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 7.709062499998254,
+          "gpu_ms_command_median": 61.67249999998603,
+          "gpu_ms_command_min": 60.67516666371375,
+          "gpu_ms_command_max": 62.40787499700673
+        },
+        "group_optimized": {
+          "repeats_per_command": 8,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.4631041665561497,
+          "gpu_ms_command_median": 3.7048333324491978,
+          "gpu_ms_command_min": 3.5627083270810544,
+          "gpu_ms_command_max": 3.9442083361791447
+        }
+      },
+      "speedup_gpu_median": 16.810174979296956,
+      "speedup_client_command_median": 12.11043412033511,
+      "speedup_group_gpu_median": 16.646497822134272,
+      "numerical": {
+        "elements": 65536,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 138543104,
+        "unique_v": 1114112,
+        "gqa_amplification": 124.353,
+        "probabilities_read": 541184,
+        "output_write": 262144,
+        "total_logical": 139346432,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 18.0341832198526,
+        "v_read_optimized": 303.1577755344232,
+        "total_incumbent": 18.13875258432734,
+        "total_optimized": 304.9156048487174
+      },
+      "logical_fma_count": 34635776
+    },
+    {
+      "name": "08b_batch7_partial547",
+      "model": "08b",
+      "shape": {
+        "B": 7,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "slot0": 540,
+        "L_max": 547,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "gqa_group": 4,
+        "qdim": 2048,
+        "kvdim": 512
+      },
+      "geometry": {
+        "incumbent": {
+          "kernel": "r4d_attn_vsum_f32_exact",
+          "grid": [
+            4,
+            56,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 224,
+          "threadgroups": 56
+        },
+        "optimized": {
+          "kernel": "r4d_attn_vsum_f32_exact_perdim",
+          "grid": [
+            256,
+            56,
+            1
+          ],
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "total_threads": 14336,
+          "threadgroups": 448
+        },
+        "dispatch_count": 1
+      },
+      "timing_boundary": "synchronous single-dispatch fbm_dispatch_offsets: GPU=GPUEnd-GPUStart, client=command_ms median; repeated group-encoded same command buffer with barriers as secondary GPU estimate",
+      "timings": {
+        "incumbent": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              4,
+              56,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 8.203000004868954,
+          "gpu_ms_min": 6.350958326947875,
+          "gpu_ms_max": 9.354624999104999,
+          "command_ms_median": 8.544791,
+          "command_ms_min": 6.663792,
+          "command_ms_max": 9.510959,
+          "wait_ms_median": 8.534958,
+          "wait_ms_min": 6.650209,
+          "wait_ms_max": 9.50225,
+          "encode_ms_median": 0.006666,
+          "commit_ms_median": 0.003167
+        },
+        "optimized": {
+          "reps": 5,
+          "warmup": 2,
+          "geometry": {
+            "grid": [
+              256,
+              56,
+              1
+            ],
+            "threads": [
+              32,
+              1,
+              1
+            ]
+          },
+          "gpu_ms_median": 0.2816666674334556,
+          "gpu_ms_min": 0.24899998970795423,
+          "gpu_ms_max": 0.341124992701225,
+          "command_ms_median": 0.456584,
+          "command_ms_min": 0.433167,
+          "command_ms_max": 0.542209,
+          "wait_ms_median": 0.451834,
+          "wait_ms_min": 0.426959,
+          "wait_ms_max": 0.536667,
+          "encode_ms_median": 0.00325,
+          "commit_ms_median": 0.001875
+        },
+        "group_incumbent": {
+          "repeats_per_command": 7,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 8.36337499952476,
+          "gpu_ms_command_median": 58.543624996673316,
+          "gpu_ms_command_min": 51.869708331651054,
+          "gpu_ms_command_max": 60.24604167032521
+        },
+        "group_optimized": {
+          "repeats_per_command": 7,
+          "samples": 5,
+          "gpu_ms_per_dispatch_median": 0.27291071351750623,
+          "gpu_ms_command_median": 1.9103749946225435,
+          "gpu_ms_command_min": 1.444249995984137,
+          "gpu_ms_command_max": 2.6010833389591426
+        }
+      },
+      "speedup_gpu_median": 29.123076861080598,
+      "speedup_client_command_median": 18.714608921907033,
+      "speedup_group_gpu_median": 30.645095942663605,
+      "numerical": {
+        "elements": 14336,
+        "bit_differences": 0
+      },
+      "logical_traffic_bytes": {
+        "v_read_amplified": 31195136,
+        "unique_v": 1120256,
+        "gqa_amplification": 27.846,
+        "probabilities_read": 121856,
+        "output_write": 57344,
+        "total_logical": 31374336,
+        "note": "logical bytes derived from contract access pattern, not measured physical GPU memory traffic"
+      },
+      "effective_logical_bandwidth_gb_s": {
+        "v_read_incumbent": 3.8028935732639138,
+        "v_read_optimized": 110.7519618286744,
+        "total_incumbent": 3.824739239470623,
+        "total_optimized": 111.38817484469389
+      },
+      "logical_fma_count": 7798784
+    }
+  ],
+  "geometry_sweep": [
+    {
+      "name": "27b_decode_L547",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "L": 547
+      },
+      "variants": [
+        {
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.32883332460187376,
+          "gpu_ms_min": 0.296791666187346,
+          "gpu_ms_max": 0.40529167745262384,
+          "command_ms_median": 0.516542,
+          "group_gpu_ms_per_dispatch_median": 0.3095812498941086,
+          "bit_differences": 0
+        },
+        {
+          "threads": [
+            64,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.3636250039562583,
+          "gpu_ms_min": 0.18845833255909383,
+          "gpu_ms_max": 0.537541665835306,
+          "command_ms_median": 0.581167,
+          "group_gpu_ms_per_dispatch_median": 0.3206812500138767,
+          "bit_differences": 0
+        },
+        {
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.29979167447891086,
+          "gpu_ms_min": 0.2210416569141671,
+          "gpu_ms_max": 0.47104166878852993,
+          "command_ms_median": 0.470916,
+          "group_gpu_ms_per_dispatch_median": 0.3049749997444451,
+          "bit_differences": 0
+        }
+      ]
+    },
+    {
+      "name": "27b_decode_L1352",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "L": 1352
+      },
+      "variants": [
+        {
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.7796249992679805,
+          "gpu_ms_min": 0.6820000126026571,
+          "gpu_ms_max": 0.8102083374978974,
+          "command_ms_median": 0.9835,
+          "group_gpu_ms_per_dispatch_median": 0.7728083335678093,
+          "bit_differences": 0
+        },
+        {
+          "threads": [
+            64,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.7544166728621349,
+          "gpu_ms_min": 0.7084583339747041,
+          "gpu_ms_max": 0.8589166682213545,
+          "command_ms_median": 0.926709,
+          "group_gpu_ms_per_dispatch_median": 0.7603333331644535,
+          "bit_differences": 0
+        },
+        {
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.7903749938122928,
+          "gpu_ms_min": 0.712875000317581,
+          "gpu_ms_max": 0.8537499961676076,
+          "command_ms_median": 0.979917,
+          "group_gpu_ms_per_dispatch_median": 0.768979166605277,
+          "bit_differences": 0
+        }
+      ]
+    },
+    {
+      "name": "08b_decode_L547",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "L": 547
+      },
+      "variants": [
+        {
+          "threads": [
+            32,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.28683332493528724,
+          "gpu_ms_min": 0.2744999947026372,
+          "gpu_ms_max": 0.40570832788944244,
+          "command_ms_median": 0.502083,
+          "group_gpu_ms_per_dispatch_median": 0.31682291664765216,
+          "bit_differences": 0
+        },
+        {
+          "threads": [
+            64,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.33045832242351025,
+          "gpu_ms_min": 0.29170833295211196,
+          "gpu_ms_max": 0.38116666837595403,
+          "command_ms_median": 0.553459,
+          "group_gpu_ms_per_dispatch_median": 0.32918541619437747,
+          "bit_differences": 0
+        },
+        {
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "gpu_ms_median": 0.3352083294885233,
+          "gpu_ms_min": 0.28016667056363076,
+          "gpu_ms_max": 0.3991249977843836,
+          "command_ms_median": 0.5225,
+          "group_gpu_ms_per_dispatch_median": 0.3201645835360978,
+          "bit_differences": 0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "by_model": {
+      "27b": {
+        "cases": 8,
+        "decode_speedups": {
+          "27b_decode_L55": 7.260883777435779,
+          "27b_decode_L166": 32.71953860644619,
+          "27b_decode_L547": 26.96820391777146,
+          "27b_decode_L1352": 26.9598561679023,
+          "27b_decode_L2048": 26.03731037604058
+        },
+        "batch_speedups": {
+          "27b_batch32_chunk0": 10.210723282485924,
+          "27b_batch32_slot512": 11.7896831146203,
+          "27b_batch7_partial547": 20.06776217578623
+        },
+        "min_speedup": 7.260883777435779,
+        "max_speedup": 32.71953860644619,
+        "all_bit_differences_zero": true
+      },
+      "08b": {
+        "cases": 8,
+        "decode_speedups": {
+          "08b_decode_L55": 18.544774718996024,
+          "08b_decode_L166": 8.29085597585778,
+          "08b_decode_L547": 8.966361349609969,
+          "08b_decode_L1352": 21.893800362034458,
+          "08b_decode_L2048": 28.822330373859106
+        },
+        "batch_speedups": {
+          "08b_batch32_chunk0": 15.342827053602019,
+          "08b_batch32_slot512": 16.810174979296956,
+          "08b_batch7_partial547": 29.123076861080598
+        },
+        "min_speedup": 8.29085597585778,
+        "max_speedup": 29.123076861080598,
+        "all_bit_differences_zero": true
+      }
+    },
+    "all_ok": true
+  },
+  "host_before": {
+    "date_utc": "2026-12-23T22:13:40Z",
+    "time_local": "2026-12-23 17:13:40 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1949316,
+      "pages_inactive": 1321031,
+      "pages_speculative": 13362,
+      "available_bytes_est": 53800288256,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1949316.\nPages active:                                1317594.\nPages inactive:                              1321031.\nPages speculative:                             13362.\nPages throttled:                                   0.\nPages wired down:                            3414682.\nPages purgeable:                                2538.\n\"Translation faults\":                      386589635.\nPages copy-on-write:                        27047040.\nPages zero filled:                         388348649.\nPages reactivated:                          41863415.\nPages purged:                               28207431.\nFile-backed pages:                           1741036.\nAnonymous pages:                              910951.\nPages stored in compressor:                   654347.\nPages occupied by compressor:                 296357.\nDecompressions:                            533904524.\nCompressions:                              567977311.\nPageins:                                    66147264.\nPageouts:                                       6531.\nSwapins:                                    52222806.\nSwapouts:                                   66640969."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 55%",
+      "free_percentage": 55
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 1001.12M  free = 1046.88M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 1001.12,
+      "free_mib": 1046.88
+    },
+    "loadavg": {
+      "raw": "{ 2.52 2.59 2.77 }",
+      "load1": 2.52,
+      "load5": 2.59,
+      "load15": 2.77
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=39977059)\t84%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by coreaudiod, coreaudiod, Hermes Agent, powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 72,
+        "Tiler Utilization %": 73,
+        "In use system memory": 51959644160,
+        "Alloc system memory": 55771545600
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 81292,
+        "cpu_pct": 28.2,
+        "rss_kb": 36656,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 66848,
+        "cpu_pct": 25.5,
+        "rss_kb": 454128,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 668,
+        "cpu_pct": 18.6,
+        "rss_kb": 172368,
+        "state": "Rs",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 15.8,
+        "rss_kb": 16557856,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 49911,
+        "cpu_pct": 7.9,
+        "rss_kb": 471632,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 66839,
+        "cpu_pct": 7.9,
+        "rss_kb": 98000,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 66917,
+        "cpu_pct": 5.9,
+        "rss_kb": 635616,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"
+      },
+      {
+        "pid": 956,
+        "cpu_pct": 5.8,
+        "rss_kb": 17104,
+        "state": "Ss",
+        "comm": "/System/Library/ExtensionKit/Extensions/WallpaperAerialsExtension.appex/Contents/MacOS/WallpaperAerialsExtension"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-23T22:13:49Z",
+    "time_local": "2026-12-23 17:13:49 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1882730,
+      "pages_inactive": 1348363,
+      "pages_speculative": 13829,
+      "available_bytes_est": 53164802048,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1882730.\nPages active:                                1362851.\nPages inactive:                              1348363.\nPages speculative:                             13829.\nPages throttled:                                   0.\nPages wired down:                            3417619.\nPages purgeable:                                7357.\n\"Translation faults\":                      386729659.\nPages copy-on-write:                        27050661.\nPages zero filled:                         388430573.\nPages reactivated:                          41863420.\nPages purged:                               28207431.\nFile-backed pages:                           1763758.\nAnonymous pages:                              961285.\nPages stored in compressor:                   643834.\nPages occupied by compressor:                 286950.\nDecompressions:                            533915273.\nCompressions:                              567977311.\nPageins:                                    66169755.\nPageouts:                                       6531.\nSwapins:                                    52222810.\nSwapouts:                                   66640969."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 55%",
+      "free_percentage": 55
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 1001.12M  free = 1046.88M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 1001.12,
+      "free_mib": 1046.88
+    },
+    "loadavg": {
+      "raw": "{ 3.06 2.70 2.81 }",
+      "load1": 3.06,
+      "load5": 2.7,
+      "load15": 2.81
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=39977059)\t84%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by coreaudiod, coreaudiod, coreaudiod, powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 99,
+        "Renderer Utilization %": 96,
+        "Tiler Utilization %": 96,
+        "In use system memory": 51975946240,
+        "Alloc system memory": 56156995584
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 668,
+        "cpu_pct": 16.8,
+        "rss_kb": 172416,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 14.8,
+        "rss_kb": 17046432,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 956,
+        "cpu_pct": 6.7,
+        "rss_kb": 17104,
+        "state": "Ss",
+        "comm": "/System/Library/ExtensionKit/Extensions/WallpaperAerialsExtension.appex/Contents/MacOS/WallpaperAerialsExtension"
+      }
+    ]
+  }
+}

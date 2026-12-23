@@ -1,0 +1,38 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+
+GC_START model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.ggufqdim=2048 graph=attn-full
+
+TAP_OBS name=attn_gated tap=16 nelem=2048 expected=2048 logit_diffs=0 waits_delta=3 splits_delta=3 
+
+TAP_INT name=attn_gated tap=16 effect_diffs=248320 restore_diffs=0 waits_delta=0 
+
+CUSTOM_ATTN hits=6 logit_diffs=0 sig_before=-1 sig_after_bind=0 sig_after_restore=-1 
+
+CUSTOM_SIGMOID hits=6 logit_diffs=0 
+
+CUSTOM_RMSNORM hits=397 logit_diffs=0 
+
+CUSTOM_GATE_HOOK hits=6 logit_diffs=0 
+GC_LIVE_BUFS_CLOSED=0 GC_LIVE_GRPS_CLOSED=0 GC_DEPTH=0 GC_FDEPTH=0 
+GC_DONE
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1130:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2738:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1131:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2739:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1132:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2741:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1133:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2742:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1134:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2740:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1138:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:382:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1155:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2765:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1168:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2780:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1172:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1176:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original location2026-12-23 17:07:22.406 gforth-fast[80575:1146577] Metal API Validation Enabled

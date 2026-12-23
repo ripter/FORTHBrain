@@ -1,0 +1,52 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+
+PROF label=long512-full-opt backend=metal bf16=auto graph=attn-full vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=432 vsum_inc_calls=0 vsum_fallbacks=0 batch=32 eff_b=32 wall_us=22097518 prompt_n=547 gen_n=8 decode_steps=7 prefill_us=20535546 decode_us=1560361 ttft_us=20536438 total_us=22095907 c_cmds=25 c_disp=40416 c_bar=29991 c_drop=0 c_enc_us=35015 c_com_us=179 c_wait_us=22043654 c_gpu_us=22016573 c_drv_us=9846 c_qdelay_us=22726 c_postw_us=4369 c_ovl_cpu_us=0 c_use_wait_us=22016573 c_true_sync_us=62275 c_idle_gap_us=75522 c_ul_us=199 c_ul_b=11345920 c_dl_us=467 c_dl_b=19251200 c_gpu_valid=25 gpu_calls=11200 dispatches=40416 cmd_bufs=25 sync_waits=25 grouped_cmds=25 graph_chains=2800 graph_saved_waits=5183 graph_barriers=29991 arena_b=18597888 rec_arena_b=156893184 gpu_exec_us=22016575 gpu_wait_us=22043655 gpu_submit_us=15407 bf16_gpu_calls=1208 bf16_gemv=344 bf16_gemm=864 bf16_cpu_calls=0 bf16_exec_us=0 cpu_q8_calls=0 rec_core_gpu_layers=1296 rec_cpu_fallbacks=0 attn_blocks=432 attn_batch_blocks=304 attn_fallbacks=0 kv_writes=8912 kv_alloc_b=536870912 kv_populated_b=4538368 kv_scratch_b=39848960 tap_splits=0 q35_norm_us=0 q35_proj_us=0 q35_rope_us=0 q35_attn_us=0 q35_gate_us=0 q35_ffn_us=0 q35_kv_us=0 q35_elem_us=0 q35r_norm_us=0 q35r_proj_us=8782 q35r_conv_us=0 q35r_gate_us=0 q35r_delta_us=8768 q35r_onorm_us=0 q35r_outp_us=0 q35r_ffn_us=9651 q35r_state_us=0 q35r_elem_us=0 ids=271,27775,383,279,3766,8129,11,279
+KPROF_BEGIN
+KPROF name=rmsnorm_f32_exact dispatches=3208 threads=18155520
+KPROF name=quantize_f32_q8_0_exact dispatches=6000 threads=1152745472
+KPROF name=q8_0_projection_fused2_t8_r4_b4 dispatches=7616 threads=999915520
+KPROF name=ssm_sigmoid_f32_exact dispatches=1200 threads=1308672
+KPROF name=ssm_gate_decay_f32_exact dispatches=1200 threads=1308672
+KPROF name=ssm_conv1d_silu_f32_exact dispatches=1200 threads=272302080
+KPROF name=ssm_conv1d_commit_hist dispatches=1200 threads=9216000
+KPROF name=ssm_l2_norm_f32_exact dispatches=1200 threads=27230208
+KPROF name=ssm_delta_f32_exact dispatches=1200 threads=235929600
+KPROF name=rmsnorm_head_f32_exact dispatches=1200 threads=40845312
+KPROF name=silu_mul_f32_exact dispatches=2800 threads=780599296
+KPROF name=vec_add_f32_exact dispatches=3200 threads=363069440
+KPROF name=bf16_a6_strict_dd_cert_s8_b4 dispatches=816 threads=249561088
+KPROF name=r4d_attn_rmsnorm_head_f32_exact dispatches=800 threads=7942144
+KPROF name=r4d_attn_rope_neox_exact dispatches=800 threads=7942144
+KPROF name=r4d_attn_kv_write dispatches=400 threads=9076736
+KPROF name=r4d_attn_scores_f32_exact dispatches=400 threads=62273280
+KPROF name=r4d_attn_softmax_max_f32 dispatches=400 threads=212736
+KPROF name=r4d_attn_exp_f64_exact dispatches=400 threads=62273280
+KPROF name=r4d_attn_softmax_norm_f32_exact dispatches=400 threads=212736
+KPROF name=r4d_attn_vsum_f32_exact_perdim dispatches=400 threads=54460416
+KPROF name=r4d_attn_gate_sigmoid_mul_f32_exact dispatches=400 threads=54460416
+KPROF name=q8_0_projection_fused2_t8_r2_b8 dispatches=448 threads=14698496
+KPROF name=bf16_a6_strict_dd_cert_s8 dispatches=392 threads=34242560
+KPROF name=q8_0_projection_fused2_s32_r1 dispatches=3136 threads=823115776
+KPROF_END
+DONE live_bufs=0 live_grps=0
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1130:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2738:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1131:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2739:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1132:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2741:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1133:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2742:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1134:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2740:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1138:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:382:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1155:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2765:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1168:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2780:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1172:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1176:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original location
