@@ -1,0 +1,6731 @@
+{
+  "description": "R003.G.2A production-quality strict output-parallel vsum qualification",
+  "shader": "experiments/r003g2a-metal-parallel-vsum/metal/kernels.metal",
+  "shader_sha256": "72c372f3d5f22d71bc66882c938abf3efa54d5c27ec24a0d16fee9cc2612b54d",
+  "candidate_kernel": "r4d_attn_vsum_f32_exact_perdim",
+  "incumbent_kernel": "r4d_attn_vsum_f32_exact",
+  "negative_control_shader": "experiments/r003g2a-metal-parallel-vsum/metal/r003g2a-negative-controls.metal",
+  "negative_control_shader_sha256": "ba53138afad28074becbb448a0191ebf5e5959b05379f2ed7514c6cafc1203e4",
+  "c_ref_source": "experiments/r003g2a-metal-parallel-vsum/tools/vsum_cpu_ref.c",
+  "c_ref_sha256": "3b85a5f3d15695606b4cc25d69beb4ccd8a9316429d5ba2f3d8dd62fc18ff6c1",
+  "native_cpu_library": "build/libforth_attn_cached.dylib",
+  "native_cpu_library_sha256": "09a3e57fb52091673f0c6d80ece6f8c86dec4bd434dad57d80a1e91f77b378e5",
+  "cases": [
+    {
+      "name": "27b_decode_L1",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 0,
+        "L_max": 1,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L2",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 1,
+        "L_max": 2,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L31",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 30,
+        "L_max": 31,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L32",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 31,
+        "L_max": 32,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L33",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 32,
+        "L_max": 33,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L55",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 54,
+        "L_max": 55,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L166",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 165,
+        "L_max": 166,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L547",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 546,
+        "L_max": 547,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L1352",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 1351,
+        "L_max": 1352,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L2048",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 2047,
+        "L_max": 2048,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_decode_L3071",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 3070,
+        "L_max": 3071,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L1",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 0,
+        "L_max": 1,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L2",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 1,
+        "L_max": 2,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L31",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 30,
+        "L_max": 31,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L32",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 31,
+        "L_max": 32,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L33",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 32,
+        "L_max": 33,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L55",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 54,
+        "L_max": 55,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L166",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 165,
+        "L_max": 166,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L547",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 546,
+        "L_max": 547,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L1352",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 1351,
+        "L_max": 1352,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L2048",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 2047,
+        "L_max": 2048,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_decode_L3071",
+      "category": "real_shape_contexts",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 3070,
+        "L_max": 3071,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_special_L55",
+      "category": "exceptional_values",
+      "kind": "special",
+      "shape": {
+        "B": 2,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 53,
+        "L_max": 55,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          48,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          48,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 192,
+        "optimized_threads_total": 12288
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 4808,
+        "alt_nonfinite": 4808
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 4808,
+        "alt_nonfinite": 4808
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 4808,
+        "alt_nonfinite": 4808
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 4808,
+        "alt_nonfinite": 4808
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 4808,
+        "alt_nonfinite": 4808
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 4808,
+        "native_cpu": 4808
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_special_L55",
+      "category": "exceptional_values",
+      "kind": "special",
+      "shape": {
+        "B": 2,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 53,
+        "L_max": 55,
+        "prob_stride": 4096,
+        "kv_cap": 4096,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          16,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          16,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 64,
+        "optimized_threads_total": 4096
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 4096,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 1811,
+        "alt_nonfinite": 1811
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 4096,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 1811,
+        "alt_nonfinite": 1811
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 4096,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 1811,
+        "alt_nonfinite": 1811
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 4096,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 1811,
+        "alt_nonfinite": 1811
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 4096,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 1811,
+        "alt_nonfinite": 1811
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 1811,
+        "native_cpu": 1811
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_batch_B32_slot0",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 0,
+        "L_max": 32,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          768,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          768,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 3072,
+        "optimized_threads_total": 196608
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_batch_B32_slot32",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 32,
+        "L_max": 64,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          768,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          768,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 3072,
+        "optimized_threads_total": 196608
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "27b_batch_B32_slot30",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 30,
+        "L_max": 62,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          768,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          768,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 3072,
+        "optimized_threads_total": 196608
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_batch_B32_slot31",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 31,
+        "L_max": 63,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          768,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          768,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 3072,
+        "optimized_threads_total": 196608
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 196608,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "27b_batch_B9_slot47",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 9,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 47,
+        "L_max": 56,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          216,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          216,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 864,
+        "optimized_threads_total": 55296
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 55296,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 55296,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 55296,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 55296,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 55296,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_batch_B7_slot55",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 7,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 55,
+        "L_max": 62,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          168,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          168,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 672,
+        "optimized_threads_total": 43008
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 43008,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 43008,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 43008,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 43008,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 43008,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "27b_batch_B17_slot166",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 17,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 166,
+        "L_max": 183,
+        "prob_stride": 256,
+        "kv_cap": 256,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          408,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          408,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 1632,
+        "optimized_threads_total": 104448
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 104448,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 104448,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 104448,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 104448,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 104448,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "27b_batch_B31_slot132",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 31,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 132,
+        "L_max": 163,
+        "prob_stride": 256,
+        "kv_cap": 256,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          744,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          744,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 2976,
+        "optimized_threads_total": 190464
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 190464,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 190464,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 190464,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 190464,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 190464,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "08b_batch_B32_slot0",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 0,
+        "L_max": 32,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          256,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          256,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 1024,
+        "optimized_threads_total": 65536
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_batch_B32_slot32",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 32,
+        "L_max": 64,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          256,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          256,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 1024,
+        "optimized_threads_total": 65536
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "08b_batch_B7_slot55",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 7,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 55,
+        "L_max": 62,
+        "prob_stride": 128,
+        "kv_cap": 128,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          56,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          56,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 224,
+        "optimized_threads_total": 14336
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 14336,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 14336,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 14336,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 14336,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 14336,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "08b_batch_B32_slot132",
+      "category": "batched_causal",
+      "kind": "mixed",
+      "shape": {
+        "B": 32,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 132,
+        "L_max": 164,
+        "prob_stride": 256,
+        "kv_cap": 256,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          256,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          256,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 1024,
+        "optimized_threads_total": 65536
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 65536,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "sequential_decode_steps",
+      "category": "sequential_decode",
+      "steps": [
+        {
+          "L": 1,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 2,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 3,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 4,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 5,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 6,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 7,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 8,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 9,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 10,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 11,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 12,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 13,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 14,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 15,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 16,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 17,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 18,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 19,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 20,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 21,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 22,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 23,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 24,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 25,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 26,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 27,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 28,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 29,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 30,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 31,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 32,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 33,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 34,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 35,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 36,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 37,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 38,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 39,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 40,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 54,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 55,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 56,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 165,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 166,
+          "diffs": 0,
+          "guards": 0
+        },
+        {
+          "L": 167,
+          "diffs": 0,
+          "guards": 0
+        }
+      ],
+      "total_diffs": 0,
+      "diffs_opt_vs_incumbent": {
+        "diffs": 0
+      },
+      "guards": {
+        "total_guard_violations": 0
+      }
+    },
+    {
+      "name": "tail_hd1",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 1,
+        "qdim": 4,
+        "kvdim": 2,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          1,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 8
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 8,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 8,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 8,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 8,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 8,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd2",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 2,
+        "qdim": 8,
+        "kvdim": 4,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          2,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 16
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 16,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 16,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 16,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 16,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 16,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd3",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 3,
+        "qdim": 12,
+        "kvdim": 6,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          3,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 24
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 24,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 24,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 24,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 24,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 24,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd7",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 7,
+        "qdim": 28,
+        "kvdim": 14,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          7,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 56
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 56,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 56,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 56,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 56,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 56,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd15",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 15,
+        "qdim": 60,
+        "kvdim": 30,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          15,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 120
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 120,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 120,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 120,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 120,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 120,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd31",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 31,
+        "qdim": 124,
+        "kvdim": 62,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          31,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 248
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 248,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 248,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 248,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 248,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 248,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd32",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 32,
+        "qdim": 128,
+        "kvdim": 64,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          32,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 256
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 256,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 256,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 256,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 256,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 256,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd33",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 33,
+        "qdim": 132,
+        "kvdim": 66,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          33,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 264
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 264,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 264,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 264,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 264,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 264,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd47",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 47,
+        "qdim": 188,
+        "kvdim": 94,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          47,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 376
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 376,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 376,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 376,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 376,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 376,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd63",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 63,
+        "qdim": 252,
+        "kvdim": 126,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          63,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 504
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 504,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 504,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 504,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 504,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 504,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd64",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 64,
+        "qdim": 256,
+        "kvdim": 128,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          64,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 512
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd65",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 65,
+        "qdim": 260,
+        "kvdim": 130,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          65,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 16,
+        "optimized_threads_total": 520
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 520,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 520,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 520,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 520,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 520,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "tail_hd95",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 95,
+        "qdim": 380,
+        "kvdim": 190,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          95,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 16,
+        "optimized_threads_total": 760
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 760,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 760,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 760,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 760,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 760,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd127",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 127,
+        "qdim": 508,
+        "kvdim": 254,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          127,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 16,
+        "optimized_threads_total": 1016
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 1016,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 1016,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 1016,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 1016,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 1016,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd128",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 128,
+        "qdim": 512,
+        "kvdim": 256,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          128,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 16,
+        "optimized_threads_total": 1024
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd129",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 129,
+        "qdim": 516,
+        "kvdim": 258,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 3
+      },
+      "geometry": {
+        "incumbent_grid": [
+          3,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          129,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 24,
+        "optimized_threads_total": 1032
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 1032,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 1032,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 1032,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 1032,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 1032,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd255",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 255,
+        "qdim": 1020,
+        "kvdim": 510,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          255,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2040
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2040,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2040,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2040,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2040,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2040,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd256",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 1024,
+        "kvdim": 512,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 32,
+        "optimized_threads_total": 2048
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2048,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd257",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 257,
+        "qdim": 1028,
+        "kvdim": 514,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 5
+      },
+      "geometry": {
+        "incumbent_grid": [
+          5,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          257,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 40,
+        "optimized_threads_total": 2056
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2056,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2056,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2056,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2056,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2056,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd384",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 384,
+        "qdim": 1536,
+        "kvdim": 768,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 6
+      },
+      "geometry": {
+        "incumbent_grid": [
+          6,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          384,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 48,
+        "optimized_threads_total": 3072
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "tail_hd511",
+      "category": "head_dims_tails",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 511,
+        "qdim": 2044,
+        "kvdim": 1022,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 8
+      },
+      "geometry": {
+        "incumbent_grid": [
+          8,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          511,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 64,
+        "optimized_threads_total": 4088
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 4088,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 4088,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 4088,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 4088,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 4088,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh1_nkv1",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 1,
+        "nkv": 1,
+        "hd": 256,
+        "qdim": 256,
+        "kvdim": 256,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          3,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          3,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 12,
+        "optimized_threads_total": 768
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 768,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 768,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 768,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 768,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 768,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh3_nkv1",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 3,
+        "nkv": 1,
+        "hd": 65,
+        "qdim": 195,
+        "kvdim": 65,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          9,
+          1
+        ],
+        "optimized_grid": [
+          65,
+          9,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 18,
+        "optimized_threads_total": 585
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 585,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 585,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 585,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 585,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 585,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh4_nkv2",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 1024,
+        "kvdim": 512,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          12,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          12,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 48,
+        "optimized_threads_total": 3072
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 3072,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh6_nkv2",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 6,
+        "nkv": 2,
+        "hd": 65,
+        "qdim": 390,
+        "kvdim": 130,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          18,
+          1
+        ],
+        "optimized_grid": [
+          65,
+          18,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 36,
+        "optimized_threads_total": 1170
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 1170,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 1170,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 1170,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 1170,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 1170,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh8_nkv2",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 8,
+        "nkv": 2,
+        "hd": 256,
+        "qdim": 2048,
+        "kvdim": 512,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh12_nkv4",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 12,
+        "nkv": 4,
+        "hd": 65,
+        "qdim": 780,
+        "kvdim": 260,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          36,
+          1
+        ],
+        "optimized_grid": [
+          65,
+          36,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 72,
+        "optimized_threads_total": 2340
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 2340,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 2340,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 2340,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 2340,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 2340,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh16_nkv4",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 16,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 4096,
+        "kvdim": 1024,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          48,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          48,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 192,
+        "optimized_threads_total": 12288
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 12288,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh24_nkv4",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 65,
+        "qdim": 1560,
+        "kvdim": 260,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          72,
+          1
+        ],
+        "optimized_grid": [
+          65,
+          72,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 144,
+        "optimized_threads_total": 4680
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 4680,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 4680,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 4680,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 4680,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 4680,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh24_nkv8",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 24,
+        "nkv": 8,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 2048,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          72,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          72,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 288,
+        "optimized_threads_total": 18432
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 18432,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 18432,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 18432,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 18432,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 18432,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "gqa_nh5_nkv1",
+      "category": "gqa_mappings",
+      "kind": "mixed",
+      "shape": {
+        "B": 3,
+        "nh": 5,
+        "nkv": 1,
+        "hd": 65,
+        "qdim": 325,
+        "kvdim": 65,
+        "slot0": 32,
+        "L_max": 35,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          15,
+          1
+        ],
+        "optimized_grid": [
+          65,
+          15,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 30,
+        "optimized_threads_total": 975
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 975,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 975,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 975,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 975,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 975,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "stride_173_cap_128",
+      "category": "strides_offsets",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 128,
+        "qdim": 512,
+        "kvdim": 256,
+        "slot0": 30,
+        "L_max": 32,
+        "prob_stride": 173,
+        "kv_cap": 128,
+        "groups": 2
+      },
+      "geometry": {
+        "incumbent_grid": [
+          2,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          128,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 16,
+        "optimized_threads_total": 1024
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 1024,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "v_layer_offset_64KiB_prefix",
+      "category": "strides_offsets",
+      "kind": "mixed",
+      "shape": {
+        "B": 1,
+        "nh": 24,
+        "nkv": 4,
+        "hd": 256,
+        "qdim": 6144,
+        "kvdim": 1024,
+        "slot0": 165,
+        "L_max": 166,
+        "prob_stride": 512,
+        "kv_cap": 512,
+        "groups": 4
+      },
+      "geometry": {
+        "incumbent_grid": [
+          4,
+          24,
+          1
+        ],
+        "optimized_grid": [
+          256,
+          24,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 96,
+        "optimized_threads_total": 6144
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 6144,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      },
+      "repeatability": {
+        "optimized_identical": true,
+        "incumbent_identical": true
+      }
+    },
+    {
+      "name": "isolation_A",
+      "category": "context_isolation",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 64,
+        "qdim": 256,
+        "kvdim": 128,
+        "slot0": 17,
+        "L_max": 19,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          64,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 512
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    },
+    {
+      "name": "isolation_B",
+      "category": "context_isolation",
+      "kind": "mixed",
+      "shape": {
+        "B": 2,
+        "nh": 4,
+        "nkv": 2,
+        "hd": 64,
+        "qdim": 256,
+        "kvdim": 128,
+        "slot0": 17,
+        "L_max": 19,
+        "prob_stride": 64,
+        "kv_cap": 64,
+        "groups": 1
+      },
+      "geometry": {
+        "incumbent_grid": [
+          1,
+          8,
+          1
+        ],
+        "optimized_grid": [
+          64,
+          8,
+          1
+        ],
+        "threads": [
+          32,
+          1,
+          1
+        ],
+        "incumbent_threads_total": 8,
+        "optimized_threads_total": 512
+      },
+      "diffs_opt_vs_incumbent": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "guards": {
+        "incumbent_output_guard_bytes_changed": 0,
+        "optimized_output_guard_bytes_changed": 0,
+        "probs_input_bytes_changed": 0,
+        "v_input_bytes_changed": 0,
+        "total_guard_violations": 0
+      },
+      "diffs_opt_vs_native_cpu": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_opt_vs_c_ref": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_native_cpu": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "diffs_inc_vs_c_ref": {
+        "elements": 512,
+        "diffs": 0,
+        "first_indices": [],
+        "ref_nonfinite": 0,
+        "alt_nonfinite": 0
+      },
+      "reference_nonfinite_counts": {
+        "c_ref": 0,
+        "native_cpu": 0
+      }
+    }
+  ],
+  "negative_controls": {
+    "cases": [
+      {
+        "name": "neg_wrong_index",
+        "kernel": "neg_vsum_wrong_index",
+        "shape": {
+          "B": 1,
+          "nh": 24,
+          "nkv": 4,
+          "hd": 256,
+          "slot0": 32,
+          "stride": 64,
+          "cap": 64,
+          "seed": 701,
+          "kind": "dense"
+        },
+        "diffs_vs_incumbent": {
+          "elements": 6144,
+          "diffs": 6144,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ref_nonfinite": 0,
+          "alt_nonfinite": 0
+        },
+        "output_guard_bytes_changed": 0,
+        "expected_detection": "diffs_opt_vs_incumbent",
+        "detected": true
+      },
+      {
+        "name": "neg_changed_order",
+        "kernel": "neg_vsum_changed_order",
+        "shape": {
+          "B": 1,
+          "nh": 4,
+          "nkv": 2,
+          "hd": 256,
+          "slot0": 54,
+          "stride": 64,
+          "cap": 64,
+          "seed": 702,
+          "kind": "dense"
+        },
+        "diffs_vs_incumbent": {
+          "elements": 1024,
+          "diffs": 858,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            8
+          ],
+          "ref_nonfinite": 0,
+          "alt_nonfinite": 0
+        },
+        "output_guard_bytes_changed": 0,
+        "expected_detection": "vs_incumbent",
+        "detected": true
+      },
+      {
+        "name": "neg_wrong_gqa",
+        "kernel": "neg_vsum_wrong_gqa",
+        "shape": {
+          "B": 1,
+          "nh": 4,
+          "nkv": 2,
+          "hd": 64,
+          "slot0": 31,
+          "stride": 64,
+          "cap": 64,
+          "seed": 703,
+          "kind": "dense"
+        },
+        "diffs_vs_incumbent": {
+          "elements": 256,
+          "diffs": 128,
+          "first_indices": [
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71
+          ],
+          "ref_nonfinite": 0,
+          "alt_nonfinite": 0
+        },
+        "output_guard_bytes_changed": 0,
+        "expected_detection": "vs_incumbent",
+        "detected": true
+      },
+      {
+        "name": "neg_wrong_causal",
+        "kernel": "neg_vsum_wrong_causal",
+        "shape": {
+          "B": 4,
+          "nh": 4,
+          "nkv": 2,
+          "hd": 64,
+          "slot0": 31,
+          "stride": 64,
+          "cap": 64,
+          "seed": 704,
+          "kind": "dense"
+        },
+        "diffs_vs_incumbent": {
+          "elements": 1024,
+          "diffs": 768,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ref_nonfinite": 0,
+          "alt_nonfinite": 768
+        },
+        "output_guard_bytes_changed": 0,
+        "expected_detection": "vs_incumbent",
+        "detected": true
+      },
+      {
+        "name": "neg_corrupt_output",
+        "kernel": "neg_vsum_corrupt_output",
+        "shape": {
+          "B": 1,
+          "nh": 4,
+          "nkv": 2,
+          "hd": 64,
+          "slot0": 31,
+          "stride": 64,
+          "cap": 64,
+          "seed": 705,
+          "kind": "dense"
+        },
+        "diffs_vs_incumbent": {
+          "elements": 256,
+          "diffs": 256,
+          "first_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "ref_nonfinite": 0,
+          "alt_nonfinite": 0
+        },
+        "output_guard_bytes_changed": 0,
+        "expected_detection": "vs_incumbent",
+        "detected": true
+      },
+      {
+        "name": "neg_guard_write",
+        "kernel": "neg_vsum_guard_write",
+        "shape": {
+          "B": 1,
+          "nh": 4,
+          "nkv": 2,
+          "hd": 64,
+          "slot0": 31,
+          "stride": 64,
+          "cap": 64,
+          "seed": 706,
+          "kind": "dense"
+        },
+        "diffs_vs_incumbent": {
+          "elements": 256,
+          "diffs": 0,
+          "first_indices": [],
+          "ref_nonfinite": 0,
+          "alt_nonfinite": 0
+        },
+        "output_guard_bytes_changed": 4,
+        "expected_detection": "guard",
+        "detected": true
+      }
+    ],
+    "all_detected": true
+  },
+  "summary": {
+    "detailed_cases": 71,
+    "sequential_decode_steps": 46,
+    "total_bit_differences": 0,
+    "total_guard_violations": 0,
+    "repeatability_cases": 44,
+    "repeatability_all_identical": true,
+    "negative_controls_detected": true,
+    "by_category": {
+      "sequential_decode": {
+        "steps": 46,
+        "diffs": 0,
+        "guards": 0
+      },
+      "real_shape_contexts": {
+        "cases": 22,
+        "diffs": 0,
+        "guards": 0
+      },
+      "exceptional_values": {
+        "cases": 2,
+        "diffs": 0,
+        "guards": 0
+      },
+      "batched_causal": {
+        "cases": 12,
+        "diffs": 0,
+        "guards": 0
+      },
+      "head_dims_tails": {
+        "cases": 21,
+        "diffs": 0,
+        "guards": 0
+      },
+      "gqa_mappings": {
+        "cases": 10,
+        "diffs": 0,
+        "guards": 0
+      },
+      "strides_offsets": {
+        "cases": 2,
+        "diffs": 0,
+        "guards": 0
+      },
+      "context_isolation": {
+        "cases": 2,
+        "diffs": 0,
+        "guards": 0
+      }
+    }
+  },
+  "all_ok": true,
+  "host_before": {
+    "date_utc": "2026-12-23T21:58:37Z",
+    "time_local": "2026-12-23 16:58:37 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 60216,
+      "pages_inactive": 4757321,
+      "pages_speculative": 12763,
+      "available_bytes_est": 79139635200,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    60216.\nPages active:                                2939195.\nPages inactive:                              4757321.\nPages speculative:                             12763.\nPages throttled:                                   0.\nPages wired down:                             309309.\nPages purgeable:                               20378.\n\"Translation faults\":                      377555734.\nPages copy-on-write:                        11900370.\nPages zero filled:                         383263580.\nPages reactivated:                          41209658.\nPages purged:                               28176627.\nFile-backed pages:                           5681110.\nAnonymous pages:                             2028169.\nPages stored in compressor:                   394709.\nPages occupied by compressor:                 233538.\nDecompressions:                            533629111.\nCompressions:                              567234132.\nPageins:                                    57188861.\nPageouts:                                       4702.\nSwapins:                                    52222177.\nSwapouts:                                   66640901."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 93%",
+      "free_percentage": 93
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 1016.06M  free = 1031.94M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 1016.06,
+      "free_mib": 1031.94
+    },
+    "loadavg": {
+      "raw": "{ 1.82 2.99 2.96 }",
+      "load1": 1.82,
+      "load5": 2.99,
+      "load15": 2.96
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=39977059)\t84%; charging; 0:54 remaining present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by coreaudiod, coreaudiod, powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 0,
+        "Renderer Utilization %": 0,
+        "Tiler Utilization %": 0,
+        "In use system memory": 1162117120,
+        "Alloc system memory": 54995828736
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 79497,
+        "cpu_pct": 26.7,
+        "rss_kb": 38704,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 49911,
+        "cpu_pct": 20.8,
+        "rss_kb": 835488,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 668,
+        "cpu_pct": 14.6,
+        "rss_kb": 230704,
+        "state": "Rs",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 0.1,
+        "rss_kb": 21481312,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-23T21:58:39Z",
+    "time_local": "2026-12-23 16:58:39 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 15851,
+      "pages_inactive": 4757337,
+      "pages_speculative": 12763,
+      "available_bytes_est": 78413021184,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    15851.\nPages active:                                2958659.\nPages inactive:                              4757337.\nPages speculative:                             12763.\nPages throttled:                                   0.\nPages wired down:                             334194.\nPages purgeable:                               20378.\n\"Translation faults\":                      377607389.\nPages copy-on-write:                        11902455.\nPages zero filled:                         383314163.\nPages reactivated:                          41209725.\nPages purged:                               28176627.\nFile-backed pages:                           5681120.\nAnonymous pages:                             2047639.\nPages stored in compressor:                   394707.\nPages occupied by compressor:                 233538.\nDecompressions:                            533629113.\nCompressions:                              567234132.\nPageins:                                    57189069.\nPageouts:                                       4702.\nSwapins:                                    52222177.\nSwapouts:                                   66640901."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 93%",
+      "free_percentage": 93
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 2048.00M  used = 1016.06M  free = 1031.94M  (encrypted)",
+      "total_mib": 2048.0,
+      "used_mib": 1016.06,
+      "free_mib": 1031.94
+    },
+    "loadavg": {
+      "raw": "{ 1.82 2.99 2.96 }",
+      "load1": 1.82,
+      "load5": 2.99,
+      "load15": 2.96
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=39977059)\t84%; charging; 0:54 remaining present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by coreaudiod, coreaudiod, powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 86,
+        "Renderer Utilization %": 61,
+        "Tiler Utilization %": 61,
+        "In use system memory": 1525923840,
+        "Alloc system memory": 55575265280
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 79497,
+        "cpu_pct": 32.7,
+        "rss_kb": 543232,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 987,
+        "cpu_pct": 23.5,
+        "rss_kb": 257424,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 668,
+        "cpu_pct": 14.7,
+        "rss_kb": 230720,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 2760,
+        "cpu_pct": 0.0,
+        "rss_kb": 21481312,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      }
+    ]
+  }
+}
