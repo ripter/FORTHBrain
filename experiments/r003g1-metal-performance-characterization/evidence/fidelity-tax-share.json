@@ -1,0 +1,376 @@
+{
+  "description": "Strict numerical-arithmetic cost attribution estimate from isolated contrasts x whole-engine category times",
+  "contrast_tax_fractions": {
+    "attention_scores": 0.8047004045287989,
+    "attention_softmax": 0.7592102094601187,
+    "attention_value_accum": 0.4238412016335821,
+    "attention_gate": 0.8857143110563946,
+    "attention_rope": 0.3263872214825001,
+    "attention_qk_norm": 0.36363679658627657,
+    "shared_rmsnorm_b1": 0.0,
+    "shared_rmsnorm_b32": 0.9851968043405925,
+    "recurrent_delta_b1": 0.9572308934780839,
+    "recurrent_delta_b4": 0.9454555708324949,
+    "projection_bf16_output": 0.2694924483955673,
+    "projection_bf16_qkv_b1": 0.4936995780531298,
+    "projection_bf16_qkv_b32": 0.595017281660043
+  },
+  "contrast_basis": {
+    "attention_scores": "strict vs native FP32 same algorithm",
+    "attention_softmax": "strict max+exp+norm vs native fused softmax (includes arithmetic + fusion/algorithm; exp-only strict/native speedup recorded separately)",
+    "attention_value_accum": "strict exact FMA vs native f32 same mapping",
+    "attention_gate": "strict vs native f32 sigmoid*gate",
+    "attention_rope": "strict binary64 RoPE vs native f32",
+    "attention_qk_norm": "strict head RMSNorm cascade vs native f32",
+    "shared_rmsnorm": "strict 3-stage certified RMSNorm vs native f32 (B-specific)",
+    "recurrent_delta": "strict guarded/fallback DeltaNet vs native f32 (B-specific; includes guards/fallback and algorithm differences)",
+    "projection_bf16": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+  },
+  "diagnostic_speedups": {
+    "scores_native": 5.120338306832079,
+    "softmax_native_fused": 4.152999999534338,
+    "exp_native": 11.676461524765628,
+    "vsum_native_same": 1.7356326117648437,
+    "vsum_native_perdim": 38.03870939043533,
+    "gate_native": 8.750001940255649,
+    "rope_native": 1.4845324077741213,
+    "headnorm_native": 1.5714296405505124,
+    "rmsnorm_B1": 0.810244334001197,
+    "rmsnorm_B32": 67.5529813297103,
+    "delta_B1": 23.381362888363594,
+    "delta_B4": 18.333677980734112,
+    "bf16_output_b1": 1.3689112423323675,
+    "bf16_attn_q_b1": 1.9751119229857905,
+    "bf16_attn_q_b32": 2.469241166880025
+  },
+  "workloads": {
+    "card185_prefill": {
+      "measured_gpu_active_ms": 6417.914,
+      "measured_wall_engine_ms": 6437.738,
+      "components": {
+        "scores": {
+          "category": "attention_scores",
+          "category_gpu_ms": 18.0157,
+          "fraction_tax": 0.8047004045287989,
+          "strict_tax_ms": 14.49724107786948,
+          "note": "strict vs native FP32 same algorithm"
+        },
+        "softmax_full_conventional": {
+          "category": "attention_softmax",
+          "category_gpu_ms": 18.36143,
+          "fraction_tax": 0.7592102094601187,
+          "strict_tax_ms": 13.940185116287306,
+          "note": "strict max+exp+norm vs native fused softmax (includes arithmetic + fusion/algorithm; exp-only strict/native speedup recorded separately)"
+        },
+        "vsum_arithmetic": {
+          "category": "attention_value_accum",
+          "category_gpu_ms": 138.52607,
+          "fraction_tax": 0.4238412016335821,
+          "strict_tax_ms": 58.71305596637771,
+          "note": "strict exact FMA vs native f32 same mapping"
+        },
+        "gate": {
+          "category": "attention_gate",
+          "category_gpu_ms": 21.4308,
+          "fraction_tax": 0.8857143110563946,
+          "strict_tax_ms": 18.981566257387385,
+          "note": "strict vs native f32 sigmoid*gate"
+        },
+        "rope": {
+          "category": "attention_rope",
+          "category_gpu_ms": 2.60495,
+          "fraction_tax": 0.3263872214825001,
+          "strict_tax_ms": 0.8502223926008387,
+          "note": "strict binary64 RoPE vs native f32"
+        },
+        "qk_norm": {
+          "category": "attention_qk_norm",
+          "category_gpu_ms": 16.27385,
+          "fraction_tax": 0.36363679658627657,
+          "strict_tax_ms": 5.917770682125576,
+          "note": "strict head RMSNorm cascade vs native f32"
+        },
+        "rmsnorm": {
+          "category": "shared_rmsnorm",
+          "category_gpu_ms": 743.84439,
+          "fraction_tax": 0.9851968043405925,
+          "strict_tax_ms": 732.8331159546774,
+          "note": "strict 3-stage certified RMSNorm vs native f32 (B-specific)"
+        },
+        "delta": {
+          "category": "recurrent_delta",
+          "category_gpu_ms": 599.94284,
+          "fraction_tax": 0.9454555708324949,
+          "strict_tax_ms": 567.2193002590682,
+          "note": "strict guarded/fallback DeltaNet vs native f32 (B-specific; includes guards/fallback and algorithm differences)"
+        },
+        "bf16_qkv": {
+          "category": "projection_bf16_qkv",
+          "category_gpu_ms": 1467.57867,
+          "fraction_tax": 0.595017281660043,
+          "strict_tax_ms": 873.2346708456613,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        },
+        "bf16_output": {
+          "category": "projection_bf16_output",
+          "category_gpu_ms": 8.79129,
+          "fraction_tax": 0.2694924483955673,
+          "strict_tax_ms": 2.369186266655467,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        }
+      },
+      "strict_tax_gpu_ms_estimate": 2288.5563148187107,
+      "strict_tax_pct_of_measured_gpu_active": 35.6588809824923,
+      "strict_tax_pct_of_wall_engine": 35.549075076039294,
+      "strict_compatible_exact_vsum_speedup": 23.6848506275475,
+      "strict_compatible_exact_vsum_tax_recoverable_ms": 132.67734955931112,
+      "note": "Strict tax relative to measured native/research alternatives; not all alternatives preserve contract; includes overlap/fusion effects in softmax contrast."
+    },
+    "card185_decode": {
+      "measured_gpu_active_ms": 11250.752,
+      "measured_wall_engine_ms": 11408.802,
+      "components": {
+        "scores": {
+          "category": "attention_scores",
+          "category_gpu_ms": 52.95852,
+          "fraction_tax": 0.8047004045287989,
+          "strict_tax_ms": 42.615742467246484,
+          "note": "strict vs native FP32 same algorithm"
+        },
+        "softmax_full_conventional": {
+          "category": "attention_softmax",
+          "category_gpu_ms": 280.5076,
+          "fraction_tax": 0.7592102094601187,
+          "strict_tax_ms": 212.96423375115523,
+          "note": "strict max+exp+norm vs native fused softmax (includes arithmetic + fusion/algorithm; exp-only strict/native speedup recorded separately)"
+        },
+        "vsum_arithmetic": {
+          "category": "attention_value_accum",
+          "category_gpu_ms": 1521.40455,
+          "fraction_tax": 0.4238412016335821,
+          "strict_tax_ms": 644.8339326427991,
+          "note": "strict exact FMA vs native f32 same mapping"
+        },
+        "gate": {
+          "category": "attention_gate",
+          "category_gpu_ms": 30.14267,
+          "fraction_tax": 0.8857143110563946,
+          "strict_tax_ms": 26.697794192450253,
+          "note": "strict vs native f32 sigmoid*gate"
+        },
+        "rope": {
+          "category": "attention_rope",
+          "category_gpu_ms": 18.33,
+          "fraction_tax": 0.3263872214825001,
+          "strict_tax_ms": 5.982677769774226,
+          "note": "strict binary64 RoPE vs native f32"
+        },
+        "qk_norm": {
+          "category": "attention_qk_norm",
+          "category_gpu_ms": 21.902,
+          "fraction_tax": 0.36363679658627657,
+          "strict_tax_ms": 7.96437311883263,
+          "note": "strict head RMSNorm cascade vs native f32"
+        },
+        "rmsnorm": {
+          "category": "shared_rmsnorm",
+          "category_gpu_ms": 145.51196,
+          "fraction_tax": 0.0,
+          "strict_tax_ms": 0.0,
+          "note": "strict 3-stage certified RMSNorm vs native f32 (B-specific)"
+        },
+        "delta": {
+          "category": "recurrent_delta",
+          "category_gpu_ms": 632.52599,
+          "fraction_tax": 0.9572308934780839,
+          "strict_tax_ms": 605.4734185558095,
+          "note": "strict guarded/fallback DeltaNet vs native f32 (B-specific; includes guards/fallback and algorithm differences)"
+        },
+        "bf16_qkv": {
+          "category": "projection_bf16_qkv",
+          "category_gpu_ms": 1452.55067,
+          "fraction_tax": 0.4936995780531298,
+          "strict_tax_ms": 717.123652879791,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        },
+        "bf16_output": {
+          "category": "projection_bf16_output",
+          "category_gpu_ms": 413.19071,
+          "fraction_tax": 0.2694924483955673,
+          "strict_tax_ms": 111.35177609220281,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        }
+      },
+      "strict_tax_gpu_ms_estimate": 2375.007601470061,
+      "strict_tax_pct_of_measured_gpu_active": 21.1097676090457,
+      "strict_tax_pct_of_wall_engine": 20.81732684527316,
+      "strict_compatible_exact_vsum_speedup": 23.6848506275475,
+      "strict_compatible_exact_vsum_tax_recoverable_ms": 1457.169205056322,
+      "note": "Strict tax relative to measured native/research alternatives; not all alternatives preserve contract; includes overlap/fusion effects in softmax contrast."
+    },
+    "long512_prefill": {
+      "measured_gpu_active_ms": 21943.7,
+      "measured_wall_engine_ms": 21993.863,
+      "components": {
+        "scores": {
+          "category": "attention_scores",
+          "category_gpu_ms": 194.8025,
+          "fraction_tax": 0.8047004045287989,
+          "strict_tax_ms": 156.75765055322134,
+          "note": "strict vs native FP32 same algorithm"
+        },
+        "softmax_full_conventional": {
+          "category": "attention_softmax",
+          "category_gpu_ms": 198.54081,
+          "fraction_tax": 0.7592102094601187,
+          "strict_tax_ms": 150.73420994648163,
+          "note": "strict max+exp+norm vs native fused softmax (includes arithmetic + fusion/algorithm; exp-only strict/native speedup recorded separately)"
+        },
+        "vsum_arithmetic": {
+          "category": "attention_value_accum",
+          "category_gpu_ms": 1497.87243,
+          "fraction_tax": 0.4238412016335821,
+          "strict_tax_ms": 634.8600506250135,
+          "note": "strict exact FMA vs native f32 same mapping"
+        },
+        "gate": {
+          "category": "attention_gate",
+          "category_gpu_ms": 69.67712,
+          "fraction_tax": 0.8857143110563946,
+          "strict_tax_ms": 61.71402233719374,
+          "note": "strict vs native f32 sigmoid*gate"
+        },
+        "rope": {
+          "category": "attention_rope",
+          "category_gpu_ms": 7.89598,
+          "fraction_tax": 0.3263872214825001,
+          "strict_tax_ms": 2.577146973081391,
+          "note": "strict binary64 RoPE vs native f32"
+        },
+        "qk_norm": {
+          "category": "attention_qk_norm",
+          "category_gpu_ms": 52.94914,
+          "fraction_tax": 0.36363679658627657,
+          "strict_tax_ms": 19.25425565159828,
+          "note": "strict head RMSNorm cascade vs native f32"
+        },
+        "rmsnorm": {
+          "category": "shared_rmsnorm",
+          "category_gpu_ms": 2453.63536,
+          "fraction_tax": 0.9851968043405925,
+          "strict_tax_ms": 2417.3137156890793,
+          "note": "strict 3-stage certified RMSNorm vs native f32 (B-specific)"
+        },
+        "delta": {
+          "category": "recurrent_delta",
+          "category_gpu_ms": 1958.83194,
+          "fraction_tax": 0.9454555708324949,
+          "strict_tax_ms": 1851.9885699976235,
+          "note": "strict guarded/fallback DeltaNet vs native f32 (B-specific; includes guards/fallback and algorithm differences)"
+        },
+        "bf16_qkv": {
+          "category": "projection_bf16_qkv",
+          "category_gpu_ms": 4452.01467,
+          "fraction_tax": 0.595017281660043,
+          "strict_tax_ms": 2649.025666854033,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        },
+        "bf16_output": {
+          "category": "projection_bf16_output",
+          "category_gpu_ms": 8.79129,
+          "fraction_tax": 0.2694924483955673,
+          "strict_tax_ms": 2.369186266655467,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        }
+      },
+      "strict_tax_gpu_ms_estimate": 7946.594474893981,
+      "strict_tax_pct_of_measured_gpu_active": 36.21355776324859,
+      "strict_tax_pct_of_wall_engine": 36.13096287311593,
+      "strict_compatible_exact_vsum_speedup": 23.6848506275475,
+      "strict_compatible_exact_vsum_tax_recoverable_ms": 1434.6306366041044,
+      "note": "Strict tax relative to measured native/research alternatives; not all alternatives preserve contract; includes overlap/fusion effects in softmax contrast."
+    },
+    "long512_decode": {
+      "measured_gpu_active_ms": 2328.528,
+      "measured_wall_engine_ms": 2389.901,
+      "components": {
+        "scores": {
+          "category": "attention_scores",
+          "category_gpu_ms": 8.28136,
+          "fraction_tax": 0.8047004045287989,
+          "strict_tax_ms": 6.664013742048613,
+          "note": "strict vs native FP32 same algorithm"
+        },
+        "softmax_full_conventional": {
+          "category": "attention_softmax",
+          "category_gpu_ms": 123.9335,
+          "fraction_tax": 0.7592102094601187,
+          "strict_tax_ms": 94.09157849412563,
+          "note": "strict max+exp+norm vs native fused softmax (includes arithmetic + fusion/algorithm; exp-only strict/native speedup recorded separately)"
+        },
+        "vsum_arithmetic": {
+          "category": "attention_value_accum",
+          "category_gpu_ms": 648.65493,
+          "fraction_tax": 0.4238412016335821,
+          "strict_tax_ms": 274.9266849767471,
+          "note": "strict exact FMA vs native f32 same mapping"
+        },
+        "gate": {
+          "category": "attention_gate",
+          "category_gpu_ms": 4.48933,
+          "fraction_tax": 0.8857143110563946,
+          "strict_tax_ms": 3.976263828054804,
+          "note": "strict vs native f32 sigmoid*gate"
+        },
+        "rope": {
+          "category": "attention_rope",
+          "category_gpu_ms": 2.73,
+          "fraction_tax": 0.3263872214825001,
+          "strict_tax_ms": 0.8910371146472252,
+          "note": "strict binary64 RoPE vs native f32"
+        },
+        "qk_norm": {
+          "category": "attention_qk_norm",
+          "category_gpu_ms": 3.262,
+          "fraction_tax": 0.36363679658627657,
+          "strict_tax_ms": 1.1861832304644342,
+          "note": "strict head RMSNorm cascade vs native f32"
+        },
+        "rmsnorm": {
+          "category": "shared_rmsnorm",
+          "category_gpu_ms": 21.67199,
+          "fraction_tax": 0.0,
+          "strict_tax_ms": 0.0,
+          "note": "strict 3-stage certified RMSNorm vs native f32 (B-specific)"
+        },
+        "delta": {
+          "category": "recurrent_delta",
+          "category_gpu_ms": 94.206,
+          "fraction_tax": 0.9572308934780839,
+          "strict_tax_ms": 90.17689355099637,
+          "note": "strict guarded/fallback DeltaNet vs native f32 (B-specific; includes guards/fallback and algorithm differences)"
+        },
+        "bf16_qkv": {
+          "category": "projection_bf16_qkv",
+          "category_gpu_ms": 216.33733,
+          "fraction_tax": 0.4936995780531298,
+          "strict_tax_ms": 106.8056485381407,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        },
+        "bf16_output": {
+          "category": "projection_bf16_output",
+          "category_gpu_ms": 61.53904,
+          "fraction_tax": 0.2694924483955673,
+          "strict_tax_ms": 16.58430656151275,
+          "note": "strict certified a6 vs unqualified double-single research b1_dd_tree (not a production alternative)"
+        }
+      },
+      "strict_tax_gpu_ms_estimate": 595.3026100367376,
+      "strict_tax_pct_of_measured_gpu_active": 25.56561956896106,
+      "strict_tax_pct_of_wall_engine": 24.909090796511556,
+      "strict_compatible_exact_vsum_speedup": 23.6848506275475,
+      "strict_compatible_exact_vsum_tax_recoverable_ms": 621.2680175722915,
+      "note": "Strict tax relative to measured native/research alternatives; not all alternatives preserve contract; includes overlap/fusion effects in softmax contrast."
+    }
+  }
+}
