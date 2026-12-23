@@ -1,0 +1,46 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+META model=qwen35-27b backend=metal bf16=auto bf16_grp=1 graph=rec-deltanet workers=10 batch=32 ctx=4096 warmup=1 load_us=213106 mapped_b=31458000896 copied_b=0 weight_bufs=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=2862843 decode_us=202991 ttft_us=2863728 total_us=3065834 gpu_calls=896 dispatches=2788 cmd_bufs=34 sync_waits=34 grouped_cmds=34 graph_chains=224 graph_saved_waits=448 graph_barriers=2050 arena_b=2227200 rec_arena_b=156893184 total_gpu_b=159120384 gpu_exec_us=440472 gpu_wait_us=2973310 gpu_submit_us=1549 cpu_q8_calls=0 rec_core_gpu_layers=96 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=1 rec_state_downloads=0 rec_state_upload_b=156893184 rec_state_download_b=0 nocopy_hits=1540 copy_hits=0 arith_ok=1 rec_owner=2 bf16_gpu_calls=2 bf16_gemv=2 bf16_gemm=0 bf16_cpu_calls=96 bf16_exec_us=0 attn_blocks=0 attn_batch_blocks=0 attn_fallbacks=0 kv_writes=0 kv_uploads=0 kv_downloads=0 kv_upload_b=0 kv_download_b=0 kv_reset_b=0 kv_alloc_b=0 kv_populated_b=0 kv_scratch_b=0 kv_rope_build_us=0 tap_splits=0 ids=381,264
+*   **Memory-Bound Nature**: Single-token decoding requires loading the entire model's weights (often tens of GBs) from memory to compute just one output token, making the operation limited by data transfer speed rather than arithmetic capability.
+
+MEASURED prompt_n=55 reused_n=0 new_n=55 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=2267569 decode_us=10151232 ttft_us=2268453 total_us=12418801 gpu_calls=21952 dispatches=68336 cmd_bufs=833 sync_waits=833 grouped_cmds=833 graph_chains=5488 graph_saved_waits=11007 graph_barriers=50255 arena_b=18597888 rec_arena_b=156893184 total_gpu_b=175491072 gpu_exec_us=10103410 gpu_wait_us=10693555 gpu_submit_us=36198 cpu_q8_calls=0 rec_core_gpu_layers=2448 rec_cpu_fallbacks=0 rec_pre_uploads=0 rec_state_uploads=1 rec_state_downloads=0 rec_state_upload_b=156893184 rec_state_download_b=0 nocopy_hits=39300 copy_hits=0 arith_ok=1 rec_owner=2 bf16_gpu_calls=80 bf16_gemv=48 bf16_gemm=32 bf16_cpu_calls=2320 bf16_exec_us=0 attn_blocks=0 attn_batch_blocks=0 attn_fallbacks=0 kv_writes=0 kv_uploads=0 kv_downloads=0 kv_upload_b=0 kv_download_b=0 kv_reset_b=0 kv_alloc_b=0 kv_populated_b=0 kv_scratch_b=0 kv_rope_build_us=0 tap_splits=0 ids=9,256,2972,10327,7428,770,20675,92217,11000,33686,45543,7225,8019,279,4307,1558,579,13914,318,58768,21330,314,18295,82,8,494,4779,310,12204,1066,799,2468,3817,11,3154,279,5488,6973,539,795,8059,4478,4598,1056,33633,21610,13,198
+CLOSE live_bufs=0 live_grps=0
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1038:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2738:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1039:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2739:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1040:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2741:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1041:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2742:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1042:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2740:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1046:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:382:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1063:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2765:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1076:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2780:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1080:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs:1084:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original location       16.03 real        11.56 user         3.45 sys
+          2752036864  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              171670  page reclaims
+                  71  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  45  voluntary context switches
+               51975  involuntary context switches
+        188061789326  instructions retired
+         50161312866  cycles elapsed
+          2941898808  peak memory footprint
