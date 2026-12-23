@@ -1,0 +1,653 @@
+{
+  "description": "Conditional scenarios; sums category time savings without multiplying factors; projections, not measured end-to-end",
+  "scenarios": {
+    "card185_decode_strict_roadmap": {
+      "measured_gpu_active_ms": 11250.752,
+      "measured_wall_engine_ms": 11408.802,
+      "savings_ms": 2355.884776882408,
+      "projected_gpu_active_ms": 8894.867223117591,
+      "projected_gpu_gain_pct": 20.939798307547868,
+      "projected_wall_gain_pct": 20.649712186103397,
+      "projected_speedup_on_wall": 1.2602348744409597,
+      "detail": [
+        {
+          "category": "attention_value_accum",
+          "original_ms": 1521.40455,
+          "speedup": 23.6848506275475,
+          "saved_ms": 1457.169205056322,
+          "label": "strict exact output-parallel vsum (measured bit-exact isolated speedup)"
+        },
+        {
+          "category": "attention_scores",
+          "original_ms": 52.95852,
+          "speedup": 1.25,
+          "saved_ms": 10.591703999999998,
+          "label": "strict score optimization projection"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 280.5076,
+          "speedup": 1.25,
+          "saved_ms": 56.101519999999994,
+          "label": "strict softmax/exp optimization projection"
+        },
+        {
+          "category": "projection_q8",
+          "original_ms": 3485.48866,
+          "speedup": 1.15,
+          "saved_ms": 454.6289556521736,
+          "label": "strict Q8 decode projection projection"
+        },
+        {
+          "category": "recurrent_output_projection",
+          "original_ms": 249.57001,
+          "speedup": 1.15,
+          "saved_ms": 32.55260999999998,
+          "label": "strict Q8 decode projection projection"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 1452.55067,
+          "speedup": 1.15,
+          "saved_ms": 189.4631308695651,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 413.19071,
+          "speedup": 1.15,
+          "saved_ms": 53.894440434782574,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 632.52599,
+          "speedup": 1.15,
+          "saved_ms": 82.50338999999994,
+          "label": "strict DeltaNet optimization projection"
+        },
+        {
+          "category": "shared_rmsnorm",
+          "original_ms": 145.51196,
+          "speedup": 1.15,
+          "saved_ms": 18.979820869565202,
+          "label": "strict RMSNorm fallback optimization projection"
+        }
+      ]
+    },
+    "card185_decode_fast_contract_diagnostic": {
+      "measured_gpu_active_ms": 11250.752,
+      "measured_wall_engine_ms": 11408.802,
+      "savings_ms": 3211.5819998603124,
+      "projected_gpu_active_ms": 8039.1700001396875,
+      "projected_gpu_gain_pct": 28.54548744706409,
+      "projected_wall_gain_pct": 28.150037136767843,
+      "projected_speedup_on_wall": 1.3917891675233292,
+      "detail": [
+        {
+          "category": "attention_scores",
+          "original_ms": 52.95852,
+          "speedup": 5.120338306832079,
+          "saved_ms": 42.615742467246484,
+          "label": "native FP32 scores (unqualified research diagnostic)"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 280.5076,
+          "speedup": 4.152999999534338,
+          "saved_ms": 212.96423375115523,
+          "label": "native fused softmax (unqualified diagnostic)"
+        },
+        {
+          "category": "attention_value_accum",
+          "original_ms": 1521.40455,
+          "speedup": 38.03870939043533,
+          "saved_ms": 1481.4083310330507,
+          "label": "native output-parallel vsum (unqualified diagnostic)"
+        },
+        {
+          "category": "attention_gate",
+          "original_ms": 30.14267,
+          "speedup": 8.750001940255649,
+          "saved_ms": 26.697794192450253,
+          "label": "native gate"
+        },
+        {
+          "category": "attention_rope",
+          "original_ms": 18.33,
+          "speedup": 1.4845324077741213,
+          "saved_ms": 5.982677769774226,
+          "label": "native RoPE"
+        },
+        {
+          "category": "attention_qk_norm",
+          "original_ms": 21.902,
+          "speedup": 1.5714296405505124,
+          "saved_ms": 7.96437311883263,
+          "label": "native head RMSNorm"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 632.52599,
+          "speedup": 23.381362888363594,
+          "saved_ms": 605.4734185558095,
+          "label": "native DeltaNet"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 1452.55067,
+          "speedup": 1.9751119229857905,
+          "saved_ms": 717.123652879791,
+          "label": "unqualified double-single research b1"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 413.19071,
+          "speedup": 1.3689112423323675,
+          "saved_ms": 111.35177609220281,
+          "label": "unqualified double-single research b1"
+        }
+      ]
+    },
+    "card185_prefill_strict_roadmap": {
+      "measured_gpu_active_ms": 6417.914,
+      "measured_wall_engine_ms": 6437.738,
+      "savings_ms": 1128.9821655593105,
+      "projected_gpu_active_ms": 5288.931834440689,
+      "projected_gpu_gain_pct": 17.591107726892425,
+      "projected_wall_gain_pct": 17.536938681867923,
+      "projected_speedup_on_wall": 1.2126641723160463,
+      "detail": [
+        {
+          "category": "projection_q8",
+          "original_ms": 2900.66,
+          "speedup": 1.25,
+          "saved_ms": 580.1319999999998,
+          "label": "strict tiled Q8 GEMM projection"
+        },
+        {
+          "category": "recurrent_output_projection",
+          "original_ms": 205.254,
+          "speedup": 1.25,
+          "saved_ms": 41.05079999999999,
+          "label": "strict tiled Q8 GEMM projection"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 1467.57867,
+          "speedup": 1.15,
+          "saved_ms": 191.42330478260857,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 8.79129,
+          "speedup": 1.15,
+          "saved_ms": 1.1466899999999993,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "attention_scores",
+          "original_ms": 18.0157,
+          "speedup": 1.25,
+          "saved_ms": 3.603139999999999,
+          "label": "strict score optimization projection"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 18.36143,
+          "speedup": 1.25,
+          "saved_ms": 3.672285999999999,
+          "label": "strict softmax/exp optimization projection"
+        },
+        {
+          "category": "attention_value_accum",
+          "original_ms": 138.52607,
+          "speedup": 23.6848506275475,
+          "saved_ms": 132.67734955931112,
+          "label": "strict exact output-parallel vsum (measured bit-exact isolated speedup)"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 599.94284,
+          "speedup": 1.15,
+          "saved_ms": 78.25341391304343,
+          "label": "strict DeltaNet optimization projection"
+        },
+        {
+          "category": "shared_rmsnorm",
+          "original_ms": 743.84439,
+          "speedup": 1.15,
+          "saved_ms": 97.02318130434776,
+          "label": "strict RMSNorm fallback optimization projection"
+        }
+      ]
+    },
+    "card185_prefill_fast_contract_diagnostic": {
+      "measured_gpu_active_ms": 6417.914,
+      "measured_wall_engine_ms": 6437.738,
+      "savings_ms": 2364.7276156549124,
+      "projected_gpu_active_ms": 4053.1863843450874,
+      "projected_gpu_gain_pct": 36.84573547814621,
+      "projected_wall_gain_pct": 36.73227484024532,
+      "projected_speedup_on_wall": 1.5805847254266563,
+      "detail": [
+        {
+          "category": "attention_scores",
+          "original_ms": 18.0157,
+          "speedup": 5.120338306832079,
+          "saved_ms": 14.49724107786948,
+          "label": "native FP32 scores"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 18.36143,
+          "speedup": 4.152999999534338,
+          "saved_ms": 13.940185116287306,
+          "label": "native fused softmax"
+        },
+        {
+          "category": "attention_value_accum",
+          "original_ms": 138.52607,
+          "speedup": 38.03870939043533,
+          "saved_ms": 134.88435680257928,
+          "label": "native output-parallel vsum"
+        },
+        {
+          "category": "attention_gate",
+          "original_ms": 21.4308,
+          "speedup": 8.750001940255649,
+          "saved_ms": 18.981566257387385,
+          "label": "native gate"
+        },
+        {
+          "category": "attention_rope",
+          "original_ms": 2.60495,
+          "speedup": 1.4845324077741213,
+          "saved_ms": 0.8502223926008387,
+          "label": "native RoPE"
+        },
+        {
+          "category": "attention_qk_norm",
+          "original_ms": 16.27385,
+          "speedup": 1.5714296405505124,
+          "saved_ms": 5.917770682125576,
+          "label": "native head RMSNorm"
+        },
+        {
+          "category": "shared_rmsnorm",
+          "original_ms": 743.84439,
+          "speedup": 67.5529813297103,
+          "saved_ms": 732.8331159546774,
+          "label": "native RMSNorm B32"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 599.94284,
+          "speedup": 18.333677980734112,
+          "saved_ms": 567.2193002590682,
+          "label": "native DeltaNet B32"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 1467.57867,
+          "speedup": 2.469241166880025,
+          "saved_ms": 873.2346708456613,
+          "label": "unqualified double-single research b1 B32"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 8.79129,
+          "speedup": 1.3689112423323675,
+          "saved_ms": 2.369186266655467,
+          "label": "unqualified double-single research b1"
+        }
+      ]
+    },
+    "long512_decode_strict_roadmap": {
+      "measured_gpu_active_ms": 2328.528,
+      "measured_wall_engine_ms": 2389.901,
+      "savings_ms": 771.6292100070741,
+      "projected_gpu_active_ms": 1556.8987899929257,
+      "projected_gpu_gain_pct": 33.13806877164776,
+      "projected_wall_gain_pct": 32.287078419025484,
+      "projected_speedup_on_wall": 1.476823000177521,
+      "detail": [
+        {
+          "category": "attention_value_accum",
+          "original_ms": 648.65493,
+          "speedup": 23.6848506275475,
+          "saved_ms": 621.2680175722915,
+          "label": "strict exact output-parallel vsum (measured bit-exact isolated speedup)"
+        },
+        {
+          "category": "attention_scores",
+          "original_ms": 8.28136,
+          "speedup": 1.25,
+          "saved_ms": 1.6562719999999995,
+          "label": "strict score optimization projection"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 123.9335,
+          "speedup": 1.25,
+          "saved_ms": 24.786699999999993,
+          "label": "strict softmax/exp optimization projection"
+        },
+        {
+          "category": "projection_q8",
+          "original_ms": 519.11533,
+          "speedup": 1.15,
+          "saved_ms": 67.71069521739126,
+          "label": "strict Q8 decode projection projection"
+        },
+        {
+          "category": "recurrent_output_projection",
+          "original_ms": 37.17,
+          "speedup": 1.15,
+          "saved_ms": 4.848260869565214,
+          "label": "strict Q8 decode projection projection"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 216.33733,
+          "speedup": 1.15,
+          "saved_ms": 28.217912608695634,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 61.53904,
+          "speedup": 1.15,
+          "saved_ms": 8.026831304347821,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 94.206,
+          "speedup": 1.15,
+          "saved_ms": 12.287739130434774,
+          "label": "strict DeltaNet optimization projection"
+        },
+        {
+          "category": "shared_rmsnorm",
+          "original_ms": 21.67199,
+          "speedup": 1.15,
+          "saved_ms": 2.8267813043478243,
+          "label": "strict RMSNorm fallback optimization projection"
+        }
+      ]
+    },
+    "long512_decode_fast_contract_diagnostic": {
+      "measured_gpu_active_ms": 2328.528,
+      "measured_wall_engine_ms": 2389.901,
+      "savings_ms": 951.9783593156659,
+      "projected_gpu_active_ms": 1376.549640684334,
+      "projected_gpu_gain_pct": 40.88326871378253,
+      "projected_wall_gain_pct": 39.83338051725431,
+      "projected_speedup_on_wall": 1.6620511649100966,
+      "detail": [
+        {
+          "category": "attention_scores",
+          "original_ms": 8.28136,
+          "speedup": 5.120338306832079,
+          "saved_ms": 6.664013742048613,
+          "label": "native FP32 scores (unqualified research diagnostic)"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 123.9335,
+          "speedup": 4.152999999534338,
+          "saved_ms": 94.09157849412563,
+          "label": "native fused softmax (unqualified diagnostic)"
+        },
+        {
+          "category": "attention_value_accum",
+          "original_ms": 648.65493,
+          "speedup": 38.03870939043533,
+          "saved_ms": 631.6024342556753,
+          "label": "native output-parallel vsum (unqualified diagnostic)"
+        },
+        {
+          "category": "attention_gate",
+          "original_ms": 4.48933,
+          "speedup": 8.750001940255649,
+          "saved_ms": 3.976263828054804,
+          "label": "native gate"
+        },
+        {
+          "category": "attention_rope",
+          "original_ms": 2.73,
+          "speedup": 1.4845324077741213,
+          "saved_ms": 0.8910371146472252,
+          "label": "native RoPE"
+        },
+        {
+          "category": "attention_qk_norm",
+          "original_ms": 3.262,
+          "speedup": 1.5714296405505124,
+          "saved_ms": 1.1861832304644342,
+          "label": "native head RMSNorm"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 94.206,
+          "speedup": 23.381362888363594,
+          "saved_ms": 90.17689355099637,
+          "label": "native DeltaNet"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 216.33733,
+          "speedup": 1.9751119229857905,
+          "saved_ms": 106.8056485381407,
+          "label": "unqualified double-single research b1"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 61.53904,
+          "speedup": 1.3689112423323675,
+          "saved_ms": 16.58430656151275,
+          "label": "unqualified double-single research b1"
+        }
+      ]
+    },
+    "long512_prefill_strict_roadmap": {
+      "measured_gpu_active_ms": 21943.7,
+      "measured_wall_engine_ms": 21993.863,
+      "savings_ms": 4696.9219012997555,
+      "projected_gpu_active_ms": 17246.778098700244,
+      "projected_gpu_gain_pct": 21.404420864757334,
+      "projected_wall_gain_pct": 21.35560224822604,
+      "projected_speedup_on_wall": 1.2715463893007475,
+      "detail": [
+        {
+          "category": "projection_q8",
+          "original_ms": 9461.67667,
+          "speedup": 1.25,
+          "saved_ms": 1892.3353339999996,
+          "label": "strict tiled Q8 GEMM projection"
+        },
+        {
+          "category": "recurrent_output_projection",
+          "original_ms": 669.519,
+          "speedup": 1.25,
+          "saved_ms": 133.90379999999996,
+          "label": "strict tiled Q8 GEMM projection"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 4452.01467,
+          "speedup": 1.15,
+          "saved_ms": 580.6975656521735,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 8.79129,
+          "speedup": 1.15,
+          "saved_ms": 1.1466899999999993,
+          "label": "strict BF16 projection projection"
+        },
+        {
+          "category": "attention_scores",
+          "original_ms": 194.8025,
+          "speedup": 1.25,
+          "saved_ms": 38.960499999999996,
+          "label": "strict score optimization projection"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 198.54081,
+          "speedup": 1.25,
+          "saved_ms": 39.70816199999999,
+          "label": "strict softmax/exp optimization projection"
+        },
+        {
+          "category": "attention_value_accum",
+          "original_ms": 1497.87243,
+          "speedup": 23.6848506275475,
+          "saved_ms": 1434.6306366041044,
+          "label": "strict exact output-parallel vsum (measured bit-exact isolated speedup)"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 1958.83194,
+          "speedup": 1.15,
+          "saved_ms": 255.4998182608694,
+          "label": "strict DeltaNet optimization projection"
+        },
+        {
+          "category": "shared_rmsnorm",
+          "original_ms": 2453.63536,
+          "speedup": 1.15,
+          "saved_ms": 320.0393947826085,
+          "label": "strict RMSNorm fallback optimization projection"
+        }
+      ]
+    },
+    "long512_prefill_fast_contract_diagnostic": {
+      "measured_gpu_active_ms": 21943.7,
+      "measured_wall_engine_ms": 21993.863,
+      "savings_ms": 8770.229271432872,
+      "projected_gpu_active_ms": 13173.470728567128,
+      "projected_gpu_gain_pct": 39.96695758433114,
+      "projected_wall_gain_pct": 39.87580204274653,
+      "projected_speedup_on_wall": 1.6632238499230716,
+      "detail": [
+        {
+          "category": "attention_scores",
+          "original_ms": 194.8025,
+          "speedup": 5.120338306832079,
+          "saved_ms": 156.75765055322134,
+          "label": "native FP32 scores"
+        },
+        {
+          "category": "attention_softmax",
+          "original_ms": 198.54081,
+          "speedup": 4.152999999534338,
+          "saved_ms": 150.73420994648163,
+          "label": "native fused softmax"
+        },
+        {
+          "category": "attention_value_accum",
+          "original_ms": 1497.87243,
+          "speedup": 38.03870939043533,
+          "saved_ms": 1458.4948471639052,
+          "label": "native output-parallel vsum"
+        },
+        {
+          "category": "attention_gate",
+          "original_ms": 69.67712,
+          "speedup": 8.750001940255649,
+          "saved_ms": 61.71402233719374,
+          "label": "native gate"
+        },
+        {
+          "category": "attention_rope",
+          "original_ms": 7.89598,
+          "speedup": 1.4845324077741213,
+          "saved_ms": 2.577146973081391,
+          "label": "native RoPE"
+        },
+        {
+          "category": "attention_qk_norm",
+          "original_ms": 52.94914,
+          "speedup": 1.5714296405505124,
+          "saved_ms": 19.25425565159828,
+          "label": "native head RMSNorm"
+        },
+        {
+          "category": "shared_rmsnorm",
+          "original_ms": 2453.63536,
+          "speedup": 67.5529813297103,
+          "saved_ms": 2417.3137156890793,
+          "label": "native RMSNorm B32"
+        },
+        {
+          "category": "recurrent_delta",
+          "original_ms": 1958.83194,
+          "speedup": 18.333677980734112,
+          "saved_ms": 1851.9885699976235,
+          "label": "native DeltaNet B32"
+        },
+        {
+          "category": "projection_bf16_qkv",
+          "original_ms": 4452.01467,
+          "speedup": 2.469241166880025,
+          "saved_ms": 2649.025666854033,
+          "label": "unqualified double-single research b1 B32"
+        },
+        {
+          "category": "projection_bf16_output",
+          "original_ms": 8.79129,
+          "speedup": 1.3689112423323675,
+          "saved_ms": 2.369186266655467,
+          "label": "unqualified double-single research b1"
+        }
+      ]
+    }
+  },
+  "conditional_targets": {
+    "card185_decode_strict_projected_tps": {
+      "actual_median_tps": 3.386,
+      "projected_tps": 4.2828122462572225,
+      "projected_gain_pct": 20.939798307547868
+    },
+    "card185_prefill_strict_projected_tps": {
+      "actual_median_tps": 22.7037,
+      "projected_tps": 27.550060889981022,
+      "projected_gain_pct": 17.591107726892425
+    },
+    "card185_decode_fast_projected_tps": {
+      "actual_median_tps": 3.386,
+      "projected_tps": 4.738679026732618,
+      "projected_gain_pct": 28.54548744706409
+    },
+    "card185_prefill_fast_projected_tps": {
+      "actual_median_tps": 22.7037,
+      "projected_tps": 35.949591325133156,
+      "projected_gain_pct": 36.84573547814621
+    },
+    "long512_decode_strict_projected_tps": {
+      "actual_median_tps": 3.1274,
+      "projected_tps": 4.677400042961745,
+      "projected_gain_pct": 33.13806877164776
+    },
+    "long512_prefill_strict_projected_tps": {
+      "actual_median_tps": 24.4273,
+      "projected_tps": 31.079737904808784,
+      "projected_gain_pct": 21.404420864757334
+    },
+    "long512_decode_fast_projected_tps": {
+      "actual_median_tps": 3.1274,
+      "projected_tps": 5.290211302208999,
+      "projected_gain_pct": 40.88326871378253
+    },
+    "long512_prefill_fast_projected_tps": {
+      "actual_median_tps": 24.4273,
+      "projected_tps": 40.68975853475049,
+      "projected_gain_pct": 39.96695758433114
+    }
+  }
+}

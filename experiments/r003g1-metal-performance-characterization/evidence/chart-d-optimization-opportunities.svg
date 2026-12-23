@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1050" viewBox="0 0 1700 1050" font-family="Helvetica">
+<rect width="1700" height="1050" fill="#f8fafc"/>
+<text x="850.0" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Chart D — Optimization Opportunities: Measured Bottleneck Share vs Conditional Whole-Engine Upside</text>
+<text x="850.0" y="58" text-anchor="middle" font-size="12" fill="#475569">Blue bars: measured fraction of the relevant phase (decode/prefill) from the whole-engine profile. Orange bars: Amdahl-style conditional whole-engine speedup PROJECTION assuming the stated candidate acceleration (not measured end-to-end).</text>
+<rect x="30" y="90" width="1640" height="880" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<line x1="440.0" y1="150" x2="440.0" y2="910" stroke="#e2e8f0"/>
+<text x="440.0" y="928" text-anchor="middle" font-size="9" fill="#64748b">0%</text>
+<line x1="650.0" y1="150" x2="650.0" y2="910" stroke="#e2e8f0"/>
+<text x="650.0" y="928" text-anchor="middle" font-size="9" fill="#64748b">11%</text>
+<line x1="860.0" y1="150" x2="860.0" y2="910" stroke="#e2e8f0"/>
+<text x="860.0" y="928" text-anchor="middle" font-size="9" fill="#64748b">22%</text>
+<line x1="1070.0" y1="150" x2="1070.0" y2="910" stroke="#e2e8f0"/>
+<text x="1070.0" y="928" text-anchor="middle" font-size="9" fill="#64748b">33%</text>
+<line x1="1280.0" y1="150" x2="1280.0" y2="910" stroke="#e2e8f0"/>
+<text x="1280.0" y="928" text-anchor="middle" font-size="9" fill="#64748b">45%</text>
+<line x1="1490.0" y1="150" x2="1490.0" y2="910" stroke="#e2e8f0"/>
+<text x="1490.0" y="928" text-anchor="middle" font-size="9" fill="#64748b">56%</text>
+<text x="965.0" y="952" text-anchor="middle" font-size="11" fill="#475569">percent (measured bottleneck share vs projected whole-engine gain)</text>
+<text x="425" y="178.7" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict exact V accumulation: output-parallel exact-FMA kernel</text>
+<text x="425" y="191.7" text-anchor="end" font-size="8" fill="#64748b">Decode + long context · complexity Low-Medium</text>
+<rect x="440" y="169.7" width="525.7" height="9" fill="#2563eb"/>
+<text x="970.7" y="176.7" font-size="8.5" fill="#1e40af">27.9% measured</text>
+<rect x="440" y="182.7" width="686.6" height="9" fill="#f97316"/>
+<text x="1131.6" y="190.7" font-size="8.5" fill="#9a3412">36.4% projected whole-engine</text>
+<text x="425" y="242.0" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict attention score arithmetic optimization</text>
+<text x="425" y="255.0" text-anchor="end" font-size="8" fill="#64748b">Decode + long context · complexity Medium</text>
+<rect x="440" y="233.0" width="8.9" height="9" fill="#2563eb"/>
+<text x="453.9" y="240.0" font-size="8.5" fill="#1e40af">0.5% measured</text>
+<rect x="440" y="246.0" width="1.7" height="9" fill="#f97316"/>
+<text x="446.7" y="254.0" font-size="8.5" fill="#9a3412">0.1% projected whole-engine</text>
+<text x="425" y="305.3" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict softmax / exact exponential optimization</text>
+<text x="425" y="318.3" text-anchor="end" font-size="8" fill="#64748b">Decode + long context · complexity High</text>
+<rect x="440" y="296.3" width="100.4" height="9" fill="#2563eb"/>
+<text x="545.4" y="303.3" font-size="8.5" fill="#1e40af">5.3% measured</text>
+<rect x="440" y="309.3" width="20.4" height="9" fill="#f97316"/>
+<text x="465.4" y="317.3" font-size="8.5" fill="#9a3412">1.1% projected whole-engine</text>
+<text x="425" y="368.7" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict optimized Q8_0 projections (decode GEMV)</text>
+<text x="425" y="381.7" text-anchor="end" font-size="8" fill="#64748b">Decode · complexity Medium</text>
+<rect x="440" y="359.7" width="626.4" height="9" fill="#2563eb"/>
+<text x="1071.4" y="366.7" font-size="8.5" fill="#1e40af">33.2% measured</text>
+<rect x="440" y="372.7" width="85.5" height="9" fill="#f97316"/>
+<text x="530.5" y="380.7" font-size="8.5" fill="#9a3412">4.5% projected whole-engine</text>
+<text x="425" y="432.0" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Better tiled batched Q8_0 GEMM (prefill)</text>
+<text x="425" y="445.0" text-anchor="end" font-size="8" fill="#64748b">Prefill · complexity High</text>
+<rect x="440" y="423.0" width="913.0" height="9" fill="#2563eb"/>
+<text x="1358.0" y="430.0" font-size="8.5" fill="#1e40af">48.4% measured</text>
+<rect x="440" y="436.0" width="202.3" height="9" fill="#f97316"/>
+<text x="647.3" y="444.0" font-size="8.5" fill="#9a3412">10.7% projected whole-engine</text>
+<text x="425" y="495.3" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict BF16 projection improvements (Q/K/V + output)</text>
+<text x="425" y="508.3" text-anchor="end" font-size="8" fill="#64748b">Decode + Prefill · complexity Medium-High</text>
+<rect x="440" y="486.3" width="434.0" height="9" fill="#2563eb"/>
+<text x="879.0" y="493.3" font-size="8.5" fill="#1e40af">23.0% measured</text>
+<rect x="440" y="499.3" width="58.3" height="9" fill="#f97316"/>
+<text x="503.3" y="507.3" font-size="8.5" fill="#9a3412">3.1% projected whole-engine</text>
+<text x="425" y="558.7" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict DeltaNet optimization (guards/state traffic/fallback)</text>
+<text x="425" y="571.7" text-anchor="end" font-size="8" fill="#64748b">Decode · complexity Medium-High</text>
+<rect x="440" y="549.7" width="106.0" height="9" fill="#2563eb"/>
+<text x="551.0" y="556.7" font-size="8.5" fill="#1e40af">5.6% measured</text>
+<rect x="440" y="562.7" width="14.0" height="9" fill="#f97316"/>
+<text x="459.0" y="570.7" font-size="8.5" fill="#9a3412">0.7% projected whole-engine</text>
+<text x="425" y="622.0" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Strict RMSNorm exact-fallback optimization</text>
+<text x="425" y="635.0" text-anchor="end" font-size="8" fill="#64748b">Prefill + decode · complexity Medium-High</text>
+<rect x="440" y="613.0" width="218.7" height="9" fill="#2563eb"/>
+<text x="663.7" y="620.0" font-size="8.5" fill="#1e40af">11.6% measured</text>
+<rect x="440" y="626.0" width="28.9" height="9" fill="#f97316"/>
+<text x="473.9" y="634.0" font-size="8.5" fill="#9a3412">1.5% projected whole-engine</text>
+<text x="425" y="685.3" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">F16 projection offload path for 0.8B Metal</text>
+<text x="425" y="698.3" text-anchor="end" font-size="8" fill="#64748b">0.8B Metal · complexity Medium-High</text>
+<rect x="440" y="676.3" width="0.0" height="9" fill="#2563eb"/>
+<text x="445.0" y="683.3" font-size="8.5" fill="#1e40af">0.0% measured</text>
+<rect x="440" y="689.3" width="622.7" height="9" fill="#f97316"/>
+<text x="1067.7" y="697.3" font-size="8.5" fill="#9a3412">33.0% projected whole-engine</text>
+<text x="425" y="748.7" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Wider supported prefill batches (B&gt;32)</text>
+<text x="425" y="761.7" text-anchor="end" font-size="8" fill="#64748b">Prefill · complexity Medium</text>
+<rect x="440" y="739.7" width="913.0" height="9" fill="#2563eb"/>
+<text x="1358.0" y="746.7" font-size="8.5" fill="#1e40af">48.4% measured</text>
+<rect x="440" y="752.7" width="86.8" height="9" fill="#f97316"/>
+<text x="531.8" y="760.7" font-size="8.5" fill="#9a3412">4.6% projected whole-engine</text>
+<text x="425" y="812.0" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">Reduced graph submission / encode overhead</text>
+<text x="425" y="825.0" text-anchor="end" font-size="8" fill="#64748b">Runtime (all graphs; mostly graph2/3) · complexity Medium</text>
+<rect x="440" y="803.0" width="12.6" height="9" fill="#2563eb"/>
+<text x="457.6" y="810.0" font-size="8.5" fill="#1e40af">0.7% measured</text>
+<rect x="440" y="816.0" width="0.6" height="9" fill="#f97316"/>
+<text x="445.6" y="824.0" font-size="8.5" fill="#9a3412">0.0% projected whole-engine</text>
+<text x="425" y="875.3" text-anchor="end" font-size="10" fill="#0f172a" font-weight="600">KV cache access layout / scratch residency optimization</text>
+<text x="425" y="888.3" text-anchor="end" font-size="8" fill="#64748b">Decode long context · complexity High</text>
+<rect x="440" y="866.3" width="641.5" height="9" fill="#2563eb"/>
+<text x="1086.5" y="873.3" font-size="8.5" fill="#1e40af">34.0% measured</text>
+<rect x="440" y="879.3" width="60.2" height="9" fill="#f97316"/>
+<text x="505.2" y="887.3" font-size="8.5" fill="#9a3412">3.2% projected whole-engine</text>
+<rect x="50" y="985" width="14" height="10" fill="#2563eb"/><text x="70" y="994" font-size="10" fill="#334155">Measured bottleneck share (from evidence)</text>
+<rect x="360" y="985" width="14" height="10" fill="#f97316"/><text x="380" y="994" font-size="10" fill="#334155">Conditional whole-engine speedup projection (Amdahl; NOT a measured end-to-end result)</text>
+<text x="850.0" y="1034" text-anchor="middle" font-size="9.5" fill="#64748b">See OPTIMIZATION-ROADMAP.md for assumptions, overlap accounting, acceptance tests, and numerical qualification risk.</text>
+</svg>

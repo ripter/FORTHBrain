@@ -1,0 +1,268 @@
+{
+  "description": "Practical device streaming throughput and logical tensor traffic analysis",
+  "device_stream_measurements": {
+    "read_reps1": {
+      "gpu_ms_median": 2.8338750125840306,
+      "bytes_per_dispatch": 1073741824,
+      "logical_gb_s": 378.89526504590725,
+      "note": "logical read bytes (no writes except discarded guard); not hardware DRAM counters"
+    },
+    "read_reps4": {
+      "gpu_ms_median": 11.602999991737306,
+      "bytes_per_dispatch": 4294967296,
+      "logical_gb_s": 370.16007059023696,
+      "note": "logical read bytes (no writes except discarded guard); not hardware DRAM counters"
+    },
+    "copy_1GiB": {
+      "gpu_ms_median": 6.5061666537076235,
+      "bytes_per_dispatch": 2147483648,
+      "logical_gb_s": 330.0689580055913,
+      "note": "logical read+write bytes; not hardware DRAM counters"
+    },
+    "write_1GiB": {
+      "gpu_ms_median": 3.3120416628662497,
+      "bytes_per_dispatch": 1073741824,
+      "logical_gb_s": 324.19333248084234,
+      "note": "logical write bytes; not hardware DRAM counters"
+    }
+  },
+  "model_inventory": {
+    "27b": {
+      "file_size": 31457991680,
+      "n_tensors": 866,
+      "trunk_q8_weight_bytes": 24624660480,
+      "trunk_bf16_weight_bytes": 4891607040,
+      "trunk_weight_bytes_total": 29516267520,
+      "trunk_f32_bytes": 10582016,
+      "trunk_tensors": 851,
+      "by_type_and_suffix": {
+        "q8_0": {
+          "attn_gate.weight": 1604321280,
+          "attn_qkv.weight": 2673868800,
+          "ffn_down.weight": 6060769280,
+          "ffn_gate.weight": 6060769280,
+          "ffn_up.weight": 6060769280,
+          "ssm_alpha.weight": 12533760,
+          "ssm_beta.weight": 12533760,
+          "ssm_out.weight": 1604321280,
+          "attn_output.weight": 534773760
+        },
+        "f32": {
+          "attn_norm.weight": 1310720,
+          "post_attention_norm.weight": 1310720,
+          "ssm_a": 9216,
+          "ssm_conv1d.weight": 7864320,
+          "ssm_dt.bias": 9216,
+          "ssm_norm.weight": 24576,
+          "attn_k_norm.weight": 16384,
+          "attn_q_norm.weight": 16384
+        },
+        "bf16": {
+          "attn_k.weight": 167772160,
+          "attn_q.weight": 2013265920,
+          "attn_v.weight": 167772160
+        }
+      }
+    },
+    "08b": {
+      "file_size": 1186443520,
+      "n_tensors": 320,
+      "trunk_q8_weight_bytes": 374341632,
+      "trunk_bf16_weight_bytes": 799145984,
+      "trunk_weight_bytes_total": 1173487616,
+      "trunk_f32_bytes": 1993984,
+      "trunk_tensors": 320,
+      "by_type_and_suffix": {
+        "f16": {
+          "attn_gate.weight": 75497472,
+          "ssm_alpha.weight": 589824,
+          "ssm_beta.weight": 589824,
+          "ssm_out.weight": 75497472,
+          "ffn_down.weight": 36700160,
+          "ffn_gate.weight": 36700160,
+          "ffn_up.weight": 36700160,
+          "attn_k.weight": 3145728,
+          "attn_q.weight": 25165824
+        },
+        "f32": {
+          "attn_norm.weight": 98304,
+          "post_attention_norm.weight": 98304,
+          "ssm_a": 1152,
+          "ssm_conv1d.weight": 1769472,
+          "ssm_dt.bias": 1152,
+          "ssm_norm.weight": 9216,
+          "attn_k_norm.weight": 6144,
+          "attn_q_norm.weight": 6144
+        },
+        "q8_0": {
+          "attn_qkv.weight": 120324096,
+          "ffn_down.weight": 74088448,
+          "ffn_gate.weight": 74088448,
+          "ffn_up.weight": 74088448,
+          "attn_output.weight": 13369344,
+          "attn_v.weight": 3342336,
+          "attn_k.weight": 1671168,
+          "attn_q.weight": 13369344
+        }
+      }
+    }
+  },
+  "decode_27b_logical_traffic": {
+    "active_weight_bytes_per_token": 29516267520,
+    "q8_weight_bytes": 24624660480,
+    "bf16_weight_bytes": 4891607040,
+    "recurrent_state_plus_conv_logical_bytes_per_token": 319684608,
+    "kv_traffic_at_contexts": {
+      "55": {
+        "L": 55,
+        "unique_kv_bytes_all_layers": 7208960,
+        "scores_k_read_logical_bytes": 21626880,
+        "vsum_v_read_logical_bytes": 21626880,
+        "attention_prob_intermediate_logical_bytes": 506880,
+        "kv_write_bytes": 131072,
+        "kv_plus_attention_traffic_logical_bytes": 43891712
+      },
+      "166": {
+        "L": 166,
+        "unique_kv_bytes_all_layers": 21757952,
+        "scores_k_read_logical_bytes": 65273856,
+        "vsum_v_read_logical_bytes": 65273856,
+        "attention_prob_intermediate_logical_bytes": 1529856,
+        "kv_write_bytes": 131072,
+        "kv_plus_attention_traffic_logical_bytes": 132208640
+      },
+      "547": {
+        "L": 547,
+        "unique_kv_bytes_all_layers": 71696384,
+        "scores_k_read_logical_bytes": 215089152,
+        "vsum_v_read_logical_bytes": 215089152,
+        "attention_prob_intermediate_logical_bytes": 5041152,
+        "kv_write_bytes": 131072,
+        "kv_plus_attention_traffic_logical_bytes": 435350528
+      },
+      "1352": {
+        "L": 1352,
+        "unique_kv_bytes_all_layers": 177209344,
+        "scores_k_read_logical_bytes": 531628032,
+        "vsum_v_read_logical_bytes": 531628032,
+        "attention_prob_intermediate_logical_bytes": 12460032,
+        "kv_write_bytes": 131072,
+        "kv_plus_attention_traffic_logical_bytes": 1075847168
+      }
+    },
+    "note": "All values are logical tensor bytes (bytes named in memory accesses), not hardware-measured DRAM traffic; caches may serve repeated reads."
+  },
+  "isolated_projection_effective_bandwidth": {
+    "q8_decode_logical_weight_bytes": 24624660480,
+    "q8_decode_isolated_gpu_ms": 116.6879995726049,
+    "q8_decode_logical_gb_s": 211.02993084287294,
+    "q8_per_family": {
+      "linear_attn_qkv": {
+        "count": 48,
+        "weight_bytes_each": 55705600,
+        "gpu_ms_each": 0.26375000015832484,
+        "logical_gb_s": 211.36136480203317
+      },
+      "linear_attn_gate": {
+        "count": 48,
+        "weight_bytes_each": 33423360,
+        "gpu_ms_each": 0.16908333054743707,
+        "logical_gb_s": 197.81924032195494
+      },
+      "linear_ssm_beta": {
+        "count": 48,
+        "weight_bytes_each": 261120,
+        "gpu_ms_each": 0.10045833187177777,
+        "logical_gb_s": 2.60119788106308
+      },
+      "linear_ssm_alpha": {
+        "count": 48,
+        "weight_bytes_each": 261120,
+        "gpu_ms_each": 0.02025000867433846,
+        "logical_gb_s": 12.90429076858342
+      },
+      "linear_ssm_out": {
+        "count": 48,
+        "weight_bytes_each": 33423360,
+        "gpu_ms_each": 0.15633332077413797,
+        "logical_gb_s": 213.92649906233282
+      },
+      "linear_ffn_up": {
+        "count": 48,
+        "weight_bytes_each": 94699520,
+        "gpu_ms_each": 0.39545833715237677,
+        "logical_gb_s": 239.6438337409077
+      },
+      "linear_ffn_gate": {
+        "count": 48,
+        "weight_bytes_each": 94699520,
+        "gpu_ms_each": 0.4335416597314179,
+        "logical_gb_s": 218.59295380912218
+      },
+      "linear_ffn_down": {
+        "count": 48,
+        "weight_bytes_each": 94699520,
+        "gpu_ms_each": 0.4202499985694885,
+        "logical_gb_s": 225.3896497856573
+      },
+      "full_attn_output": {
+        "count": 16,
+        "weight_bytes_each": 33423360,
+        "gpu_ms_each": 0.1663750153966248,
+        "logical_gb_s": 201.01479732562336
+      }
+    },
+    "bf16_decode_logical_weight_bytes": 4891607040,
+    "bf16_decode_isolated_gpu_ms": 53.66249990765937,
+    "bf16_decode_logical_gb_s": 91.1550346781703,
+    "bf16_per_family": {
+      "full_attn_q": {
+        "count": 16,
+        "weight_bytes_each": 125829120,
+        "gpu_ms_each": 1.1314166767988354,
+        "logical_gb_s": 111.27531932462814
+      },
+      "full_attn_k": {
+        "count": 16,
+        "weight_bytes_each": 10485760,
+        "gpu_ms_each": 0.8032916521187872,
+        "logical_gb_s": 13.08408468117104
+      },
+      "full_attn_v": {
+        "count": 16,
+        "weight_bytes_each": 10485760,
+        "gpu_ms_each": 0.7297499978449196,
+        "logical_gb_s": 14.402653005877186
+      },
+      "output_logits": {
+        "count": 1,
+        "weight_bytes_each": 2542796800,
+        "gpu_ms_each": 11.031166679458693,
+        "logical_gb_s": 230.6021324776888
+      }
+    }
+  },
+  "bandwidth_ceiling_estimates": {
+    "practical_stream_read_1GiB": {
+      "assumed_bandwidth_gbs": 378.89526504590725,
+      "active_weight_bytes": 29516267520,
+      "weight_only_time_ms": 77.90086138031782,
+      "weight_only_ceiling_tok_s": 12.836828531560458,
+      "note": "weight-streaming lower-bound estimate only (excludes state/KV/activation traffic, dispatch/barrier overhead, compute-bound kernels); not an achievable benchmark"
+    },
+    "measured_q8_decode_projection_effective": {
+      "assumed_bandwidth_gbs": 211.02993084287294,
+      "active_weight_bytes": 29516267520,
+      "weight_only_time_ms": 139.86768323388685,
+      "weight_only_ceiling_tok_s": 7.149614384673829,
+      "note": "weight-streaming lower-bound estimate only (excludes state/KV/activation traffic, dispatch/barrier overhead, compute-bound kernels); not an achievable benchmark"
+    },
+    "conservative_300GBs": {
+      "assumed_bandwidth_gbs": 300.0,
+      "active_weight_bytes": 29516267520,
+      "weight_only_time_ms": 98.3875584,
+      "weight_only_ceiling_tok_s": 10.163886737939418,
+      "note": "weight-streaming lower-bound estimate only (excludes state/KV/activation traffic, dispatch/barrier overhead, compute-bound kernels); not an achievable benchmark"
+    }
+  }
+}
