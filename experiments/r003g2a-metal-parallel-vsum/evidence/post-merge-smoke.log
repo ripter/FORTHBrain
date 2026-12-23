@@ -1,0 +1,43 @@
+FORTHBrain Metal chat (R003.F.4C.3 GPU-resident residuals, RMSNorm, layer connections & recurrent DeltaNet)
+Q8_0 (TIER-METAL-FUSED2-EXP) + strict BF16 (TIER-FUSED2) + exact GPU residual/RMSNorm/layer graph (GRAPH=2 default; GRAPH=3 adds GPU-resident Conv1D/DeltaNet; 1=FFN-only, 0=off).
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1130:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2738:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1131:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2739:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1132:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2741:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1133:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2742:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1134:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2740:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1138:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:382:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1155:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2765:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1168:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs:2780:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1172:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs:1176:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original locationMetal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /128  exec=3  params=unknown quant=f32=133 f16=94 q8_0=93  work=23357952 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=(metal-bf16-gemv) attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: METAL / experimental hybrid  workers: 8   batch: 32 
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, model=qwen35-0.8b, mode=grouped, kernel=opt, bf16=auto, graph=attn-full, weights=nocopy, batch=32, context=128, reuse=on, serializer=qwen35-0.8b)
+GPU device: Apple M3 Max
+Effective graph: attn-full
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> /vsum vsum: optimized selector=optimized
+fb> /max-tokens 2 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=2 
+fb> Hello prompt: 13 tokens
+
+Hello!
+stats: prompt_tokens=13 reused=0 new_prompt=13 replay=full(state-invalidated) batch=13/32
+  tokenize=0.0000s prefill=0.23s prefill_rate=57.07/s ttft=0.23s
+  generated=2 decode=0.05s decode_rate=19.47/s engine_total=0.28s stop=max_tokens
+  metal: device=Apple M3 Max mode=grouped kernel=opt vsum=optimized projections=186 gemm=93 gemv=93 tok_proj=1302 dispatches=774 cmd_buffers=116 commits=116 sync_waits=116 cpu_q8_fallbacks=0 graph_mode=attn-full vsum_selector=optimized vsum_opt_calls=6 vsum_inc_calls=0 vsum_fallbacks=0 attn_blocks=6 attn_fallbacks=5 kv_writes=42 kv_alloc=3145728 kv_pop=57344 kv_up_bytes=0 kv_down_bytes=0
+  gpu_execution=0.08s gpu_command=0.22s gpu_submit=0.0014s gpu_wait=0.22s grouped=110 overlapped=0 weight_buffers=0
+fb> /quit unloaded

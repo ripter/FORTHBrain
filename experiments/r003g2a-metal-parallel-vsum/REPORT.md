@@ -215,10 +215,20 @@ started in R003.G.2A.
   - M4 `69e193c`: whole-model 0.8B/27B strict parity, state, selector-switch
     and intervention qualification (`WHOLE-MODEL-QUALIFICATION.md`,
     raw logs).
-  - M5–M7 commits (performance measurements/profiles/charts, default switch
-    after gates, CLI/server demo, focused regressions, report/handoff,
-    closeout) are listed in the completion response and merged to local
-    `main` by ordinary non-fast-forward merge after all gates passed.
+  - M5 `badfc88`: measured production vsum speedup, whole-engine benchmarks,
+    schedules, profiles, remaining bottlenecks, charts A–C, and default
+    switch to optimized after gates passed.
+  - M6 `cbb356d`: real 27B interactive CLI and OpenAI-compatible server
+    demonstration with optimized vsum selector diagnostics.
+  - M7 `09c6ced`: report, reproducibility, R003.G.2B handoff, focused
+    regressions, and archive integrity verification.
+  - Merge commit `4055e64`: `feature/metal-parallel-vsum` merged into local
+    `main` via ordinary non-fast-forward merge after all gates passed.
+    Post-merge `make metal-build` (exit 0) and bounded 0.8B real-model CLI
+    smoke (`vsum=optimized`, clean `/quit`, exit 0) are archived in
+    `evidence/post-merge-build.log` and `evidence/post-merge-smoke.log`.
+    Final closeout metadata commit is the current `main` HEAD reported in
+    the completion response (no push/tag/publication performed).
 - **Merge status:** feature branch merged into local `main` via normal
   non-fast-forward merge after correctness/performance gates; no push/tag/
   publish/deploy/release performed.
@@ -251,12 +261,13 @@ started in R003.G.2A.
   Claude/Anthropic models, external subagents or local model advisors used.
   Session ID `ses_d5b1d1617ffe1I74ByGYyKRH6F`.
 - **Duration/expenditure:** session time_created 2026-12-23 16:51:04 local,
-  last recorded update 2026-12-23 18:07:33 local — elapsed wall span ~76.5
+  last recorded update 2026-12-23 18:09:41 local — elapsed wall span ~78.6
   min including host pauses; session DB does not expose a separate
   active-only duration, so none is invented. Recorded expenditure (from
-  local OpenCode session DB at report writing): cost `$0.2307777396`; input
-  tokens 823,247; output 177,288; reasoning 185,059; cache read 116,880,055;
-  cache write 0 (recorded values only; provider billing may differ).
+  local OpenCode session DB at report writing): cost `$0.2431979196`; input
+  tokens 857,265; output 185,704; reasoning 191,157; cache read 126,672,055;
+  cache write 0 (recorded values only; provider billing may differ; final
+  session totals may increase slightly during closeout).
 - **Host conditions:** shared host (Apple M3 Max 40-core GPU, 128 GiB) with
   owner-operated `llama-server` (Qwen4-35B) running throughout; host
   snapshots in raw JSON. 1352t optimized rep3 and 0.8B 166t original prefill
