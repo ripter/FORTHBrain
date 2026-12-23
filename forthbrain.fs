@@ -269,7 +269,7 @@ fb-init-batch-env
         then
       then
       s" experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs" arch-source-abs included
-      s" experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs" arch-source-abs included
+      s" experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -550,6 +550,15 @@ fb-init-batch-env
 : fb-g4-kv-reset-bytes ( -- n ) s" mt4-stat-kv-reset-bytes" fb-g4-stat ;
 : fb-g4-rope-build-us ( -- n ) s" mt4-stat-rope-build-us" fb-g4-stat ;
 : fb-g4-tap-splits ( -- n ) s" mt4-stat-tap-splits" fb-g4-stat ;
+: fb-gpu-vsum$ ( -- a u )
+  s" metal-vsum-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-vsum-selector$ ( -- a u )
+  s" metal-vsum-selector$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-g4-vsum-opt-calls ( -- n ) s" mt4-stat-vsum-opt-calls" fb-g4-stat ;
+: fb-g4-vsum-inc-calls ( -- n ) s" mt4-stat-vsum-inc-calls" fb-g4-stat ;
+: fb-g4-vsum-fallbacks ( -- n ) s" mt4-stat-vsum-fallbacks" fb-g4-stat ;
+: fb-g4-vsum-selector ( -- n ) s" mt4-stat-vsum-selector" fb-g4-stat ;
+: fb-g4-vsum-effective ( -- n ) s" mt4-stat-vsum-effective" fb-g4-stat ;
 : fb-g4-kv-allocated-bytes ( -- n ) s" mt4-stat-kv-allocated-bytes" fb-g4-stat ;
 : fb-g4-kv-populated-bytes ( -- n ) s" mt4-stat-kv-populated-bytes" fb-g4-stat ;
 : fb-g4-scratch-allocated-bytes ( -- n ) s" mt4-stat-scratch-allocated-bytes" fb-g4-stat ;
