@@ -1,0 +1,1033 @@
+{
+  "method": "synchronous fbm_dispatch of a deterministic 512MiB grid-stride streaming-read kernel; timings from MTLCommandBuffer GPUStart/End and host clocks",
+  "note": "Model-independent host/GPU timing variability probe; not a model throughput claim.",
+  "params": {
+    "duration_s": 30.0,
+    "buffer_mib": 512,
+    "pause_s": 15.0,
+    "post_pause_calls": 80,
+    "out_prefix": "sustained-probe",
+    "libdir": "/Users/chrisrichards/dev/FORTHBrain-public/build"
+  },
+  "hardware": {
+    "uname": "Darwin Chriss-MacBook-Pro.local 27.3.0 Darwin Kernel Version 27.3.0: Sat Nov 14 16:59:31 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T6031 arm64",
+    "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t27.3\nBuildVersion:\t\t26C62",
+    "cpu_ncpu": "16",
+    "hw_memsize_bytes": 137438953472,
+    "machine": "arm64",
+    "model": "Mac15,9"
+  },
+  "host_before": {
+    "date_utc": "2026-12-23T00:08:13Z",
+    "time_local": "2026-12-22 19:08:13 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 2028763,
+      "pages_inactive": 2005318,
+      "pages_speculative": 20635,
+      "available_bytes_est": 66432466944,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  2028763.\nPages active:                                 775864.\nPages inactive:                              2005318.\nPages speculative:                             20635.\nPages throttled:                                   0.\nPages wired down:                            3218713.\nPages purgeable:                                1537.\n\"Translation faults\":                      650397703.\nPages copy-on-write:                       774511304.\nPages zero filled:                         663292001.\nPages reactivated:                          50435412.\nPages purged:                               15538616.\nFile-backed pages:                           2171571.\nAnonymous pages:                              630246.\nPages stored in compressor:                   345073.\nPages occupied by compressor:                 263049.\nDecompressions:                             99676244.\nCompressions:                              223411854.\nPageins:                                   241553842.\nPageouts:                                       9705.\nSwapins:                                    34202416.\nSwapouts:                                   48255466."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 58%",
+      "free_percentage": 58
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 55296.00M  used = 54535.81M  free = 760.19M  (encrypted)",
+      "total_mib": 55296.0,
+      "used_mib": 54535.81,
+      "free_mib": 760.19
+    },
+    "loadavg": {
+      "raw": "{ 2.90 2.96 3.04 }",
+      "load1": 2.9,
+      "load5": 2.96,
+      "load15": 3.04
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 21,
+        "Tiler Utilization %": 21,
+        "In use system memory": 49125752832,
+        "Alloc system memory": 102945931264
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 95815,
+        "cpu_pct": 24.8,
+        "rss_kb": 1548176,
+        "state": "Ss",
+        "comm": "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"
+      },
+      {
+        "pid": 36547,
+        "cpu_pct": 23.4,
+        "rss_kb": 555232,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 97105,
+        "cpu_pct": 16.7,
+        "rss_kb": 39901680,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 509,
+        "cpu_pct": 13.0,
+        "rss_kb": 49312,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 957,
+        "cpu_pct": 7.5,
+        "rss_kb": 403808,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      }
+    ]
+  },
+  "host_during_last_snapshot": {
+    "date_utc": "2026-12-23T00:08:43Z",
+    "time_local": "2026-12-22 19:08:43 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1976097,
+      "pages_inactive": 2012119,
+      "pages_speculative": 26564,
+      "available_bytes_est": 65778155520,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1976097.\nPages active:                                 793363.\nPages inactive:                              2012119.\nPages speculative:                             26564.\nPages throttled:                                   0.\nPages wired down:                            3249080.\nPages purgeable:                                2282.\n\"Translation faults\":                      650664294.\nPages copy-on-write:                       774523156.\nPages zero filled:                         663420092.\nPages reactivated:                          50435541.\nPages purged:                               15539038.\nFile-backed pages:                           2187327.\nAnonymous pages:                              644719.\nPages stored in compressor:                   330016.\nPages occupied by compressor:                 255119.\nDecompressions:                             99712288.\nCompressions:                              223411854.\nPageins:                                   241566004.\nPageouts:                                       9705.\nSwapins:                                    34211502.\nSwapouts:                                   48255466."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+      "free_percentage": 57
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 55296.00M  used = 54391.81M  free = 904.19M  (encrypted)",
+      "total_mib": 55296.0,
+      "used_mib": 54391.81,
+      "free_mib": 904.19
+    },
+    "loadavg": {
+      "raw": "{ 2.79 2.91 3.02 }",
+      "load1": 2.79,
+      "load5": 2.91,
+      "load15": 3.02
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 90,
+        "Renderer Utilization %": 6,
+        "Tiler Utilization %": 6,
+        "In use system memory": 49625333760,
+        "Alloc system memory": 102943129600
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 95815,
+        "cpu_pct": 26.0,
+        "rss_kb": 1482640,
+        "state": "Ss",
+        "comm": "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"
+      },
+      {
+        "pid": 509,
+        "cpu_pct": 13.2,
+        "rss_kb": 50352,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 957,
+        "cpu_pct": 8.6,
+        "rss_kb": 453040,
+        "state": "R",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 36547,
+        "cpu_pct": 5.0,
+        "rss_kb": 565712,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 97105,
+        "cpu_pct": 0.1,
+        "rss_kb": 39914160,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-23T00:08:58Z",
+    "time_local": "2026-12-22 19:08:58 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1979492,
+      "pages_inactive": 2012964,
+      "pages_speculative": 26960,
+      "available_bytes_est": 65854111744,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1979492.\nPages active:                                 789067.\nPages inactive:                              2012964.\nPages speculative:                             26960.\nPages throttled:                                   0.\nPages wired down:                            3248964.\nPages purgeable:                                2234.\n\"Translation faults\":                      650725195.\nPages copy-on-write:                       774524879.\nPages zero filled:                         663457019.\nPages reactivated:                          50435544.\nPages purged:                               15539042.\nFile-backed pages:                           2189563.\nAnonymous pages:                              639428.\nPages stored in compressor:                   329679.\nPages occupied by compressor:                 254895.\nDecompressions:                             99713190.\nCompressions:                              223411854.\nPageins:                                   241567446.\nPageouts:                                       9705.\nSwapins:                                    34211934.\nSwapouts:                                   48255466."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+      "free_percentage": 57
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 55296.00M  used = 54383.81M  free = 912.19M  (encrypted)",
+      "total_mib": 55296.0,
+      "used_mib": 54383.81,
+      "free_mib": 912.19
+    },
+    "loadavg": {
+      "raw": "{ 2.68 2.88 3.00 }",
+      "load1": 2.68,
+      "load5": 2.88,
+      "load15": 3.0
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 81,
+        "Renderer Utilization %": 6,
+        "Tiler Utilization %": 7,
+        "In use system memory": 49625595904,
+        "Alloc system memory": 102943129600
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 957,
+        "cpu_pct": 21.7,
+        "rss_kb": 355568,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 509,
+        "cpu_pct": 13.1,
+        "rss_kb": 50448,
+        "state": "Rs",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 36547,
+        "cpu_pct": 10.1,
+        "rss_kb": 565984,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 60499,
+        "cpu_pct": 5.2,
+        "rss_kb": 284240,
+        "state": "S+",
+        "comm": "opencode"
+      },
+      {
+        "pid": 97105,
+        "cpu_pct": 0.4,
+        "rss_kb": 39914160,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "t_s": 0.0,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:13Z",
+        "time_local": "2026-12-22 19:08:13 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 2028763,
+          "pages_inactive": 2005318,
+          "pages_speculative": 20635,
+          "available_bytes_est": 66432466944,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  2028763.\nPages active:                                 775864.\nPages inactive:                              2005318.\nPages speculative:                             20635.\nPages throttled:                                   0.\nPages wired down:                            3218713.\nPages purgeable:                                1537.\n\"Translation faults\":                      650397703.\nPages copy-on-write:                       774511304.\nPages zero filled:                         663292001.\nPages reactivated:                          50435412.\nPages purged:                               15538616.\nFile-backed pages:                           2171571.\nAnonymous pages:                              630246.\nPages stored in compressor:                   345073.\nPages occupied by compressor:                 263049.\nDecompressions:                             99676244.\nCompressions:                              223411854.\nPageins:                                   241553842.\nPageouts:                                       9705.\nSwapins:                                    34202416.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 58%",
+          "free_percentage": 58
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54535.81M  free = 760.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54535.81,
+          "free_mib": 760.19
+        },
+        "loadavg": {
+          "raw": "{ 2.90 2.96 3.04 }",
+          "load1": 2.9,
+          "load5": 2.96,
+          "load15": 3.04
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 95,
+            "Renderer Utilization %": 21,
+            "Tiler Utilization %": 21,
+            "In use system memory": 49125752832,
+            "Alloc system memory": 102945931264
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 95815,
+            "cpu_pct": 24.8,
+            "rss_kb": 1548176,
+            "state": "Ss",
+            "comm": "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"
+          },
+          {
+            "pid": 36547,
+            "cpu_pct": 23.4,
+            "rss_kb": 555232,
+            "state": "S",
+            "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 16.7,
+            "rss_kb": 39901680,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          },
+          {
+            "pid": 509,
+            "cpu_pct": 13.0,
+            "rss_kb": 49312,
+            "state": "Ss",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 957,
+            "cpu_pct": 7.5,
+            "rss_kb": 403808,
+            "state": "S",
+            "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+          }
+        ]
+      }
+    },
+    {
+      "t_s": 5.0,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:18Z",
+        "time_local": "2026-12-22 19:08:18 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 1988202,
+          "pages_inactive": 2009910,
+          "pages_speculative": 24120,
+          "available_bytes_est": 65900249088,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1988202.\nPages active:                                 784523.\nPages inactive:                              2009910.\nPages speculative:                             24120.\nPages throttled:                                   0.\nPages wired down:                            3249146.\nPages purgeable:                               13785.\n\"Translation faults\":                      650483606.\nPages copy-on-write:                       774514239.\nPages zero filled:                         663321337.\nPages reactivated:                          50435426.\nPages purged:                               15538668.\nFile-backed pages:                           2181749.\nAnonymous pages:                              636804.\nPages stored in compressor:                   331274.\nPages occupied by compressor:                 256441.\nDecompressions:                             99697369.\nCompressions:                              223411854.\nPageins:                                   241561775.\nPageouts:                                       9705.\nSwapins:                                    34205240.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+          "free_percentage": 57
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54495.81M  free = 800.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54495.81,
+          "free_mib": 800.19
+        },
+        "loadavg": {
+          "raw": "{ 2.83 2.94 3.03 }",
+          "load1": 2.83,
+          "load5": 2.94,
+          "load15": 3.03
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 96,
+            "Renderer Utilization %": 61,
+            "Tiler Utilization %": 61,
+            "In use system memory": 49625333760,
+            "Alloc system memory": 103127367680
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 509,
+            "cpu_pct": 14.1,
+            "rss_kb": 50304,
+            "state": "Ss",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 36547,
+            "cpu_pct": 5.2,
+            "rss_kb": 557264,
+            "state": "S",
+            "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 0.1,
+            "rss_kb": 39914160,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          }
+        ]
+      }
+    },
+    {
+      "t_s": 10.001,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:23Z",
+        "time_local": "2026-12-22 19:08:23 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 1992056,
+          "pages_inactive": 2010602,
+          "pages_speculative": 25527,
+          "available_bytes_est": 65997783040,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1992056.\nPages active:                                 778522.\nPages inactive:                              2010602.\nPages speculative:                             25527.\nPages throttled:                                   0.\nPages wired down:                            3248990.\nPages purgeable:                                6622.\n\"Translation faults\":                      650499097.\nPages copy-on-write:                       774516093.\nPages zero filled:                         663326297.\nPages reactivated:                          50435427.\nPages purged:                               15538668.\nFile-backed pages:                           2183923.\nAnonymous pages:                              630728.\nPages stored in compressor:                   331595.\nPages occupied by compressor:                 256645.\nDecompressions:                             99699412.\nCompressions:                              223411854.\nPageins:                                   241563451.\nPageouts:                                       9705.\nSwapins:                                    34206058.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+          "free_percentage": 57
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54471.81M  free = 824.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54471.81,
+          "free_mib": 824.19
+        },
+        "loadavg": {
+          "raw": "{ 2.76 2.92 3.02 }",
+          "load1": 2.76,
+          "load5": 2.92,
+          "load15": 3.02
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 90,
+            "Renderer Utilization %": 6,
+            "Tiler Utilization %": 6,
+            "In use system memory": 49625333760,
+            "Alloc system memory": 103009927168
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 95815,
+            "cpu_pct": 15.2,
+            "rss_kb": 1493296,
+            "state": "Ss",
+            "comm": "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"
+          },
+          {
+            "pid": 509,
+            "cpu_pct": 13.5,
+            "rss_kb": 50304,
+            "state": "Ss",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 957,
+            "cpu_pct": 10.8,
+            "rss_kb": 404224,
+            "state": "S",
+            "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+          },
+          {
+            "pid": 36547,
+            "cpu_pct": 5.0,
+            "rss_kb": 558928,
+            "state": "S",
+            "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 0.1,
+            "rss_kb": 39914160,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          }
+        ]
+      }
+    },
+    {
+      "t_s": 15.001,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:28Z",
+        "time_local": "2026-12-22 19:08:28 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 1985603,
+          "pages_inactive": 2010772,
+          "pages_speculative": 25673,
+          "available_bytes_est": 65897234432,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1985603.\nPages active:                                 786101.\nPages inactive:                              2010772.\nPages speculative:                             25673.\nPages throttled:                                   0.\nPages wired down:                            3249001.\nPages purgeable:                                2278.\n\"Translation faults\":                      650540752.\nPages copy-on-write:                       774517902.\nPages zero filled:                         663331681.\nPages reactivated:                          50435428.\nPages purged:                               15538668.\nFile-backed pages:                           2184182.\nAnonymous pages:                              638364.\nPages stored in compressor:                   330029.\nPages occupied by compressor:                 255192.\nDecompressions:                             99711343.\nCompressions:                              223411854.\nPageins:                                   241563804.\nPageouts:                                       9705.\nSwapins:                                    34211122.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+          "free_percentage": 57
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54399.81M  free = 896.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54399.81,
+          "free_mib": 896.19
+        },
+        "loadavg": {
+          "raw": "{ 2.78 2.92 3.02 }",
+          "load1": 2.78,
+          "load5": 2.92,
+          "load15": 3.02
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 90,
+            "Renderer Utilization %": 6,
+            "Tiler Utilization %": 6,
+            "In use system memory": 49625333760,
+            "Alloc system memory": 102942818304
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 1551,
+            "cpu_pct": 34.7,
+            "rss_kb": 378496,
+            "state": "S",
+            "comm": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.112/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+          },
+          {
+            "pid": 509,
+            "cpu_pct": 12.7,
+            "rss_kb": 50304,
+            "state": "Ss",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 957,
+            "cpu_pct": 9.0,
+            "rss_kb": 404720,
+            "state": "R",
+            "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+          },
+          {
+            "pid": 36547,
+            "cpu_pct": 5.2,
+            "rss_kb": 560624,
+            "state": "S",
+            "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 0.1,
+            "rss_kb": 39914160,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          }
+        ]
+      }
+    },
+    {
+      "t_s": 20.001,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:33Z",
+        "time_local": "2026-12-22 19:08:33 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 1957664,
+          "pages_inactive": 2010622,
+          "pages_speculative": 25741,
+          "available_bytes_est": 65438138368,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1957664.\nPages active:                                 785809.\nPages inactive:                              2010622.\nPages speculative:                             25741.\nPages throttled:                                   0.\nPages wired down:                            3277384.\nPages purgeable:                                1956.\n\"Translation faults\":                      650570710.\nPages copy-on-write:                       774519722.\nPages zero filled:                         663375249.\nPages reactivated:                          50435428.\nPages purged:                               15538668.\nFile-backed pages:                           2184367.\nAnonymous pages:                              637805.\nPages stored in compressor:                   329940.\nPages occupied by compressor:                 255122.\nDecompressions:                             99711736.\nCompressions:                              223411854.\nPageins:                                   241564217.\nPageouts:                                       9705.\nSwapins:                                    34211234.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+          "free_percentage": 57
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54399.81M  free = 896.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54399.81,
+          "free_mib": 896.19
+        },
+        "loadavg": {
+          "raw": "{ 2.56 2.88 3.00 }",
+          "load1": 2.56,
+          "load5": 2.88,
+          "load15": 3.0
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 90,
+            "Renderer Utilization %": 6,
+            "Tiler Utilization %": 6,
+            "In use system memory": 50095947776,
+            "Alloc system memory": 103346569216
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 95815,
+            "cpu_pct": 21.7,
+            "rss_kb": 1530304,
+            "state": "Ss",
+            "comm": "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"
+          },
+          {
+            "pid": 509,
+            "cpu_pct": 12.6,
+            "rss_kb": 50320,
+            "state": "Ss",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 36547,
+            "cpu_pct": 5.2,
+            "rss_kb": 562448,
+            "state": "S",
+            "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 0.1,
+            "rss_kb": 39914160,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          }
+        ]
+      }
+    },
+    {
+      "t_s": 25.0,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:38Z",
+        "time_local": "2026-12-22 19:08:38 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 1967875,
+          "pages_inactive": 2010667,
+          "pages_speculative": 25745,
+          "available_bytes_est": 65606238208,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1967875.\nPages active:                                 803786.\nPages inactive:                              2010667.\nPages speculative:                             25745.\nPages throttled:                                   0.\nPages wired down:                            3249099.\nPages purgeable:                               13400.\n\"Translation faults\":                      650605124.\nPages copy-on-write:                       774521444.\nPages zero filled:                         663394874.\nPages reactivated:                          50435541.\nPages purged:                               15538670.\nFile-backed pages:                           2184399.\nAnonymous pages:                              655799.\nPages stored in compressor:                   330057.\nPages occupied by compressor:                 255170.\nDecompressions:                             99712106.\nCompressions:                              223411854.\nPageins:                                   241564254.\nPageouts:                                       9705.\nSwapins:                                    34211430.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+          "free_percentage": 57
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54391.81M  free = 904.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54391.81,
+          "free_mib": 904.19
+        },
+        "loadavg": {
+          "raw": "{ 2.59 2.88 3.00 }",
+          "load1": 2.59,
+          "load5": 2.88,
+          "load15": 3.0
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 90,
+            "Renderer Utilization %": 6,
+            "Tiler Utilization %": 6,
+            "In use system memory": 49625333760,
+            "Alloc system memory": 103119290368
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 761,
+            "cpu_pct": 130.6,
+            "rss_kb": 88880,
+            "state": "R",
+            "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
+          },
+          {
+            "pid": 957,
+            "cpu_pct": 14.8,
+            "rss_kb": 452592,
+            "state": "S",
+            "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+          },
+          {
+            "pid": 509,
+            "cpu_pct": 11.7,
+            "rss_kb": 50336,
+            "state": "Rs",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 0.1,
+            "rss_kb": 39914160,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          }
+        ]
+      }
+    },
+    {
+      "t_s": 30.001,
+      "snapshot": {
+        "date_utc": "2026-12-23T00:08:43Z",
+        "time_local": "2026-12-22 19:08:43 EST",
+        "memory": {
+          "total_bytes": 137438953472,
+          "page_size": 16384,
+          "pages_free": 1976097,
+          "pages_inactive": 2012119,
+          "pages_speculative": 26564,
+          "available_bytes_est": 65778155520,
+          "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1976097.\nPages active:                                 793363.\nPages inactive:                              2012119.\nPages speculative:                             26564.\nPages throttled:                                   0.\nPages wired down:                            3249080.\nPages purgeable:                                2282.\n\"Translation faults\":                      650664294.\nPages copy-on-write:                       774523156.\nPages zero filled:                         663420092.\nPages reactivated:                          50435541.\nPages purged:                               15539038.\nFile-backed pages:                           2187327.\nAnonymous pages:                              644719.\nPages stored in compressor:                   330016.\nPages occupied by compressor:                 255119.\nDecompressions:                             99712288.\nCompressions:                              223411854.\nPageins:                                   241566004.\nPageouts:                                       9705.\nSwapins:                                    34211502.\nSwapouts:                                   48255466."
+        },
+        "memory_pressure": {
+          "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+          "free_percentage": 57
+        },
+        "swap": {
+          "raw": "vm.swapusage: total = 55296.00M  used = 54391.81M  free = 904.19M  (encrypted)",
+          "total_mib": 55296.0,
+          "used_mib": 54391.81,
+          "free_mib": 904.19
+        },
+        "loadavg": {
+          "raw": "{ 2.79 2.91 3.02 }",
+          "load1": 2.79,
+          "load5": 2.91,
+          "load15": 3.02
+        },
+        "power_thermal": {
+          "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=29556835)\t77%; charging; (no estimate) present: true",
+          "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+          "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+        },
+        "gpu_activity": {
+          "performance_statistics": {
+            "Device Utilization %": 90,
+            "Renderer Utilization %": 6,
+            "Tiler Utilization %": 6,
+            "In use system memory": 49625333760,
+            "Alloc system memory": 102943129600
+          },
+          "gpu_core_count": 40,
+          "current_power_state": 1,
+          "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+        },
+        "busy_processes": [
+          {
+            "pid": 95815,
+            "cpu_pct": 26.0,
+            "rss_kb": 1482640,
+            "state": "Ss",
+            "comm": "/Applications/OrbStack.app/Contents/Frameworks/OrbStack Helper.app/Contents/MacOS/OrbStack Helper"
+          },
+          {
+            "pid": 509,
+            "cpu_pct": 13.2,
+            "rss_kb": 50352,
+            "state": "Ss",
+            "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 957,
+            "cpu_pct": 8.6,
+            "rss_kb": 453040,
+            "state": "R",
+            "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+          },
+          {
+            "pid": 36547,
+            "cpu_pct": 5.0,
+            "rss_kb": 565712,
+            "state": "S",
+            "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+          },
+          {
+            "pid": 97105,
+            "cpu_pct": 0.1,
+            "rss_kb": 39914160,
+            "state": "S",
+            "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+          }
+        ]
+      }
+    }
+  ],
+  "pause_actual_s": 15.008282416994916,
+  "groups": {
+    "cold": {
+      "stats": {
+        "gpu_ms": {
+          "n": 8,
+          "min": 1.3976250047562644,
+          "p10": 1.3976250047562644,
+          "median": 1.488479167164769,
+          "p90": 1.5339166711783037,
+          "max": 1.5384166617877781,
+          "mean": 1.4777916694583837
+        },
+        "wall_ms": {
+          "n": 8,
+          "min": 1.6709999908925965,
+          "p10": 1.6709999908925965,
+          "median": 1.7392919980920851,
+          "p90": 1.793707997421734,
+          "max": 11.505792004754767,
+          "mean": 2.954677249363158
+        },
+        "wait_ms": {
+          "n": 8,
+          "min": 1.629042,
+          "p10": 1.629042,
+          "median": 1.7088955000000001,
+          "p90": 1.772416,
+          "max": 10.247625,
+          "mean": 2.7748957499999998
+        },
+        "commit_ms": {
+          "n": 8,
+          "min": 0.002083,
+          "p10": 0.002083,
+          "median": 0.0043335,
+          "p90": 0.007625,
+          "max": 0.056583,
+          "mean": 0.010786375
+        }
+      },
+      "bw": {
+        "gpu_ms_median": 1.488479167164769,
+        "logical_gb_per_s_median": 360.68419622064516
+      }
+    },
+    "warmup": {
+      "stats": {
+        "gpu_ms": {
+          "n": 8,
+          "min": 1.3531250006053597,
+          "p10": 1.3531250006053597,
+          "median": 1.4371458237292245,
+          "p90": 1.532000009319745,
+          "max": 1.590833329828456,
+          "mean": 1.4514218746626284
+        },
+        "wall_ms": {
+          "n": 8,
+          "min": 1.5700410003773868,
+          "p10": 1.5700410003773868,
+          "median": 1.6645205032546073,
+          "p90": 1.7933750059455633,
+          "max": 1.7957079980988055,
+          "mean": 1.6798695032775868
+        },
+        "wait_ms": {
+          "n": 8,
+          "min": 1.54675,
+          "p10": 1.54675,
+          "median": 1.6388124999999998,
+          "p90": 1.766958,
+          "max": 1.784791,
+          "mean": 1.65843725
+        },
+        "commit_ms": {
+          "n": 8,
+          "min": 0.00225,
+          "p10": 0.00225,
+          "median": 0.0059375,
+          "p90": 0.007875,
+          "max": 0.008291,
+          "mean": 0.005609375
+        }
+      },
+      "bw": {
+        "gpu_ms_median": 1.4371458237292245,
+        "logical_gb_per_s_median": 373.56745789851936
+      }
+    },
+    "sustained": {
+      "stats": {
+        "gpu_ms": {
+          "n": 18292,
+          "min": 1.3276249956106767,
+          "p10": 1.3321250007720664,
+          "median": 1.341041672276333,
+          "p90": 1.4516666706185788,
+          "max": 2.8745000017806888,
+          "mean": 1.3646049707164463
+        },
+        "wall_ms": {
+          "n": 18292,
+          "min": 1.5044580068206415,
+          "p10": 1.558916992507875,
+          "median": 1.5969585001585074,
+          "p90": 1.6960840002866462,
+          "max": 3.823749997536652,
+          "mean": 1.615473829188796
+        },
+        "wait_ms": {
+          "n": 18292,
+          "min": 1.494125,
+          "p10": 1.543291,
+          "median": 1.5745,
+          "p90": 1.677334,
+          "max": 3.068083,
+          "mean": 1.596072351355784
+        },
+        "commit_ms": {
+          "n": 18292,
+          "min": 0.001208,
+          "p10": 0.001709,
+          "median": 0.004875,
+          "p90": 0.008792,
+          "max": 0.023125,
+          "mean": 0.0049024392083971136
+        }
+      },
+      "bw": {
+        "gpu_ms_median": 1.341041672276333,
+        "logical_gb_per_s_median": 400.33872406716176
+      }
+    },
+    "post_pause": {
+      "stats": {
+        "gpu_ms": {
+          "n": 80,
+          "min": 1.3393333356361836,
+          "p10": 1.342500007012859,
+          "median": 1.350833335891366,
+          "p90": 1.4259166637202725,
+          "max": 1.643249997869134,
+          "mean": 1.3716781249968335
+        },
+        "wall_ms": {
+          "n": 80,
+          "min": 1.553708003484644,
+          "p10": 1.5665829996578395,
+          "median": 1.6180835009436123,
+          "p90": 2.021666005020961,
+          "max": 22.610542000620626,
+          "mean": 1.9470770754196565
+        },
+        "wait_ms": {
+          "n": 80,
+          "min": 1.527291,
+          "p10": 1.542709,
+          "median": 1.5870625,
+          "p90": 1.991791,
+          "max": 22.238916,
+          "mean": 1.9109437624999999
+        },
+        "commit_ms": {
+          "n": 80,
+          "min": 0.003333,
+          "p10": 0.004458,
+          "median": 0.006895500000000001,
+          "p90": 0.010417,
+          "max": 0.047917,
+          "mean": 0.0076495375
+        }
+      },
+      "bw": {
+        "gpu_ms_median": 1.350833335891366,
+        "logical_gb_per_s_median": 397.4368249105567
+      }
+    }
+  },
+  "bimodality_probe": {
+    "slow_threshold_ms": 2.1010624986956827,
+    "sustained_gpu_min_ms": 1.3276249956106767,
+    "sustained_gpu_max_ms": 2.8745000017806888,
+    "max_over_min": 2.165144533497191,
+    "gpu_series_first_quartile_median": 1.3325833424460143,
+    "gpu_series_last_quartile_median": 1.4319999900180846
+  },
+  "raw_rows_csv": "sustained-probe.log"
+}
