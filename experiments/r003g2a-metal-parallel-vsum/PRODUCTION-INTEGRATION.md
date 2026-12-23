@@ -33,10 +33,11 @@ Accepted values (case-sensitive, existing selector conventions):
   kernel `r4d_attn_vsum_f32_exact`, grid `(ceil(hd/64), B*nh, 1)`, threads
   `(32,1,1)`.
 - unset / `auto` / `default` → compile-time default mode
-  `MT4-VSUM-DEFAULT-MODE`. During Milestone 3 integration this is **incumbent**
-  (2) until mandatory Milestone 4/5 gates pass; after gates pass the default
-  flips to optimized (1). Both kernels are always built into the production
-  shader; the original is retained for selection, regression and fallback.
+  `MT4-VSUM-DEFAULT-MODE`. After all mandatory Milestone 4/5 correctness and
+  performance gates passed, the default is **optimized** (1); the original
+  remains explicitly selectable with `incumbent`/`opt`/etc. Both kernels are
+  always built into the production shader; the original is retained for
+  selection, regression and fallback.
 
 Fallback rules in `g4-rec-vsum`:
 - Selector incumbent always uses the original pipeline/geometry.

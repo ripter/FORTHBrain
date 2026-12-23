@@ -2090,7 +2090,7 @@ Variable api-lfd
   cfg-backend @ 3 = if
     ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
     ."   kernel: " fb-gpu-kernel$ type
-    ."   vsum: " fb-gpu-vsum$ type ." (" fb-gpu-vsum-selector$ type .")"
+    ."   vsum: " fb-gpu-vsum$ type ."  (" fb-gpu-vsum-selector$ type ." )"
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
     ."   effective graph: " fb-gpu-graph-mode$ type
     ."   weights=" fb-gpu-weight-mode$ type cr

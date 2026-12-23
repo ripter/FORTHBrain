@@ -4,8 +4,8 @@ archived R003.F.4D module with the output-parallel strict vsum integration.
 
 The archived R003.F.4D source is read-only. The generated file
 `forth/metal-full-attention-parallel.fs` is checked in; `--check` verifies it
-matches a fresh generation. `DEFAULT_VSUM_MODE` is 2 (incumbent) until the
-mandatory qualification/performance gates pass, then 1 (optimized).
+matches a fresh generation. `DEFAULT_VSUM_MODE` is 1 (optimized) after all mandatory
+qualification/performance gates passed; 2 (incumbent) remains selectable.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 EXP = ROOT / "experiments/r003g2a-metal-parallel-vsum"
 BASE = ROOT / "experiments/r003f4d-metal-full-attention/forth/metal-full-attention.fs"
 OUT = EXP / "forth/metal-full-attention-parallel.fs"
-DEFAULT_VSUM_MODE = "2"  # M3: incumbent default until M4/M5 gates pass
+DEFAULT_VSUM_MODE = "1"  # M5 gates passed: optimized default for graph=4 (incumbent remain selectable)
 
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:

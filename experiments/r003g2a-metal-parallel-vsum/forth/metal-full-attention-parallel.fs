@@ -41,15 +41,15 @@ Variable mt4-rope-build-us 0 mt4-rope-build-us !
 Variable mt4-tap-splits 0 mt4-tap-splits !
 
 Variable mt4-pipe-vsum-opt 0 mt4-pipe-vsum-opt !
-Variable mt4-vsum-selector 2 mt4-vsum-selector !
-Variable mt4-vsum-effective 2 mt4-vsum-effective !
+Variable mt4-vsum-selector 1 mt4-vsum-selector !
+Variable mt4-vsum-effective 1 mt4-vsum-effective !
 Variable mt4-vsum-fallbacks 0 mt4-vsum-fallbacks !
 Variable mt4-vsum-opt-calls 0 mt4-vsum-opt-calls !
 Variable mt4-vsum-inc-calls 0 mt4-vsum-inc-calls !
 
 1 constant MT4-VSUM-OPT
 2 constant MT4-VSUM-INC
-2 constant MT4-VSUM-DEFAULT-MODE
+1 constant MT4-VSUM-DEFAULT-MODE
 
 : mt4-vsum-refresh-effective ( -- )
   mt4-vsum-selector @ MT4-VSUM-OPT = mt4-pipe-vsum-opt @ 0<> and
