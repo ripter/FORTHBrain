@@ -266,9 +266,12 @@ claimed as achieved.
     scenarios, charts A–D and documents.
   - M7 `90e30a1`: reproduction guide, R003.G.2 handoff, report, focused tests
     and archive-integrity verification.
-  - M8 `HASH_M8`: report metadata hashes update (pre-merge).
-  - Merge commit and final closeout metadata commit are on local `main`; see
-    Git history (no push/tag/publication performed).
+  - M8 `e55b427` / `ff08631`: record milestone hashes in completion metadata
+    and refresh the focused-regression log after scratch cleanup.
+  - Merge commit `0bbb85d`: `research/metal-performance-r003g1` merged into
+    local `main` via ordinary non-fast-forward merge.
+  - Final closeout metadata commit is the current `main` HEAD reported in the
+    completion response (no push/tag/publication performed).
 - **Merge status:** feature branch merged into local `main` via ordinary
   non-fast-forward merge after all validation gates passed.
 - **Agent model/provider:** `~deepseek/deepseek-flash-latest`, provider
