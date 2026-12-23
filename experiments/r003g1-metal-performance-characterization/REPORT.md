@@ -256,16 +256,17 @@ claimed as achieved.
     methodology.
   - M2 `b4d267b`: fresh rotated baseline vs current llama.cpp, archived baseline
     verification and `BASELINE-COMPARISON.md`.
-  - M3 `HASH_M3`: profiling bridge, latency-invariance validation, whole-engine
+  - M3 `47f5833`: profiling bridge, latency-invariance validation, whole-engine
     profile instrumentation and raw profile logs.
-  - M4 `HASH_M4`: isolated production-kernel timings and whole-engine profile
+  - M4 `fb7ff39`: isolated production-kernel timings and whole-engine profile
     evidence/analysis (`WHOLE-ENGINE-PROFILE.md`).
-  - M5 `HASH_M5`: strict-vs-native numerical-fidelity cost, strict-tax
+  - M5 `49982f0`: strict-vs-native numerical-fidelity cost, strict-tax
     attribution, bandwidth/compute analysis and document.
-  - M6 `HASH_M6`: graph=4 decode root cause, optimization roadmap, conditional
+  - M6 `a985181`: graph=4 decode root cause, optimization roadmap, conditional
     scenarios, charts A–D and documents.
-  - M7 `HASH_M7`: reproduction guide, R003.G.2 handoff, report, focused tests
+  - M7 `90e30a1`: reproduction guide, R003.G.2 handoff, report, focused tests
     and archive-integrity verification.
+  - M8 `HASH_M8`: report metadata hashes update (pre-merge).
   - Merge commit and final closeout metadata commit are on local `main`; see
     Git history (no push/tag/publication performed).
 - **Merge status:** feature branch merged into local `main` via ordinary
