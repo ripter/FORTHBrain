@@ -1,0 +1,2955 @@
+{
+  "description": "R003.G.2B interleaved multi-candidate GEMM confirmation",
+  "shader": "experiments/r003g2b-metal-q8-projection-optimization/metal/kernels.metal",
+  "host_before": {
+    "date_utc": "2026-12-24T04:23:48Z",
+    "time_local": "2026-12-23 23:23:48 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 2272114,
+      "pages_inactive": 2163069,
+      "pages_speculative": 4944,
+      "available_bytes_est": 72747040768,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  2272114.\nPages active:                                 252112.\nPages inactive:                              2163069.\nPages speculative:                              4944.\nPages throttled:                                   0.\nPages wired down:                            3362623.\nPages purgeable:                               16643.\n\"Translation faults\":                       99716731.\nPages copy-on-write:                        27165641.\nPages zero filled:                         126412222.\nPages reactivated:                           7507017.\nPages purged:                                 731301.\nFile-backed pages:                           2195959.\nAnonymous pages:                              224166.\nPages stored in compressor:                   331642.\nPages occupied by compressor:                 257480.\nDecompressions:                             10573444.\nCompressions:                               39211701.\nPageins:                                    22562722.\nPageouts:                                        614.\nSwapins:                                      635750.\nSwapouts:                                    1547900."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 56%",
+      "free_percentage": 56
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 9216.00M  used = 7552.56M  free = 1663.44M  (encrypted)",
+      "total_mib": 9216.0,
+      "used_mib": 7552.56,
+      "free_mib": 1663.44
+    },
+    "loadavg": {
+      "raw": "{ 2.74 2.84 3.17 }",
+      "load1": 2.74,
+      "load5": 2.84,
+      "load15": 3.17
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t79%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd, coreaudiod, coreaudiod)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 53,
+        "Tiler Utilization %": 53,
+        "In use system memory": 51422298112,
+        "Alloc system memory": 54899081216
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 28298,
+        "cpu_pct": 20.2,
+        "rss_kb": 25504,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 16.1,
+        "rss_kb": 61040,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 14.9,
+        "rss_kb": 46878400,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 10.3,
+        "rss_kb": 120816,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-24T04:24:26Z",
+    "time_local": "2026-12-23 23:24:26 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 74131,
+      "pages_inactive": 950373,
+      "pages_speculative": 1206,
+      "available_bytes_est": 16805232640,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                    74131.\nPages active:                                 953615.\nPages inactive:                               950373.\nPages speculative:                              1206.\nPages throttled:                                   0.\nPages wired down:                            3363833.\nPages purgeable:                                   2.\n\"Translation faults\":                       99931274.\nPages copy-on-write:                        29087642.\nPages zero filled:                         126513711.\nPages reactivated:                           8386561.\nPages purged:                                 741186.\nFile-backed pages:                            729571.\nAnonymous pages:                             1175623.\nPages stored in compressor:                  3090655.\nPages occupied by compressor:                2969108.\nDecompressions:                             11175440.\nCompressions:                               42619099.\nPageins:                                    22602057.\nPageouts:                                        643.\nSwapins:                                      657573.\nSwapouts:                                    1580319."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 23%",
+      "free_percentage": 23
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 8192.00M  used = 7740.50M  free = 451.50M  (encrypted)",
+      "total_mib": 8192.0,
+      "used_mib": 7740.5,
+      "free_mib": 451.5
+    },
+    "loadavg": {
+      "raw": "{ 2.93 2.87 3.17 }",
+      "load1": 2.93,
+      "load5": 2.87,
+      "load15": 3.17
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t79%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 94,
+        "Renderer Utilization %": 52,
+        "Tiler Utilization %": 52,
+        "In use system memory": 51425771520,
+        "Alloc system memory": 86244835328
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 28298,
+        "cpu_pct": 73.4,
+        "rss_kb": 15632,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 18.4,
+        "rss_kb": 81360,
+        "state": "R",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 17.7,
+        "rss_kb": 40640,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 17.6,
+        "rss_kb": 45990288,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 480,
+        "cpu_pct": 10.6,
+        "rss_kb": 15600,
+        "state": "Ss",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 28310,
+        "cpu_pct": 8.7,
+        "rss_kb": 72416,
+        "state": "S",
+        "comm": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+      },
+      {
+        "pid": 2701,
+        "cpu_pct": 5.0,
+        "rss_kb": 77072,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"
+      }
+    ]
+  },
+  "rounds": 3,
+  "target_ms": 12.0,
+  "rows": [
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 42,
+      "base_ms": 0.28561011904890793,
+      "cand_ms": 0.43350099206561155,
+      "ratio_median": 1.4885568875648825,
+      "ratio_min": 1.4869213102200287,
+      "ratio_max": 1.5291095712337885,
+      "speedup": 0.6588453643162138,
+      "speedup_paired_median": 0.6717915911402563,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.29154265870428864,
+          "cand_ms": 0.43350099206561155
+        },
+        {
+          "base_ms": 0.28561011904890793,
+          "cand_ms": 0.43672916667890693
+        },
+        {
+          "base_ms": 0.2844037698672591,
+          "cand_ms": 0.4233511904853263
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 42,
+      "base_ms": 0.28561011904890793,
+      "cand_ms": 0.4248988095371585,
+      "ratio_median": 1.4876882197034438,
+      "ratio_min": 1.4669434284617033,
+      "ratio_max": 1.4934543512610816,
+      "speedup": 0.6721838532803199,
+      "speedup_paired_median": 0.6721838532803199,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.29154265870428864,
+          "cand_ms": 0.4276765873025094
+        },
+        {
+          "base_ms": 0.28561011904890793,
+          "cand_ms": 0.4248988095371585
+        },
+        {
+          "base_ms": 0.2844037698672591,
+          "cand_ms": 0.4247440476233134
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 25,
+      "base_ms": 0.5137533333618194,
+      "cand_ms": 0.6816149999940535,
+      "ratio_median": 1.3171091828877899,
+      "ratio_min": 1.2986564714526359,
+      "ratio_max": 1.3299637958005976,
+      "speedup": 0.75372950032834,
+      "speedup_paired_median": 0.759238499732785,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.5137533333618194,
+          "cand_ms": 0.6832733333430951
+        },
+        {
+          "base_ms": 0.524861666635843,
+          "cand_ms": 0.6816149999940535
+        },
+        {
+          "base_ms": 0.513603333311039,
+          "cand_ms": 0.6764716666657478
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 25,
+      "base_ms": 0.5137533333618194,
+      "cand_ms": 0.6758500000432832,
+      "ratio_median": 1.3148861446876612,
+      "ratio_min": 1.3130496297669216,
+      "ratio_max": 1.3155145789921416,
+      "speedup": 0.7601588123532105,
+      "speedup_paired_median": 0.760522121280349,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.5137533333618194,
+          "cand_ms": 0.6758500000432832
+        },
+        {
+          "base_ms": 0.524861666635843,
+          "cand_ms": 0.690133333337144
+        },
+        {
+          "base_ms": 0.513603333311039,
+          "cand_ms": 0.6743866666511167
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 24,
+      "base_ms": 0.4389218750020518,
+      "cand_ms": 0.4783767360549973,
+      "ratio_median": 1.0950316333068604,
+      "ratio_min": 1.0829041775550825,
+      "ratio_max": 1.1023222147246985,
+      "speedup": 0.9175234536313038,
+      "speedup_paired_median": 0.9132156273697075,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.4389218750020518,
+          "cand_ms": 0.483833333343379
+        },
+        {
+          "base_ms": 0.438927083375044,
+          "cand_ms": 0.47531597222890315
+        },
+        {
+          "base_ms": 0.43686111113553733,
+          "cand_ms": 0.4783767360549973
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 24,
+      "base_ms": 0.4389218750020518,
+      "cand_ms": 0.4710295139223793,
+      "ratio_median": 1.0763098492830159,
+      "ratio_min": 1.0731384135617468,
+      "ratio_max": 1.0828379196017615,
+      "speedup": 0.9318351866044248,
+      "speedup_paired_median": 0.9291004822320917,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.4389218750020518,
+          "cand_ms": 0.4752812499949262
+        },
+        {
+          "base_ms": 0.438927083375044,
+          "cand_ms": 0.4710295139223793
+        },
+        {
+          "base_ms": 0.43686111113553733,
+          "cand_ms": 0.470197916683901
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 16,
+      "base_ms": 0.7447604166372912,
+      "cand_ms": 0.7654531249272623,
+      "ratio_median": 1.0277843825043789,
+      "ratio_min": 1.0253310205497401,
+      "ratio_max": 1.0577963928095961,
+      "speedup": 0.9729667204743107,
+      "speedup_paired_median": 0.9729667204743107,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7446197915896846,
+          "cand_ms": 0.7634817708321862
+        },
+        {
+          "base_ms": 0.7447604166372912,
+          "cand_ms": 0.7654531249272623
+        },
+        {
+          "base_ms": 0.7467395832918555,
+          "cand_ms": 0.7898984375742657
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 16,
+      "base_ms": 0.7447604166372912,
+      "cand_ms": 0.7811250000031578,
+      "ratio_median": 1.0460474005673046,
+      "ratio_min": 1.0266409780331458,
+      "ratio_max": 1.0843726175546549,
+      "speedup": 0.9534458846334203,
+      "speedup_paired_median": 0.955979623349447,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7446197915896846,
+          "cand_ms": 0.8074453124891079
+        },
+        {
+          "base_ms": 0.7447604166372912,
+          "cand_ms": 0.7646015625368818
+        },
+        {
+          "base_ms": 0.7467395832918555,
+          "cand_ms": 0.7811250000031578
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 10,
+      "base_ms": 1.087691666543833,
+      "cand_ms": 1.0558250000030966,
+      "ratio_median": 0.970702481667444,
+      "ratio_min": 0.9559208307950857,
+      "ratio_max": 0.9928888512881132,
+      "speedup": 1.0301817692710846,
+      "speedup_paired_median": 1.0301817692710846,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.0775333332276205,
+          "cand_ms": 1.0698708334530238
+        },
+        {
+          "base_ms": 1.1003875000824337,
+          "cand_ms": 1.0518833332753275
+        },
+        {
+          "base_ms": 1.087691666543833,
+          "cand_ms": 1.0558250000030966
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 10,
+      "base_ms": 1.087691666543833,
+      "cand_ms": 1.0561124998275773,
+      "ratio_median": 0.9801204911815771,
+      "ratio_min": 0.9585335468279198,
+      "ratio_max": 1.021049930085736,
+      "speedup": 1.0299013284298892,
+      "speedup_paired_median": 1.0202827193159254,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.0775333332276205,
+          "cand_ms": 1.0561124998275773
+        },
+        {
+          "base_ms": 1.1003875000824337,
+          "cand_ms": 1.054758333339123
+        },
+        {
+          "base_ms": 1.087691666543833,
+          "cand_ms": 1.1105875000794185
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 8,
+      "base_ms": 1.3968697917334794,
+      "cand_ms": 1.362005208420669,
+      "ratio_median": 0.9750409211229744,
+      "ratio_min": 0.9668546089081951,
+      "ratio_max": 1.0226875515851077,
+      "speedup": 1.0255979809014373,
+      "speedup_paired_median": 1.0255979809014373,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.3930104166774981,
+          "cand_ms": 1.3468385416217643
+        },
+        {
+          "base_ms": 1.3968697917334794,
+          "cand_ms": 1.362005208420669
+        },
+        {
+          "base_ms": 1.4244687499740394,
+          "cand_ms": 1.4567864582204493
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 8,
+      "base_ms": 1.3968697917334794,
+      "cand_ms": 1.3660885417721147,
+      "ratio_median": 0.9806736011568417,
+      "ratio_min": 0.9451220850044156,
+      "ratio_max": 1.0146495697402416,
+      "speedup": 1.0225323974399454,
+      "speedup_paired_median": 1.0197072693915286,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.3930104166774981,
+          "cand_ms": 1.3660885417721147
+        },
+        {
+          "base_ms": 1.3968697917334794,
+          "cand_ms": 1.4173333331655158
+        },
+        {
+          "base_ms": 1.4244687499740394,
+          "cand_ms": 1.3462968749990978
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        128,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 57,
+      "base_ms": 0.23014839181294583,
+      "cand_ms": 0.4390972222098386,
+      "ratio_median": 1.9126485265098123,
+      "ratio_min": 1.865730516712718,
+      "ratio_max": 1.9313583884111933,
+      "speedup": 0.5241399402498634,
+      "speedup_paired_median": 0.5228352131297186,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.23534868421592636,
+          "cand_ms": 0.4390972222098386
+        },
+        {
+          "base_ms": 0.22723757310335427,
+          "cand_ms": 0.43887719297536504
+        },
+        {
+          "base_ms": 0.23014839181294583,
+          "cand_ms": 0.4401929824796338
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        128,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 57,
+      "base_ms": 0.23014839181294583,
+      "cand_ms": 0.4282083333364745,
+      "ratio_median": 1.8351127994765004,
+      "ratio_min": 1.8194634686956839,
+      "ratio_max": 1.885949505067045,
+      "speedup": 0.5374682692877475,
+      "speedup_paired_median": 0.5449256308850706,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.23534868421592636,
+          "cand_ms": 0.4282083333364745
+        },
+        {
+          "base_ms": 0.22723757310335427,
+          "cand_ms": 0.4170065789239424
+        },
+        {
+          "base_ms": 0.23014839181294583,
+          "cand_ms": 0.43404824563160155
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        128,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 38,
+      "base_ms": 0.28395723682861945,
+      "cand_ms": 0.6608574561764008,
+      "ratio_median": 2.3238536441121433,
+      "ratio_min": 2.3079120492857785,
+      "ratio_max": 2.3402337732149245,
+      "speedup": 0.429680007654818,
+      "speedup_paired_median": 0.4303196987184028,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.28118749995835396,
+          "cand_ms": 0.653438596457004
+        },
+        {
+          "base_ms": 0.28395723682861945,
+          "cand_ms": 0.664526315775124
+        },
+        {
+          "base_ms": 0.2863442982504095,
+          "cand_ms": 0.6608574561764008
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        128,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 38,
+      "base_ms": 0.28395723682861945,
+      "cand_ms": 0.6597850877273901,
+      "ratio_median": 2.324567805479495,
+      "ratio_min": 2.247635422324406,
+      "ratio_max": 2.346423962036397,
+      "speedup": 0.43037837943064405,
+      "speedup_paired_median": 0.43018749448512095,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.28118749995835396,
+          "cand_ms": 0.6597850877273901
+        },
+        {
+          "base_ms": 0.28395723682861945,
+          "cand_ms": 0.6600778508647253
+        },
+        {
+          "base_ms": 0.2863442982504095,
+          "cand_ms": 0.6435975877282448
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        128,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 46,
+      "base_ms": 0.2265851449208086,
+      "cand_ms": 0.41402445652277925,
+      "ratio_median": 1.8272356586636807,
+      "ratio_min": 1.7232338236251803,
+      "ratio_max": 1.8568327350177096,
+      "speedup": 0.5472747837743785,
+      "speedup_paired_median": 0.5472747837743785,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.2240652174014426,
+          "cand_ms": 0.4160516304498584
+        },
+        {
+          "base_ms": 0.22932427533384686,
+          "cand_ms": 0.3951793478336185
+        },
+        {
+          "base_ms": 0.2265851449208086,
+          "cand_ms": 0.41402445652277925
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        128,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 46,
+      "base_ms": 0.2265851449208086,
+      "cand_ms": 0.39793840578963485,
+      "ratio_median": 1.740891465178421,
+      "ratio_min": 1.7352650747956013,
+      "ratio_max": 1.7996426376392247,
+      "speedup": 0.5693975289245894,
+      "speedup_paired_median": 0.5744183483015189,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.2240652174014426,
+          "cand_ms": 0.4032373188475385
+        },
+        {
+          "base_ms": 0.22932427533384686,
+          "cand_ms": 0.39793840578963485
+        },
+        {
+          "base_ms": 0.2265851449208086,
+          "cand_ms": 0.3944601449288514
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        128,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 54,
+      "base_ms": 0.2194614197732234,
+      "cand_ms": 0.37511265431762525,
+      "ratio_median": 1.7092419009466053,
+      "ratio_min": 1.6881839340958917,
+      "ratio_max": 1.7801717756040971,
+      "speedup": 0.5850546955619238,
+      "speedup_paired_median": 0.5850546955619238,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.2194614197732234,
+          "cand_ms": 0.37511265431762525
+        },
+        {
+          "base_ms": 0.21372608026231993,
+          "cand_ms": 0.38046913579347785
+        },
+        {
+          "base_ms": 0.21978472223391118,
+          "cand_ms": 0.371037037035017
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        128,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 54,
+      "base_ms": 0.2194614197732234,
+      "cand_ms": 0.369798611110902,
+      "ratio_median": 1.6964615956746671,
+      "ratio_min": 1.6761351069152295,
+      "ratio_max": 1.7302456052954516,
+      "speedup": 0.5934619903356189,
+      "speedup_paired_median": 0.5894622091944907,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.2194614197732234,
+          "cand_ms": 0.3723078703775105
+        },
+        {
+          "base_ms": 0.21372608026231993,
+          "cand_ms": 0.369798611110902
+        },
+        {
+          "base_ms": 0.21978472223391118,
+          "cand_ms": 0.36838888889987076
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        128,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 40,
+      "base_ms": 0.2791520832943206,
+      "cand_ms": 0.351359375008542,
+      "ratio_median": 1.2617575185276724,
+      "ratio_min": 1.2488013831945535,
+      "ratio_max": 1.2821751884421735,
+      "speedup": 0.7944916320719607,
+      "speedup_paired_median": 0.7925453070942556,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.27792500000032305,
+          "cand_ms": 0.35067395833721093
+        },
+        {
+          "base_ms": 0.28135729166933743,
+          "cand_ms": 0.351359375008542
+        },
+        {
+          "base_ms": 0.2791520832943206,
+          "cand_ms": 0.35792187500192085
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        128,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 40,
+      "base_ms": 0.2791520832943206,
+      "cand_ms": 0.3449052083396964,
+      "ratio_median": 1.2371169517850718,
+      "ratio_min": 1.235448866894453,
+      "ratio_max": 1.2410010194811387,
+      "speedup": 0.809358851488796,
+      "speedup_paired_median": 0.8083310139409787,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.27792500000032305,
+          "cand_ms": 0.3449052083396964
+        },
+        {
+          "base_ms": 0.28135729166933743,
+          "cand_ms": 0.34807187503247405
+        },
+        {
+          "base_ms": 0.2791520832943206,
+          "cand_ms": 0.3448781249971944
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        128,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 74,
+      "base_ms": 0.21231418919047132,
+      "cand_ms": 0.35013569821465945,
+      "ratio_median": 1.6713581032179772,
+      "ratio_min": 1.6148663617329888,
+      "ratio_max": 1.6761935823822722,
+      "speedup": 0.6063768712332406,
+      "speedup_paired_median": 0.5983158235656579,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.2160388513476465,
+          "cand_ms": 0.3488738738687479
+        },
+        {
+          "base_ms": 0.21231418919047132,
+          "cand_ms": 0.3548530405316489
+        },
+        {
+          "base_ms": 0.2088873874084596,
+          "cand_ms": 0.35013569821465945
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_alpha",
+      "tensor": "blk.0.ssm_alpha.weight",
+      "M": 48,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 261120,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        128,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 74,
+      "base_ms": 0.21231418919047132,
+      "cand_ms": 0.34640822072892535,
+      "ratio_median": 1.6367488955950547,
+      "ratio_min": 1.6216166759611694,
+      "ratio_max": 1.6583491470050162,
+      "speedup": 0.6129017052300656,
+      "speedup_paired_median": 0.6109672673012198,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.2160388513476465,
+          "cand_ms": 0.3536013513488846
+        },
+        {
+          "base_ms": 0.21231418919047132,
+          "cand_ms": 0.34429222973444296
+        },
+        {
+          "base_ms": 0.2088873874084596,
+          "cand_ms": 0.34640822072892535
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 4,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 34,
+      "base_ms": 0.2922034313729348,
+      "cand_ms": 0.4881887254454983,
+      "ratio_median": 1.660003858508939,
+      "ratio_min": 1.6578453444543009,
+      "ratio_max": 1.6881688992964894,
+      "speedup": 0.5985460461142021,
+      "speedup_paired_median": 0.6024082383147153,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.289242647073372,
+          "cand_ms": 0.48829044113945735
+        },
+        {
+          "base_ms": 0.29447181371805903,
+          "cand_ms": 0.4881887254454983
+        },
+        {
+          "base_ms": 0.2922034313729348,
+          "cand_ms": 0.48505882354862373
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 4,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 34,
+      "base_ms": 0.2922034313729348,
+      "cand_ms": 0.4884154411282746,
+      "ratio_median": 1.6650741399563156,
+      "ratio_min": 1.6572735890876247,
+      "ratio_max": 1.688601062361245,
+      "speedup": 0.5982682093299998,
+      "speedup_paired_median": 0.6005738579461908,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.289242647073372,
+          "cand_ms": 0.4884154411282746
+        },
+        {
+          "base_ms": 0.29447181371805903,
+          "cand_ms": 0.4903174019679735
+        },
+        {
+          "base_ms": 0.2922034313729348,
+          "cand_ms": 0.4842610294551431
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 7,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 32,
+      "base_ms": 0.3592565104213463,
+      "cand_ms": 0.6928229166760502,
+      "ratio_median": 1.9291686750140082,
+      "ratio_min": 1.9082334547869189,
+      "ratio_max": 1.9464271331998864,
+      "speedup": 0.5185401662880146,
+      "speedup_paired_median": 0.5183579916840287,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.3557265625317996,
+          "cand_ms": 0.6923958333118208
+        },
+        {
+          "base_ms": 0.3592565104213463,
+          "cand_ms": 0.6930664061997049
+        },
+        {
+          "base_ms": 0.3630703124599677,
+          "cand_ms": 0.6928229166760502
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 7,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 32,
+      "base_ms": 0.3592565104213463,
+      "cand_ms": 0.6894661458431983,
+      "ratio_median": 1.9381913482538,
+      "ratio_min": 1.8886450198672047,
+      "ratio_max": 1.9489288133642781,
+      "speedup": 0.5210647579831282,
+      "speedup_paired_median": 0.5159449302572438,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.3557265625317996,
+          "cand_ms": 0.6894661458431983
+        },
+        {
+          "base_ms": 0.3592565104213463,
+          "cand_ms": 0.7001653645488659
+        },
+        {
+          "base_ms": 0.3630703124599677,
+          "cand_ms": 0.6857109374891479
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 8,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 40,
+      "base_ms": 0.29759687499790743,
+      "cand_ms": 0.43624166664812947,
+      "ratio_median": 1.4689095908492464,
+      "ratio_min": 1.4358409751580514,
+      "ratio_max": 1.4811283441288439,
+      "speedup": 0.6821835183339965,
+      "speedup_paired_median": 0.6807770922251604,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.29759687499790743,
+          "cand_ms": 0.4407791666835692
+        },
+        {
+          "base_ms": 0.2969833333281713,
+          "cand_ms": 0.43624166664812947
+        },
+        {
+          "base_ms": 0.30181354168234975,
+          "cand_ms": 0.43335625000509026
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 8,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 40,
+      "base_ms": 0.29759687499790743,
+      "cand_ms": 0.4209395833186136,
+      "ratio_median": 1.4121688927251304,
+      "ratio_min": 1.394700784372494,
+      "ratio_max": 1.4325762268330402,
+      "speedup": 0.706982395553552,
+      "speedup_paired_median": 0.7081305962421052,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.29759687499790743,
+          "cand_ms": 0.4263302083018061
+        },
+        {
+          "base_ms": 0.2969833333281713,
+          "cand_ms": 0.4193906249838619
+        },
+        {
+          "base_ms": 0.30181354168234975,
+          "cand_ms": 0.4209395833186136
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 16,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 23,
+      "base_ms": 0.5107717390827652,
+      "cand_ms": 0.531025362326308,
+      "ratio_median": 1.0485900201117273,
+      "ratio_min": 0.9908038633310994,
+      "ratio_max": 1.0522014855711508,
+      "speedup": 0.9618594050671778,
+      "speedup_paired_median": 0.9536615653594052,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.5107717390827652,
+          "cand_ms": 0.5374347826506457
+        },
+        {
+          "base_ms": 0.5330688405671896,
+          "cand_ms": 0.5281666666554014
+        },
+        {
+          "base_ms": 0.5064184782816522,
+          "cand_ms": 0.531025362326308
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 16,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 23,
+      "base_ms": 0.5107717390827652,
+      "cand_ms": 0.5305923912838688,
+      "ratio_median": 1.0477350531999583,
+      "ratio_min": 0.9815397581493793,
+      "ratio_max": 1.0490413058986028,
+      "speedup": 0.9626442962117421,
+      "speedup_paired_median": 0.9544397669485549,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.5107717390827652,
+          "cand_ms": 0.5358206521834844
+        },
+        {
+          "base_ms": 0.5330688405671896,
+          "cand_ms": 0.5232282608472894
+        },
+        {
+          "base_ms": 0.5064184782816522,
+          "cand_ms": 0.5305923912838688
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 19,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 16,
+      "base_ms": 0.7422890626003209,
+      "cand_ms": 0.7887421875238942,
+      "ratio_median": 1.060619774598811,
+      "ratio_min": 1.0568856319377453,
+      "ratio_max": 1.087850012552568,
+      "speedup": 0.9411048050194905,
+      "speedup_paired_median": 0.9428449515551027,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7422890626003209,
+          "cand_ms": 0.7872864582623151
+        },
+        {
+          "base_ms": 0.7385338541325837,
+          "cand_ms": 0.8034140624886277
+        },
+        {
+          "base_ms": 0.7462890625902219,
+          "cand_ms": 0.7887421875238942
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 19,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 16,
+      "base_ms": 0.7422890626003209,
+      "cand_ms": 0.7918046875374785,
+      "ratio_median": 1.0652778502491846,
+      "ratio_min": 1.0524370849931872,
+      "ratio_max": 1.0667066611000555,
+      "speedup": 0.9374648499604723,
+      "speedup_paired_median": 0.9387222307927315,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7422890626003209,
+          "cand_ms": 0.7918046875374785
+        },
+        {
+          "base_ms": 0.7385338541325837,
+          "cand_ms": 0.77726041661208
+        },
+        {
+          "base_ms": 0.7462890625902219,
+          "cand_ms": 0.7950052082605907
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 32,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 14,
+      "base_ms": 0.9027797619377712,
+      "cand_ms": 0.9061130952302067,
+      "ratio_median": 1.0037944970721482,
+      "ratio_min": 0.9958898775517184,
+      "ratio_max": 1.0175533585602434,
+      "speedup": 0.9963212833916846,
+      "speedup_paired_median": 0.9962198467084489,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.8904821428846584,
+          "cand_ms": 0.9061130952302067
+        },
+        {
+          "base_ms": 0.9027797619377712,
+          "cand_ms": 0.9062053571012386
+        },
+        {
+          "base_ms": 0.9094851190768948,
+          "cand_ms": 0.9057470238725988
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 32,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 14,
+      "base_ms": 0.9027797619377712,
+      "cand_ms": 0.9004761905089254,
+      "ratio_median": 0.997448357256147,
+      "ratio_min": 0.9960698590194832,
+      "ratio_max": 1.003783397137338,
+      "speedup": 1.0025581702804867,
+      "speedup_paired_median": 1.0025581702804867,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.8904821428846584,
+          "cand_ms": 0.8938511904748988
+        },
+        {
+          "base_ms": 0.9027797619377712,
+          "cand_ms": 0.9004761905089254
+        },
+        {
+          "base_ms": 0.9094851190768948,
+          "cand_ms": 0.9059107143392404
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 19,
+      "base_ms": 0.4691973683389063,
+      "cand_ms": 0.7752631579358805,
+      "ratio_median": 1.6411934790286458,
+      "ratio_min": 1.577345843864577,
+      "ratio_max": 1.6523177883126992,
+      "speedup": 0.6052104547159612,
+      "speedup_paired_median": 0.609312681763675,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.4656885964658087,
+          "cand_ms": 0.7642850877776877
+        },
+        {
+          "base_ms": 0.4691973683389063,
+          "cand_ms": 0.7752631579358805
+        },
+        {
+          "base_ms": 0.5097434210543533,
+          "cand_ms": 0.8040416666373954
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 19,
+      "base_ms": 0.4691973683389063,
+      "cand_ms": 0.7632236841968015,
+      "ratio_median": 1.626658066942773,
+      "ratio_min": 1.49546340385105,
+      "ratio_max": 1.6798459178109706,
+      "speedup": 0.6147573484078634,
+      "speedup_paired_median": 0.6147573484078634,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.4656885964658087,
+          "cand_ms": 0.7822850877442091
+        },
+        {
+          "base_ms": 0.4691973683389063,
+          "cand_ms": 0.7632236841968015
+        },
+        {
+          "base_ms": 0.5097434210543533,
+          "cand_ms": 0.7623026315406222
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 16,
+      "base_ms": 0.7972291666646925,
+      "cand_ms": 1.1407786457766633,
+      "ratio_median": 1.4301419291253603,
+      "ratio_min": 1.4294614299486725,
+      "ratio_max": 1.4309293907914244,
+      "speedup": 0.6988465024447613,
+      "speedup_paired_median": 0.699231299799437,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7954609375246946,
+          "cand_ms": 1.1370807292223617
+        },
+        {
+          "base_ms": 0.7972291666646925,
+          "cand_ms": 1.1407786457766633
+        },
+        {
+          "base_ms": 0.8025572916494639,
+          "cand_ms": 1.1477708333131886
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 16,
+      "base_ms": 0.7972291666646925,
+      "cand_ms": 1.1401171875604632,
+      "ratio_median": 1.4248634593241771,
+      "ratio_min": 1.4206053566807997,
+      "ratio_max": 1.4397214664496536,
+      "speedup": 0.6992519500302801,
+      "speedup_paired_median": 0.7018216331228728,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7954609375246946,
+          "cand_ms": 1.1452421874764696
+        },
+        {
+          "base_ms": 0.7972291666646925,
+          "cand_ms": 1.1359427082879847
+        },
+        {
+          "base_ms": 0.8025572916494639,
+          "cand_ms": 1.1401171875604632
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 17,
+      "base_ms": 0.6861004902234794,
+      "cand_ms": 0.7652377451663864,
+      "ratio_median": 1.1153435335939348,
+      "ratio_min": 1.1149040281540104,
+      "ratio_max": 1.11965368459025,
+      "speedup": 0.896584747102745,
+      "speedup_paired_median": 0.896584747102745,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.6731960784236435,
+          "cand_ms": 0.7505490195720032
+        },
+        {
+          "base_ms": 0.6896127450839712,
+          "cand_ms": 0.7721274509736652
+        },
+        {
+          "base_ms": 0.6861004902234794,
+          "cand_ms": 0.7652377451663864
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 17,
+      "base_ms": 0.6861004902234794,
+      "cand_ms": 0.757455882301335,
+      "ratio_median": 1.1040013716571073,
+      "ratio_min": 1.100422231954293,
+      "ratio_max": 1.1178021145706836,
+      "speedup": 0.9057959760493766,
+      "speedup_paired_median": 0.9057959760493766,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.6731960784236435,
+          "cand_ms": 0.7524999999826404
+        },
+        {
+          "base_ms": 0.6896127450839712,
+          "cand_ms": 0.7588651961294304
+        },
+        {
+          "base_ms": 0.6861004902234794,
+          "cand_ms": 0.757455882301335
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 10,
+      "base_ms": 1.2721625000267522,
+      "cand_ms": 1.2801833332559909,
+      "ratio_median": 1.0063048810423747,
+      "ratio_min": 0.9821599933443379,
+      "ratio_max": 1.0706937339122786,
+      "speedup": 0.993734621424231,
+      "speedup_paired_median": 0.993734621424231,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.2117999998736195,
+          "cand_ms": 1.2974666666195844
+        },
+        {
+          "base_ms": 1.2721625000267522,
+          "cand_ms": 1.2801833332559909
+        },
+        {
+          "base_ms": 1.2721875000352156,
+          "cand_ms": 1.2494916665673372
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 10,
+      "base_ms": 1.2721625000267522,
+      "cand_ms": 1.2564374999783468,
+      "ratio_median": 1.0180619739602879,
+      "ratio_min": 0.9876391576955972,
+      "ratio_max": 1.0417260296100026,
+      "speedup": 1.0125155449822825,
+      "speedup_paired_median": 0.9822584730377206,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.2117999998736195,
+          "cand_ms": 1.2336874999164138
+        },
+        {
+          "base_ms": 1.2721625000267522,
+          "cand_ms": 1.2564374999783468
+        },
+        {
+          "base_ms": 1.2721875000352156,
+          "cand_ms": 1.3252708333311602
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 7,
+      "base_ms": 1.7325059522720818,
+      "cand_ms": 1.742124999769398,
+      "ratio_median": 0.994184322580066,
+      "ratio_min": 0.974826385907955,
+      "ratio_max": 1.016673480837792,
+      "speedup": 0.9944785549265469,
+      "speedup_paired_median": 1.0058496973728588,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.6662678572174627,
+          "cand_ms": 1.6565773808646813
+        },
+        {
+          "base_ms": 1.7871130951659455,
+          "cand_ms": 1.742124999769398
+        },
+        {
+          "base_ms": 1.7325059522720818,
+          "cand_ms": 1.7613928570686508
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 7,
+      "base_ms": 1.7325059522720818,
+      "cand_ms": 1.7277321426913008,
+      "ratio_median": 0.9815983591755929,
+      "ratio_min": 0.9667726946686993,
+      "ratio_max": 1.0749786554885377,
+      "speedup": 1.0027630495855364,
+      "speedup_paired_median": 1.0187466091934607,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.6662678572174627,
+          "cand_ms": 1.7912023808353947
+        },
+        {
+          "base_ms": 1.7871130951659455,
+          "cand_ms": 1.7277321426913008
+        },
+        {
+          "base_ms": 1.7325059522720818,
+          "cand_ms": 1.7006250000122236
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.4350083331228234,
+      "cand_ms": 2.3516833331086673,
+      "ratio_median": 0.9653505041683806,
+      "ratio_min": 0.9604783977449183,
+      "ratio_max": 0.9682307727270325,
+      "speedup": 1.0354320664015633,
+      "speedup_paired_median": 1.035893176294002,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.3903666664409684,
+          "cand_ms": 2.30754166659608
+        },
+        {
+          "base_ms": 2.4350083331228234,
+          "cand_ms": 2.3576499999762746
+        },
+        {
+          "base_ms": 2.448450000156299,
+          "cand_ms": 2.3516833331086673
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.4350083331228234,
+      "cand_ms": 2.3498416667280253,
+      "ratio_median": 0.9780298699121619,
+      "ratio_min": 0.9597262213147179,
+      "ratio_max": 1.010646780906101,
+      "speedup": 1.0362435765782407,
+      "speedup_paired_median": 1.0224636596117573,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.3903666664409684,
+          "cand_ms": 2.3378499998216284
+        },
+        {
+          "base_ms": 2.4350083331228234,
+          "cand_ms": 2.4609333333501127
+        },
+        {
+          "base_ms": 2.448450000156299,
+          "cand_ms": 2.3498416667280253
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 4,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 15,
+      "base_ms": 0.8072333333984716,
+      "cand_ms": 1.3646027777819352,
+      "ratio_median": 1.690468816540225,
+      "ratio_min": 1.6536248678483336,
+      "ratio_max": 1.8026706337000404,
+      "speedup": 0.5915518761515142,
+      "speedup_paired_median": 0.5915518761515142,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7674000000406522,
+          "cand_ms": 1.3833694443746936
+        },
+        {
+          "base_ms": 0.8149722222393999,
+          "cand_ms": 1.3476583333006904
+        },
+        {
+          "base_ms": 0.8072333333984716,
+          "cand_ms": 1.3646027777819352
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 4,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 15,
+      "base_ms": 0.8072333333984716,
+      "cand_ms": 1.357530555590832,
+      "ratio_median": 1.6817077534144877,
+      "ratio_min": 1.6802754012873522,
+      "ratio_max": 1.7214150232748455,
+      "speedup": 0.5946336383177343,
+      "speedup_paired_median": 0.5946336383177343,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.7674000000406522,
+          "cand_ms": 1.3210138889310958
+        },
+        {
+          "base_ms": 0.8149722222393999,
+          "cand_ms": 1.369377777761353
+        },
+        {
+          "base_ms": 0.8072333333984716,
+          "cand_ms": 1.357530555590832
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 7,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 12,
+      "base_ms": 1.036451388851371,
+      "cand_ms": 1.916208333417065,
+      "ratio_median": 1.8437363495252899,
+      "ratio_min": 1.7556403895610646,
+      "ratio_max": 1.8639320867938047,
+      "speedup": 0.5408865887787505,
+      "speedup_paired_median": 0.5423768969231809,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.036451388851371,
+          "cand_ms": 1.9318750000820728
+        },
+        {
+          "base_ms": 1.0333541666417052,
+          "cand_ms": 1.9052326389707257
+        },
+        {
+          "base_ms": 1.0914583332729915,
+          "cand_ms": 1.916208333417065
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 7,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 12,
+      "base_ms": 1.036451388851371,
+      "cand_ms": 1.9032083334119914,
+      "ratio_median": 1.8417773836411022,
+      "ratio_min": 1.7284978049353878,
+      "ratio_max": 1.874736179212089,
+      "speedup": 0.5445811531275006,
+      "speedup_paired_median": 0.5429537841446667,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.036451388851371,
+          "cand_ms": 1.9430729166742822
+        },
+        {
+          "base_ms": 1.0333541666417052,
+          "cand_ms": 1.9032083334119914
+        },
+        {
+          "base_ms": 1.0914583332729915,
+          "cand_ms": 1.8865833332408026
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 8,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 13,
+      "base_ms": 0.8129679487095788,
+      "cand_ms": 1.16855769234602,
+      "ratio_median": 1.4373970021830105,
+      "ratio_min": 1.4005104119580032,
+      "ratio_max": 1.4632505341380722,
+      "speedup": 0.6957020214187697,
+      "speedup_paired_median": 0.6957020214187696,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.8129679487095788,
+          "cand_ms": 1.16855769234602
+        },
+        {
+          "base_ms": 0.8251250001194421,
+          "cand_ms": 1.1555961538341273
+        },
+        {
+          "base_ms": 0.8103205127554247,
+          "cand_ms": 1.1857019231124117
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 8,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        1,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 13,
+      "base_ms": 0.8129679487095788,
+      "cand_ms": 1.1373717949866728,
+      "ratio_median": 1.403607309802807,
+      "ratio_min": 1.3591646950228742,
+      "ratio_max": 1.4083289309897147,
+      "speedup": 0.7147776587154641,
+      "speedup_paired_median": 0.7124499801447245,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.8129679487095788,
+          "cand_ms": 1.1449262821350623
+        },
+        {
+          "base_ms": 0.8251250001194421,
+          "cand_ms": 1.1214807691430906
+        },
+        {
+          "base_ms": 0.8103205127554247,
+          "cand_ms": 1.1373717949866728
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 16,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 8,
+      "base_ms": 1.456151041566045,
+      "cand_ms": 1.5056874999572756,
+      "ratio_median": 1.0388366879478386,
+      "ratio_min": 1.0082144492461709,
+      "ratio_max": 1.052330406589315,
+      "speedup": 0.9671004385753111,
+      "speedup_paired_median": 0.9626152133454603,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.4665468750081345,
+          "cand_ms": 1.4785937498800195
+        },
+        {
+          "base_ms": 1.456151041566045,
+          "cand_ms": 1.5127031251722656
+        },
+        {
+          "base_ms": 1.4308125000752625,
+          "cand_ms": 1.5056874999572756
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 16,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        2,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 8,
+      "base_ms": 1.456151041566045,
+      "cand_ms": 1.4807760417170357,
+      "ratio_median": 1.0114492759318707,
+      "ratio_min": 1.009702497036668,
+      "ratio_max": 1.067753607332415,
+      "speedup": 0.98337020625858,
+      "speedup_paired_median": 0.9886803261376382,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.4665468750081345,
+          "cand_ms": 1.4807760417170357
+        },
+        {
+          "base_ms": 1.456151041566045,
+          "cand_ms": 1.4728229166394158
+        },
+        {
+          "base_ms": 1.4308125000752625,
+          "cand_ms": 1.5277552083716728
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 19,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.1414083334093448,
+      "cand_ms": 2.254125000035856,
+      "ratio_median": 1.045281726457729,
+      "ratio_min": 1.0310581024680847,
+      "ratio_max": 1.0863163149765025,
+      "speedup": 0.9499953788611021,
+      "speedup_paired_median": 0.9566798832204017,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.1035999998275656,
+          "cand_ms": 2.2851749999972526
+        },
+        {
+          "base_ms": 2.1414083334093448,
+          "cand_ms": 2.238374999797088
+        },
+        {
+          "base_ms": 2.1862249999685446,
+          "cand_ms": 2.254125000035856
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 19,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        3,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.1414083334093448,
+      "cand_ms": 2.2506500001327367,
+      "ratio_median": 1.0510139355577588,
+      "ratio_min": 1.0491829522766034,
+      "ratio_max": 1.0649640298650114,
+      "speedup": 0.9514621701655303,
+      "speedup_paired_median": 0.9514621701655303,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.1035999998275656,
+          "cand_ms": 2.2402583330404013
+        },
+        {
+          "base_ms": 2.1414083334093448,
+          "cand_ms": 2.2506500001327367
+        },
+        {
+          "base_ms": 2.1862249999685446,
+          "cand_ms": 2.2937499998079147
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.707199999713339,
+      "cand_ms": 2.55811666684167,
+      "ratio_median": 0.9449308019771516,
+      "ratio_min": 0.9446088525821883,
+      "ratio_max": 0.9892464749860129,
+      "speedup": 1.058278551093501,
+      "speedup_paired_median": 1.058278551093501,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.569700000094599,
+          "cand_ms": 2.5420666668651393
+        },
+        {
+          "base_ms": 2.7399083330237772,
+          "cand_ms": 2.5881416666379664
+        },
+        {
+          "base_ms": 2.707199999713339,
+          "cand_ms": 2.55811666684167
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.707199999713339,
+      "cand_ms": 2.543133333529113,
+      "ratio_median": 0.9393961782647758,
+      "ratio_min": 0.9331790299209387,
+      "ratio_max": 0.9871547910609083,
+      "speedup": 1.0645135919619875,
+      "speedup_paired_median": 1.0645135919619875,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.569700000094599,
+          "cand_ms": 2.5366916666826
+        },
+        {
+          "base_ms": 2.7399083330237772,
+          "cand_ms": 2.5568250002834247
+        },
+        {
+          "base_ms": 2.707199999713339,
+          "cand_ms": 2.543133333529113
+        }
+      ]
+    }
+  ],
+  "weighted": {
+    "t8_r4_b8|B4": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 120.47373813846204,
+      "cand_ms_weighted": 202.26919299254573,
+      "speedup": 0.5956109101740564
+    },
+    "t8_r4_b8|B7": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 172.88997542239375,
+      "cand_ms_weighted": 293.34134456503085,
+      "speedup": 0.5893815468758983
+    },
+    "t8_r4_b8|B8": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 142.16936704791257,
+      "cand_ms_weighted": 187.5377652436375,
+      "speedup": 0.758083935058173
+    },
+    "t8_r4_b8|B16": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 245.41175828561646,
+      "cand_ms_weighted": 258.5321081210664,
+      "speedup": 0.9492505981914404
+    },
+    "t8_r4_b8|B19": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 349.16888928065805,
+      "cand_ms_weighted": 361.16447498924185,
+      "speedup": 0.9667863631689104
+    },
+    "t8_r4_b8|B32": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 449.675592958877,
+      "cand_ms_weighted": 439.90339208636726,
+      "speedup": 1.0222144249130753
+    },
+    "t8_r4_b8_p2x|B4": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 120.47373813846204,
+      "cand_ms_weighted": 200.1213553785001,
+      "speedup": 0.6020034089345622
+    },
+    "t8_r4_b8_p2x|B7": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 172.88997542239375,
+      "cand_ms_weighted": 291.9776925557029,
+      "speedup": 0.5921341932291974
+    },
+    "t8_r4_b8_p2x|B8": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 142.16936704791257,
+      "cand_ms_weighted": 183.18453149190265,
+      "speedup": 0.7760991929288359
+    },
+    "t8_r4_b8_p2x|B16": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 245.41175828561646,
+      "cand_ms_weighted": 255.89443478360505,
+      "speedup": 0.9590351524961722
+    },
+    "t8_r4_b8_p2x|B19": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 349.16888928065805,
+      "cand_ms_weighted": 359.8719321345665,
+      "speedup": 0.9702587451307364
+    },
+    "t8_r4_b8_p2x|B32": {
+      "weight_bytes": 16412262400,
+      "base_ms_weighted": 449.675592958877,
+      "cand_ms_weighted": 438.5731017609352,
+      "speedup": 1.0253150299308456
+    }
+  }
+}

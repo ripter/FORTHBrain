@@ -542,6 +542,13 @@ Create cli-qwen27-buf 512 allot
     ."   metal: device=" fb-gpu-device$ type
     ."  mode=" fb-gpu-mode$ type
     ."  kernel=" fb-gpu-kernel$ type
+    ."  q8_decode=" fb-gpu-q8-decode$ type
+    ."  q8_gemm=" fb-gpu-q8-gemm$ type
+    ."  q8_decode_calls=" fb-gpu-q8-decode-calls cli-dec.
+    ."  q8_r2b8_calls=" fb-gpu-q8-r2b8-calls cli-dec.
+    ."  q8_r4b4_calls=" fb-gpu-q8-r4b4-calls cli-dec.
+    ."  q8_r4b8_calls=" fb-gpu-q8-r4b8-calls cli-dec.
+    ."  q8_fallbacks=" fb-gpu-q8-fallbacks cli-dec.
     ."  vsum=" fb-gpu-vsum$ type
     ."  projections=" fb-last-gpu-projection-calls cli-dec.
     ."  gemm=" fb-last-gpu-gemm-calls cli-dec.

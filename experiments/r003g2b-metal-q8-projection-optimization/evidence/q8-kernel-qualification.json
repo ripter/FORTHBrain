@@ -1,0 +1,3884 @@
+{
+  "description": "R003.G.2B Milestone 4 strict Q8_0 projection kernel qualification",
+  "shader": "experiments/r003g2b-metal-q8-projection-optimization/metal/kernels.metal",
+  "shader_sha256": "df2f580b0f3d498a4552518c084dfa435dd9cd06fc63fb906e53c06262242dd4",
+  "negative_control_shader": "experiments/r003g2b-metal-q8-projection-optimization/metal/r003g2b-negative-controls.metal",
+  "negative_control_shader_sha256": "99cc992c5bbefc2d07d0e956f20c22d816ae028de69dbffc68af6c1fa4650b32",
+  "host_before": {
+    "date_utc": "2026-12-24T04:30:28Z",
+    "time_local": "2026-12-23 23:30:28 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 3327008,
+      "pages_inactive": 878214,
+      "pages_speculative": 29591,
+      "available_bytes_est": 69383176192,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  3327008.\nPages active:                                 571978.\nPages inactive:                               878214.\nPages speculative:                             29591.\nPages throttled:                                   0.\nPages wired down:                            3385720.\nPages purgeable:                                4083.\n\"Translation faults\":                      102742909.\nPages copy-on-write:                        31237805.\nPages zero filled:                         128140827.\nPages reactivated:                           9726309.\nPages purged:                                 767611.\nFile-backed pages:                           1080279.\nAnonymous pages:                              399504.\nPages stored in compressor:                   183319.\nPages occupied by compressor:                 119831.\nDecompressions:                             11766759.\nCompressions:                               45536872.\nPageins:                                    24497533.\nPageouts:                                        733.\nSwapins:                                      745270.\nSwapouts:                                    1603699."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+      "free_percentage": 57
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 8192.00M  used = 6696.31M  free = 1495.69M  (encrypted)",
+      "total_mib": 8192.0,
+      "used_mib": 6696.31,
+      "free_mib": 1495.69
+    },
+    "loadavg": {
+      "raw": "{ 3.26 2.97 3.11 }",
+      "load1": 3.26,
+      "load5": 2.97,
+      "load15": 3.11
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t78%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd, Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 69,
+        "Tiler Utilization %": 69,
+        "In use system memory": 51797753856,
+        "Alloc system memory": 54931931136
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 2675,
+        "cpu_pct": 39.8,
+        "rss_kb": 418656,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 28884,
+        "cpu_pct": 27.0,
+        "rss_kb": 37264,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 18.9,
+        "rss_kb": 55632,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 16.9,
+        "rss_kb": 50400384,
+        "state": "R",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 12.8,
+        "rss_kb": 53600,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 9.9,
+        "rss_kb": 145088,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-24T04:30:31Z",
+    "time_local": "2026-12-23 23:30:31 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 3129117,
+      "pages_inactive": 878232,
+      "pages_speculative": 29607,
+      "available_bytes_est": 66141487104,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  3129117.\nPages active:                                 728701.\nPages inactive:                               878232.\nPages speculative:                             29607.\nPages throttled:                                   0.\nPages wired down:                            3427648.\nPages purgeable:                                4065.\n\"Translation faults\":                      102954568.\nPages copy-on-write:                        31239933.\nPages zero filled:                         128335621.\nPages reactivated:                           9726315.\nPages purged:                                 767611.\nFile-backed pages:                           1081326.\nAnonymous pages:                              555214.\nPages stored in compressor:                   181114.\nPages occupied by compressor:                 119037.\nDecompressions:                             11778525.\nCompressions:                               45536872.\nPageins:                                    24498796.\nPageouts:                                        733.\nSwapins:                                      754345.\nSwapouts:                                    1603699."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 57%",
+      "free_percentage": 57
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 8192.00M  used = 6560.31M  free = 1631.69M  (encrypted)",
+      "total_mib": 8192.0,
+      "used_mib": 6560.31,
+      "free_mib": 1631.69
+    },
+    "loadavg": {
+      "raw": "{ 3.24 2.97 3.11 }",
+      "load1": 3.24,
+      "load5": 2.97,
+      "load15": 3.11
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t78%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd, Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 94,
+        "Renderer Utilization %": 68,
+        "Tiler Utilization %": 68,
+        "In use system memory": 52482097152,
+        "Alloc system memory": 56761303040
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 28884,
+        "cpu_pct": 98.3,
+        "rss_kb": 1985024,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 19.0,
+        "rss_kb": 418688,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 18.4,
+        "rss_kb": 55632,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 15.2,
+        "rss_kb": 51450656,
+        "state": "R",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 13.4,
+        "rss_kb": 53616,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      }
+    ]
+  },
+  "summary": {
+    "kernel_case_checks": 320,
+    "candidate_vs_b1_bit_differences": 0,
+    "candidate_vs_native_cpu_bit_differences": 1184,
+    "candidate_vs_native_cpu_finite_pattern_bit_differences": 0,
+    "candidate_vs_native_cpu_naninf_pattern_bit_differences": 1184,
+    "native_cpu_vs_metal_b1_bit_differences": 2,
+    "native_cpu_ref_note": "native CPU gemv/gemm fused2 inputs are padded to even M for odd-M fixtures so every requested row uses the strict fused2 even/odd tree; NaN/Inf scales may differ in NaN payload encoding between native CPU and Metal (candidate matches Metal incumbent bit-for-bit)",
+    "candidate_vs_python_binary32_ref_bit_differences": 0,
+    "guard_failures": 0,
+    "repeatability_failures": 0,
+    "negative_controls_detected": true,
+    "negative_controls": 6,
+    "edge_cases": 70,
+    "real_shape_cases": 10,
+    "independent_ref_cases": 8,
+    "canary_offset_cases": 4,
+    "nonfinite_b1_words_observed": 429,
+    "nonfinite_cpu_words_observed": 429,
+    "strict_contract_pass": true
+  },
+  "results": {
+    "edge_cases": [
+      {
+        "category": "edge",
+        "label": "edge0",
+        "M": 1,
+        "K": 32,
+        "B": 1,
+        "pattern": 0,
+        "seed": 11,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge1",
+        "M": 1,
+        "K": 64,
+        "B": 1,
+        "pattern": 1,
+        "seed": 12,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge2",
+        "M": 1,
+        "K": 96,
+        "B": 1,
+        "pattern": 2,
+        "seed": 13,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge3",
+        "M": 2,
+        "K": 128,
+        "B": 1,
+        "pattern": 3,
+        "seed": 14,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge4",
+        "M": 3,
+        "K": 160,
+        "B": 1,
+        "pattern": 4,
+        "seed": 15,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge5",
+        "M": 5,
+        "K": 224,
+        "B": 1,
+        "pattern": 7,
+        "seed": 16,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge6",
+        "M": 7,
+        "K": 288,
+        "B": 1,
+        "pattern": 1,
+        "seed": 17,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge7",
+        "M": 13,
+        "K": 512,
+        "B": 1,
+        "pattern": 0,
+        "seed": 18,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge8",
+        "M": 17,
+        "K": 288,
+        "B": 1,
+        "pattern": 3,
+        "seed": 19,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge9",
+        "M": 31,
+        "K": 544,
+        "B": 1,
+        "pattern": 2,
+        "seed": 20,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge10",
+        "M": 33,
+        "K": 512,
+        "B": 1,
+        "pattern": 4,
+        "seed": 21,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge11",
+        "M": 49,
+        "K": 1024,
+        "B": 1,
+        "pattern": 0,
+        "seed": 22,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge12",
+        "M": 17,
+        "K": 288,
+        "B": 2,
+        "pattern": 0,
+        "seed": 30,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge13",
+        "M": 17,
+        "K": 288,
+        "B": 3,
+        "pattern": 1,
+        "seed": 31,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge14",
+        "M": 17,
+        "K": 288,
+        "B": 4,
+        "pattern": 2,
+        "seed": 32,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge15",
+        "M": 17,
+        "K": 288,
+        "B": 5,
+        "pattern": 3,
+        "seed": 33,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge16",
+        "M": 17,
+        "K": 288,
+        "B": 7,
+        "pattern": 4,
+        "seed": 34,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge17",
+        "M": 17,
+        "K": 288,
+        "B": 8,
+        "pattern": 0,
+        "seed": 35,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge18",
+        "M": 17,
+        "K": 288,
+        "B": 13,
+        "pattern": 1,
+        "seed": 36,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge19",
+        "M": 17,
+        "K": 288,
+        "B": 16,
+        "pattern": 2,
+        "seed": 37,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge20",
+        "M": 17,
+        "K": 288,
+        "B": 19,
+        "pattern": 3,
+        "seed": 38,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge21",
+        "M": 17,
+        "K": 288,
+        "B": 23,
+        "pattern": 4,
+        "seed": 39,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge22",
+        "M": 17,
+        "K": 288,
+        "B": 31,
+        "pattern": 0,
+        "seed": 40,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge23",
+        "M": 17,
+        "K": 288,
+        "B": 32,
+        "pattern": 1,
+        "seed": 41,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge24",
+        "M": 13,
+        "K": 256,
+        "B": 1,
+        "pattern": 6,
+        "seed": 50,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge25",
+        "M": 13,
+        "K": 256,
+        "B": 7,
+        "pattern": 6,
+        "seed": 51,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge26",
+        "M": 13,
+        "K": 256,
+        "B": 32,
+        "pattern": 6,
+        "seed": 52,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge27",
+        "M": 13,
+        "K": 256,
+        "B": 1,
+        "pattern": 7,
+        "seed": 53,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge28",
+        "M": 13,
+        "K": 256,
+        "B": 32,
+        "pattern": 7,
+        "seed": 54,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge29",
+        "M": 17,
+        "K": 1024,
+        "B": 1,
+        "pattern": 3,
+        "seed": 55,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge30",
+        "M": 17,
+        "K": 1024,
+        "B": 32,
+        "pattern": 3,
+        "seed": 56,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge31",
+        "M": 17,
+        "K": 1024,
+        "B": 1,
+        "pattern": 4,
+        "seed": 57,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge32",
+        "M": 17,
+        "K": 1024,
+        "B": 19,
+        "pattern": 4,
+        "seed": 58,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge33",
+        "M": 13,
+        "K": 512,
+        "B": 1,
+        "pattern": 5,
+        "seed": 59,
+        "nonfinite_b1": 13,
+        "nonfinite_cpu": 13,
+        "cpu_vs_b1_bit_diffs": 6,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 6,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 13
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 6,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 13
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 6,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 13
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 6,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 13
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge34",
+        "M": 13,
+        "K": 512,
+        "B": 32,
+        "pattern": 5,
+        "seed": 60,
+        "nonfinite_b1": 416,
+        "nonfinite_cpu": 416,
+        "cpu_vs_b1_bit_diffs": 290,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 290,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 416
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 290,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 416
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 290,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 416
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 290,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 416
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge35",
+        "M": 3,
+        "K": 512,
+        "B": 32,
+        "pattern": 0,
+        "seed": 61,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge36",
+        "M": 17,
+        "K": 512,
+        "B": 32,
+        "pattern": 4,
+        "seed": 62,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge37",
+        "M": 33,
+        "K": 512,
+        "B": 32,
+        "pattern": 1,
+        "seed": 63,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge38",
+        "M": 17,
+        "K": 32,
+        "B": 1,
+        "pattern": 0,
+        "seed": 100,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge39",
+        "M": 17,
+        "K": 32,
+        "B": 32,
+        "pattern": 2,
+        "seed": 200,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge40",
+        "M": 17,
+        "K": 64,
+        "B": 1,
+        "pattern": 1,
+        "seed": 101,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge41",
+        "M": 17,
+        "K": 64,
+        "B": 32,
+        "pattern": 3,
+        "seed": 201,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge42",
+        "M": 17,
+        "K": 96,
+        "B": 1,
+        "pattern": 2,
+        "seed": 102,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge43",
+        "M": 17,
+        "K": 96,
+        "B": 32,
+        "pattern": 4,
+        "seed": 202,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge44",
+        "M": 17,
+        "K": 128,
+        "B": 1,
+        "pattern": 3,
+        "seed": 103,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge45",
+        "M": 17,
+        "K": 128,
+        "B": 32,
+        "pattern": 0,
+        "seed": 203,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge46",
+        "M": 17,
+        "K": 160,
+        "B": 1,
+        "pattern": 4,
+        "seed": 104,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge47",
+        "M": 17,
+        "K": 160,
+        "B": 32,
+        "pattern": 1,
+        "seed": 204,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge48",
+        "M": 17,
+        "K": 224,
+        "B": 1,
+        "pattern": 0,
+        "seed": 105,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge49",
+        "M": 17,
+        "K": 224,
+        "B": 32,
+        "pattern": 2,
+        "seed": 205,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge50",
+        "M": 17,
+        "K": 256,
+        "B": 1,
+        "pattern": 1,
+        "seed": 106,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge51",
+        "M": 17,
+        "K": 256,
+        "B": 32,
+        "pattern": 3,
+        "seed": 206,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge52",
+        "M": 17,
+        "K": 288,
+        "B": 1,
+        "pattern": 2,
+        "seed": 107,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge53",
+        "M": 17,
+        "K": 288,
+        "B": 32,
+        "pattern": 4,
+        "seed": 207,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge54",
+        "M": 17,
+        "K": 480,
+        "B": 1,
+        "pattern": 3,
+        "seed": 108,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge55",
+        "M": 17,
+        "K": 480,
+        "B": 32,
+        "pattern": 0,
+        "seed": 208,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge56",
+        "M": 17,
+        "K": 512,
+        "B": 1,
+        "pattern": 4,
+        "seed": 109,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge57",
+        "M": 17,
+        "K": 512,
+        "B": 32,
+        "pattern": 1,
+        "seed": 209,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge58",
+        "M": 17,
+        "K": 544,
+        "B": 1,
+        "pattern": 0,
+        "seed": 110,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge59",
+        "M": 17,
+        "K": 544,
+        "B": 32,
+        "pattern": 2,
+        "seed": 210,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge60",
+        "M": 17,
+        "K": 736,
+        "B": 1,
+        "pattern": 1,
+        "seed": 111,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge61",
+        "M": 17,
+        "K": 736,
+        "B": 32,
+        "pattern": 3,
+        "seed": 211,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge62",
+        "M": 17,
+        "K": 768,
+        "B": 1,
+        "pattern": 2,
+        "seed": 112,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge63",
+        "M": 17,
+        "K": 768,
+        "B": 32,
+        "pattern": 4,
+        "seed": 212,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge64",
+        "M": 17,
+        "K": 992,
+        "B": 1,
+        "pattern": 3,
+        "seed": 113,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge65",
+        "M": 17,
+        "K": 992,
+        "B": 32,
+        "pattern": 0,
+        "seed": 213,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge66",
+        "M": 17,
+        "K": 1024,
+        "B": 1,
+        "pattern": 4,
+        "seed": 114,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge67",
+        "M": 17,
+        "K": 1024,
+        "B": 32,
+        "pattern": 1,
+        "seed": 214,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge68",
+        "M": 17,
+        "K": 1056,
+        "B": 1,
+        "pattern": 0,
+        "seed": 115,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "edge",
+        "label": "edge69",
+        "M": 17,
+        "K": 1056,
+        "B": 32,
+        "pattern": 2,
+        "seed": 215,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      }
+    ],
+    "real_shapes": [
+      {
+        "category": "real_shape",
+        "label": "27b_attn_qkv_B1",
+        "M": 10240,
+        "K": 5120,
+        "B": 1,
+        "pattern": 0,
+        "seed": 16061,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "27b_attn_qkv_B32",
+        "M": 10240,
+        "K": 5120,
+        "B": 32,
+        "pattern": 0,
+        "seed": 16092,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "27b_ssm_alpha_B1",
+        "M": 48,
+        "K": 5120,
+        "B": 1,
+        "pattern": 0,
+        "seed": 5869,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "27b_ssm_alpha_B32",
+        "M": 48,
+        "K": 5120,
+        "B": 32,
+        "pattern": 0,
+        "seed": 5900,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "27b_ffn_down_B1",
+        "M": 5120,
+        "K": 17408,
+        "B": 1,
+        "pattern": 0,
+        "seed": 23229,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "27b_ffn_down_B32",
+        "M": 5120,
+        "K": 17408,
+        "B": 32,
+        "pattern": 0,
+        "seed": 23260,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "08b_qkv_B1",
+        "M": 6144,
+        "K": 1024,
+        "B": 1,
+        "pattern": 0,
+        "seed": 7869,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "08b_qkv_B32",
+        "M": 6144,
+        "K": 1024,
+        "B": 32,
+        "pattern": 0,
+        "seed": 7900,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "08b_ffn_down_B1",
+        "M": 1024,
+        "K": 3584,
+        "B": 1,
+        "pattern": 0,
+        "seed": 5309,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      },
+      {
+        "category": "real_shape",
+        "label": "08b_ffn_down_B32",
+        "M": 1024,
+        "K": 3584,
+        "B": 32,
+        "pattern": 0,
+        "seed": 5340,
+        "nonfinite_b1": 0,
+        "nonfinite_cpu": 0,
+        "cpu_vs_b1_bit_diffs": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r2_b8": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          },
+          "q8_0_projection_fused2_t8_r4_b4": {
+            "b1_bit_diffs": 0,
+            "cpu_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat_ok": true,
+            "nonfinite": 0
+          }
+        }
+      }
+    ],
+    "independent_ref": [
+      {
+        "case": 0,
+        "M": 1,
+        "K": 32,
+        "B": 1,
+        "pattern": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 1,
+        "M": 3,
+        "K": 96,
+        "B": 1,
+        "pattern": 1,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 2,
+        "M": 2,
+        "K": 160,
+        "B": 1,
+        "pattern": 2,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 3,
+        "M": 3,
+        "K": 512,
+        "B": 1,
+        "pattern": 4,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 4,
+        "M": 2,
+        "K": 1024,
+        "B": 1,
+        "pattern": 3,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 5,
+        "M": 1,
+        "K": 288,
+        "B": 2,
+        "pattern": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 6,
+        "M": 3,
+        "K": 288,
+        "B": 3,
+        "pattern": 1,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      },
+      {
+        "case": 7,
+        "M": 2,
+        "K": 544,
+        "B": 1,
+        "pattern": 2,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          },
+          "q8_0_projection_fused2": {
+            "py_ref_bit_diffs": 0,
+            "guard_ok": true
+          }
+        }
+      }
+    ],
+    "canary_offset_repeat": [
+      {
+        "case": 0,
+        "M": 17,
+        "K": 512,
+        "B": 1,
+        "pattern": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          }
+        }
+      },
+      {
+        "case": 1,
+        "M": 17,
+        "K": 512,
+        "B": 32,
+        "pattern": 0,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          }
+        }
+      },
+      {
+        "case": 2,
+        "M": 48,
+        "K": 1024,
+        "B": 1,
+        "pattern": 1,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          }
+        }
+      },
+      {
+        "case": 3,
+        "M": 48,
+        "K": 1024,
+        "B": 32,
+        "pattern": 4,
+        "kernels": {
+          "q8_0_projection_fused2_s32_r1_u16": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          },
+          "q8_0_projection_fused2_t8_r4_b8": {
+            "offset_bit_diffs": 0,
+            "guard_ok": true,
+            "repeat3_ok": true
+          }
+        }
+      }
+    ],
+    "negative_controls": [
+      {
+        "label": "wrong_block_addressing",
+        "kernel": "q8_0_neg_wrong_block",
+        "detection": "output_diffs",
+        "detected": true,
+        "detail": {
+          "pattern": 0,
+          "bit_diffs": 5,
+          "guard_ok": true
+        }
+      },
+      {
+        "label": "int16_accumulation_overflow",
+        "kernel": "q8_0_neg_int16_accum",
+        "detection": "output_diffs",
+        "detected": true,
+        "detail": {
+          "pattern": 2,
+          "bit_diffs": 17,
+          "guard_ok": true
+        }
+      },
+      {
+        "label": "wrong_scale_application",
+        "kernel": "q8_0_neg_wrong_scale",
+        "detection": "output_diffs",
+        "detected": true,
+        "detail": {
+          "pattern": 0,
+          "bit_diffs": 17,
+          "guard_ok": true
+        }
+      },
+      {
+        "label": "rounding_order_difference",
+        "kernel": "q8_0_neg_rounding_order",
+        "detection": "output_diffs",
+        "detected": true,
+        "detail": {
+          "pattern": 4,
+          "bit_diffs": 15,
+          "guard_ok": true
+        }
+      },
+      {
+        "label": "wrong_output_placement",
+        "kernel": "q8_0_neg_wrong_placement",
+        "detection": "output_diffs",
+        "detected": true,
+        "detail": {
+          "pattern": 0,
+          "bit_diffs": 17,
+          "guard_ok": true
+        }
+      },
+      {
+        "label": "out_of_bounds_write",
+        "kernel": "q8_0_neg_oob_write",
+        "detection": "guard_fail",
+        "detected": true,
+        "detail": {
+          "pattern": 0,
+          "bit_diffs": 17,
+          "guard_ok": false
+        }
+      }
+    ]
+  },
+  "all_ok": true
+}

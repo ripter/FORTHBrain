@@ -1,0 +1,732 @@
+{
+  "description": "R003.G.2B interleaved multi-candidate GEMM confirmation",
+  "shader": "experiments/r003g2b-metal-q8-projection-optimization/metal/kernels.metal",
+  "host_before": {
+    "date_utc": "2026-12-24T04:25:04Z",
+    "time_local": "2026-12-23 23:25:04 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 3592746,
+      "pages_inactive": 826665,
+      "pages_speculative": 11975,
+      "available_bytes_est": 72603828224,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  3592746.\nPages active:                                 252569.\nPages inactive:                               826665.\nPages speculative:                             11975.\nPages throttled:                                   0.\nPages wired down:                            3362465.\nPages purgeable:                                 433.\n\"Translation faults\":                      100414294.\nPages copy-on-write:                        29168512.\nPages zero filled:                         126591297.\nPages reactivated:                           8386666.\nPages purged:                                 741186.\nFile-backed pages:                            894983.\nAnonymous pages:                              196226.\nPages stored in compressor:                   324885.\nPages occupied by compressor:                 265922.\nDecompressions:                             11307430.\nCompressions:                               42619099.\nPageins:                                    22765975.\nPageouts:                                        643.\nSwapins:                                      672468.\nSwapouts:                                    1582463."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 56%",
+      "free_percentage": 56
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 8192.00M  used = 7492.50M  free = 699.50M  (encrypted)",
+      "total_mib": 8192.0,
+      "used_mib": 7492.5,
+      "free_mib": 699.5
+    },
+    "loadavg": {
+      "raw": "{ 2.49 2.77 3.12 }",
+      "load1": 2.49,
+      "load5": 2.77,
+      "load15": 3.12
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t79%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 48,
+        "Tiler Utilization %": 48,
+        "In use system memory": 51425722368,
+        "Alloc system memory": 54678978560
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 28379,
+        "cpu_pct": 19.6,
+        "rss_kb": 25648,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 15.4,
+        "rss_kb": 47422304,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 13.2,
+        "rss_kb": 47648,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 12.7,
+        "rss_kb": 113440,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 1348,
+        "cpu_pct": 8.2,
+        "rss_kb": 55408,
+        "state": "S",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      },
+      {
+        "pid": 28337,
+        "cpu_pct": 5.4,
+        "rss_kb": 118976,
+        "state": "S",
+        "comm": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-24T04:25:28Z",
+    "time_local": "2026-12-23 23:25:28 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1909711,
+      "pages_inactive": 787250,
+      "pages_speculative": 801,
+      "available_bytes_est": 44200132608,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1909711.\nPages active:                                 121758.\nPages inactive:                               787250.\nPages speculative:                               801.\nPages throttled:                                   0.\nPages wired down:                            3363690.\nPages purgeable:                                  15.\n\"Translation faults\":                      100553983.\nPages copy-on-write:                        31090358.\nPages zero filled:                         126679211.\nPages reactivated:                           9725310.\nPages purged:                                 765306.\nFile-backed pages:                            730579.\nAnonymous pages:                              179230.\nPages stored in compressor:                  2225280.\nPages occupied by compressor:                2129131.\nDecompressions:                             11443807.\nCompressions:                               45536872.\nPageins:                                    24162981.\nPageouts:                                        733.\nSwapins:                                      678221.\nSwapouts:                                    1603699."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 33%",
+      "free_percentage": 33
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 8192.00M  used = 7752.31M  free = 439.69M  (encrypted)",
+      "total_mib": 8192.0,
+      "used_mib": 7752.31,
+      "free_mib": 439.69
+    },
+    "loadavg": {
+      "raw": "{ 2.88 2.84 3.13 }",
+      "load1": 2.88,
+      "load5": 2.84,
+      "load15": 3.13
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t78%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by powerd)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 69,
+        "Tiler Utilization %": 69,
+        "In use system memory": 51426246656,
+        "Alloc system memory": 86404284416
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 28379,
+        "cpu_pct": 24.1,
+        "rss_kb": 24832,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 21.0,
+        "rss_kb": 86272,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 17.5,
+        "rss_kb": 44848,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 16.1,
+        "rss_kb": 46363664,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 480,
+        "cpu_pct": 6.7,
+        "rss_kb": 17552,
+        "state": "Ss",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 1247,
+        "cpu_pct": 6.6,
+        "rss_kb": 130880,
+        "state": "S",
+        "comm": "/Applications/LibreWolf.app/Contents/MacOS/plugin-container.app/Contents/MacOS/plugin-container"
+      }
+    ]
+  },
+  "rounds": 5,
+  "target_ms": 12.0,
+  "rows": [
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        20480,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 8,
+      "base_ms": 1.4571979165793891,
+      "cand_ms": 1.458427083434799,
+      "ratio_median": 1.0048180489522764,
+      "ratio_min": 0.9540070034249848,
+      "ratio_max": 1.04452395080851,
+      "speedup": 0.9991571969079763,
+      "speedup_paired_median": 0.9952050533354768,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.6247500000190485,
+          "cand_ms": 1.6325781250543514
+        },
+        {
+          "base_ms": 1.4571979165793891,
+          "cand_ms": 1.5220781249354332
+        },
+        {
+          "base_ms": 1.454906250046406,
+          "cand_ms": 1.3919947916747333
+        },
+        {
+          "base_ms": 1.4132760416032397,
+          "cand_ms": 1.458427083434799
+        },
+        {
+          "base_ms": 1.460593749925465,
+          "cand_ms": 1.3934166665876546
+        }
+      ]
+    },
+    {
+      "shape": "linear_attn_qkv",
+      "tensor": "blk.0.attn_qkv.weight",
+      "M": 10240,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 55705600,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        20480,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 8,
+      "base_ms": 1.4571979165793891,
+      "cand_ms": 1.4629687498199928,
+      "ratio_median": 0.9835783438274539,
+      "ratio_min": 0.9613806730518406,
+      "ratio_max": 1.005582918303083,
+      "speedup": 0.9960553954133923,
+      "speedup_paired_median": 1.0166958293415078,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 1.6247500000190485,
+          "cand_ms": 1.568953125115513
+        },
+        {
+          "base_ms": 1.4571979165793891,
+          "cand_ms": 1.4653333334990748
+        },
+        {
+          "base_ms": 1.454906250046406,
+          "cand_ms": 1.3987187498969433
+        },
+        {
+          "base_ms": 1.4132760416032397,
+          "cand_ms": 1.3900677083711344
+        },
+        {
+          "base_ms": 1.460593749925465,
+          "cand_ms": 1.4629687498199928
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 32,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 13,
+      "base_ms": 0.9268493589703352,
+      "cand_ms": 0.944461538473171,
+      "ratio_median": 1.019002202820102,
+      "ratio_min": 0.9911955688805197,
+      "ratio_max": 1.0389944721678785,
+      "speedup": 0.9813521474560966,
+      "speedup_paired_median": 0.9813521474560966,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.9075480768213031,
+          "cand_ms": 0.9200320512788424
+        },
+        {
+          "base_ms": 0.9403044871130708,
+          "cand_ms": 0.9320256410249456
+        },
+        {
+          "base_ms": 0.9213173076344762,
+          "cand_ms": 0.9572435897448136
+        },
+        {
+          "base_ms": 0.9268493589703352,
+          "cand_ms": 0.944461538473171
+        },
+        {
+          "base_ms": 0.9470256410657805,
+          "cand_ms": 0.9826570512814214
+        }
+      ]
+    },
+    {
+      "shape": "linear_ssm_out",
+      "tensor": "blk.0.ssm_out.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 32,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 48,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 13,
+      "base_ms": 0.9268493589703352,
+      "cand_ms": 0.9393365384872036,
+      "ratio_median": 1.0221256910454737,
+      "ratio_min": 0.9766613527601418,
+      "ratio_max": 1.0286868342977005,
+      "speedup": 0.9867063837025025,
+      "speedup_paired_median": 0.9783532580784242,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.9075480768213031,
+          "cand_ms": 0.9276282051779652
+        },
+        {
+          "base_ms": 0.9403044871130708,
+          "cand_ms": 0.9672788461242677
+        },
+        {
+          "base_ms": 0.9213173076344762,
+          "cand_ms": 0.9467852562990559
+        },
+        {
+          "base_ms": 0.9268493589703352,
+          "cand_ms": 0.9052179487368378
+        },
+        {
+          "base_ms": 0.9470256410657805,
+          "cand_ms": 0.9393365384872036
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        34816,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.402924999842071,
+      "cand_ms": 2.337999999872409,
+      "ratio_median": 0.972692482361553,
+      "ratio_min": 0.889558140704211,
+      "ratio_max": 1.002421090989533,
+      "speedup": 1.027769461066384,
+      "speedup_paired_median": 1.0280741530685509,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.330216666814522,
+          "cand_ms": 2.335858333390206
+        },
+        {
+          "base_ms": 2.722775000074762,
+          "cand_ms": 2.4220666666224133
+        },
+        {
+          "base_ms": 2.402924999842071,
+          "cand_ms": 2.39489166669955
+        },
+        {
+          "base_ms": 2.554825000333949,
+          "cand_ms": 2.337999999872409
+        },
+        {
+          "base_ms": 2.312549999987823,
+          "cand_ms": 2.249400000073365
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_up",
+      "tensor": "blk.0.ffn_up.weight",
+      "M": 17408,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        34816,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.402924999842071,
+      "cand_ms": 2.3902500000986038,
+      "ratio_median": 0.9643575275302554,
+      "ratio_min": 0.8876697487488437,
+      "ratio_max": 1.0868108660983085,
+      "speedup": 1.0053027924873734,
+      "speedup_paired_median": 1.0369598115348628,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.330216666814522,
+          "cand_ms": 2.3902500000986038
+        },
+        {
+          "base_ms": 2.722775000074762,
+          "cand_ms": 2.416925000215997
+        },
+        {
+          "base_ms": 2.402924999842071,
+          "cand_ms": 2.6115250002476387
+        },
+        {
+          "base_ms": 2.554825000333949,
+          "cand_ms": 2.2768833332520444
+        },
+        {
+          "base_ms": 2.312549999987823,
+          "cand_ms": 2.230125000278349
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.6649499999621185,
+      "cand_ms": 2.5298833334090887,
+      "ratio_median": 0.95048741504587,
+      "ratio_min": 0.9323814706134597,
+      "ratio_max": 0.966646606906593,
+      "speedup": 1.0533884961291964,
+      "speedup_paired_median": 1.052091783826239,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.6649499999621185,
+          "cand_ms": 2.484750000076019
+        },
+        {
+          "base_ms": 2.6585833333228948,
+          "cand_ms": 2.5269500001741108
+        },
+        {
+          "base_ms": 2.7027333329897374,
+          "cand_ms": 2.590316666828585
+        },
+        {
+          "base_ms": 2.69576666651119,
+          "cand_ms": 2.547966666679713
+        },
+        {
+          "base_ms": 2.6171749999775784,
+          "cand_ms": 2.5298833334090887
+        }
+      ]
+    },
+    {
+      "shape": "linear_ffn_down",
+      "tensor": "blk.0.ffn_down.weight",
+      "M": 5120,
+      "K": 17408,
+      "B": 32,
+      "weight_bytes": 94699520,
+      "calls_per_forward": 64,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 5,
+      "base_ms": 2.6649499999621185,
+      "cand_ms": 2.593308333234745,
+      "ratio_median": 0.9716490713332817,
+      "ratio_min": 0.9366073968430625,
+      "ratio_max": 0.9801303951706756,
+      "speedup": 1.0276255876747258,
+      "speedup_paired_median": 1.0291781565002842,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 2.6649499999621185,
+          "cand_ms": 2.593308333234745
+        },
+        {
+          "base_ms": 2.6585833333228948,
+          "cand_ms": 2.6057583330839407
+        },
+        {
+          "base_ms": 2.7027333329897374,
+          "cand_ms": 2.6261083330609836
+        },
+        {
+          "base_ms": 2.69576666651119,
+          "cand_ms": 2.524875000017346
+        },
+        {
+          "base_ms": 2.6171749999775784,
+          "cand_ms": 2.5222250002116198
+        }
+      ]
+    },
+    {
+      "shape": "full_attn_output",
+      "tensor": "blk.3.attn_output.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 32,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 16,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 12,
+      "base_ms": 0.9514479165773082,
+      "cand_ms": 0.9455208334353907,
+      "ratio_median": 1.0174114653058564,
+      "ratio_min": 0.9038726611999395,
+      "ratio_max": 1.0402345530588013,
+      "speedup": 1.006268590741023,
+      "speedup_paired_median": 0.9828865057063003,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.9514479165773082,
+          "cand_ms": 0.9711874999993597
+        },
+        {
+          "base_ms": 0.9540381944740753,
+          "cand_ms": 0.9455208334353907
+        },
+        {
+          "base_ms": 0.9361770833796376,
+          "cand_ms": 0.9738437499133094
+        },
+        {
+          "base_ms": 0.9165416666595169,
+          "cand_ms": 0.9325000000899308
+        },
+        {
+          "base_ms": 1.0252604165543744,
+          "cand_ms": 0.9267048611339609
+        }
+      ]
+    },
+    {
+      "shape": "full_attn_output",
+      "tensor": "blk.3.attn_output.weight",
+      "M": 5120,
+      "K": 6144,
+      "B": 32,
+      "weight_bytes": 33423360,
+      "calls_per_forward": 16,
+      "base_kernel": "q8_0_projection_fused2_t8_r4_b4",
+      "cand_label": "t8_r4_b8_p2x",
+      "cand_kernel": "q8_0_projection_fused2_t8_r4_b8_p2x",
+      "cand_grid": [
+        10240,
+        4,
+        1
+      ],
+      "cand_threads": [
+        64,
+        1,
+        1
+      ],
+      "rounds_repeats": 12,
+      "base_ms": 0.9514479165773082,
+      "cand_ms": 0.9292916667315391,
+      "ratio_median": 0.9926451771034153,
+      "ratio_min": 0.9387418509187851,
+      "ratio_max": 0.996033093007511,
+      "speedup": 1.0238420838569402,
+      "speedup_paired_median": 1.0074093171117262,
+      "bit_differences": 0,
+      "rounds": [
+        {
+          "base_ms": 0.9514479165773082,
+          "cand_ms": 0.9476736111840486
+        },
+        {
+          "base_ms": 0.9540381944740753,
+          "cand_ms": 0.927843749953657
+        },
+        {
+          "base_ms": 0.9361770833796376,
+          "cand_ms": 0.9292916667315391
+        },
+        {
+          "base_ms": 0.9165416666595169,
+          "cand_ms": 0.9115798611674109
+        },
+        {
+          "base_ms": 1.0252604165543744,
+          "cand_ms": 0.9624548611100181
+        }
+      ]
+    }
+  ],
+  "weighted": {
+    "t8_r4_b8|B32": {
+      "weight_bytes": 16934502400,
+      "base_ms_weighted": 454.00143587909184,
+      "cand_ms_weighted": 442.01152051656464,
+      "speedup": 1.0271257983242494
+    },
+    "t8_r4_b8_p2x|B32": {
+      "weight_bytes": 16934502400,
+      "base_ms_weighted": 454.00143587909184,
+      "cand_ms_weighted": 449.12705383978437,
+      "speedup": 1.0108530136353049
+    }
+  }
+}

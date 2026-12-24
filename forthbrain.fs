@@ -268,8 +268,8 @@ fb-init-batch-env
           s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
         then
       then
-      s" experiments/r003f4c3-metal-deltanet-integration/forth/metal-backend.fs" arch-source-abs included
-      s" experiments/r003g2a-metal-parallel-vsum/forth/metal-full-attention-parallel.fs" arch-source-abs included
+      s" experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs" arch-source-abs included
+      s" experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -530,6 +530,15 @@ fb-init-batch-env
   s" metal-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-kernel$ ( -- a u )
   s" metal-kernel$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-q8-decode$ ( -- a u )
+  s" metal-q8-decode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-q8-gemm$ ( -- a u )
+  s" metal-q8-gemm$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-q8-decode-calls ( -- n ) s" mt-q8opt-decode-calls" fb-backend-variable-or-zero ;
+: fb-gpu-q8-r2b8-calls ( -- n ) s" mt-q8opt-r2b8-calls" fb-backend-variable-or-zero ;
+: fb-gpu-q8-r4b4-calls ( -- n ) s" mt-q8opt-r4b4-calls" fb-backend-variable-or-zero ;
+: fb-gpu-q8-r4b8-calls ( -- n ) s" mt-q8opt-r4b8-calls" fb-backend-variable-or-zero ;
+: fb-gpu-q8-fallbacks ( -- n ) s" mt-q8opt-fallbacks" fb-backend-variable-or-zero ;
 : fb-gpu-bf16-mode$ ( -- a u )
   s" metal-bf16-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 : fb-gpu-graph-mode$ ( -- a u )

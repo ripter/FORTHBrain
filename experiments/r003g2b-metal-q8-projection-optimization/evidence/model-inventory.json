@@ -1,0 +1,1168 @@
+{
+  "description": "Q8_0 projection execution inventory (metadata-derived; logical bytes not hardware counters). Production per-forward call counts follow verified KPROF counts (448 on 27B).",
+  "models": {
+    "27b": {
+      "model": "27b",
+      "path": "/Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "size": 31457991680,
+      "expected_family_call_sum": 448,
+      "q8_projection_calls_per_forward": 448,
+      "q8_logical_weight_bytes_per_forward": 24624660480,
+      "q8_macs_per_forward": 23176151040,
+      "q8_flops_per_forward": 46352302080,
+      "rows": [
+        {
+          "shape": "ffn_down.weight|M=5120|K=17408",
+          "suffix": "ffn_down.weight",
+          "tensors_in_model": 64,
+          "calls_per_forward": 64,
+          "M": 5120,
+          "K": 17408,
+          "blocks_per_row": 544,
+          "weight_bytes_each": 94699520,
+          "logical_weight_bytes_per_forward": 6060769280,
+          "macs_per_forward": 5704253440,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              163840,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 5120,
+            "total_threads": 163840
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              10240,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 10240,
+            "total_threads": 655360
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              10240,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 81920,
+            "total_threads": 5242880
+          },
+          "example_tensors": [
+            "blk.0.ffn_down.weight",
+            "blk.1.ffn_down.weight"
+          ]
+        },
+        {
+          "shape": "ffn_gate.weight|M=17408|K=5120",
+          "suffix": "ffn_gate.weight",
+          "tensors_in_model": 64,
+          "calls_per_forward": 64,
+          "M": 17408,
+          "K": 5120,
+          "blocks_per_row": 160,
+          "weight_bytes_each": 94699520,
+          "logical_weight_bytes_per_forward": 6060769280,
+          "macs_per_forward": 5704253440,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              557056,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 17408,
+            "total_threads": 557056
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              34816,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 34816,
+            "total_threads": 2228224
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              34816,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 278528,
+            "total_threads": 17825792
+          },
+          "example_tensors": [
+            "blk.0.ffn_gate.weight",
+            "blk.1.ffn_gate.weight"
+          ]
+        },
+        {
+          "shape": "ffn_up.weight|M=17408|K=5120",
+          "suffix": "ffn_up.weight",
+          "tensors_in_model": 64,
+          "calls_per_forward": 64,
+          "M": 17408,
+          "K": 5120,
+          "blocks_per_row": 160,
+          "weight_bytes_each": 94699520,
+          "logical_weight_bytes_per_forward": 6060769280,
+          "macs_per_forward": 5704253440,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              557056,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 17408,
+            "total_threads": 557056
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              34816,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 34816,
+            "total_threads": 2228224
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              34816,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 278528,
+            "total_threads": 17825792
+          },
+          "example_tensors": [
+            "blk.0.ffn_up.weight",
+            "blk.1.ffn_up.weight"
+          ]
+        },
+        {
+          "shape": "attn_qkv.weight|M=10240|K=5120",
+          "suffix": "attn_qkv.weight",
+          "tensors_in_model": 48,
+          "calls_per_forward": 48,
+          "M": 10240,
+          "K": 5120,
+          "blocks_per_row": 160,
+          "weight_bytes_each": 55705600,
+          "logical_weight_bytes_per_forward": 2673868800,
+          "macs_per_forward": 2516582400,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              327680,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 10240,
+            "total_threads": 327680
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              20480,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 20480,
+            "total_threads": 1310720
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              20480,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 163840,
+            "total_threads": 10485760
+          },
+          "example_tensors": [
+            "blk.0.attn_qkv.weight",
+            "blk.1.attn_qkv.weight"
+          ]
+        },
+        {
+          "shape": "attn_gate.weight|M=6144|K=5120",
+          "suffix": "attn_gate.weight",
+          "tensors_in_model": 48,
+          "calls_per_forward": 48,
+          "M": 6144,
+          "K": 5120,
+          "blocks_per_row": 160,
+          "weight_bytes_each": 33423360,
+          "logical_weight_bytes_per_forward": 1604321280,
+          "macs_per_forward": 1509949440,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              196608,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 6144,
+            "total_threads": 196608
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              12288,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 12288,
+            "total_threads": 786432
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              12288,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 98304,
+            "total_threads": 6291456
+          },
+          "example_tensors": [
+            "blk.0.attn_gate.weight",
+            "blk.1.attn_gate.weight"
+          ]
+        },
+        {
+          "shape": "ssm_out.weight|M=5120|K=6144",
+          "suffix": "ssm_out.weight",
+          "tensors_in_model": 48,
+          "calls_per_forward": 48,
+          "M": 5120,
+          "K": 6144,
+          "blocks_per_row": 192,
+          "weight_bytes_each": 33423360,
+          "logical_weight_bytes_per_forward": 1604321280,
+          "macs_per_forward": 1509949440,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              163840,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 5120,
+            "total_threads": 163840
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              10240,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 10240,
+            "total_threads": 655360
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              10240,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 81920,
+            "total_threads": 5242880
+          },
+          "example_tensors": [
+            "blk.0.ssm_out.weight",
+            "blk.1.ssm_out.weight"
+          ]
+        },
+        {
+          "shape": "attn_output.weight|M=5120|K=6144",
+          "suffix": "attn_output.weight",
+          "tensors_in_model": 16,
+          "calls_per_forward": 16,
+          "M": 5120,
+          "K": 6144,
+          "blocks_per_row": 192,
+          "weight_bytes_each": 33423360,
+          "logical_weight_bytes_per_forward": 534773760,
+          "macs_per_forward": 503316480,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              163840,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 5120,
+            "total_threads": 163840
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              10240,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 10240,
+            "total_threads": 655360
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              10240,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 81920,
+            "total_threads": 5242880
+          },
+          "example_tensors": [
+            "blk.3.attn_output.weight",
+            "blk.7.attn_output.weight"
+          ]
+        },
+        {
+          "shape": "ssm_alpha.weight|M=48|K=5120",
+          "suffix": "ssm_alpha.weight",
+          "tensors_in_model": 48,
+          "calls_per_forward": 48,
+          "M": 48,
+          "K": 5120,
+          "blocks_per_row": 160,
+          "weight_bytes_each": 261120,
+          "logical_weight_bytes_per_forward": 12533760,
+          "macs_per_forward": 11796480,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              1536,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 48,
+            "total_threads": 1536
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              128,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 128,
+            "total_threads": 8192
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              128,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 1024,
+            "total_threads": 65536
+          },
+          "example_tensors": [
+            "blk.0.ssm_alpha.weight",
+            "blk.1.ssm_alpha.weight"
+          ]
+        },
+        {
+          "shape": "ssm_beta.weight|M=48|K=5120",
+          "suffix": "ssm_beta.weight",
+          "tensors_in_model": 48,
+          "calls_per_forward": 48,
+          "M": 48,
+          "K": 5120,
+          "blocks_per_row": 160,
+          "weight_bytes_each": 261120,
+          "logical_weight_bytes_per_forward": 12533760,
+          "macs_per_forward": 11796480,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              1536,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 48,
+            "total_threads": 1536
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              128,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 128,
+            "total_threads": 8192
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              128,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 1024,
+            "total_threads": 65536
+          },
+          "example_tensors": [
+            "blk.0.ssm_beta.weight",
+            "blk.1.ssm_beta.weight"
+          ]
+        }
+      ]
+    },
+    "08b": {
+      "model": "08b",
+      "path": "/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "size": 1186443520,
+      "expected_family_call_sum": 93,
+      "q8_projection_calls_per_forward": 93,
+      "q8_logical_weight_bytes_per_forward": 374341632,
+      "q8_macs_per_forward": 352321536,
+      "q8_flops_per_forward": 704643072,
+      "rows": [
+        {
+          "shape": "attn_qkv.weight|M=6144|K=1024",
+          "suffix": "attn_qkv.weight",
+          "tensors_in_model": 18,
+          "calls_per_forward": 18,
+          "M": 6144,
+          "K": 1024,
+          "blocks_per_row": 32,
+          "weight_bytes_each": 6684672,
+          "logical_weight_bytes_per_forward": 120324096,
+          "macs_per_forward": 113246208,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              196608,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 6144,
+            "total_threads": 196608
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              12288,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 12288,
+            "total_threads": 786432
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              12288,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 98304,
+            "total_threads": 6291456
+          },
+          "example_tensors": [
+            "blk.0.attn_qkv.weight",
+            "blk.1.attn_qkv.weight"
+          ]
+        },
+        {
+          "shape": "ffn_down.weight|M=1024|K=3584",
+          "suffix": "ffn_down.weight",
+          "tensors_in_model": 19,
+          "calls_per_forward": 19,
+          "M": 1024,
+          "K": 3584,
+          "blocks_per_row": 112,
+          "weight_bytes_each": 3899392,
+          "logical_weight_bytes_per_forward": 74088448,
+          "macs_per_forward": 69730304,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              32768,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 1024,
+            "total_threads": 32768
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 2048,
+            "total_threads": 131072
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              2048,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 16384,
+            "total_threads": 1048576
+          },
+          "example_tensors": [
+            "blk.0.ffn_down.weight",
+            "blk.4.ffn_down.weight"
+          ]
+        },
+        {
+          "shape": "ffn_gate.weight|M=3584|K=1024",
+          "suffix": "ffn_gate.weight",
+          "tensors_in_model": 19,
+          "calls_per_forward": 19,
+          "M": 3584,
+          "K": 1024,
+          "blocks_per_row": 32,
+          "weight_bytes_each": 3899392,
+          "logical_weight_bytes_per_forward": 74088448,
+          "macs_per_forward": 69730304,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              114688,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 3584,
+            "total_threads": 114688
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              7168,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 7168,
+            "total_threads": 458752
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              7168,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 57344,
+            "total_threads": 3670016
+          },
+          "example_tensors": [
+            "blk.0.ffn_gate.weight",
+            "blk.4.ffn_gate.weight"
+          ]
+        },
+        {
+          "shape": "ffn_up.weight|M=3584|K=1024",
+          "suffix": "ffn_up.weight",
+          "tensors_in_model": 19,
+          "calls_per_forward": 19,
+          "M": 3584,
+          "K": 1024,
+          "blocks_per_row": 32,
+          "weight_bytes_each": 3899392,
+          "logical_weight_bytes_per_forward": 74088448,
+          "macs_per_forward": 69730304,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              114688,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 3584,
+            "total_threads": 114688
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              7168,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 7168,
+            "total_threads": 458752
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              7168,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 57344,
+            "total_threads": 3670016
+          },
+          "example_tensors": [
+            "blk.0.ffn_up.weight",
+            "blk.4.ffn_up.weight"
+          ]
+        },
+        {
+          "shape": "attn_output.weight|M=1024|K=2048",
+          "suffix": "attn_output.weight",
+          "tensors_in_model": 6,
+          "calls_per_forward": 6,
+          "M": 1024,
+          "K": 2048,
+          "blocks_per_row": 64,
+          "weight_bytes_each": 2228224,
+          "logical_weight_bytes_per_forward": 13369344,
+          "macs_per_forward": 12582912,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              32768,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 1024,
+            "total_threads": 32768
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              2048,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 2048,
+            "total_threads": 131072
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              2048,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 16384,
+            "total_threads": 1048576
+          },
+          "example_tensors": [
+            "blk.3.attn_output.weight",
+            "blk.7.attn_output.weight"
+          ]
+        },
+        {
+          "shape": "attn_q.weight|M=4096|K=1024",
+          "suffix": "attn_q.weight",
+          "tensors_in_model": 3,
+          "calls_per_forward": 3,
+          "M": 4096,
+          "K": 1024,
+          "blocks_per_row": 32,
+          "weight_bytes_each": 4456448,
+          "logical_weight_bytes_per_forward": 13369344,
+          "macs_per_forward": 12582912,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              131072,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 4096,
+            "total_threads": 131072
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              8192,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 8192,
+            "total_threads": 524288
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              8192,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 65536,
+            "total_threads": 4194304
+          },
+          "example_tensors": [
+            "blk.7.attn_q.weight",
+            "blk.11.attn_q.weight"
+          ]
+        },
+        {
+          "shape": "attn_v.weight|M=512|K=1024",
+          "suffix": "attn_v.weight",
+          "tensors_in_model": 6,
+          "calls_per_forward": 6,
+          "M": 512,
+          "K": 1024,
+          "blocks_per_row": 32,
+          "weight_bytes_each": 557056,
+          "logical_weight_bytes_per_forward": 3342336,
+          "macs_per_forward": 3145728,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              16384,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 512,
+            "total_threads": 16384
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              1024,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 1024,
+            "total_threads": 65536
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              1024,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 8192,
+            "total_threads": 524288
+          },
+          "example_tensors": [
+            "blk.3.attn_v.weight",
+            "blk.7.attn_v.weight"
+          ]
+        },
+        {
+          "shape": "attn_k.weight|M=512|K=1024",
+          "suffix": "attn_k.weight",
+          "tensors_in_model": 3,
+          "calls_per_forward": 3,
+          "M": 512,
+          "K": 1024,
+          "blocks_per_row": 32,
+          "weight_bytes_each": 557056,
+          "logical_weight_bytes_per_forward": 1671168,
+          "macs_per_forward": 1572864,
+          "dispatch_B1": {
+            "kernel": "q8_0_projection_fused2_s32_r1",
+            "grid": [
+              16384,
+              1,
+              1
+            ],
+            "threads": [
+              128,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 1,
+            "threads_per_row": 32,
+            "threadgroups": 512,
+            "total_threads": 16384
+          },
+          "dispatch_B4": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              1024,
+              1,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 1024,
+            "total_threads": 65536
+          },
+          "dispatch_B32": {
+            "kernel": "q8_0_projection_fused2_t8_r4_b4",
+            "grid": [
+              1024,
+              8,
+              1
+            ],
+            "threads": [
+              64,
+              1,
+              1
+            ],
+            "simd_groups_per_row": 2,
+            "threads_per_row": 8,
+            "threadgroups": 8192,
+            "total_threads": 524288
+          },
+          "example_tensors": [
+            "blk.7.attn_k.weight",
+            "blk.11.attn_k.weight"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,68 @@
+[27b B=1] linear_attn_qkv    M=10240 K= 5120 gpu=  286.7us bw= 194.3GB/s
+[27b B=1] linear_attn_gate   M= 6144 K= 5120 gpu=  185.1us bw= 180.5GB/s
+[27b B=1] linear_ssm_beta    M=   48 K= 5120 gpu=   32.4us bw=   8.1GB/s
+[27b B=1] linear_ssm_alpha   M=   48 K= 5120 gpu=   19.9us bw=  13.1GB/s
+[27b B=1] linear_ssm_out     M= 5120 K= 6144 gpu=  173.4us bw= 192.8GB/s
+[27b B=1] linear_ffn_up      M=17408 K= 5120 gpu=  411.9us bw= 229.9GB/s
+[27b B=1] linear_ffn_gate    M=17408 K= 5120 gpu=  392.0us bw= 241.6GB/s
+[27b B=1] linear_ffn_down    M= 5120 K=17408 gpu=  441.9us bw= 214.3GB/s
+[27b B=1] full_attn_output   M= 5120 K= 6144 gpu=  178.9us bw= 186.9GB/s
+27b weighted B=1: 24.625 GB / 116.073 ms = 212.1 GB/s
+[08b B=1] linear_qkv         M= 6144 K= 1024 gpu=   32.5us bw= 205.9GB/s
+[08b B=1] linear_ffn_up      M= 3584 K= 1024 gpu=   42.6us bw=  91.5GB/s
+[08b B=1] linear_ffn_gate    M= 3584 K= 1024 gpu=   22.6us bw= 172.3GB/s
+[08b B=1] linear_ffn_down    M= 1024 K= 3584 gpu=   35.4us bw= 110.2GB/s
+[08b B=1] full_q             M= 4096 K= 1024 gpu=   22.7us bw= 196.2GB/s
+[08b B=1] full_k             M=  512 K= 1024 gpu=    7.4us bw=  75.5GB/s
+[08b B=1] full_v             M=  512 K= 1024 gpu=   37.6us bw=  14.8GB/s
+[08b B=1] full_attn_output   M= 1024 K= 2048 gpu=   72.4us bw=  30.8GB/s
+[27b B=32] linear_attn_qkv    M=10240 K= 5120 gpu=  2070.3us bw=  26.9GB/s GFLOP/s= 1620.7
+[27b B=32] linear_attn_gate   M= 6144 K= 5120 gpu=  1100.4us bw=  30.4GB/s GFLOP/s= 1829.6
+[27b B=32] linear_ssm_beta    M=   48 K= 5120 gpu=   223.8us bw=   1.2GB/s GFLOP/s=   70.3
+[27b B=32] linear_ssm_alpha   M=   48 K= 5120 gpu=   172.0us bw=   1.5GB/s GFLOP/s=   91.4
+[27b B=32] linear_ssm_out     M= 5120 K= 6144 gpu=  1142.8us bw=  29.2GB/s GFLOP/s= 1761.8
+[27b B=32] linear_ffn_up      M=17408 K= 5120 gpu=  3208.8us bw=  29.5GB/s GFLOP/s= 1777.7
+[27b B=32] linear_ffn_gate    M=17408 K= 5120 gpu=  2854.5us bw=  33.2GB/s GFLOP/s= 1998.3
+[27b B=32] linear_ffn_down    M= 5120 K=17408 gpu=  2943.2us bw=  32.2GB/s GFLOP/s= 1938.1
+[sweep B= 1] linear_attn_qkv    gpu=   237.6us ms/tok=  237.62 GFLOP/s=  441.3
+[sweep B= 2] linear_attn_qkv    gpu=   417.7us ms/tok=  208.83 GFLOP/s=  502.1
+[sweep B= 4] linear_attn_qkv    gpu=   332.4us ms/tok=   83.09 GFLOP/s= 1261.9
+[sweep B= 7] linear_attn_qkv    gpu=   721.7us ms/tok=  103.11 GFLOP/s= 1017.0
+[sweep B= 8] linear_attn_qkv    gpu=   541.9us ms/tok=   67.74 GFLOP/s= 1548.0
+[sweep B=16] linear_attn_qkv    gpu=   963.9us ms/tok=   60.24 GFLOP/s= 1740.6
+[sweep B=19] linear_attn_qkv    gpu=  1442.6us ms/tok=   75.93 GFLOP/s= 1381.0
+[sweep B=32] linear_attn_qkv    gpu=  1695.1us ms/tok=   52.97 GFLOP/s= 1979.5
+[sweep B= 1] linear_ffn_up      gpu=   421.9us ms/tok=  421.88 GFLOP/s=  422.5
+[sweep B= 2] linear_ffn_up      gpu=   541.9us ms/tok=  270.96 GFLOP/s=  657.9
+[sweep B= 4] linear_ffn_up      gpu=   595.1us ms/tok=  148.78 GFLOP/s= 1198.1
+[sweep B= 7] linear_ffn_up      gpu=  1016.4us ms/tok=  145.20 GFLOP/s= 1227.7
+[sweep B= 8] linear_ffn_up      gpu=   854.0us ms/tok=  106.75 GFLOP/s= 1669.9
+[sweep B=16] linear_ffn_up      gpu=  1653.1us ms/tok=  103.32 GFLOP/s= 1725.3
+[sweep B=19] linear_ffn_up      gpu=  1833.6us ms/tok=   96.51 GFLOP/s= 1847.1
+[sweep B=32] linear_ffn_up      gpu=  2998.7us ms/tok=   93.71 GFLOP/s= 1902.3
+[sweep B= 1] linear_ffn_down    gpu=   442.8us ms/tok=  442.75 GFLOP/s=  402.6
+[sweep B= 2] linear_ffn_down    gpu=   729.0us ms/tok=  364.50 GFLOP/s=  489.0
+[sweep B= 4] linear_ffn_down    gpu=   842.8us ms/tok=  210.70 GFLOP/s=  846.0
+[sweep B= 7] linear_ffn_down    gpu=  1182.7us ms/tok=  168.96 GFLOP/s= 1055.0
+[sweep B= 8] linear_ffn_down    gpu=  1012.1us ms/tok=  126.51 GFLOP/s= 1409.0
+[sweep B=16] linear_ffn_down    gpu=  1752.0us ms/tok=  109.50 GFLOP/s= 1627.9
+[sweep B=19] linear_ffn_down    gpu=  2681.8us ms/tok=  141.14 GFLOP/s= 1262.9
+[sweep B=32] linear_ffn_down    gpu=  3038.1us ms/tok=   94.94 GFLOP/s= 1877.6
+[sweep B= 1] linear_ssm_out     gpu=   326.8us ms/tok=  326.79 GFLOP/s=  192.5
+[sweep B= 2] linear_ssm_out     gpu=   257.7us ms/tok=  128.85 GFLOP/s=  488.3
+[sweep B= 4] linear_ssm_out     gpu=   328.0us ms/tok=   81.99 GFLOP/s=  767.3
+[sweep B= 7] linear_ssm_out     gpu=   442.7us ms/tok=   63.24 GFLOP/s=  994.8
+[sweep B= 8] linear_ssm_out     gpu=   375.8us ms/tok=   46.97 GFLOP/s= 1339.3
+[sweep B=16] linear_ssm_out     gpu=   628.3us ms/tok=   39.27 GFLOP/s= 1602.2
+[sweep B=19] linear_ssm_out     gpu=   938.5us ms/tok=   49.39 GFLOP/s= 1273.7
+[sweep B=32] linear_ssm_out     gpu=  1151.6us ms/tok=   35.99 GFLOP/s= 1748.3
+[sweep B= 1] linear_ssm_alpha   gpu=    20.2us ms/tok=   20.17 GFLOP/s=   24.4
+[sweep B= 2] linear_ssm_alpha   gpu=   196.2us ms/tok=   98.12 GFLOP/s=    5.0
+[sweep B= 4] linear_ssm_alpha   gpu=   340.5us ms/tok=   85.12 GFLOP/s=    5.8
+[sweep B= 7] linear_ssm_alpha   gpu=   325.6us ms/tok=   46.52 GFLOP/s=   10.6
+[sweep B= 8] linear_ssm_alpha   gpu=   230.0us ms/tok=   28.74 GFLOP/s=   17.1
+[sweep B=16] linear_ssm_alpha   gpu=   275.8us ms/tok=   17.24 GFLOP/s=   28.5
+[sweep B=19] linear_ssm_alpha   gpu=   307.4us ms/tok=   16.18 GFLOP/s=   30.4
+[sweep B=32] linear_ssm_alpha   gpu=   275.9us ms/tok=    8.62 GFLOP/s=   57.0
+stream read 368.3 GB/s; control before=250.2us after=300.8us
+wrote /Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/evidence/baseline-q8.json

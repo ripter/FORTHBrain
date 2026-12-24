@@ -1,0 +1,527 @@
+{
+  "description": "R003.G.2B new production q8opt graph=4 card185 category profile recalculation",
+  "method": "Archived R003.G.1 Estimator with Q8 family timings replaced by final-isolated fast-state optimized timings; optimized vsum schedule from R003.G.2A shape timings; GPU active measured from command-buffer timeline",
+  "profile_logs": {
+    "full": "evidence/profile/27b-g4-opt-card185-full.log",
+    "prefill": "evidence/profile/27b-g4-opt-card185-prefill.log"
+  },
+  "prof_full": {
+    "label": "card185-full-q8opt",
+    "backend": "metal",
+    "bf16": "auto",
+    "graph": "attn-full",
+    "kernel": "q8opt",
+    "q8_decode": "s32_r1_u16",
+    "q8_gemm": "r4_b8(B32,M>=1024,K>=4096)/r2_b8/r4_b4",
+    "q8_decode_calls": 19200,
+    "q8_r2b8_calls": 400,
+    "q8_r4b4_calls": 880,
+    "q8_r4b8_calls": 1520,
+    "q8_fallbacks": 0,
+    "vsum_kernel": "optimized",
+    "vsum_selector": "optimized",
+    "vsum_opt_calls": 880,
+    "vsum_inc_calls": 0,
+    "vsum_fallbacks": 0,
+    "batch": 32,
+    "eff_b": 32,
+    "wall_us": 19926539,
+    "prompt_n": 166,
+    "gen_n": 48,
+    "decode_steps": 47,
+    "prefill_us": 7132975,
+    "decode_us": 12792027,
+    "ttft_us": 7133876,
+    "total_us": 19925002,
+    "c_cmds": 53,
+    "c_disp": 85744,
+    "c_bar": 63643,
+    "c_drop": 0,
+    "c_enc_us": 79216,
+    "c_com_us": 240,
+    "c_wait_us": 19792000,
+    "c_gpu_us": 19773143,
+    "c_drv_us": 5882,
+    "c_qdelay_us": 10417,
+    "c_postw_us": 8466,
+    "c_ovl_cpu_us": 0,
+    "c_use_wait_us": 19773143,
+    "c_true_sync_us": 98313,
+    "c_idle_gap_us": 147950,
+    "c_ul_us": 104,
+    "c_ul_b": 4362240,
+    "c_dl_us": 2006,
+    "c_dl_b": 51937280,
+    "c_gpu_valid": 53,
+    "gpu_calls": 23744,
+    "dispatches": 85744,
+    "cmd_bufs": 53,
+    "sync_waits": 53,
+    "grouped_cmds": 53,
+    "graph_chains": 5936,
+    "graph_saved_waits": 11019,
+    "graph_barriers": 63643,
+    "arena_b": 18597888,
+    "rec_arena_b": 156893184,
+    "gpu_exec_us": 19773147,
+    "gpu_wait_us": 19792002,
+    "gpu_submit_us": 33576,
+    "bf16_gpu_calls": 2592,
+    "bf16_gemv": 2304,
+    "bf16_gemm": 288,
+    "bf16_cpu_calls": 0,
+    "bf16_exec_us": 0,
+    "cpu_q8_calls": 0,
+    "rec_core_gpu_layers": 2640,
+    "rec_cpu_fallbacks": 0,
+    "attn_blocks": 880,
+    "attn_batch_blocks": 112,
+    "attn_fallbacks": 0,
+    "kv_writes": 3456,
+    "kv_alloc_b": 536870912,
+    "kv_populated_b": 1744896,
+    "kv_scratch_b": 39848960,
+    "tap_splits": 0,
+    "q35_norm_us": 0,
+    "q35_proj_us": 0,
+    "q35_rope_us": 0,
+    "q35_attn_us": 0,
+    "q35_gate_us": 0,
+    "q35_ffn_us": 0,
+    "q35_kv_us": 0,
+    "q35_elem_us": 0,
+    "q35r_norm_us": 0,
+    "q35r_proj_us": 19238,
+    "q35r_conv_us": 0,
+    "q35r_gate_us": 0,
+    "q35r_delta_us": 19572,
+    "q35r_onorm_us": 0,
+    "q35r_outp_us": 0,
+    "q35r_ffn_us": 21349,
+    "q35r_state_us": 0,
+    "q35r_elem_us": 0,
+    "ids": "248068,198,760,1156,369,9859,728,11,430,20661,184645,88126,11,310,8290,3315,310,11263,3199,310,23331,264,2607,300,823,30805,3043,37222,466,10000,33534,364,47437,1544,14880,13,2302,1318,264,9522,11,42873,14996,440,1330,87941,2519,11"
+  },
+  "prof_prefill": {
+    "label": "card185-prefill-q8opt",
+    "backend": "metal",
+    "bf16": "auto",
+    "graph": "attn-full",
+    "kernel": "q8opt",
+    "q8_decode": "s32_r1_u16",
+    "q8_gemm": "r4_b8(B32,M>=1024,K>=4096)/r2_b8/r4_b4",
+    "q8_decode_calls": 400,
+    "q8_r2b8_calls": 400,
+    "q8_r4b4_calls": 880,
+    "q8_r4b8_calls": 1520,
+    "q8_fallbacks": 0,
+    "vsum_kernel": "optimized",
+    "vsum_selector": "optimized",
+    "vsum_opt_calls": 128,
+    "vsum_inc_calls": 0,
+    "vsum_fallbacks": 0,
+    "batch": 32,
+    "eff_b": 32,
+    "wall_us": 6648289,
+    "prompt_n": 166,
+    "gen_n": 1,
+    "decode_steps": 0,
+    "prefill_us": 6638762,
+    "decode_us": 889,
+    "ttft_us": 6639648,
+    "total_us": 6639651,
+    "c_cmds": 6,
+    "c_disp": 9698,
+    "c_bar": 7196,
+    "c_drop": 0,
+    "c_enc_us": 9791,
+    "c_com_us": 58,
+    "c_wait_us": 6625340,
+    "c_gpu_us": 6621253,
+    "c_drv_us": 2450,
+    "c_qdelay_us": 3307,
+    "c_postw_us": 783,
+    "c_ovl_cpu_us": 0,
+    "c_use_wait_us": 6621253,
+    "c_true_sync_us": 13936,
+    "c_idle_gap_us": 14128,
+    "c_ul_us": 82,
+    "c_ul_b": 3399680,
+    "c_dl_us": 209,
+    "c_dl_b": 4290560,
+    "c_gpu_valid": 6,
+    "gpu_calls": 2688,
+    "dispatches": 9698,
+    "cmd_bufs": 6,
+    "sync_waits": 6,
+    "grouped_cmds": 6,
+    "graph_chains": 672,
+    "graph_saved_waits": 1243,
+    "graph_barriers": 7196,
+    "arena_b": 18597888,
+    "rec_arena_b": 156893184,
+    "gpu_exec_us": 6621254,
+    "gpu_wait_us": 6625339,
+    "gpu_submit_us": 3974,
+    "bf16_gpu_calls": 289,
+    "bf16_gemv": 1,
+    "bf16_gemm": 288,
+    "bf16_cpu_calls": 0,
+    "bf16_exec_us": 0,
+    "cpu_q8_calls": 0,
+    "rec_core_gpu_layers": 384,
+    "rec_cpu_fallbacks": 0,
+    "attn_blocks": 128,
+    "attn_batch_blocks": 112,
+    "attn_fallbacks": 0,
+    "kv_writes": 2704,
+    "kv_alloc_b": 536870912,
+    "kv_populated_b": 1359872,
+    "kv_scratch_b": 39848960,
+    "tap_splits": 0,
+    "q35_norm_us": 0,
+    "q35_proj_us": 0,
+    "q35_rope_us": 0,
+    "q35_attn_us": 0,
+    "q35_gate_us": 0,
+    "q35_ffn_us": 0,
+    "q35_kv_us": 0,
+    "q35_elem_us": 0,
+    "q35r_norm_us": 0,
+    "q35r_proj_us": 2736,
+    "q35r_conv_us": 0,
+    "q35r_gate_us": 0,
+    "q35r_delta_us": 2340,
+    "q35r_onorm_us": 0,
+    "q35r_outp_us": 0,
+    "q35r_ffn_us": 2483,
+    "q35r_state_us": 0,
+    "q35r_elem_us": 0,
+    "ids": "248068"
+  },
+  "kprof_q8_kernels": {
+    "q8_0_projection_fused2_s32_r1_u16": {
+      "name": "q8_0_projection_fused2_s32_r1_u16",
+      "dispatches": 21056,
+      "threads": 5526634496
+    },
+    "q8_0_projection_fused2_t8_r4_b8": {
+      "name": "q8_0_projection_fused2_t8_r4_b8",
+      "dispatches": 1760,
+      "threads": 146800640
+    },
+    "q8_0_projection_fused2_t8_r4_b4": {
+      "name": "q8_0_projection_fused2_t8_r4_b4",
+      "dispatches": 928,
+      "threads": 15196160
+    }
+  },
+  "q8_combined_ms": {
+    "decode": 3593.337627640679,
+    "prefill": 2958.5270220508914
+  },
+  "prefill": {
+    "measured_gpu_active_ms": 6621.253,
+    "measured_wall_engine_ms": 6639.651,
+    "modeled_gpu_ms_sum": 6605.443,
+    "unaccounted_ms": 15.81,
+    "rows": [
+      {
+        "key": "projection_q8",
+        "label": "Projection: Q8_0 GEMV/batched GEMM",
+        "gpu_ms_estimate": 2760.99752,
+        "pct_of_modeled_gpu": 41.8,
+        "pct_of_measured_gpu": 41.7
+      },
+      {
+        "key": "projection_bf16_qkv",
+        "label": "Projection: BF16 Q/K/V",
+        "gpu_ms_estimate": 1467.57867,
+        "pct_of_modeled_gpu": 22.22,
+        "pct_of_measured_gpu": 22.16
+      },
+      {
+        "key": "projection_bf16_output",
+        "label": "Projection: BF16 output",
+        "gpu_ms_estimate": 8.79129,
+        "pct_of_modeled_gpu": 0.13,
+        "pct_of_measured_gpu": 0.13
+      },
+      {
+        "key": "projection_activation_quant",
+        "label": "Projection: activation quantization",
+        "gpu_ms_estimate": 49.12512,
+        "pct_of_modeled_gpu": 0.74,
+        "pct_of_measured_gpu": 0.74
+      },
+      {
+        "key": "recurrent_conv1d",
+        "label": "Recurrent: Conv1D + history commit",
+        "gpu_ms_estimate": 351.85626,
+        "pct_of_modeled_gpu": 5.33,
+        "pct_of_measured_gpu": 5.31
+      },
+      {
+        "key": "recurrent_delta",
+        "label": "Recurrent: DeltaNet state update",
+        "gpu_ms_estimate": 599.94284,
+        "pct_of_modeled_gpu": 9.08,
+        "pct_of_measured_gpu": 9.06
+      },
+      {
+        "key": "recurrent_output_projection",
+        "label": "Recurrent: DeltaNet output projection",
+        "gpu_ms_estimate": 197.5295,
+        "pct_of_modeled_gpu": 2.99,
+        "pct_of_measured_gpu": 2.98
+      },
+      {
+        "key": "recurrent_norm",
+        "label": "Recurrent: L2 + head normalization",
+        "gpu_ms_estimate": 30.89368,
+        "pct_of_modeled_gpu": 0.47,
+        "pct_of_measured_gpu": 0.47
+      },
+      {
+        "key": "recurrent_gating",
+        "label": "Recurrent: sigmoid/gate/decay/output gating",
+        "gpu_ms_estimate": 268.20542,
+        "pct_of_modeled_gpu": 4.06,
+        "pct_of_measured_gpu": 4.05
+      },
+      {
+        "key": "attention_qk_norm",
+        "label": "Full attention: Q/K normalization",
+        "gpu_ms_estimate": 16.27385,
+        "pct_of_modeled_gpu": 0.25,
+        "pct_of_measured_gpu": 0.25
+      },
+      {
+        "key": "attention_rope",
+        "label": "Full attention: RoPE",
+        "gpu_ms_estimate": 2.60495,
+        "pct_of_modeled_gpu": 0.04,
+        "pct_of_measured_gpu": 0.04
+      },
+      {
+        "key": "attention_kv_write",
+        "label": "Full attention: KV-cache writes",
+        "gpu_ms_estimate": 0.41458,
+        "pct_of_modeled_gpu": 0.01,
+        "pct_of_measured_gpu": 0.01
+      },
+      {
+        "key": "attention_scores",
+        "label": "Full attention: attention scores",
+        "gpu_ms_estimate": 18.0157,
+        "pct_of_modeled_gpu": 0.27,
+        "pct_of_measured_gpu": 0.27
+      },
+      {
+        "key": "attention_softmax",
+        "label": "Full attention: softmax (max/exp/norm)",
+        "gpu_ms_estimate": 18.36143,
+        "pct_of_modeled_gpu": 0.28,
+        "pct_of_measured_gpu": 0.28
+      },
+      {
+        "key": "attention_value_accum",
+        "label": "Full attention: value accumulation",
+        "gpu_ms_estimate": 18.34733,
+        "pct_of_modeled_gpu": 0.28,
+        "pct_of_measured_gpu": 0.28
+      },
+      {
+        "key": "attention_gate",
+        "label": "Full attention: attention gating",
+        "gpu_ms_estimate": 21.4308,
+        "pct_of_modeled_gpu": 0.32,
+        "pct_of_measured_gpu": 0.32
+      },
+      {
+        "key": "shared_rmsnorm",
+        "label": "Shared: RMSNorm",
+        "gpu_ms_estimate": 743.84439,
+        "pct_of_modeled_gpu": 11.26,
+        "pct_of_measured_gpu": 11.23
+      },
+      {
+        "key": "shared_residual",
+        "label": "Shared: residual additions",
+        "gpu_ms_estimate": 4.71467,
+        "pct_of_modeled_gpu": 0.07,
+        "pct_of_measured_gpu": 0.07
+      },
+      {
+        "key": "shared_swiglu",
+        "label": "Shared: SwiGLU",
+        "gpu_ms_estimate": 26.51492,
+        "pct_of_modeled_gpu": 0.4,
+        "pct_of_measured_gpu": 0.4
+      },
+      {
+        "key": "shared_embedding_logits",
+        "label": "Shared: embedding and final-logit handling (host-side)",
+        "gpu_ms_estimate": 0.0,
+        "pct_of_modeled_gpu": 0.0,
+        "pct_of_measured_gpu": 0.0
+      }
+    ]
+  },
+  "decode": {
+    "measured_gpu_active_ms": 13151.89,
+    "measured_decode_us_ms": 12792.027,
+    "profile_subtraction_valid": true,
+    "profile_subtraction_ratio_to_decode_us": 1.028,
+    "measured_wall_engine_ms": 13285.351,
+    "modeled_gpu_ms_sum": 9320.616,
+    "unaccounted_ms": 3831.274,
+    "rows": [
+      {
+        "key": "projection_q8",
+        "label": "Projection: Q8_0 GEMV/batched GEMM",
+        "gpu_ms_estimate": 3353.71783,
+        "pct_of_modeled_gpu": 35.98,
+        "pct_of_measured_gpu": 25.5
+      },
+      {
+        "key": "projection_bf16_qkv",
+        "label": "Projection: BF16 Q/K/V",
+        "gpu_ms_estimate": 1452.55067,
+        "pct_of_modeled_gpu": 15.58,
+        "pct_of_measured_gpu": 11.04
+      },
+      {
+        "key": "projection_bf16_output",
+        "label": "Projection: BF16 output",
+        "gpu_ms_estimate": 413.19071,
+        "pct_of_modeled_gpu": 4.43,
+        "pct_of_measured_gpu": 3.14
+      },
+      {
+        "key": "projection_activation_quant",
+        "label": "Projection: activation quantization",
+        "gpu_ms_estimate": 126.68069,
+        "pct_of_modeled_gpu": 1.36,
+        "pct_of_measured_gpu": 0.96
+      },
+      {
+        "key": "recurrent_conv1d",
+        "label": "Recurrent: Conv1D + history commit",
+        "gpu_ms_estimate": 599.90799,
+        "pct_of_modeled_gpu": 6.44,
+        "pct_of_measured_gpu": 4.56
+      },
+      {
+        "key": "recurrent_delta",
+        "label": "Recurrent: DeltaNet state update",
+        "gpu_ms_estimate": 632.52599,
+        "pct_of_modeled_gpu": 6.79,
+        "pct_of_measured_gpu": 4.81
+      },
+      {
+        "key": "recurrent_output_projection",
+        "label": "Recurrent: DeltaNet output projection",
+        "gpu_ms_estimate": 239.6198,
+        "pct_of_modeled_gpu": 2.57,
+        "pct_of_measured_gpu": 1.82
+      },
+      {
+        "key": "recurrent_norm",
+        "label": "Recurrent: L2 + head normalization",
+        "gpu_ms_estimate": 101.708,
+        "pct_of_modeled_gpu": 1.09,
+        "pct_of_measured_gpu": 0.77
+      },
+      {
+        "key": "recurrent_gating",
+        "label": "Recurrent: sigmoid/gate/decay/output gating",
+        "gpu_ms_estimate": 1607.77602,
+        "pct_of_modeled_gpu": 17.25,
+        "pct_of_measured_gpu": 12.22
+      },
+      {
+        "key": "attention_qk_norm",
+        "label": "Full attention: Q/K normalization",
+        "gpu_ms_estimate": 21.902,
+        "pct_of_modeled_gpu": 0.23,
+        "pct_of_measured_gpu": 0.17
+      },
+      {
+        "key": "attention_rope",
+        "label": "Full attention: RoPE",
+        "gpu_ms_estimate": 18.33,
+        "pct_of_modeled_gpu": 0.2,
+        "pct_of_measured_gpu": 0.14
+      },
+      {
+        "key": "attention_kv_write",
+        "label": "Full attention: KV-cache writes",
+        "gpu_ms_estimate": 2.60066,
+        "pct_of_modeled_gpu": 0.03,
+        "pct_of_measured_gpu": 0.02
+      },
+      {
+        "key": "attention_scores",
+        "label": "Full attention: attention scores",
+        "gpu_ms_estimate": 52.95852,
+        "pct_of_modeled_gpu": 0.57,
+        "pct_of_measured_gpu": 0.4
+      },
+      {
+        "key": "attention_softmax",
+        "label": "Full attention: softmax (max/exp/norm)",
+        "gpu_ms_estimate": 280.5076,
+        "pct_of_modeled_gpu": 3.01,
+        "pct_of_measured_gpu": 2.13
+      },
+      {
+        "key": "attention_value_accum",
+        "label": "Full attention: value accumulation",
+        "gpu_ms_estimate": 91.33667,
+        "pct_of_modeled_gpu": 0.98,
+        "pct_of_measured_gpu": 0.69
+      },
+      {
+        "key": "attention_gate",
+        "label": "Full attention: attention gating",
+        "gpu_ms_estimate": 30.14267,
+        "pct_of_modeled_gpu": 0.32,
+        "pct_of_measured_gpu": 0.23
+      },
+      {
+        "key": "shared_rmsnorm",
+        "label": "Shared: RMSNorm",
+        "gpu_ms_estimate": 145.51196,
+        "pct_of_modeled_gpu": 1.56,
+        "pct_of_measured_gpu": 1.11
+      },
+      {
+        "key": "shared_residual",
+        "label": "Shared: residual additions",
+        "gpu_ms_estimate": 23.56269,
+        "pct_of_modeled_gpu": 0.25,
+        "pct_of_measured_gpu": 0.18
+      },
+      {
+        "key": "shared_swiglu",
+        "label": "Shared: SwiGLU",
+        "gpu_ms_estimate": 126.08532,
+        "pct_of_modeled_gpu": 1.35,
+        "pct_of_measured_gpu": 0.96
+      },
+      {
+        "key": "shared_embedding_logits",
+        "label": "Shared: embedding and final-logit handling (host-side)",
+        "gpu_ms_estimate": 0.0,
+        "pct_of_modeled_gpu": 0.0,
+        "pct_of_measured_gpu": 0.0
+      }
+    ]
+  },
+  "modeled_vsum_ms": {
+    "prefill": 18.3473,
+    "decode": 91.3367
+  },
+  "all_ok": true
+}
