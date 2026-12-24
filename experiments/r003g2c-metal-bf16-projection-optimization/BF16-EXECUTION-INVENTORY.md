@@ -47,8 +47,8 @@ chunk; the output head runs once per request (last position), not per position.
 | graph=2, `bf16=strict`/`qkv` | GPU `a6`/`a6b4` for every Q/K/V projection |
 | graph=2/3 Q8_0-only fallback graph | same as graph=2 `auto` |
 | graph=4 (`attn-full`) | every BF16 projection is GPU-encoded (`m4-proj`, no CPU BF16); `a6` for `B<16` or `M≥65536`, `a6b4` for `B≥16 ∧ M<65536` |
-| **R003.G.2C selector `a7`** (default) | `bf16_a7_strict_dd_cert_s8_v4` for `M<65536` except `B=1 ∧ M>2048` (Q decode shape), else incumbent |
-| **selector `a7all`** | `a7` for every `M<65536` projection (includes Q decode) |
+| **R003.G.2C selector `a7`** (default) | `bf16_a7_strict_dd_cert_s8_v4` for every `M<65536` projection (Q/K/V, `B = 1…32`, decode and prefill), else incumbent |
+| **selector `a7all`** | alias of `a7` (same domain; retained so that evidence rows recorded under the earlier Q-decode carve-out remain interpretable) |
 | **selector `inc`** | incumbent dispatch everywhere |
 
 The output projection (`M=248,320`) always keeps the incumbent: the same
@@ -80,7 +80,7 @@ exact BF16×FP32 products, binary64 FMA lanes `k ≡ l (mod 8)`, tree
 * Incumbent GPU certificate (`a6`): 0.59–0.80 % of real rows fell back to exact
   integer arithmetic (archived R003.F.3B measurement, `cert_margin` cause).
 * R003.G.2C cascade, **device-measured** on a real 27B graph=4 run
-  (65-token prompt + 8 new tokens, selector `a7all`, `evidence/cli-server/`
+  (65-token prompt + 8 new tokens, selector `a7`, `evidence/cli-server/cli-27b-graph4-a7.log`
   and `evidence/whole-model/selectors-27b.log`): `1,032,192` projection rows,
   `23,426` (2.27 %) entered the triple-single level L2 and `158` (0.0153 %)
   reached the exact integer level L3. Counters are hardware atomics

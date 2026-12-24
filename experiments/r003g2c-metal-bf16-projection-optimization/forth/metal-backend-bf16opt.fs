@@ -1258,13 +1258,7 @@ ctx 0 gx-begin
   { B M | k }
   mt-bf16-kernel-id @ to k
   k MT-BF16K-A7 <> k MT-BF16K-A7ALL <> and if false exit then
-  M 65536 < if
-    k MT-BF16K-A7ALL = if true exit then
-    M 2048 <= if true exit then
-    B 1 <> if true exit then
-    false exit
-  then
-  false ;
+  M 65536 < ;
 
 : mt-bf16-a7-use? ( B M -- flag )
   mt-bf16-a7-wanted? mt-pipe-bf16-a7 0<> and ;

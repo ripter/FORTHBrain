@@ -68,12 +68,13 @@ def run(out_path: Path, shapes: list[str], batches: list[int], cands: list[str],
         if tag in H.STATS_TAGS:
             stats.fill(0)
         ctx.dispatch(op["pipe"], op["buffers"], params, g, t)
+        dev_l2 = dev_l3 = 0
         if tag in H.STATS_TAGS:
             st = np.frombuffer(stats.read(8), dtype=np.uint32)
-            d["device_l2_rows"] = int(st[0])
-            d["device_l3_rows"] = int(st[1])
+            dev_l2, dev_l3 = int(st[0]), int(st[1])
         y = np.frombuffer(ybuf.read(B * M * 4), dtype=np.float32).reshape(B, M).copy()
-        d = {"tag": tag, "entry": entry, "grid": list(g), "threads": list(t), "lanes_per_row": lanes}
+        d = {"tag": tag, "entry": entry, "grid": list(g), "threads": list(t), "lanes_per_row": lanes,
+             "device_l2_rows": dev_l2, "device_l3_rows": dev_l3}
         if check_cpu:
             ref = cpu.run(W_cpu, X_all[:B])
             d.update(H.diff_words(y, ref))

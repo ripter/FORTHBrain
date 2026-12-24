@@ -62,13 +62,17 @@ def build_paired() -> str:
     s = (SRC / "bench-paired-driver.fs").read_text()
     body = s[s.index("require ../../../forthbrain.fs"):]
     s = HEADER + body
+    s = rep(s, ': run-one { useopt gmode np maxn label-a label-u | ng dec }',
+            'Variable p-a7b 0 p-a7b !\n: run-one { useopt gmode np maxn label-a label-u | ng dec }')
+    s = rep(s, '  q8-capture\n  pid-buf np maxn fb-generate-tokens to ng',
+            '  q8-capture\n  s" fb-gpu-bf16-a7-calls" q8-call0 p-a7b !\n  pid-buf np maxn fb-generate-tokens to ng')
     s = rep(s, '  useopt if s" metal-use-q8opt" opt-run else s" metal-use-opt" opt-run then',
             '  useopt 2 = if s" metal-use-bf16-a7all" opt-run else\n'
             '  useopt if s" metal-use-bf16-a7" opt-run else s" metal-use-bf16-inc" opt-run then then')
     s = rep(s, '  ."  kernel=" useopt if ." q8opt" else ." opt" then',
             '  ."  kernel=" useopt 2 = if ." a7all" else useopt if ." a7" else ." inc" then then')
     s = rep(s, '  ."  ids=" ng print-ids cr ;',
-            '  ."  bf16_a7_calls=" s" fb-gpu-bf16-a7-calls" q8-call0 0 .r\n'
+            '  ."  bf16_a7_calls=" s" fb-gpu-bf16-a7-calls" q8-call0 p-a7b @ - 0 .r\n'
             '  ."  bf16_a7_fallbacks=" s" fb-gpu-bf16-a7-fallbacks" q8-call0 0 .r\n'
             '  ."  bf16_l2_rows=" s" fb-last-gpu-bf16-l2-rows" q8-call0 0 .r\n'
             '  ."  bf16_l3_rows=" s" fb-last-gpu-bf16-l3-rows" q8-call0 0 .r\n'

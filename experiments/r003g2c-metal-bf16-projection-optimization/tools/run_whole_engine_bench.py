@@ -179,9 +179,9 @@ def summarize_primary(runs, workloads) -> dict:
             if a in entry and b in entry:
                 pa, pb = entry[a], entry[b]
                 entry[f"{b}_vs_{a}"] = {
-                    "prefill_improvement_pct": (pa["prefill_tps_median"] / pb["prefill_tps_median"] - 1) * 100
+                    "prefill_improvement_pct": (pb["prefill_tps_median"] / pa["prefill_tps_median"] - 1) * 100
                     if pa["prefill_tps_median"] and pb["prefill_tps_median"] else None,
-                    "decode_improvement_pct": (pa["decode_tps_median"] / pb["decode_tps_median"] - 1) * 100
+                    "decode_improvement_pct": (pb["decode_tps_median"] / pa["decode_tps_median"] - 1) * 100
                     if pa["decode_tps_median"] and pb["decode_tps_median"] else None,
                 }
         entry["token_agreement"] = len(ids_set) == 1

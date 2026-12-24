@@ -30,15 +30,17 @@ or `a7all`, the `a7` pipeline exists, and
 
 | selector | domain |
 |---|---|
-| `a7` (default) | `M < 65536` (Q/K/V) **and not** (`B = 1` and `M > 2048`) |
-| `a7all` | `M < 65536` (includes Q decode, `B = 1 ∧ M = 12288`) |
+| `a7` (default) | `M < 65536` (Q/K/V) for every batch `B = 1…32` |
+| `a7all` | alias of `a7` (same domain) |
 | `inc` | never (incumbent everywhere) |
 
-`M ≥ 65536` (`output.weight`) always uses the incumbent. The B=1, M>2048
-carve-out is a measured-performance decision, not a numerical one: the isolated
-Q decode comparison is level (`BF16-GEMV-CANDIDATES.md`) because the L3
-stragglers of the cascade cost about what the faster L1 pass saves; `a7all`
-remains available so that the decision can be revisited with fresh evidence.
+`M ≥ 65536` (`output.weight`) always uses the incumbent. An initial carve-out
+kept Q decode (`B = 1`, `M = 12288`) on the incumbent because the isolated
+synthetic-activation comparison is level (0.97–1.07×). The same-process paired
+whole-engine comparison on real activations then showed a7 on Q decode faster
+in every repetition (decode time ratio 0.905–0.915 versus 0.934–0.940 with the
+carve-out, 5/5 reps at 55 and 166 tokens), so the carve-out was removed and all
+whole-model drivers were rerun on the final policy (12/12 PASS).
 Missing `a7` pipelines fall back to the incumbent dispatch and increment
 `mt-bf16-a7-fallbacks` (0 in every run of this assignment).
 
@@ -80,9 +82,9 @@ requested selector: `bf16_a7_calls` counts actual `a7` dispatches.
 
 ## 6. Validation status (see the whole-model evidence)
 
-* Whole-model qualification: **12/12 drivers PASS on both models**
+* Whole-model qualification on the final policy: **12/12 drivers PASS on both models**
   (`evidence/whole-model/whole-model-qualification.json`; 27B selectors
-  15 cases / 13 selector-counter rows with 21 complete 248,320-logit vectors,
+  15 cases / 13 selector-counter rows (21 complete 248,320-logit vectors),
   persistent conv 5,898,240 B / recurrent 150,994,944 B / KV layer 2,097,152 B
   with 0 differences, selector-switch invalidation
   `valid_after=0 reason=state-invalidated`, incremental `reused=19`,

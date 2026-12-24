@@ -10,11 +10,10 @@ Archived sources are read-only. Generated files are checked in:
 
 Selector: FORTHBRAIN_METAL_BF16_KERNEL = inc | a7 | a7all  (default below).
   inc    every BF16 projection uses the incumbent a6 / a6b4 dispatch.
-  a7     a7 for M < 65536 (Q/K/V) except B=1 with M > 2048 (the Q decode
-         shape), where isolated measurements showed no gain and a slightly
-         slower median than the incumbent; incumbent elsewhere.
-  a7all  a7 for every M < 65536 BF16 projection including Q at B=1 (diagnostic
-         / measured-candidate selector for the Q decode shape).
+  a7     a7 for every M < 65536 BF16 projection (Q/K/V, decode and prefill);
+         incumbent elsewhere. Default.
+  a7all  alias of `a7` with the same domain; retained so that evidence rows
+         recorded before the Q-decode carve-out was removed remain interpretable.
 The `output.weight` projection (M >= 65536) always uses the incumbent.
 """
 from __future__ import annotations
@@ -170,13 +169,7 @@ def build_backend() -> str:
                      "  { B M | k }\n"
                      "  mt-bf16-kernel-id @ to k\n"
                      "  k MT-BF16K-A7 <> k MT-BF16K-A7ALL <> and if false exit then\n"
-                     "  M 65536 < if\n"
-                     "    k MT-BF16K-A7ALL = if true exit then\n"
-                     "    M 2048 <= if true exit then\n"
-                     "    B 1 <> if true exit then\n"
-                     "    false exit\n"
-                     "  then\n"
-                     "  false ;\n"
+                     "  M 65536 < ;\n"
                      "\n"
                      ": mt-bf16-a7-use? ( B M -- flag )\n"
                      "  mt-bf16-a7-wanted? mt-pipe-bf16-a7 0<> and ;\n"

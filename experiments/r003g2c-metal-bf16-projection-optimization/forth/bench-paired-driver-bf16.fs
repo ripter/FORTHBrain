@@ -48,6 +48,7 @@ Variable p-q8d0 Variable p-q8r40 Variable p-q8r80 Variable p-q8fb0
   s" fb-gpu-q8-fallbacks" q8-call0 p-q8fb0 ! ;
 : q8-delta ( val base -- n ) - 0 max ;
 
+Variable p-a7b 0 p-a7b !
 : run-one { useopt gmode np maxn label-a label-u | ng dec }
   useopt 2 = if s" metal-use-bf16-a7all" opt-run else
   useopt if s" metal-use-bf16-a7" opt-run else s" metal-use-bf16-inc" opt-run then then
@@ -57,6 +58,7 @@ Variable p-q8d0 Variable p-q8r40 Variable p-q8r80 Variable p-q8fb0
   fb-sampler-greedy
   fb-reset
   q8-capture
+  s" fb-gpu-bf16-a7-calls" q8-call0 p-a7b !
   pid-buf np maxn fb-generate-tokens to ng
   ng 1- 0 max to dec
   cr ." PAIR"
@@ -78,7 +80,7 @@ Variable p-q8d0 Variable p-q8r40 Variable p-q8r80 Variable p-q8fb0
   ."  q8_r4b4=" s" fb-gpu-q8-r4b4-calls" q8-call0 p-q8r40 @ q8-delta 0 .r
   ."  q8_r4b8=" s" fb-gpu-q8-r4b8-calls" q8-call0 p-q8r80 @ q8-delta 0 .r
   ."  q8_fb=" s" fb-gpu-q8-fallbacks" q8-call0 p-q8fb0 @ q8-delta 0 .r
-  ."  bf16_a7_calls=" s" fb-gpu-bf16-a7-calls" q8-call0 0 .r
+  ."  bf16_a7_calls=" s" fb-gpu-bf16-a7-calls" q8-call0 p-a7b @ - 0 .r
   ."  bf16_a7_fallbacks=" s" fb-gpu-bf16-a7-fallbacks" q8-call0 0 .r
   ."  bf16_l2_rows=" s" fb-last-gpu-bf16-l2-rows" q8-call0 0 .r
   ."  bf16_l3_rows=" s" fb-last-gpu-bf16-l3-rows" q8-call0 0 .r

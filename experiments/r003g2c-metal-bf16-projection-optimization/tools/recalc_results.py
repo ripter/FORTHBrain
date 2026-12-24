@@ -72,8 +72,12 @@ def profile_model(rows: list[dict]) -> dict:
     q, k, v = by(rows, "attn_q", 1), by(rows, "attn_k", 1), by(rows, "attn_v", 1)
     if q and k and v:
         inc = q["inc_ms"] + k["inc_ms"] + v["inc_ms"]
-        policy = q["inc_ms"] + k["a7_ms"] + v["a7_ms"]          # default selector a7
-        allq = q["a7_ms"] + k["a7_ms"] + v["a7_ms"]             # selector a7all
+        allq = q["a7_ms"] + k["a7_ms"] + v["a7_ms"]             # a7 for Q, K and V
+        # Default policy after the paired whole-engine evidence: a7 for every
+        # M < 65536 projection at any batch (the earlier Q-decode carve-out is
+        # reported separately as `q_incumbent` in the output).
+        policy = allq
+        q_inc = q["inc_ms"] + k["a7_ms"] + v["a7_ms"]            # earlier carve-out policy
         dec_before = next((r for r in prof["decode"]["rows"] if r["key"] == "projection_bf16_qkv"), None)
         base = dec_before["gpu_ms_estimate"]
         total_before = sum(r["gpu_ms_estimate"] for r in prof["decode"]["rows"])
@@ -89,8 +93,10 @@ def profile_model(rows: list[dict]) -> dict:
         out["decode"]["bf16_qkv_ms_before"] = base
         out["decode"]["bf16_qkv_ms_after_policy"] = base * policy / inc
         out["decode"]["bf16_qkv_ms_after_a7all"] = base * allq / inc
+        out["decode"]["bf16_qkv_ms_after_carveout_policy"] = base * q_inc / inc
         out["decode"]["per_token_ms"] = {
-            "incumbent": 16 * inc, "policy_a7": 16 * policy, "a7all": 16 * allq,
+            "incumbent": 16 * inc, "policy_a7": 16 * policy,
+            "carveout_policy": 16 * q_inc,
             "graph2_note": "graph=2 runs Q/K/V decode on CPU R002 in bf16=auto; a7 does not apply",
         }
     # prefill (B=32 chunks), graph=4 dispatch
@@ -198,8 +204,7 @@ def main() -> int:
             "modeled_bf16_qkv_share_before": share,
             "policy_ratio": d["bf16_qkv_ms_after_policy"] / d["bf16_qkv_ms_before"],
             "policy_projected_speedup": d["modeled_total_ms_before"] / d["modeled_total_ms_after_policy"],
-            "a7all_ratio": d["bf16_qkv_ms_after_a7all"] / d["bf16_qkv_ms_before"],
-            "a7all_projected_speedup": d["modeled_total_ms_before"] / d["modeled_total_ms_after_a7all"],
+            "carveout_policy_ratio": d["bf16_qkv_ms_after_carveout_policy"] / d["bf16_qkv_ms_before"],
             "note": "conditional GPU-active projection from the modeled category model; not a measurement",
         }
     if pm.get("prefill"):

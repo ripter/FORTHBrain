@@ -54,7 +54,7 @@ class TestMetalBf16ProjectionR003G2C(unittest.TestCase):
                          {"nc1_fp32_accumulate", "nc2_unsound_certification", "nc3_lost_subnormals",
                           "nc4_wrong_rounding_order", "nc5_signed_zero", "nc6_out_of_bounds_write"})
         names = {n["variant"]: n for n in s["negative_controls"]}
-        self.assertIn("rounding_boundary", names["nc2_unsound_certification"]["detections_by_class"])
+        self.assertIn("tree_order", names["nc2_unsound_certification"]["detections_by_class"])
         self.assertIn("subnormal", names["nc3_lost_subnormals"]["detections_by_class"])
         self.assertIn("lane_order", names["nc4_wrong_rounding_order"]["detections_by_class"])
         self.assertIn("signed_zero", names["nc5_signed_zero"]["detections_by_class"])
@@ -62,8 +62,8 @@ class TestMetalBf16ProjectionR003G2C(unittest.TestCase):
     def test_selector_policy_and_diagnostics_wiring(self):
         backend = (EXP / "forth/metal-backend-bf16opt.fs").read_text()
         for frag in ('s" FORTHBRAIN_METAL_BF16_KERNEL"', "1 constant MT-BF16K-A7",
-                     "2 constant MT-BF16K-A7ALL", ": mt-bf16-a7-wanted?", "M 2048 <= if true exit then",
-                     "B 1 <> if true exit then", "ping bf16_a7_strict_dd_cert_s8_v4",
+                     "2 constant MT-BF16K-A7ALL", ": mt-bf16-a7-wanted?", "M 65536 < ;",
+                     's" bf16_a7_strict_dd_cert_s8_v4"',
                      "4 mt-bf16-nbuf !", ": metal-use-bf16-a7", "gx-sync else drop then then",
                      ": mt-gx-rec-bf16-proj-a7", "mlp-b @ M K mt-gx-rec-bf16-proj-a7"):
             self.assertIn(frag, backend)
