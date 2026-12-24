@@ -1,0 +1,56 @@
+R003.F.4C.3 Metal and native CPU libraries are ready in /Users/chrisrichards/dev/FORTHBrain-public/build
+cd "/Users/chrisrichards/dev/FORTHBrain-public" && TMPDIR="/Users/chrisrichards/dev/FORTHBrain-public/build/tmp/r003f4c3" XDG_CACHE_HOME="/Users/chrisrichards/dev/FORTHBrain-public/build/cache" FORTHBRAIN_LIBDIR="/Users/chrisrichards/dev/FORTHBrain-public/build" FORTHBRAIN_QWEN35_08B="/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf" FORTHBRAIN_QWEN38_27B="/Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf" FORTHBRAIN_MODELS_DIR="/Users/chrisrichards/dev/localGGUF/" FORTHBRAIN_METAL_MODE="grouped" FORTHBRAIN_METAL_WEIGHT_MODE="nocopy" FORTHBRAIN_METAL_KERNEL="q8opt" FORTHBRAIN_METAL_BF16="auto" FORTHBRAIN_METAL_BF16_GROUP="1" FORTHBRAIN_METAL_GRAPH="4" FORTHBRAIN_CONFIG=metal FORTHBRAIN_STATS=1 \
+		FORTHBRAIN_MODEL="qwen35-0.8b" \
+		FORTHBRAIN_WORKERS="8" \
+		FORTHBRAIN_BATCH_SIZE="32" \
+		FORTHBRAIN_CONTEXT="2048" \
+		FORTHBRAIN_STATE_REUSE="on" \
+		 \
+		FORTHBRAIN_GEMM="r002" \
+		FORTHBRAIN_ELEM="native" \
+		/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast /Users/chrisrichards/dev/FORTHBrain-public/experiments/r003f4c3-metal-deltanet-integration/forth/chat.fs
+FORTHBrain Metal chat (R003.F.4C.3 GPU-resident residuals, RMSNorm, layer connections & recurrent DeltaNet)
+Q8_0 (TIER-METAL-FUSED2-EXP) + strict BF16 (TIER-FUSED2) + exact GPU residual/RMSNorm/layer graph (GRAPH=2 default; GRAPH=3 adds GPU-resident Conv1D/DeltaNet; 1=FFN-only, 0=off).
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1144:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2950:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1145:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2951:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1146:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2953:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1147:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2954:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1148:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2952:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1152:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:464:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1169:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2977:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1182:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2992:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1186:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1190:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original locationMetal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+model loaded: /Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf
+fb_loaded=1  model=Qwen3.5-0.8B arch=qwen35 config=qwen35-0.8b class=supported layers=24  width=1024  vocab=248320  context=262144  cache=0 /2048  exec=3  params=unknown quant=f32=133 f16=94 q8_0=93  work=70582272 B q8=(metal-gemv) f16=pool-gemv-f16 bf16=(metal-bf16-gemv) attn=causal-gqa-attn-cached-neon-stages
+support: supported  limitations: validated on the recorded Qwen3.5-0.8B-UD-Q8_K_XL GGUF; the reference profile is portable-only; batched prefill validated to effective batch 8 at 8 workers
+profile: precision  backend: METAL / experimental hybrid  workers: 8   batch: 32 
+ready. type a message, or /help for commands
+Backend: Metal (experimental hybrid, model=qwen35-0.8b, mode=grouped, kernel=q8opt, bf16=auto, graph=attn-full, weights=nocopy, batch=32, context=2048, reuse=on, serializer=qwen35-0.8b)
+GPU device: Apple M3 Max
+Effective graph: attn-full
+Use /reuse on|off to toggle reuse, /temperature 0.8 for seeded sampling, /quit to exit.
+fb> /max-tokens 8 temperature=0.  top-k=40  top-p=0.95  seed=12345  max_tokens=8 
+fb> /graph 4 graph selected: attn-full(state reset)
+fb> What is the capital of France? Answer in one short sentence. prompt: 25 tokens
+
+Paris is the capital of France.
+stats: prompt_tokens=25 reused=0 new_prompt=25 replay=full(empty-state) batch=25/32
+  tokenize=0.0000s prefill=0.26s prefill_rate=94.53/s ttft=0.27s
+  generated=8 decode=0.36s decode_rate=19.49/s engine_total=0.62s stop=eog
+  metal: device=Apple M3 Max mode=grouped kernel=q8opt q8_decode=s32_r1_u16 q8_gemm=r4_b8(B32,M>=1024,K>=4096)/r2_b8/r4_b4 q8_decode_calls=539 q8_r2b8_calls=0 q8_r4b4_calls=77 q8_r4b8_calls=0 q8_fallbacks=0 bf16_kernel=a7 bf16_a7_calls=0 bf16_a7_fallbacks=0 bf16_req_l2_rows=0 bf16_req_l3_rows=0 vsum=optimized projections=744 gemm=93 gemv=651 tok_proj=2976 dispatches=3096 cmd_buffers=464 commits=464 sync_waits=464 cpu_q8_fallbacks=0 graph_mode=attn-full vsum_selector=optimized vsum_opt_calls=24 vsum_inc_calls=0 vsum_fallbacks=0 attn_blocks=24 attn_fallbacks=23 kv_writes=96 kv_alloc=50331648 kv_pop=131072 kv_up_bytes=0 kv_down_bytes=0
+  gpu_execution=0.26s gpu_command=0.47s gpu_submit=0.0039s gpu_wait=0.47s grouped=440 overlapped=0 weight_buffers=0
+fb> /stats stats: on
+fb> /quit unloaded
+smoke_exit=0
