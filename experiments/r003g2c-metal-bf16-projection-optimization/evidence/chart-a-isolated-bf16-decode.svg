@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Helvetica">
+<rect width="1400" height="760" fill="#ffffff"/>
+<text x="40.0" y="44.0" font-size="24" text-anchor="start" font-weight="bold" fill="#111">A. Isolated strict BF16 decode projection (B=1): incumbent a6 vs a7</text>
+<text x="40.0" y="70.0" font-size="14" text-anchor="start" font-weight="normal" fill="#333">Qwen3.8-27B real GGUF weights (blk.3 attn_q/k/v), Apple M3 Max 128 GB, deterministic identical activations; TIER-FUSED2 strict contract, 0 bit differences</text>
+<text x="40.0" y="90.0" font-size="12" text-anchor="start" font-weight="normal" fill="#555">Kernel GPU time of grouped repeated dispatches (paired A/B medians). Isolated kernel measurement, not whole-engine; not DRAM traffic.</text>
+<rect x="80.0" y="114.0" width="16.0" height="12.0" fill="inc" stroke="none"/>
+<text x="102.0" y="125.0" font-size="13" text-anchor="start" font-weight="normal" fill="#111">incumbent a6</text>
+<rect x="310.0" y="114.0" width="16.0" height="12.0" fill="a7" stroke="none"/>
+<text x="332.0" y="125.0" font-size="13" text-anchor="start" font-weight="normal" fill="#111">a7 (L1/L2/L3 cascade)</text>
+<line x1="120.0" y1="630.0" x2="1300.0" y2="630.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="634.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">0</text>
+<line x1="120.0" y1="536.0" x2="1300.0" y2="536.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="540.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">192</text>
+<line x1="120.0" y1="442.0" x2="1300.0" y2="442.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="446.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">385</text>
+<line x1="120.0" y1="348.0" x2="1300.0" y2="348.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="352.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">577</text>
+<line x1="120.0" y1="254.0" x2="1300.0" y2="254.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="258.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">770</text>
+<line x1="120.0" y1="160.0" x2="1300.0" y2="160.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="164.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">962</text>
+<text x="60.0" y="146.0" font-size="12" text-anchor="start" font-weight="normal" fill="#444">microseconds</text>
+<rect x="167.2" y="221.3" width="110.6" height="408.7" fill="#8a94a6" stroke="none"/>
+<text x="222.5" y="215.3" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">837</text>
+<rect x="290.1" y="249.5" width="110.6" height="380.5" fill="#1f6fb2" stroke="none"/>
+<text x="345.4" y="243.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">779</text>
+<text x="316.7" y="650.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">Q 12288x5120  (1.07x)</text>
+<rect x="560.5" y="369.8" width="110.6" height="260.2" fill="#8a94a6" stroke="none"/>
+<text x="615.8" y="363.8" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">533</text>
+<rect x="683.4" y="583.2" width="110.6" height="46.8" fill="#1f6fb2" stroke="none"/>
+<text x="738.8" y="577.2" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">96</text>
+<text x="710.0" y="650.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">K 1024x5120  (5.57x)</text>
+<rect x="953.9" y="368.5" width="110.6" height="261.5" fill="#8a94a6" stroke="none"/>
+<text x="1009.2" y="362.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">535</text>
+<rect x="1076.8" y="582.0" width="110.6" height="48.0" fill="#1f6fb2" stroke="none"/>
+<text x="1132.1" y="576.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">98</text>
+<text x="1103.3" y="650.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">V 1024x5120  (5.45x)</text>
+<line x1="120.0" y1="630.0" x2="1300.0" y2="630.0" stroke="#333" stroke-width="1.5"/>
+<text x="316.7" y="690.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#333">L2 rows 25  L3 rows 1  a7 162 GB/s logical</text>
+<text x="710.0" y="690.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#333">L2 rows 1  L3 rows 0  a7 110 GB/s logical</text>
+<text x="1103.3" y="690.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#333">L2 rows 3  L3 rows 0  a7 107 GB/s logical</text>
+</svg>

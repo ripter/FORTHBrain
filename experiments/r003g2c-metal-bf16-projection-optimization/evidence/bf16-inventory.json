@@ -1,0 +1,559 @@
+{
+  "description": "BF16 projection execution inventory (GGUF metadata; logical bytes, not hardware traffic). Per-forward counts are static (executed BF16 projections of one forward pass; output.weight once per forward that produces logits).",
+  "models": {
+    "27b": {
+      "model": "27b",
+      "path": "/Users/chrisrichards/dev/localGGUF/Qwen3.8-27B-UD-Q8_K_XL.gguf",
+      "size": 31457991680,
+      "bf16_projection_calls_per_forward": 49,
+      "bf16_logical_weight_bytes_per_forward": 4891607040,
+      "bf16_macs_per_forward": 2445803520,
+      "bf16_flops_per_forward": 4891607040,
+      "rows": [
+        {
+          "shape": "output.weight|M=248320|K=5120",
+          "family": "output.weight",
+          "M": 248320,
+          "K": 5120,
+          "tensors_in_model": 1,
+          "calls_per_forward": 1,
+          "weight_bytes_each": 2542796800,
+          "logical_weight_bytes_per_forward": 2542796800,
+          "macs_per_forward": 1271398400,
+          "file_offset_example": 10996736,
+          "dispatch": {
+            "g2_auto_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g2_auto_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                32,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g2_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g2_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                32,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_auto_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_auto_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                32,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                1986560,
+                32,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            }
+          },
+          "example_tensors": [
+            "output.weight"
+          ]
+        },
+        {
+          "shape": "attn_q.weight|M=12288|K=5120",
+          "family": "attn_q.weight",
+          "M": 12288,
+          "K": 5120,
+          "tensors_in_model": 16,
+          "calls_per_forward": 16,
+          "weight_bytes_each": 125829120,
+          "logical_weight_bytes_per_forward": 2013265920,
+          "macs_per_forward": 1006632960,
+          "file_offset_example": 30468272128,
+          "dispatch": {
+            "g2_auto_B1": {
+              "device": "cpu_r002",
+              "kernel": "r002_bf16_f2_pw_ldnp (B=1) / gemm-bf16-f32-forth-neon (B>1)",
+              "grid": null,
+              "threads": null
+            },
+            "g2_auto_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                98304,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g2_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                98304,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g2_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                98304,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g4_auto_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                98304,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_auto_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                98304,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g4_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                98304,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                98304,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            }
+          },
+          "example_tensors": [
+            "blk.3.attn_q.weight",
+            "blk.7.attn_q.weight"
+          ]
+        },
+        {
+          "shape": "attn_k.weight|M=1024|K=5120",
+          "family": "attn_k.weight",
+          "M": 1024,
+          "K": 5120,
+          "tensors_in_model": 16,
+          "calls_per_forward": 16,
+          "weight_bytes_each": 10485760,
+          "logical_weight_bytes_per_forward": 167772160,
+          "macs_per_forward": 83886080,
+          "file_offset_example": 30424341504,
+          "dispatch": {
+            "g2_auto_B1": {
+              "device": "cpu_r002",
+              "kernel": "r002_bf16_f2_pw_ldnp (B=1) / gemm-bf16-f32-forth-neon (B>1)",
+              "grid": null,
+              "threads": null
+            },
+            "g2_auto_B32": {
+              "device": "cpu_r002",
+              "kernel": "r002_bf16_f2_pw_ldnp (B=1) / gemm-bf16-f32-forth-neon (B>1)",
+              "grid": null,
+              "threads": null
+            },
+            "g2_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                8192,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g2_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                8192,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g4_auto_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                8192,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_auto_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                8192,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g4_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                8192,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                8192,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            }
+          },
+          "example_tensors": [
+            "blk.3.attn_k.weight",
+            "blk.7.attn_k.weight"
+          ]
+        },
+        {
+          "shape": "attn_v.weight|M=1024|K=5120",
+          "family": "attn_v.weight",
+          "M": 1024,
+          "K": 5120,
+          "tensors_in_model": 16,
+          "calls_per_forward": 16,
+          "weight_bytes_each": 10485760,
+          "logical_weight_bytes_per_forward": 167772160,
+          "macs_per_forward": 83886080,
+          "file_offset_example": 30594102272,
+          "dispatch": {
+            "g2_auto_B1": {
+              "device": "cpu_r002",
+              "kernel": "r002_bf16_f2_pw_ldnp (B=1) / gemm-bf16-f32-forth-neon (B>1)",
+              "grid": null,
+              "threads": null
+            },
+            "g2_auto_B32": {
+              "device": "cpu_r002",
+              "kernel": "r002_bf16_f2_pw_ldnp (B=1) / gemm-bf16-f32-forth-neon (B>1)",
+              "grid": null,
+              "threads": null
+            },
+            "g2_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                8192,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g2_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                8192,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g4_auto_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                8192,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_auto_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                8192,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            },
+            "g4_strict_B1": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8",
+              "grid": [
+                8192,
+                1,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 1
+            },
+            "g4_strict_B32": {
+              "device": "gpu",
+              "kernel": "bf16_a6_strict_dd_cert_s8_b4",
+              "grid": [
+                8192,
+                8,
+                1
+              ],
+              "threads": [
+                128,
+                1,
+                1
+              ],
+              "lanes_per_row": 8,
+              "tokens_per_group": 4
+            }
+          },
+          "example_tensors": [
+            "blk.3.attn_v.weight",
+            "blk.7.attn_v.weight"
+          ]
+        }
+      ]
+    },
+    "08b": {
+      "model": "08b",
+      "path": "/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf",
+      "size": 1186443520,
+      "bf16_projection_calls_per_forward": 0,
+      "bf16_logical_weight_bytes_per_forward": 0,
+      "bf16_macs_per_forward": 0,
+      "bf16_flops_per_forward": 0,
+      "rows": []
+    }
+  }
+}

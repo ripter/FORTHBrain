@@ -268,8 +268,8 @@ fb-init-batch-env
           s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
         then
       then
-      s" experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs" arch-source-abs included
-      s" experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs" arch-source-abs included
+      s" experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs" arch-source-abs included
+      s" experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -541,6 +541,14 @@ fb-init-batch-env
 : fb-gpu-q8-fallbacks ( -- n ) s" mt-q8opt-fallbacks" fb-backend-variable-or-zero ;
 : fb-gpu-bf16-mode$ ( -- a u )
   s" metal-bf16-mode$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-bf16-kernel$ ( -- a u )
+  s" metal-bf16-kernel$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-bf16-a7-calls ( -- n ) s" mt-bf16-a7-calls" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-a7-fallbacks ( -- n ) s" mt-bf16-a7-fallbacks" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-l2-rows ( -- n ) s" mt-bf16-l2-total" fb-backend-variable-or-zero ;
+: fb-gpu-bf16-l3-rows ( -- n ) s" mt-bf16-l3-total" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-l2-rows ( -- n ) s" mt-req-bf16-l2-rows" fb-backend-variable-or-zero ;
+: fb-last-gpu-bf16-l3-rows ( -- n ) s" mt-req-bf16-l3-rows" fb-backend-variable-or-zero ;
 : fb-gpu-graph-mode$ ( -- a u )
   s" metal-graph-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 \ R003.F.4D graph=4 full-attention / persistent-KV diagnostics.

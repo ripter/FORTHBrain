@@ -549,6 +549,11 @@ Create cli-qwen27-buf 512 allot
     ."  q8_r4b4_calls=" fb-gpu-q8-r4b4-calls cli-dec.
     ."  q8_r4b8_calls=" fb-gpu-q8-r4b8-calls cli-dec.
     ."  q8_fallbacks=" fb-gpu-q8-fallbacks cli-dec.
+    ."  bf16_kernel=" fb-gpu-bf16-kernel$ type
+    ."  bf16_a7_calls=" fb-gpu-bf16-a7-calls cli-dec.
+    ."  bf16_a7_fallbacks=" fb-gpu-bf16-a7-fallbacks cli-dec.
+    ."  bf16_req_l2_rows=" fb-last-gpu-bf16-l2-rows cli-dec.
+    ."  bf16_req_l3_rows=" fb-last-gpu-bf16-l3-rows cli-dec.
     ."  vsum=" fb-gpu-vsum$ type
     ."  projections=" fb-last-gpu-projection-calls cli-dec.
     ."  gemm=" fb-last-gpu-gemm-calls cli-dec.

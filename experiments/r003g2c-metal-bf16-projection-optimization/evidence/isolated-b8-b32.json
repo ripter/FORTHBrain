@@ -1,0 +1,2167 @@
+{
+  "description": "R003.G.2C isolated BF16 candidate comparison (real GGUF tensors, identical activations, paired alternating A/B grouped GPU commands)",
+  "host_before": {
+    "date_utc": "2026-12-24T07:23:21Z",
+    "time_local": "2026-12-24 02:23:21 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 3838234,
+      "pages_inactive": 725476,
+      "pages_speculative": 4851,
+      "available_bytes_est": 74851303424,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  3838234.\nPages active:                                 141775.\nPages inactive:                               725476.\nPages speculative:                              4851.\nPages throttled:                                   0.\nPages wired down:                            3310274.\nPages purgeable:                                 193.\n\"Translation faults\":                      176729174.\nPages copy-on-write:                       177494667.\nPages zero filled:                         170953669.\nPages reactivated:                          15522497.\nPages purged:                                1118923.\nFile-backed pages:                            740977.\nAnonymous pages:                              131125.\nPages stored in compressor:                   401942.\nPages occupied by compressor:                 291731.\nDecompressions:                             16929594.\nCompressions:                               57458833.\nPageins:                                    59916447.\nPageouts:                                       1855.\nSwapins:                                     1302995.\nSwapouts:                                    2452238."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 56%",
+      "free_percentage": 56
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 11264.00M  used = 10246.88M  free = 1017.12M  (encrypted)",
+      "total_mib": 11264.0,
+      "used_mib": 10246.88,
+      "free_mib": 1017.12
+    },
+    "loadavg": {
+      "raw": "{ 2.56 2.63 2.59 }",
+      "load1": 2.56,
+      "load5": 2.63,
+      "load15": 2.59
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t80%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 55,
+        "Renderer Utilization %": 2,
+        "Tiler Utilization %": 2,
+        "In use system memory": 51002834944,
+        "Alloc system memory": 54443638784
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 888,
+        "cpu_pct": 25.5,
+        "rss_kb": 85136,
+        "state": "R",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 480,
+        "cpu_pct": 24.6,
+        "rss_kb": 21616,
+        "state": "Ss",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
+      },
+      {
+        "pid": 64635,
+        "cpu_pct": 24.4,
+        "rss_kb": 35328,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 22.5,
+        "rss_kb": 54272976,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 19.3,
+        "rss_kb": 325536,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 14.9,
+        "rss_kb": 37488,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 64634,
+        "cpu_pct": 7.7,
+        "rss_kb": 21552,
+        "state": "S",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+      },
+      {
+        "pid": 12828,
+        "cpu_pct": 6.9,
+        "rss_kb": 224608,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 2701,
+        "cpu_pct": 6.2,
+        "rss_kb": 140752,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"
+      },
+      {
+        "pid": 64633,
+        "cpu_pct": 5.4,
+        "rss_kb": 9488,
+        "state": "S",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+      },
+      {
+        "pid": 22668,
+        "cpu_pct": 5.2,
+        "rss_kb": 143424,
+        "state": "Ss+",
+        "comm": "opencode"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-24T07:24:39Z",
+    "time_local": "2026-12-24 02:24:39 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 6053,
+      "pages_inactive": 986246,
+      "pages_speculative": 455,
+      "available_bytes_est": 16265281536,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                     6053.\nPages active:                                 987577.\nPages inactive:                               986246.\nPages speculative:                               455.\nPages throttled:                                   0.\nPages wired down:                            3298648.\nPages purgeable:                                   0.\n\"Translation faults\":                      177660166.\nPages copy-on-write:                       179434382.\nPages zero filled:                         171578487.\nPages reactivated:                          16328934.\nPages purged:                                1170796.\nFile-backed pages:                            731380.\nAnonymous pages:                             1242898.\nPages stored in compressor:                  3171348.\nPages occupied by compressor:                3033363.\nDecompressions:                             18314723.\nCompressions:                               61678401.\nPageins:                                    61881124.\nPageouts:                                       1924.\nSwapins:                                     1431764.\nSwapouts:                                    2619565."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 24%",
+      "free_percentage": 24
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 11264.00M  used = 10915.88M  free = 348.12M  (encrypted)",
+      "total_mib": 11264.0,
+      "used_mib": 10915.88,
+      "free_mib": 348.12
+    },
+    "loadavg": {
+      "raw": "{ 2.64 2.62 2.59 }",
+      "load1": 2.64,
+      "load5": 2.62,
+      "load15": 2.59
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t79%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 0,
+        "Renderer Utilization %": 0,
+        "Tiler Utilization %": 0,
+        "In use system memory": 50769346560,
+        "Alloc system memory": 85963948032
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 64635,
+        "cpu_pct": 84.1,
+        "rss_kb": 29776,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 1286,
+        "cpu_pct": 72.7,
+        "rss_kb": 311264,
+        "state": "S",
+        "comm": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.113/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 26.5,
+        "rss_kb": 45485568,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 26.2,
+        "rss_kb": 83968,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 17.5,
+        "rss_kb": 290736,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 12.4,
+        "rss_kb": 35760,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 12828,
+        "cpu_pct": 11.9,
+        "rss_kb": 250432,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 337,
+        "cpu_pct": 10.9,
+        "rss_kb": 3296,
+        "state": "Ss",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
+      },
+      {
+        "pid": 1348,
+        "cpu_pct": 10.4,
+        "rss_kb": 44032,
+        "state": "R",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      },
+      {
+        "pid": 406,
+        "cpu_pct": 6.6,
+        "rss_kb": 29104,
+        "state": "Ss",
+        "comm": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+      },
+      {
+        "pid": 387,
+        "cpu_pct": 5.2,
+        "rss_kb": 13184,
+        "state": "Ss",
+        "comm": "/usr/libexec/dasd"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 98304,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            98304,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 98304,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 98304,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            98304,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 98304,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 4.419124999913038,
+        "a6b4": 4.621437499736203,
+        "a7": 2.048062500762171,
+        "a8b2": 2.118937500199536
+      },
+      "group_gb_s": {
+        "a6": 28.473763471835746,
+        "a6b4": 27.227268573291852,
+        "a7": 61.43812503435497,
+        "a8b2": 59.38312007227723
+      },
+      "group_gflops": {
+        "a6": 227.79010777468596,
+        "a6b4": 217.81814858633481,
+        "a7": 491.50500027483974,
+        "a8b2": 475.06496057821784
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.956223036699141,
+        "a7": 2.1577100299763767,
+        "a8b2": 2.085538152728383
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 4.432124998857034,
+          "command_ms": 4.653667
+        },
+        "a6b4": {
+          "gpu_ms": 4.7490416654909495,
+          "command_ms": 4.957708
+        },
+        "a7": {
+          "gpu_ms": 2.1122500002093147,
+          "command_ms": 2.445833
+        },
+        "a8b2": {
+          "gpu_ms": 2.0969166653230786,
+          "command_ms": 2.348417
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 2,
+          "a6": 4.419124999913038,
+          "a6b4": 4.621437499736203,
+          "a7": 2.048062500762171,
+          "a8b2": 2.084833333356073
+        },
+        {
+          "round": 1,
+          "repeats": 2,
+          "a8b2": 2.2181875010574004,
+          "a7": 2.2409791654354194,
+          "a6b4": 4.7169583340291865,
+          "a6": 4.342562499004998
+        },
+        {
+          "round": 2,
+          "repeats": 2,
+          "a6": 4.427458332429524,
+          "a6b4": 4.517687499173917,
+          "a7": 2.0159374998911517,
+          "a8b2": 2.118937500199536
+        }
+      ]
+    },
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 196608,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            98304,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 196608,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 196608,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            98304,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 196608,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 7.872500000303262,
+        "a6b4": 7.66187499903026,
+        "a7": 4.392250000819331,
+        "a8b2": 4.4569375004357425
+      },
+      "group_gb_s": {
+        "a6": 15.983375039079434,
+        "a6b4": 16.422758138957605,
+        "a7": 28.647986789578873,
+        "a8b2": 28.232193067032693
+      },
+      "group_gflops": {
+        "a6": 255.73400062527094,
+        "a6b4": 262.7641302233217,
+        "a7": 458.36778863326197,
+        "a8b2": 451.7150890725231
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 1.027490007511172,
+        "a7": 1.792361545639416,
+        "a8b2": 1.7663474077286454
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 8.090541665296769,
+          "command_ms": 8.354541
+        },
+        "a6b4": {
+          "gpu_ms": 7.775375001074281,
+          "command_ms": 7.979666
+        },
+        "a7": {
+          "gpu_ms": 4.537416665698402,
+          "command_ms": 4.820667
+        },
+        "a8b2": {
+          "gpu_ms": 4.503374999330845,
+          "command_ms": 4.785708
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 2,
+          "a6": 8.00164583415608,
+          "a6b4": 7.705187499595922,
+          "a7": 4.392250000819331,
+          "a8b2": 4.4569375004357425
+        },
+        {
+          "round": 1,
+          "repeats": 2,
+          "a8b2": 4.529541665760917,
+          "a7": 4.587604165863013,
+          "a6b4": 7.66187499903026,
+          "a6": 7.872500000303262
+        },
+        {
+          "round": 2,
+          "repeats": 2,
+          "a6": 7.802312498824904,
+          "a6b4": 7.345791666011792,
+          "a7": 4.304750000301283,
+          "a8b2": 4.42220833429019
+        }
+      ]
+    },
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            19,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 233472,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            98304,
+            5,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 233472,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            19,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 233472,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            98304,
+            10,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 233472,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 9.028999998918152,
+        "a6b4": 8.610958333520102,
+        "a7": 5.146729166881414,
+        "a8b2": 5.217312500462867
+      },
+      "group_gb_s": {
+        "a6": 13.936108097804489,
+        "a6b4": 14.612673192271956,
+        "a7": 24.44836631577494,
+        "a8b2": 24.117612274295766
+      },
+      "group_gflops": {
+        "a6": 264.78605385828536,
+        "a6b4": 277.6407906531672,
+        "a7": 464.51895999972396,
+        "a8b2": 458.23463321161967
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 1.048547635374187,
+        "a7": 1.7543180738980177,
+        "a8b2": 1.7305844720087442
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 9.443708335311385,
+          "command_ms": 9.669417
+        },
+        "a6b4": {
+          "gpu_ms": 9.009624998725485,
+          "command_ms": 9.25375
+        },
+        "a7": {
+          "gpu_ms": 5.134999999427237,
+          "command_ms": 5.44775
+        },
+        "a8b2": {
+          "gpu_ms": 5.198500002734363,
+          "command_ms": 5.482708
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 2,
+          "a6": 9.23220833465166,
+          "a6b4": 8.610958333520102,
+          "a7": 5.146729166881414,
+          "a8b2": 5.217312500462867
+        },
+        {
+          "round": 1,
+          "repeats": 2,
+          "a8b2": 5.258416667857091,
+          "a7": 5.443708334496478,
+          "a6b4": 8.685291666552075,
+          "a6": 8.995000000140863
+        },
+        {
+          "round": 2,
+          "repeats": 2,
+          "a6": 9.028999998918152,
+          "a6b4": 8.334583333635237,
+          "a7": 5.062624999482068,
+          "a8b2": 5.152520832780283
+        }
+      ]
+    },
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            32,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 393216,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            98304,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 393216,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            32,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 393216,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            98304,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 393216,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 14.480104166068486,
+        "a6b4": 13.244812500488479,
+        "a7": 8.221437501561013,
+        "a8b2": 9.314791666838573
+      },
+      "group_gb_s": {
+        "a6": 8.689793841045553,
+        "a6b4": 9.500256798301924,
+        "a7": 15.305002315727473,
+        "a8b2": 13.50852756567407
+      },
+      "group_gflops": {
+        "a6": 278.0734029134577,
+        "a6b4": 304.0082175456616,
+        "a7": 489.7600741032791,
+        "a8b2": 432.27288210157025
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 1.0932660742108995,
+        "a7": 1.7612618429951128,
+        "a8b2": 1.5545279684159605
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 17.29637500102399,
+          "command_ms": 17.575084
+        },
+        "a6b4": {
+          "gpu_ms": 14.645333336375188,
+          "command_ms": 14.85875
+        },
+        "a7": {
+          "gpu_ms": 8.390375001908978,
+          "command_ms": 8.694834
+        },
+        "a8b2": {
+          "gpu_ms": 8.549624999432126,
+          "command_ms": 8.839625
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 2,
+          "a6": 15.42806250108697,
+          "a6b4": 13.462499999150168,
+          "a7": 8.189666667021811,
+          "a8b2": 9.314791666838573
+        },
+        {
+          "round": 1,
+          "repeats": 2,
+          "a8b2": 8.547625000574044,
+          "a7": 8.221437501561013,
+          "a6b4": 13.180979167373152,
+          "a6": 14.41502083434898
+        },
+        {
+          "round": 2,
+          "repeats": 2,
+          "a6": 14.480104166068486,
+          "a6b4": 13.244812500488479,
+          "a7": 9.194249998472515,
+          "a8b2": 9.57647916584392
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.938718750148837,
+        "a6b4": 1.8318333331990289,
+        "a7": 0.29395312503766036,
+        "a8b2": 0.296234375127824
+      },
+      "group_gb_s": {
+        "a6": 11.170289288817814,
+        "a6b4": 5.724188882232072,
+        "a7": 35.671537761867974,
+        "a8b2": 35.39683737066448
+      },
+      "group_gflops": {
+        "a6": 89.36231431054252,
+        "a6b4": 45.79351105785658,
+        "a7": 285.3723020949438,
+        "a8b2": 283.1746989653158
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.5124476845879324,
+        "a7": 3.193430075045371,
+        "a8b2": 3.1688380180179405
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.9413749976374675,
+          "command_ms": 1.133584
+        },
+        "a6b4": {
+          "gpu_ms": 1.876666665339144,
+          "command_ms": 2.07175
+        },
+        "a7": {
+          "gpu_ms": 0.31687500086263753,
+          "command_ms": 0.501458
+        },
+        "a8b2": {
+          "gpu_ms": 0.2598749997559935,
+          "command_ms": 0.482833
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 8,
+          "a6": 0.9372499998789863,
+          "a6b4": 1.8318333331990289,
+          "a7": 0.2858177081179747,
+          "a8b2": 0.2809843749673746
+        },
+        {
+          "round": 1,
+          "repeats": 8,
+          "a8b2": 0.296234375127824,
+          "a7": 0.29395312503766036,
+          "a6b4": 1.8424531249365828,
+          "a6": 0.938718750148837
+        },
+        {
+          "round": 2,
+          "repeats": 8,
+          "a6": 0.9396406248924905,
+          "a6b4": 1.796177083178918,
+          "a7": 0.29954687488498166,
+          "a8b2": 0.3329270834910858
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.2555208328800898,
+        "a6b4": 1.8006666662889377,
+        "a7": 0.9711458333185874,
+        "a8b2": 0.9970277775816309
+      },
+      "group_gb_s": {
+        "a6": 8.351721234243715,
+        "a6b4": 5.823265458459617,
+        "a7": 10.797307304679661,
+        "a8b2": 10.517018919406674
+      },
+      "group_gflops": {
+        "a6": 133.62753974789945,
+        "a6b4": 93.17224733535387,
+        "a7": 172.75691687487458,
+        "a8b2": 168.27230271050678
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.6972533319937778,
+        "a7": 1.2928241977723776,
+        "a8b2": 1.2592636445149543
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.4252500004658941,
+          "command_ms": 1.750333
+        },
+        "a6b4": {
+          "gpu_ms": 1.6862916672835127,
+          "command_ms": 1.90275
+        },
+        "a7": {
+          "gpu_ms": 0.9382499993080273,
+          "command_ms": 1.157
+        },
+        "a8b2": {
+          "gpu_ms": 0.9478333340666723,
+          "command_ms": 1.1605
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 6,
+          "a6": 1.2446527780411998,
+          "a6b4": 1.8006666662889377,
+          "a7": 0.9711458333185874,
+          "a8b2": 0.9970277775816309
+        },
+        {
+          "round": 1,
+          "repeats": 6,
+          "a8b2": 1.0315555555280298,
+          "a7": 1.0187291663896758,
+          "a6b4": 1.958500000303805,
+          "a6": 1.3097013888909714
+        },
+        {
+          "round": 2,
+          "repeats": 6,
+          "a6": 1.2555208328800898,
+          "a6b4": 1.7916041664041888,
+          "a7": 0.9281249998214965,
+          "a8b2": 0.9450208332661229
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            19,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            5,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            19,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            10,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.3475902778736781,
+        "a6b4": 1.7693819445412373,
+        "a7": 0.9550277773087146,
+        "a8b2": 0.9661111107561737
+      },
+      "group_gb_s": {
+        "a6": 7.78111876596881,
+        "a6b4": 5.926227535185306,
+        "a7": 10.97953405035931,
+        "a8b2": 10.853575622158834
+      },
+      "group_gflops": {
+        "a6": 147.8412565534074,
+        "a6b4": 112.5983231685208,
+        "a7": 208.6111469568269,
+        "a8b2": 206.21793682101784
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.7616163836367615,
+        "a7": 1.4110482541892255,
+        "a8b2": 1.3948605526531221
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.2951666649314575,
+          "command_ms": 1.52175
+        },
+        "a6b4": {
+          "gpu_ms": 1.854374997492414,
+          "command_ms": 2.027291
+        },
+        "a7": {
+          "gpu_ms": 0.9212083350575995,
+          "command_ms": 1.134375
+        },
+        "a8b2": {
+          "gpu_ms": 0.9560416656313464,
+          "command_ms": 1.176291
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 6,
+          "a6": 1.3183124998856026,
+          "a6b4": 1.7022708331448182,
+          "a7": 0.9550277773087146,
+          "a8b2": 0.9799027775443392
+        },
+        {
+          "round": 1,
+          "repeats": 6,
+          "a8b2": 0.9661111107561737,
+          "a7": 0.971236110975345,
+          "a6b4": 1.7693819445412373,
+          "a6": 1.4223541663038002
+        },
+        {
+          "round": 2,
+          "repeats": 6,
+          "a6": 1.3475902778736781,
+          "a6b4": 1.785215277777752,
+          "a7": 0.9449583333965469,
+          "a8b2": 0.954423611498593
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            32,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            32,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.8351749997236766,
+        "a6b4": 2.4743166664848104,
+        "a7": 1.078816666995408,
+        "a8b2": 1.1417166664614342
+      },
+      "group_gb_s": {
+        "a6": 5.713765718026263,
+        "a6b4": 4.237840750956431,
+        "a7": 9.719686690792138,
+        "a8b2": 9.184205072961678
+      },
+      "group_gflops": {
+        "a6": 182.8405029768404,
+        "a6b4": 135.61090403060578,
+        "a7": 311.0299741053484,
+        "a8b2": 293.8945623347737
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.7416896246877148,
+        "a7": 1.701099969872349,
+        "a8b2": 1.6073821584925305
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 2.1359583333833143,
+          "command_ms": 2.371166
+        },
+        "a6b4": {
+          "gpu_ms": 2.3297500010812655,
+          "command_ms": 2.579333
+        },
+        "a7": {
+          "gpu_ms": 1.1003750005329493,
+          "command_ms": 1.283709
+        },
+        "a8b2": {
+          "gpu_ms": 1.0878333305299748,
+          "command_ms": 1.34925
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 5,
+          "a6": 1.846408333221916,
+          "a6b4": 2.4738000000070315,
+          "a7": 1.078816666995408,
+          "a8b2": 1.1417166664614342
+        },
+        {
+          "round": 1,
+          "repeats": 5,
+          "a8b2": 1.0863249997782987,
+          "a7": 1.0523999997531064,
+          "a6b4": 2.5236499997845385,
+          "a6": 1.823158333718311
+        },
+        {
+          "round": 2,
+          "repeats": 5,
+          "a6": 1.8351749997236766,
+          "a6b4": 2.4743166664848104,
+          "a7": 1.0860416667128447,
+          "a8b2": 1.154833332839189
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 8,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 8192,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.944145833273069,
+        "a6b4": 1.2369843748274434,
+        "a7": 0.2846406250682776,
+        "a8b2": 0.2899270834859635
+      },
+      "group_gb_s": {
+        "a6": 11.106080893932488,
+        "a6b4": 8.476873445925897,
+        "a7": 36.83859251463051,
+        "a8b2": 36.166886770023524
+      },
+      "group_gflops": {
+        "a6": 88.8486471514599,
+        "a6b4": 67.81498756740717,
+        "a7": 294.7087401170441,
+        "a8b2": 289.3350941601882
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.7632641547349984,
+        "a7": 3.3169749857266297,
+        "a8b2": 3.256494087827358
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.9472916644881479,
+          "command_ms": 1.164333
+        },
+        "a6b4": {
+          "gpu_ms": 1.2419583363225684,
+          "command_ms": 1.417709
+        },
+        "a7": {
+          "gpu_ms": 0.256875002378365,
+          "command_ms": 0.441292
+        },
+        "a8b2": {
+          "gpu_ms": 0.37525000152527355,
+          "command_ms": 0.577166
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 8,
+          "a6": 0.944145833273069,
+          "a6b4": 1.2339947916188976,
+          "a7": 0.2819062501657754,
+          "a8b2": 0.2899270834859635
+        },
+        {
+          "round": 1,
+          "repeats": 8,
+          "a8b2": 0.29432291694320156,
+          "a7": 0.32958854171738494,
+          "a6b4": 1.2369843748274434,
+          "a6": 0.9287031252824818
+        },
+        {
+          "round": 2,
+          "repeats": 8,
+          "a6": 0.951932292082347,
+          "a6b4": 1.2553333331197791,
+          "a7": 0.2846406250682776,
+          "a8b2": 0.28954687468285556
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 16,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 16384,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.1951250001272586,
+        "a6b4": 1.8018214281515352,
+        "a7": 0.411916666572714,
+        "a8b2": 0.4432083333085757
+      },
+      "group_gb_s": {
+        "a6": 8.773776800655547,
+        "a6b4": 5.8195334100101155,
+        "a7": 25.45602266411085,
+        "a8b2": 23.658760930154898
+      },
+      "group_gflops": {
+        "a6": 140.38042881048875,
+        "a6b4": 93.11253456016185,
+        "a7": 407.2963626257736,
+        "a8b2": 378.54017488247837
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.6632871501330304,
+        "a7": 2.901375683754442,
+        "a8b2": 2.696530977216926
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.2922499990963843,
+          "command_ms": 1.477625
+        },
+        "a6b4": {
+          "gpu_ms": 1.8665000025066547,
+          "command_ms": 2.079209
+        },
+        "a7": {
+          "gpu_ms": 0.3753333330678288,
+          "command_ms": 0.557375
+        },
+        "a8b2": {
+          "gpu_ms": 0.4576249993988313,
+          "command_ms": 0.719917
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 7,
+          "a6": 1.204035714181373,
+          "a6b4": 1.8127678574403814,
+          "a7": 0.42608928561094217,
+          "a8b2": 0.44887500033447786
+        },
+        {
+          "round": 1,
+          "repeats": 7,
+          "a8b2": 0.4331904762823667,
+          "a7": 0.411916666572714,
+          "a6b4": 1.8018214281515352,
+          "a6": 1.1803452377664923
+        },
+        {
+          "round": 2,
+          "repeats": 7,
+          "a6": 1.1951250001272586,
+          "a6b4": 1.789589285700848,
+          "a7": 0.40848214276983136,
+          "a8b2": 0.4432083333085757
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 19,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            19,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            5,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            19,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            10,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 19456,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.3578263885089352,
+        "a6b4": 2.0742916670618192,
+        "a7": 0.48116666645607137,
+        "a8b2": 0.49570833349813864
+      },
+      "group_gb_s": {
+        "a6": 7.722460020470429,
+        "a6b4": 5.055103950184985,
+        "a7": 21.792365787161835,
+        "a8b2": 21.15308396371628
+      },
+      "group_gflops": {
+        "a6": 146.72674038893814,
+        "a6b4": 96.04697505351471,
+        "a7": 414.0549499560749,
+        "a8b2": 401.90859531060937
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.654597620031064,
+        "a7": 2.821946080574764,
+        "a8b2": 2.739163933208385
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.383000002533663,
+          "command_ms": 1.601458
+        },
+        "a6b4": {
+          "gpu_ms": 2.288125000632135,
+          "command_ms": 2.538834
+        },
+        "a7": {
+          "gpu_ms": 0.44187499952386133,
+          "command_ms": 0.701792
+        },
+        "a8b2": {
+          "gpu_ms": 0.5823749997944105,
+          "command_ms": 0.832
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 6,
+          "a6": 1.3522916669899132,
+          "a6b4": 1.967750000403612,
+          "a7": 0.4794374999619322,
+          "a8b2": 0.4864791668903005
+        },
+        {
+          "round": 1,
+          "repeats": 6,
+          "a8b2": 0.5348888892816225,
+          "a7": 0.48388888899353333,
+          "a6b4": 2.1005694446406173,
+          "a6": 1.391604166807762
+        },
+        {
+          "round": 2,
+          "repeats": 6,
+          "a6": 1.3578263885089352,
+          "a6b4": 2.0742916670618192,
+          "a7": 0.48116666645607137,
+          "a8b2": 0.49570833349813864
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 32,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            32,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a6b4": {
+          "tag": "a6b4",
+          "entry": "bf16_a6_strict_dd_cert_s8_b4",
+          "grid": [
+            8192,
+            8,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            32,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        },
+        "a8b2": {
+          "tag": "a8b2",
+          "entry": "bf16_a8_strict_dd_cert_s8_v4_b2",
+          "grid": [
+            8192,
+            16,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 32768,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.848093749686086,
+        "a6b4": 2.282802082845592,
+        "a7": 0.7435937495756662,
+        "a8b2": 0.8003749999261345
+      },
+      "group_gb_s": {
+        "a6": 5.673824719000913,
+        "a6b4": 4.593372364076844,
+        "a7": 14.101463340679945,
+        "a8b2": 13.101058879859712
+      },
+      "group_gflops": {
+        "a6": 181.5623910080292,
+        "a6b4": 146.987915650459,
+        "a7": 451.24682690175825,
+        "a8b2": 419.2338841555108
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a6b4": 0.8095724826842514,
+        "a7": 2.4853540669763645,
+        "a8b2": 2.309034827245534
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.8901666699093767,
+          "command_ms": 2.122125
+        },
+        "a6b4": {
+          "gpu_ms": 2.3118333338061348,
+          "command_ms": 2.592125
+        },
+        "a7": {
+          "gpu_ms": 0.7729999997536652,
+          "command_ms": 0.988667
+        },
+        "a8b2": {
+          "gpu_ms": 0.801083333499264,
+          "command_ms": 1.039209
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 4,
+          "a6": 1.8040937502519228,
+          "a6b4": 2.313375000085216,
+          "a7": 0.7435937495756662,
+          "a8b2": 0.8003749999261345
+        },
+        {
+          "round": 1,
+          "repeats": 4,
+          "a8b2": 0.7777083328619483,
+          "a7": 0.7717083326497232,
+          "a6b4": 2.282802082845592,
+          "a6": 1.848093749686086
+        },
+        {
+          "round": 2,
+          "repeats": 4,
+          "a6": 1.8884062501456356,
+          "a6b4": 2.2311041666398523,
+          "a7": 0.7433645832861657,
+          "a8b2": 0.806635416665813
+        }
+      ]
+    }
+  ]
+}

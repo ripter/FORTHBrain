@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" font-family="Helvetica">
+<rect width="1600" height="800" fill="#ffffff"/>
+<text x="40.0" y="44.0" font-size="24" text-anchor="start" font-weight="bold" fill="#111">B. Isolated strict BF16 batched prefill projections: production incumbent vs a7</text>
+<text x="40.0" y="70.0" font-size="14" text-anchor="start" font-weight="normal" fill="#333">Qwen3.8-27B real GGUF weights, Apple M3 Max 128 GB, identical activations, 0 bit differences; incumbent = a6 (B&lt;16) / a6b4 (B&gt;=16) per production dispatch</text>
+<text x="40.0" y="90.0" font-size="12" text-anchor="start" font-weight="normal" fill="#555">Kernel GPU time of grouped repeated dispatches (paired A/B medians). Isolated kernel measurement, not whole-engine.</text>
+<rect x="80.0" y="114.0" width="16.0" height="12.0" fill="inc" stroke="none"/>
+<text x="102.0" y="125.0" font-size="13" text-anchor="start" font-weight="normal" fill="#111">production incumbent (a6 / a6b4)</text>
+<rect x="310.0" y="114.0" width="16.0" height="12.0" fill="a7" stroke="none"/>
+<text x="332.0" y="125.0" font-size="13" text-anchor="start" font-weight="normal" fill="#111">a7 (L1/L2/L3 cascade)</text>
+<line x1="120.0" y1="610.0" x2="1540.0" y2="610.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="614.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">0</text>
+<line x1="120.0" y1="520.0" x2="1540.0" y2="520.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="524.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">2848</text>
+<line x1="120.0" y1="430.0" x2="1540.0" y2="430.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="434.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">5695</text>
+<line x1="120.0" y1="340.0" x2="1540.0" y2="340.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="344.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">8543</text>
+<line x1="120.0" y1="250.0" x2="1540.0" y2="250.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="254.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">11391</text>
+<line x1="120.0" y1="160.0" x2="1540.0" y2="160.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="112.0" y="164.0" font-size="12" text-anchor="end" font-weight="normal" fill="#444">14238</text>
+<text x="60.0" y="146.0" font-size="12" text-anchor="start" font-weight="normal" fill="#444">microseconds</text>
+<rect x="138.9" y="493.2" width="44.4" height="116.8" fill="#8a94a6" stroke="none"/>
+<text x="161.1" y="487.2" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">3696</text>
+<rect x="188.2" y="550.4" width="44.4" height="59.6" fill="#1f6fb2" stroke="none"/>
+<text x="210.4" y="544.4" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">1885</text>
+<text x="198.9" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">Q B=8 (1.96x)</text>
+<rect x="296.7" y="403.7" width="44.4" height="206.3" fill="#8a94a6" stroke="none"/>
+<text x="318.9" y="397.7" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">6526</text>
+<rect x="346.0" y="487.0" width="44.4" height="123.0" fill="#1f6fb2" stroke="none"/>
+<text x="368.2" y="481.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">3891</text>
+<text x="356.7" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">Q B=16 (1.68x)</text>
+<rect x="454.5" y="218.7" width="44.4" height="391.3" fill="#8a94a6" stroke="none"/>
+<text x="476.7" y="212.7" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">12381</text>
+<rect x="503.8" y="375.1" width="44.4" height="234.9" fill="#1f6fb2" stroke="none"/>
+<text x="526.0" y="369.1" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">7432</text>
+<text x="514.4" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">Q B=32 (1.67x)</text>
+<rect x="612.3" y="588.2" width="44.4" height="21.8" fill="#8a94a6" stroke="none"/>
+<text x="634.5" y="582.2" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">691</text>
+<rect x="661.6" y="603.3" width="44.4" height="6.7" fill="#1f6fb2" stroke="none"/>
+<text x="683.8" y="597.3" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">212</text>
+<text x="672.2" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">K B=8 (3.27x)</text>
+<rect x="770.0" y="570.5" width="44.4" height="39.5" fill="#8a94a6" stroke="none"/>
+<text x="792.2" y="564.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">1250</text>
+<rect x="819.3" y="588.3" width="44.4" height="21.7" fill="#1f6fb2" stroke="none"/>
+<text x="841.5" y="582.3" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">687</text>
+<text x="830.0" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">K B=16 (1.82x)</text>
+<rect x="927.8" y="551.3" width="44.4" height="58.7" fill="#8a94a6" stroke="none"/>
+<text x="950.0" y="545.3" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">1856</text>
+<rect x="977.1" y="582.3" width="44.4" height="27.7" fill="#1f6fb2" stroke="none"/>
+<text x="999.3" y="576.3" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">877</text>
+<text x="987.8" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">K B=32 (2.12x)</text>
+<rect x="1085.6" y="588.0" width="44.4" height="22.0" fill="#8a94a6" stroke="none"/>
+<text x="1107.8" y="582.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">697</text>
+<rect x="1134.9" y="603.3" width="44.4" height="6.7" fill="#1f6fb2" stroke="none"/>
+<text x="1157.1" y="597.3" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">213</text>
+<text x="1145.6" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">V B=8 (3.28x)</text>
+<rect x="1243.4" y="567.9" width="44.4" height="42.1" fill="#8a94a6" stroke="none"/>
+<text x="1265.6" y="561.9" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">1333</text>
+<rect x="1292.7" y="598.8" width="44.4" height="11.2" fill="#1f6fb2" stroke="none"/>
+<text x="1314.9" y="592.8" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">355</text>
+<text x="1303.3" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">V B=16 (3.76x)</text>
+<rect x="1401.2" y="555.4" width="44.4" height="54.6" fill="#8a94a6" stroke="none"/>
+<text x="1423.3" y="549.4" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">1728</text>
+<rect x="1450.5" y="588.9" width="44.4" height="21.1" fill="#1f6fb2" stroke="none"/>
+<text x="1472.6" y="582.9" font-size="11" text-anchor="middle" font-weight="normal" fill="#222">666</text>
+<text x="1461.1" y="630.0" font-size="13" text-anchor="middle" font-weight="normal" fill="#111">V B=32 (2.59x)</text>
+<line x1="120.0" y1="610.0" x2="1540.0" y2="610.0" stroke="#333" stroke-width="1.5"/>
+<text x="198.9" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 253/L3 3</text>
+<text x="356.7" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 506/L3 6</text>
+<text x="514.4" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 1010/L3 11</text>
+<text x="672.2" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 23/L3 0</text>
+<text x="830.0" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 42/L3 1</text>
+<text x="987.8" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 76/L3 1</text>
+<text x="1145.6" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 17/L3 0</text>
+<text x="1303.3" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 40/L3 0</text>
+<text x="1461.1" y="690.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#333">L2 85/L3 1</text>
+<text x="40.0" y="740.0" font-size="12" text-anchor="start" font-weight="normal" fill="#555">R003.G.2B point of reference: Q8_0 B=32 large shapes 1.04-1.07x; a7 gains are larger because the strict BF16 incumbents pay for per-row integer fallbacks.</text>
+</svg>
