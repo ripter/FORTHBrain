@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" font-family="Helvetica">
+<rect width="1500" height="980" fill="#ffffff"/>
+<text x="40.0" y="42.0" font-size="23" text-anchor="start" font-weight="bold" fill="#111">R003.G.2D Remaining Qwen3.8-27B graph=4 decode bottlenecks (modeled)</text>
+<text x="40.0" y="68.0" font-size="13" text-anchor="start" font-weight="normal" fill="#333">Apple M3 Max; card185 decode category model (archived KPROF dispatch counts × isolated kernel times)</text>
+<text x="40.0" y="88.0" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Strict contract; MODELED shares, not hardware counters; recurrent_gating updated with measured isolated opt times</text>
+<rect x="60.0" y="107.0" width="15.0" height="12.0" fill="#9aa6b5" stroke="none"/>
+<text x="81.0" y="118.0" font-size="12" text-anchor="start" font-weight="normal" fill="#111">Before G2D (R003.G.2C production model)</text>
+<rect x="320.0" y="107.0" width="15.0" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="341.0" y="118.0" font-size="12" text-anchor="start" font-weight="normal" fill="#111">After G2D (modeled with opt)</text>
+<text x="400.0" y="174.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Projection: Q8_0 GEMV/batched GEMM</text>
+<rect x="410.0" y="160.0" width="686.4" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="175.0" width="782.6" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="1203.6" y="172.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">39.0% -&gt; 44.4%</text>
+<text x="400.0" y="216.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Projection: BF16 Q/K/V</text>
+<rect x="410.0" y="202.0" width="151.8" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="217.0" width="173.1" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="594.1" y="214.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">8.6% -&gt; 9.8%</text>
+<text x="400.0" y="258.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Recurrent: DeltaNet state update</text>
+<rect x="410.0" y="244.0" width="129.5" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="259.0" width="147.6" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="568.6" y="256.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">7.3% -&gt; 8.4%</text>
+<text x="400.0" y="300.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Recurrent: Conv1D + history commit</text>
+<rect x="410.0" y="286.0" width="122.8" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="301.0" width="140.0" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="561.0" y="298.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">7.0% -&gt; 7.9%</text>
+<text x="400.0" y="342.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Recurrent: sigmoid/gate/decay/output gating</text>
+<rect x="410.0" y="328.0" width="329.1" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="343.0" width="128.2" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="750.1" y="340.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">18.7% -&gt; 7.3%</text>
+<text x="400.0" y="384.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Projection: BF16 output</text>
+<rect x="410.0" y="370.0" width="84.6" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="385.0" width="96.4" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="517.4" y="382.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">4.8% -&gt; 5.5%</text>
+<text x="400.0" y="426.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Full attention: softmax (max/exp/norm)</text>
+<rect x="410.0" y="412.0" width="57.4" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="427.0" width="65.5" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="486.5" y="424.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">3.3% -&gt; 3.7%</text>
+<text x="400.0" y="468.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Recurrent: DeltaNet output projection</text>
+<rect x="410.0" y="454.0" width="49.0" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="469.0" width="55.9" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="476.9" y="466.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">2.8% -&gt; 3.2%</text>
+<text x="400.0" y="510.0" font-size="11" text-anchor="end" font-weight="normal" fill="#111">Shared: RMSNorm</text>
+<rect x="410.0" y="496.0" width="29.8" height="12.0" fill="#9aa6b5" stroke="none"/>
+<rect x="410.0" y="511.0" width="34.0" height="12.0" fill="#1f6fb2" stroke="none"/>
+<text x="455.0" y="508.0" font-size="11" text-anchor="start" font-weight="normal" fill="#111">1.7% -&gt; 1.9%</text>
+<text x="60.0" y="568.0" font-size="13" text-anchor="start" font-weight="bold" fill="#111">Modeled GPU ms before G2D 8609.9; after 7551.5; conditional speedup 1.140x (model-derived, not measured)</text>
+</svg>

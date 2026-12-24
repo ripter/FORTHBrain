@@ -268,8 +268,9 @@ fb-init-batch-env
           s" metal: Apple ARM64 CPU support libraries unavailable; run: make metal-build" exception throw
         then
       then
-      s" experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs" arch-source-abs included
-      s" experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs" arch-source-abs included
+      \ R003.G.2D generated pair replaces the archived metal-backend-bf16opt.fs and metal-full-attention-bf16opt.fs modules
+      s" experiments/r003g2d-metal-recurrent-gating-optimization/forth/metal-backend-recgating.fs" arch-source-abs included
+      s" experiments/r003g2d-metal-recurrent-gating-optimization/forth/metal-full-attention-recgating.fs" arch-source-abs included
       s" forthbrain-use-metal" fb-run-word? 0= if
         s" metal: backend selection word missing" exception throw
       then
@@ -549,6 +550,22 @@ fb-init-batch-env
 : fb-gpu-bf16-l3-rows ( -- n ) s" mt-bf16-l3-total" fb-backend-variable-or-zero ;
 : fb-last-gpu-bf16-l2-rows ( -- n ) s" mt-req-bf16-l2-rows" fb-backend-variable-or-zero ;
 : fb-last-gpu-bf16-l3-rows ( -- n ) s" mt-req-bf16-l3-rows" fb-backend-variable-or-zero ;
+: fb-gpu-rec-kernel$ ( -- a u )
+  s" metal-rec-kernel$" find-name ?dup if name>interpret execute else s" none" then ;
+: fb-gpu-rec-gate-opt-calls ( -- n ) s" mt-rec-gate-opt-calls" fb-backend-variable-or-zero ;
+: fb-gpu-rec-gate-host-fallbacks ( -- n ) s" mt-rec-gate-host-fallbacks" fb-backend-variable-or-zero ;
+: fb-gpu-rec-sig-opt-calls ( -- n ) s" mt-rec-sig-opt-calls" fb-backend-variable-or-zero ;
+: fb-gpu-rec-sig-host-fallbacks ( -- n ) s" mt-rec-sig-host-fallbacks" fb-backend-variable-or-zero ;
+: fb-gpu-rec-gate-total ( -- n ) s" mt-rec-gate-total" fb-backend-variable-or-zero ;
+: fb-gpu-rec-gate-fallback ( -- n ) s" mt-rec-gate-fallback" fb-backend-variable-or-zero ;
+: fb-gpu-rec-sig-total ( -- n ) s" mt-rec-sig-total" fb-backend-variable-or-zero ;
+: fb-gpu-rec-sig-fallback ( -- n ) s" mt-rec-sig-fallback" fb-backend-variable-or-zero ;
+: fb-last-gpu-rec-gate-total ( -- n ) s" mt-req-rec-gate-total" fb-backend-variable-or-zero ;
+: fb-last-gpu-rec-gate-fallback ( -- n ) s" mt-req-rec-gate-fallback" fb-backend-variable-or-zero ;
+: fb-last-gpu-rec-gate-guard ( -- n ) s" mt-req-rec-gate-guard" fb-backend-variable-or-zero ;
+: fb-last-gpu-rec-gate-cert ( -- n ) s" mt-req-rec-gate-cert" fb-backend-variable-or-zero ;
+: fb-last-gpu-rec-sig-total ( -- n ) s" mt-req-rec-sig-total" fb-backend-variable-or-zero ;
+: fb-last-gpu-rec-sig-fallback ( -- n ) s" mt-req-rec-sig-fallback" fb-backend-variable-or-zero ;
 : fb-gpu-graph-mode$ ( -- a u )
   s" metal-graph-mode$" find-name ?dup if name>interpret execute else s" none" then ;
 \ R003.F.4D graph=4 full-attention / persistent-KV diagnostics.

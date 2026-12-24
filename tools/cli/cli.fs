@@ -554,6 +554,16 @@ Create cli-qwen27-buf 512 allot
     ."  bf16_a7_fallbacks=" fb-gpu-bf16-a7-fallbacks cli-dec.
     ."  bf16_req_l2_rows=" fb-last-gpu-bf16-l2-rows cli-dec.
     ."  bf16_req_l3_rows=" fb-last-gpu-bf16-l3-rows cli-dec.
+    ."  rec_kernel=" fb-gpu-rec-kernel$ type
+    ."  rec_gate_opt_calls=" fb-gpu-rec-gate-opt-calls cli-dec.
+    ."  rec_gate_host_fallbacks=" fb-gpu-rec-gate-host-fallbacks cli-dec.
+    ."  rec_gate_req_total=" fb-last-gpu-rec-gate-total cli-dec.
+    ."  rec_gate_req_fallback=" fb-last-gpu-rec-gate-fallback cli-dec.
+    ."  rec_gate_req_guard=" fb-last-gpu-rec-gate-guard cli-dec.
+    ."  rec_gate_req_cert=" fb-last-gpu-rec-gate-cert cli-dec.
+    ."  rec_sig_opt_calls=" fb-gpu-rec-sig-opt-calls cli-dec.
+    ."  rec_sig_req_total=" fb-last-gpu-rec-sig-total cli-dec.
+    ."  rec_sig_req_fallback=" fb-last-gpu-rec-sig-fallback cli-dec.
     ."  vsum=" fb-gpu-vsum$ type
     ."  projections=" fb-last-gpu-projection-calls cli-dec.
     ."  gemm=" fb-last-gpu-gemm-calls cli-dec.
