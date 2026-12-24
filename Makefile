@@ -25,7 +25,7 @@ endef
 METAL_MODEL ?= qwen35-0.8b
 METAL_MODE ?= grouped
 METAL_WEIGHT_MODE ?= nocopy
-METAL_KERNEL ?= opt
+METAL_KERNEL ?= q8opt
 METAL_BF16 ?= auto
 METAL_BF16_GROUP ?= 1
 METAL_GRAPH ?= 2

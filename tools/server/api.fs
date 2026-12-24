@@ -1011,6 +1011,9 @@ Variable cp-seed
   s" strict" json-key cfg-strict @ s>d json-put-int
   s" gemm" json-key api-gemm-name$ json-put-str
   s" elem" json-key api-elem-name$ json-put-str
+  s" metal_kernel" json-key fb-gpu-kernel$ json-put-str
+  s" metal_q8_decode" json-key fb-gpu-q8-decode$ json-put-str
+  s" metal_q8_gemm" json-key fb-gpu-q8-gemm$ json-put-str
   s" metal_vsum" json-key fb-gpu-vsum$ json-put-str
   s" metal_vsum_selector" json-key fb-gpu-vsum-selector$ json-put-str
   s" chat_serializer" json-key chat-active-id json-put-str

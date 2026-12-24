@@ -1,0 +1,607 @@
+{
+  "description": "R003.G.2B focused paired whole-engine check (single process per workload; adjacent alternating A/B; 12 new tokens = 11 committed decode steps; 27B)",
+  "results": {
+    "w3_short": {
+      "wall_s": 191.82,
+      "exit_code": 0,
+      "log": "evidence/paired-whole-engine/w3_short.log",
+      "pairs": {
+        "g2": {
+          "reps": 5,
+          "incumbent": {
+            "prefill_us": 3569198,
+            "decode_us": 5145471,
+            "gpu_exec_us": 6468628,
+            "total_us": 8758855,
+            "ttft_us": 3570114,
+            "prefill_tps": 15.409624234912156,
+            "decode_tps": 2.137802350844072
+          },
+          "optimized": {
+            "prefill_us": 3573124,
+            "decode_us": 4996236,
+            "gpu_exec_us": 6361201,
+            "total_us": 8579691,
+            "ttft_us": 3574016,
+            "prefill_tps": 15.39269278088306,
+            "decode_tps": 2.201657407696514
+          },
+          "ratios": {
+            "prefill_us": {
+              "median": 0.99813705650031,
+              "min": 0.9850007463993198,
+              "max": 1.0034187506143024,
+              "samples": [
+                0.9850007463993198,
+                1.0034187506143024,
+                0.9927832527083115,
+                0.99813705650031,
+                1.002259140654771
+              ]
+            },
+            "decode_us": {
+              "median": 0.9686282202694317,
+              "min": 0.9507914451080893,
+              "max": 1.8770708055597,
+              "samples": [
+                1.8770708055597,
+                0.9631894003449467,
+                0.9686282202694317,
+                0.9507914451080893,
+                0.9821262232359292
+              ]
+            },
+            "gpu_exec_us": {
+              "median": 0.9833926143225425,
+              "min": 0.9611998249337004,
+              "max": 1.4060829930827767,
+              "samples": [
+                1.4060829930827767,
+                0.9833926143225425,
+                0.9848627237229759,
+                0.9611998249337004,
+                0.9740410517590357
+              ]
+            },
+            "total_us": {
+              "median": 0.979544814933002,
+              "min": 0.9702806704273911,
+              "max": 1.3704122969497488,
+              "samples": [
+                1.3704122969497488,
+                0.979544814933002,
+                0.9786942004446522,
+                0.9702806704273911,
+                0.9905997177698097
+              ]
+            },
+            "ttft_us": {
+              "median": 0.9981380497301436,
+              "min": 0.9847537820217624,
+              "max": 1.0034131053475166,
+              "samples": [
+                0.9847537820217624,
+                1.0034131053475166,
+                0.9927837038257041,
+                0.9981380497301436,
+                1.0022527074731284
+              ]
+            },
+            "prefill_tps": {
+              "incumbent": 15.409624234912156,
+              "optimized": 15.39269278088306,
+              "improvement_pct": -0.10987583974135795
+            },
+            "decode_tps": {
+              "incumbent": 2.137802350844072,
+              "optimized": 2.201657407696514,
+              "improvement_pct": 2.9869485748871716
+            }
+          },
+          "checks": {
+            "opt_q8_used_only_in_q8opt": true,
+            "inc_q8_counters_zero": true,
+            "fallbacks_zero": true,
+            "token_agreement": true
+          },
+          "new_n": 55,
+          "decode_steps": 11
+        },
+        "g4": {
+          "reps": 5,
+          "incumbent": {
+            "prefill_us": 3625500,
+            "decode_us": 5872258,
+            "gpu_exec_us": 9358901,
+            "total_us": 9431679,
+            "ttft_us": 3626396,
+            "prefill_tps": 15.170321334988277,
+            "decode_tps": 1.8732146986729807
+          },
+          "optimized": {
+            "prefill_us": 3554799,
+            "decode_us": 5747249,
+            "gpu_exec_us": 9233003,
+            "total_us": 9283236,
+            "ttft_us": 3555689,
+            "prefill_tps": 15.472042160470957,
+            "decode_tps": 1.9139591829064653
+          },
+          "ratios": {
+            "prefill_us": {
+              "median": 0.980498965659909,
+              "min": 0.9677648931427166,
+              "max": 1.0205699936916932,
+              "samples": [
+                1.0205699936916932,
+                0.9677648931427166,
+                0.9727388724712879,
+                0.980498965659909,
+                0.9845414625380774
+              ]
+            },
+            "decode_us": {
+              "median": 0.9823434188347991,
+              "min": 0.9450188488902604,
+              "max": 1.0019647217361154,
+              "samples": [
+                0.9450188488902604,
+                1.0019647217361154,
+                0.999287471265427,
+                0.9715296371101437,
+                0.9823434188347991
+              ]
+            },
+            "gpu_exec_us": {
+              "median": 0.9846398219950235,
+              "min": 0.9752189927441941,
+              "max": 0.9891398573400872,
+              "samples": [
+                0.9752189927441941,
+                0.9868829885765888,
+                0.9891398573400872,
+                0.9789869370548608,
+                0.9846398219950235
+              ]
+            },
+            "total_us": {
+              "median": 0.9831954873183544,
+              "min": 0.9724877383610926,
+              "max": 0.9889279522765777,
+              "samples": [
+                0.9724877383610926,
+                0.9888184713266976,
+                0.9889279522765777,
+                0.9749447767634861,
+                0.9831954873183544
+              ]
+            },
+            "ttft_us": {
+              "median": 0.9805021293868623,
+              "min": 0.9677770263984103,
+              "max": 1.0205675708074697,
+              "samples": [
+                1.0205675708074697,
+                0.9677770263984103,
+                0.9727457201688571,
+                0.9805021293868623,
+                0.9845430443699665
+              ]
+            },
+            "prefill_tps": {
+              "incumbent": 15.170321334988277,
+              "optimized": 15.472042160470957,
+              "improvement_pct": 1.9888888232499236
+            },
+            "decode_tps": {
+              "incumbent": 1.8732146986729807,
+              "optimized": 1.9139591829064653,
+              "improvement_pct": 2.1751102135995737
+            }
+          },
+          "checks": {
+            "opt_q8_used_only_in_q8opt": true,
+            "inc_q8_counters_zero": true,
+            "fallbacks_zero": true,
+            "token_agreement": true
+          },
+          "new_n": 55,
+          "decode_steps": 11
+        }
+      },
+      "ok": true
+    },
+    "card185": {
+      "wall_s": 235.56,
+      "exit_code": 0,
+      "log": "evidence/paired-whole-engine/card185.log",
+      "pairs": {
+        "g2": {
+          "reps": 5,
+          "incumbent": {
+            "prefill_us": 8613440,
+            "decode_us": 2593286,
+            "gpu_exec_us": 7757533,
+            "total_us": 11073709,
+            "ttft_us": 8614827,
+            "prefill_tps": 19.272207155329347,
+            "decode_tps": 4.2417226638326815
+          },
+          "optimized": {
+            "prefill_us": 8429928,
+            "decode_us": 2575979,
+            "gpu_exec_us": 7761121,
+            "total_us": 11005907,
+            "ttft_us": 8431238,
+            "prefill_tps": 19.69174588442511,
+            "decode_tps": 4.270221146989164
+          },
+          "ratios": {
+            "prefill_us": {
+              "median": 0.9786946910874169,
+              "min": 0.8107223313580241,
+              "max": 0.9943199364156875,
+              "samples": [
+                0.9943199364156875,
+                0.9786946910874169,
+                0.9785720924939044,
+                0.9851854087938774,
+                0.8107223313580241
+              ]
+            },
+            "decode_us": {
+              "median": 0.981766341018172,
+              "min": 0.880091421785091,
+              "max": 1.0483630589009028,
+              "samples": [
+                0.880091421785091,
+                1.0483630589009028,
+                0.9804800167295074,
+                0.9914282497186967,
+                0.981766341018172
+              ]
+            },
+            "gpu_exec_us": {
+              "median": 0.9856679685510653,
+              "min": 0.8492667023616557,
+              "max": 1.0047004634076322,
+              "samples": [
+                0.94312519839751,
+                1.0047004634076322,
+                0.9856679685510653,
+                0.9903755258893546,
+                0.8492667023616557
+              ]
+            },
+            "total_us": {
+              "median": 0.9790264454118859,
+              "min": 0.8426659878095255,
+              "max": 0.9941577607829903,
+              "samples": [
+                0.9572801257324989,
+                0.9941577607829903,
+                0.9790264454118859,
+                0.986647382552675,
+                0.8426659878095255
+              ]
+            },
+            "ttft_us": {
+              "median": 0.9786891831954374,
+              "min": 0.8107420351722702,
+              "max": 0.994320575192041,
+              "samples": [
+                0.994320575192041,
+                0.9786891831954374,
+                0.9785810821537486,
+                0.985208975161614,
+                0.8107420351722702
+              ]
+            },
+            "prefill_tps": {
+              "incumbent": 19.272207155329347,
+              "optimized": 19.69174588442511,
+              "improvement_pct": 2.176910645025676
+            },
+            "decode_tps": {
+              "incumbent": 4.2417226638326815,
+              "optimized": 4.270221146989164,
+              "improvement_pct": 0.6718610671903713
+            }
+          },
+          "checks": {
+            "opt_q8_used_only_in_q8opt": true,
+            "inc_q8_counters_zero": true,
+            "fallbacks_zero": true,
+            "token_agreement": true
+          },
+          "new_n": 166,
+          "decode_steps": 11
+        },
+        "g4": {
+          "reps": 5,
+          "incumbent": {
+            "prefill_us": 7725923,
+            "decode_us": 3375329,
+            "gpu_exec_us": 11074689,
+            "total_us": 11118468,
+            "ttft_us": 7726833,
+            "prefill_tps": 21.48610593193849,
+            "decode_tps": 3.2589415728066804
+          },
+          "optimized": {
+            "prefill_us": 7596846,
+            "decode_us": 3280866,
+            "gpu_exec_us": 10791070,
+            "total_us": 10837316,
+            "ttft_us": 7597741,
+            "prefill_tps": 21.85117350016046,
+            "decode_tps": 3.3527733226532264
+          },
+          "ratios": {
+            "prefill_us": {
+              "median": 0.9941023450094371,
+              "min": 0.9522503135018054,
+              "max": 1.0520819557911636,
+              "samples": [
+                0.9712608607435301,
+                0.9941023450094371,
+                0.9978489301537176,
+                0.9522503135018054,
+                1.0520819557911636
+              ]
+            },
+            "decode_us": {
+              "median": 0.9840178842759136,
+              "min": 0.9206454151676691,
+              "max": 1.3675562171047069,
+              "samples": [
+                0.9973937355440018,
+                0.9840178842759136,
+                0.9206454151676691,
+                0.9821358330474516,
+                1.3675562171047069
+              ]
+            },
+            "gpu_exec_us": {
+              "median": 0.982895514614805,
+              "min": 0.9608180051015357,
+              "max": 1.1405080634440352,
+              "samples": [
+                0.982895514614805,
+                0.9907987483892324,
+                0.9792138932053966,
+                0.9608180051015357,
+                1.1405080634440352
+              ]
+            },
+            "total_us": {
+              "median": 0.9791387163768173,
+              "min": 0.9611040463898989,
+              "max": 1.1365601546425805,
+              "samples": [
+                0.9791387163768173,
+                0.9909952466818155,
+                0.9742920517466975,
+                0.9611040463898989,
+                1.1365601546425805
+              ]
+            },
+            "ttft_us": {
+              "median": 0.9940987655123334,
+              "min": 0.9522598324750776,
+              "max": 1.0520782384846576,
+              "samples": [
+                0.9712614173127688,
+                0.9940987655123334,
+                0.9978500894221475,
+                0.9522598324750776,
+                1.0520782384846576
+              ]
+            },
+            "prefill_tps": {
+              "incumbent": 21.48610593193849,
+              "optimized": 21.85117350016046,
+              "improvement_pct": 1.6990866999278431
+            },
+            "decode_tps": {
+              "incumbent": 3.2589415728066804,
+              "optimized": 3.3527733226532264,
+              "improvement_pct": 2.8792093307071998
+            }
+          },
+          "checks": {
+            "opt_q8_used_only_in_q8opt": true,
+            "inc_q8_counters_zero": true,
+            "fallbacks_zero": true,
+            "token_agreement": true
+          },
+          "new_n": 166,
+          "decode_steps": 11
+        }
+      },
+      "ok": true
+    }
+  },
+  "all_ok": true,
+  "no_owned_remain": true,
+  "host_before": {
+    "date_utc": "2026-12-24T05:15:37Z",
+    "time_local": "2026-12-24 00:15:37 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1892590,
+      "pages_inactive": 1288515,
+      "pages_speculative": 7463,
+      "available_bytes_est": 52241498112,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1892590.\nPages active:                                1294794.\nPages inactive:                              1288515.\nPages speculative:                              7463.\nPages throttled:                                   0.\nPages wired down:                            3313839.\nPages purgeable:                                3290.\n\"Translation faults\":                      138530043.\nPages copy-on-write:                       134587107.\nPages zero filled:                         146039117.\nPages reactivated:                          13063492.\nPages purged:                                 921023.\nFile-backed pages:                           2029796.\nAnonymous pages:                              560976.\nPages stored in compressor:                   730858.\nPages occupied by compressor:                 515141.\nDecompressions:                             13876302.\nCompressions:                               48107197.\nPageins:                                    49042753.\nPageouts:                                       1304.\nSwapins:                                     1082784.\nSwapouts:                                    1728042."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 53%",
+      "free_percentage": 53
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 4096.00M  used = 3000.94M  free = 1095.06M  (encrypted)",
+      "total_mib": 4096.0,
+      "used_mib": 3000.94,
+      "free_mib": 1095.06
+    },
+    "loadavg": {
+      "raw": "{ 4.42 3.98 3.73 }",
+      "load1": 4.42,
+      "load5": 3.98,
+      "load15": 3.73
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t74%; charging; 2:31 remaining present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 96,
+        "Renderer Utilization %": 62,
+        "Tiler Utilization %": 62,
+        "In use system memory": 51000410112,
+        "Alloc system memory": 54423224320
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 676,
+        "cpu_pct": 158.7,
+        "rss_kb": 104128,
+        "state": "R",
+        "comm": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 17.3,
+        "rss_kb": 390000,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 14.7,
+        "rss_kb": 59919200,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 14.1,
+        "rss_kb": 50272,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 8.5,
+        "rss_kb": 168384,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 43280,
+        "cpu_pct": 6.8,
+        "rss_kb": 20800,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-24T05:22:44Z",
+    "time_local": "2026-12-24 00:22:44 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 512723,
+      "pages_inactive": 2488035,
+      "pages_speculative": 1381,
+      "available_bytes_est": 49187045376,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                   512723.\nPages active:                                1575887.\nPages inactive:                              2488035.\nPages speculative:                              1381.\nPages throttled:                                   0.\nPages wired down:                            3359341.\nPages purgeable:                               23404.\n\"Translation faults\":                      141658262.\nPages copy-on-write:                       138630544.\nPages zero filled:                         148683680.\nPages reactivated:                          13403264.\nPages purged:                                 931216.\nFile-backed pages:                           1737986.\nAnonymous pages:                             2327317.\nPages stored in compressor:                   610855.\nPages occupied by compressor:                 374936.\nDecompressions:                             14134172.\nCompressions:                               48556864.\nPageins:                                    51361497.\nPageouts:                                       1355.\nSwapins:                                     1083120.\nSwapouts:                                    1728042."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 55%",
+      "free_percentage": 55
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 4096.00M  used = 2992.94M  free = 1103.06M  (encrypted)",
+      "total_mib": 4096.0,
+      "used_mib": 2992.94,
+      "free_mib": 1103.06
+    },
+    "loadavg": {
+      "raw": "{ 3.69 3.30 3.42 }",
+      "load1": 3.69,
+      "load5": 3.3,
+      "load15": 3.42
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t73%; charging; (no estimate) present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 99,
+        "Renderer Utilization %": 94,
+        "Tiler Utilization %": 94,
+        "In use system memory": 51001573376,
+        "Alloc system memory": 54684385280
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 1348,
+        "cpu_pct": 56.7,
+        "rss_kb": 58096,
+        "state": "S",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 22.9,
+        "rss_kb": 144464,
+        "state": "R",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 19.4,
+        "rss_kb": 398048,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 14.7,
+        "rss_kb": 50816,
+        "state": "R",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 13.0,
+        "rss_kb": 61639760,
+        "state": "S",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 22668,
+        "cpu_pct": 6.7,
+        "rss_kb": 232736,
+        "state": "Ss+",
+        "comm": "opencode"
+      }
+    ]
+  }
+}

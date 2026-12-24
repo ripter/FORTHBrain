@@ -2,8 +2,8 @@
 
 Evidence: `evidence/model-inventory.json`, `evidence/model-inventory.log`,
 `evidence/baseline-q8.json`, `evidence/final-isolated-bench.json`,
-`evidence/profile/profile-categories.json` (current R003.G.2B profile logs under
-`evidence/profile/`). Logical bytes are derived from kernel access patterns /
+`evidence/profile-categories.json` and raw profile logs under
+`evidence/profile/`. Logical bytes are derived from kernel access patterns /
 GGUF metadata; they are **not** hardware DRAM counters.
 
 ## 1. Supported model Q8_0 projection shapes

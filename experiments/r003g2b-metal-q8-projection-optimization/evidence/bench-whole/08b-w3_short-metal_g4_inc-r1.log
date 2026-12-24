@@ -1,0 +1,45 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+META model=qwen35-0.8b backend=metal bf16=auto bf16_grp=1 graph=attn-full kernel=opt q8_decode=incumbent-opt-dispatch q8_gemm=r2_b8/r4_b4(opt-dispatch) vsum=optimized vsum_selector=optimized workers=8 batch=32 ctx=4096 warmup=1 load_us=88176 mapped_b=1186447360 copied_b=0 weight_bufs=0 reuse=0
+ be a
+WARMUP prompt_n=2 reused_n=0 new_n=2 full_replay=1 reason=forced eff_b=2 gen_n=2 decode_steps=1 prefill_us=238289 decode_us=66496 ttft_us=239246 total_us=304786 gpu_calls=186 dispatches=774 cmd_bufs=116 sync_waits=116 grouped_cmds=110 graph_chains=74 graph_saved_waits=80 graph_barriers=488 arena_b=1427200 rec_arena_b=20201472 total_gpu_b=21628672 gpu_exec_us=89603 gpu_wait_us=255528 gpu_submit_us=1456 cpu_q8_calls=0 rec_core_gpu_layers=36 rec_cpu_fallbacks=36 rec_pre_uploads=36 rec_state_uploads=1 rec_state_downloads=0 rec_state_upload_b=20201472 rec_state_download_b=0 nocopy_hits=396 copy_hits=0 arith_ok=1 rec_owner=2 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 attn_blocks=6 attn_batch_blocks=3 attn_fallbacks=5 kv_writes=9 kv_uploads=0 kv_downloads=0 kv_upload_b=0 kv_download_b=0 kv_reset_b=0 kv_alloc_b=100663296 kv_populated_b=12288 kv_scratch_b=14681088 kv_rope_build_us=4002 tap_splits=0 q8_decode=incumbent-opt-dispatch q8_gemm=r2_b8/r4_b4(opt-dispatch) q8_decode_calls=0 q8_r2b8_calls=0 q8_r4b4_calls=0 q8_r4b8_calls=0 q8_fallbacks=0 vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=6 vsum_inc_calls=0 vsum_fallbacks=0 ids=381,264
+*   **Unified Memory Bandwidth:** Autoregressive models process tokens sequentially, requiring the model to maintain a sliding window of context and update the next token based on the current one. This continuous stream of data forces the GPU to access memory in
+MEASURED prompt_n=55 reused_n=0 new_n=55 full_replay=1 reason=forced eff_b=32 gen_n=48 decode_steps=47 prefill_us=340845 decode_us=3211691 ttft_us=342036 total_us=3552537 gpu_calls=4557 dispatches=18963 cmd_bufs=2842 sync_waits=2842 grouped_cmds=2695 graph_chains=1813 graph_saved_waits=1960 graph_barriers=11956 arena_b=6521856 rec_arena_b=20201472 total_gpu_b=26723328 gpu_exec_us=2101302 gpu_wait_us=2726213 gpu_submit_us=30176 cpu_q8_calls=0 rec_core_gpu_layers=918 rec_cpu_fallbacks=918 rec_pre_uploads=918 rec_state_uploads=1 rec_state_downloads=0 rec_state_upload_b=20201472 rec_state_download_b=0 nocopy_hits=10098 copy_hits=0 arith_ok=1 rec_owner=2 bf16_gpu_calls=0 bf16_gemv=0 bf16_gemm=0 bf16_cpu_calls=0 bf16_exec_us=0 attn_blocks=147 attn_batch_blocks=6 attn_fallbacks=147 kv_writes=306 kv_uploads=0 kv_downloads=0 kv_upload_b=0 kv_download_b=0 kv_reset_b=0 kv_alloc_b=100663296 kv_populated_b=417792 kv_scratch_b=14681088 kv_rope_build_us=0 tap_splits=0 q8_decode=incumbent-opt-dispatch q8_gemm=r2_b8/r4_b4(opt-dispatch) q8_decode_calls=0 q8_r2b8_calls=0 q8_r4b4_calls=0 q8_r4b8_calls=0 q8_fallbacks=0 vsum_kernel=optimized vsum_selector=optimized vsum_opt_calls=147 vsum_inc_calls=0 vsum_fallbacks=0 ids=9,256,2972,82428,13453,16439,2998,64700,233593,45157,3983,1817,10885,91291,11,21998,279,1558,310,10000,264,32713,3136,314,2193,321,2560,279,1727,3817,3018,383,279,1428,799,13,1061,18677,4129,314,795,8177,279,21966,310,2528,4779,303
+CLOSE live_bufs=0 live_grps=0
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1132:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2825:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1133:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2826:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1134:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2828:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1135:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2829:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1136:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2827:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1140:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:416:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1157:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2852:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1170:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-backend-q8opt.fs:2867:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1174:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/forth/metal-full-attention-q8opt.fs:1178:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original location        4.05 real         5.49 user         0.55 sys
+           915472384  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               59728  page reclaims
+                  20  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+               33982  involuntary context switches
+         73290370772  instructions retired
+         18746188340  cycles elapsed
+          1217480456  peak memory footprint
