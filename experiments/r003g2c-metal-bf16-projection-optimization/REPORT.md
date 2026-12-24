@@ -252,7 +252,7 @@ kept (`evidence/whole-engine-bench.json`, `evidence/paired-whole-engine.json`).
 `BENCHMARK-METHODOLOGY.md`, `PERFORMANCE-ANALYSIS.md`, `CLI-SERVER-DEMO.md`,
 `R003G2D-HANDOFF.md`, `REPRODUCTION.md`; `metal/` (candidate + merged shader),
 `forth/` (generated modules, qualification/benchmark/debug drivers), `tools/`
-(19 scripts), `evidence/` (raw JSON/logs, charts A–D in SVG+PNG).
+(17 scripts), `evidence/` (raw JSON/logs, charts A–D in SVG+PNG).
 
 ## 4. Repository, commits and validation counts
 
@@ -260,13 +260,22 @@ kept (`evidence/whole-engine-bench.json`, `evidence/paired-whole-engine.json`).
   `feature/metal-bf16-projection-optimization`; no additional worktrees,
   clones or external project directories.
 * Starting commit `8d4abb2615bb72a742390b59ce3b61bcc3cc9514` (clean `main`).
-* Milestone commits: `2421a95` (M1–M5 inventory, contract, certification
-  analysis, cascade kernel, qualification harness), `1cb5659` (M6–M7
-  integration, kernel qualification, whole-model 12/12). The final
-  documentation/evidence commit, the non-fast-forward merge into local `main`,
-  the post-merge build/smoke results and the final closeout commit are recorded
-  in the closeout commit on `main` and in the completion message. No push,
-  tag, publish or deploy was performed.
+* Milestone commits on the feature branch: `2421a95` (M1–M5 inventory,
+  contract, certification analysis, cascade kernel, qualification harness),
+  `1cb5659` (M6–M7 integration, kernel qualification, whole-model 12/12),
+  `316a772` (M8–M10 final policy, performance, candidates, charts, CLI/server
+  demo, handoff, this report), `f634f93` (focused-regression and archive
+  evidence). Merged into local `main` with an ordinary **non-fast-forward**
+  merge `41e8dc8`; closeout commits on `main`: `f1992aa` (post-merge build and
+  smoke logs) and the commit that adds this metadata (hash in the completion
+  message). No push, tag, publish or deploy was performed.
+* Post-merge verification: `make metal-build` exit 0 and a bounded 0.8B
+  graph=4 real-model CLI smoke with the default selector
+  (`bf16_kernel=a7`, `bf16_a7_calls=0`, `q8_decode=s32_r1_u16`,
+  `vsum=optimized`, clean `/quit`, exit 0) —
+  `evidence/post-merge-build.log`, `evidence/post-merge-smoke.log`.
+* Workspace: disposable `build/tmp/r003g2c/` scratch removed after evidence
+  promotion; owned PID records empty; no assignment-owned process remains.
 * Production files changed: `forthbrain.fs`, `tools/cli/cli.fs`,
   `tools/server/api.fs`, `Makefile`, new
   `tests/test_metal_bf16_projection_r003g2c.py`; everything else is under the
@@ -276,7 +285,8 @@ kept (`evidence/whole-engine-bench.json`, `evidence/paired-whole-engine.json`).
   (`evidence/model-identity.log`).
 * Archive integrity: see `evidence/archive-integrity.json` (5,476 baseline
   files checked against `8d4abb2`, 0 changed).
-* Focused regressions: see `evidence/focused-regressions-g2c.json`.
+* Focused regressions: **30 targets / 73 tests, all pass** on the recorded
+  run (`evidence/focused-regressions-g2c.json`, `evidence/focused-regressions-g2c.log`).
 
 ## 5. Limitations and disclosures
 
@@ -288,7 +298,11 @@ kept (`evidence/whole-engine-bench.json`, `evidence/paired-whole-engine.json`).
 * The first focused-regression run failed on two stale assertions in the new
   test file itself (fragments of the removed Q-decode carve-out and a wrong
   negative-control class expectation in the reduced fixture set); the test was
-  corrected and the runner repeated. No production code changed for it.
+  corrected and the runner repeated. No production code changed for it. The
+  second pass showed one transient failure of the pre-existing R003.G.2B unit
+  script test (`qualify-q8opt-units.fs`: non-zero exit without output) that
+  passed in passes 1 and 3 and in 6/6 standalone reruns; the archived evidence
+  is the third pass.
 * Exploratory measurements (fallback straggler windows, removed 16-lane
   variant) are labelled as such and are not part of the reproducible archive.
 * Q decode in isolation is level (0.97–1.07×); its production enablement rests
@@ -297,8 +311,8 @@ kept (`evidence/whole-engine-bench.json`, `evidence/paired-whole-engine.json`).
 * Session metadata: local OpenCode DB, session
   `ses_d59240683ffeGLrPgB3Fyoaleo`; model `minimax/minimax-m4`, provider
   `openrouter`, variant `max`; `time_created` 2026-12-24 02:02:43 EST;
-  recorded `time_updated` 2026-12-24 04:34:17 EST (151.6 min span including
+  recorded `time_updated` 2026-12-24 04:48:08 EST (165.4 min span including
   benchmark waits; active-only time is not exposed); recorded cost
-  $8.25998020 at that moment (tokens input 823,013, output 194,026, reasoning
-  250,491, cache read 124,583,936, cache write 0; provider billing may differ).
+  $9.05793960 at that moment (tokens input 853,474, output 203,738, reasoning
+  260,137, cache read 138,855,552, cache write 0; provider billing may differ).
   No Claude/Anthropic model, external subagent or local model advisor was used.
