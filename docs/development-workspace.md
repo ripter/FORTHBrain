@@ -1,28 +1,28 @@
 # FORTHBrain Development Workspaces
 
 This guide describes the FORTHBrain repository, branch workflow, and
-temporary-artifact layout established by H002. It is the operational companion
-to `AGENTS.md`.
+temporary-artifact layout established by H002 and updated by H003 for the
+canonical `~/dev/FORTHBrain` repository. It is the operational companion to
+`AGENTS.md`.
 
 ## Canonical repository
 
 ```
-~/dev/FORTHBrain-public/
+~/dev/FORTHBrain/
 ```
 
-`~/dev/FORTHBrain-public/` is the sole active FORTHBrain development
-repository. `main` is the authoritative integration branch. Inspect configured
-remotes explicitly with `git remote -v`; do not push without explicit owner
+`~/dev/FORTHBrain/` is the sole active FORTHBrain development repository.
+`main` is the authoritative integration branch. Inspect configured remotes
+explicitly with `git remote -v`; do not push without explicit owner
 authorization.
 
 Routine parallel worktree-based development is discontinued. Do not create new
 worktrees, independent clones, forks, external research directories, or
 external temporary project directories without explicit owner authorization.
 
-The historical private repository `~/dev/FORTHBrain/` is a preserved archive,
-not an active development workspace. Do not import private historical Git
-objects into the public repository's publishable history, and do not delete the
-archive without explicit owner approval.
+The former two-repository arrangement was retired by H003. Do not create a
+second FORTHBrain repository, clone, or worktree; historical material remains in
+`experiments/` and the H003 migration evidence (`experiments/h003-canonical-repository/`).
 
 ## Branch workflow
 
@@ -31,7 +31,7 @@ archive without explicit owner approval.
    - `feature/<name>` — planned feature or optimization work
    - `fix/<name>` — bug fixes
    - `research/<name>` — exploratory research (may remain unmerged)
-3. Implement and validate directly inside `~/dev/FORTHBrain-public/`.
+3. Implement and validate directly inside `~/dev/FORTHBrain/`.
 4. Commit completed changes and meaningful evidence.
 5. Merge validated feature/fix branches into local `main` via ordinary Git
    merge operations.
@@ -44,7 +44,7 @@ Do not create a separate branch or worktree for every minor subtask.
 ## Repository-relative layout
 
 ```
-FORTHBrain-public/
+FORTHBrain/
 ├── experiments/          # Permanent scientific evidence & archives
 ├── assets/               # Repository assets & visualizations
 └── build/                # Gitignored reproducible outputs, caches, scratch
@@ -107,8 +107,10 @@ instead of creating additional project-specific external scratch directories.
 ## Historical note
 
 Prior to H002 (December 2026), research worktrees were placed under
-`~/dev/.worktrees/FORTHBrain/<assignment-id>/` against `~/dev/FORTHBrain/`
-(for example `r001`, `r002`) and `~/dev/FORTHBrain-public/` (`r003`). H002
-verified and retired both remaining worktrees (`r002` and `r003`) via ordinary
-non-forced `git worktree remove`, retaining all research branches intact. See
-`experiments/h002-workspace-consolidation/REPORT.md` for the full record.
+`~/dev/.worktrees/FORTHBrain/<assignment-id>/` against the former private and
+public repositories. H002 verified and retired both remaining worktrees via
+ordinary non-forced `git worktree remove`, retaining all research branches
+intact. H003 then retired the former private archive and renamed the sole
+public repository to `~/dev/FORTHBrain/`. See
+`experiments/h002-workspace-consolidation/REPORT.md` and
+`experiments/h003-canonical-repository/REPORT.md` for the full records.

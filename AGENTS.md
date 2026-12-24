@@ -84,18 +84,17 @@ history rewrite that destroyed the audit trail.
 
 ## Canonical repository
 
-`~/dev/FORTHBrain-public/` is the sole active FORTHBrain development repository
+`~/dev/FORTHBrain/` is the sole active FORTHBrain development repository
 (`main` is the authoritative integration branch).
 
 All FORTHBrain development, research experiments, tests, temporary scripts,
 generated source, images, build products, caches, benchmark logs, numerical
 captures, test fixtures, PID records, checkpoints, and disposable test
-repositories must live inside `~/dev/FORTHBrain-public/`.
+repositories must live inside `~/dev/FORTHBrain/`.
 
-The historical private repository `~/dev/FORTHBrain/` is a preserved archive,
-not an active development workspace. Do not import private historical Git
-objects into the public repository's publishable history, and do not delete the
-historical archive without explicit owner authorization.
+The former two-repository arrangement was retired by H003. Do not create a
+second FORTHBrain repository, clone, or worktree. Historical material remains
+in `experiments/` and the H003 migration evidence.
 
 ## Single-repository development workflow
 
@@ -109,7 +108,7 @@ authorization.
    `research/<name>`). Do not create a separate branch or worktree for every
    minor subtask.
 3. Implement and validate the assignment directly inside
-   `~/dev/FORTHBrain-public/`.
+   `~/dev/FORTHBrain/`.
 4. Commit completed changes and meaningful evidence.
 5. Merge validated feature/fix branches into local `main` using ordinary Git
    merge operations. Research branches not yet suitable for integration may
