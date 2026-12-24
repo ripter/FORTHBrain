@@ -349,9 +349,12 @@ was used.
 Canonical repository `~/dev/FORTHBrain-public`, single worktree, work branch
 `feature/metal-recurrent-gating-optimization`, starting commit
 `08f2e1348da0d486e51d9174d092ac2909ff479e` (clean `main`). Milestone commits
-on the feature branch: `MILESTONE_HASHES_PLACEHOLDER`. Merged into local
-`main` with ordinary **non-fast-forward** merge `MERGE_HASH_PLACEHOLDER`;
-closeout commits on `main`: post-merge build/smoke evidence commit and the
+on the feature branch: `f283430` (M1–M5: inventory, contract, baseline
+profile, design, certification, candidate kernels) and `7467e82` (M6–M10:
+selector integration, qualification, benchmarks, charts, CLI/server demo,
+handoff, report). Merged into local `main` with ordinary **non-fast-forward**
+merge `05ed243`;
+closeout commits on `main`: `479be0e` (post-merge build/smoke evidence) and the
 closeout metadata commit (final hash in completion message). No push, tag,
 release or publish was performed. Disposable `build/tmp/r003g2d/` scratch is
 removed after evidence promotion; no assignment-owned PID records or running
@@ -413,10 +416,16 @@ and SVG).
 
 * Starting commit: `08f2e1348da0d486e51d9174d092ac2909ff479e` (clean `main`,
   single worktree).
-* Milestone commits: `MILESTONE_HASHES_PLACEHOLDER`; merge to local `main`:
-  `MERGE_HASH_PLACEHOLDER`; closeout commits on `main` recorded in final
-  completion message. No push, tag, publish or deploy.
-* Post-merge verification: `POST_MERGE_PLACEHOLDER`.
+* Milestone commits: `f283430` (M1–M5) and `7467e82` (M6–M10); merge to
+  local `main`: `05ed243`; closeout commits on `main`: `479be0e` and this
+  metadata commit (final hash in completion message). No push, tag, publish or
+  deploy.
+* Post-merge verification: `make metal-build` exit 0 and a bounded 0.8B
+  graph=4 real-model CLI smoke with default selectors (`rec_kernel=opt`,
+  `rec_gate_opt_calls=144`, `rec_gate_host_fallbacks=0`,
+  `rec_gate_req_total=9216`, 0 gate/sigmoid request fallbacks, clean `/quit`,
+  exit 0) — `evidence/post-merge-build.log`,
+  `evidence/post-merge-smoke.log`.
 * Archive integrity: **5,610** baseline files checked, **0 changed / 0
   missing** (`evidence/archive-integrity.json`); model identity verified
   (`evidence/model-identity.log`).
@@ -430,9 +439,9 @@ and SVG).
   `ses_d57d8c113ffetxTS6P35Cq5icv`; model
   `~deepseek/deepseek-flash-latest`, provider `openrouter`, variant `max`;
   `time_created` 2026-12-24 08:04:34 EST; recorded `time_updated`
-  `SESSION_UPDATED_PLACEHOLDER`; recorded cost `SESSION_COST_PLACEHOLDER`
-  (tokens input `SESSION_TOKENS_INPUT_PLACEHOLDER`, output
-  `SESSION_TOKENS_OUTPUT_PLACEHOLDER`, reasoning `SESSION_TOKENS_REASONING_PLACEHOLDER`,
-  cache read `SESSION_TOKENS_CACHE_READ_PLACEHOLDER`, cache write
-  `SESSION_TOKENS_CACHE_WRITE_PLACEHOLDER`; provider billing may differ).
+  `2026-12-24 09:23:53 EST`; recorded cost `$0.73663783`
+  (tokens input `2,240,361`, output
+  `289,954`, reasoning `385,360`,
+  cache read `171,261,713`, cache write
+  `0`; provider billing may differ; recorded span ~79.3 min including benchmark waits; active-only time is not exposed).
   No Claude/Anthropic model, external subagent or local model advisor was used.
