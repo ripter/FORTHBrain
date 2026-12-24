@@ -131,6 +131,20 @@ per Q decode call that is `≈1.9` L3 rows, per K/V decode call `≈0.16`.
    explicit stride; the harness now cross-checks counters against per-row
    levels on every fixture (`counter_diag_mismatches = 0`).
 
+4. **Encoder-binding defect (integration; found by whole-model qualification).**
+   The graph=2/3 pre-projection slots (`mt-encode-pre-slot`) still encoded BF16
+   projections with the 3-buffer incumbent encoder after the selector began to
+   return the `a7` pipeline, so the kernel read its parameters from an unbound
+   slot and every graph=2 batched-prefill BF16 Q projection (B ≥ 2) was wrong
+   while graph=4 was exact. Detected by the 27B selector driver
+   (`q8_b32_g2_p55`, `q8_long_g2_p166`: all 248,320 logits differed) and by the
+   graph=2-vs-CPU driver; fixed with a shared 4-buffer encoder
+   (`mt-gx-rec-bf16-proj-a7`) used by graph=2/3 slots and graph=4. After the
+   fix all twelve whole-model drivers pass on both models. Kernel-level
+   qualification cannot see this class of defect; the 27B selector cases are
+   the durable guard (opt-in test in
+   `tests/test_metal_bf16_projection_r003g2c.py`).
+
 No defect was reproduced in the incumbent `a6` certificate or in the CPU
 reference over the bounded domain tested.
 

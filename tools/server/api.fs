@@ -1014,6 +1014,7 @@ Variable cp-seed
   s" metal_kernel" json-key fb-gpu-kernel$ json-put-str
   s" metal_q8_decode" json-key fb-gpu-q8-decode$ json-put-str
   s" metal_q8_gemm" json-key fb-gpu-q8-gemm$ json-put-str
+  s" metal_bf16_kernel" json-key fb-gpu-bf16-kernel$ json-put-str
   s" metal_vsum" json-key fb-gpu-vsum$ json-put-str
   s" metal_vsum_selector" json-key fb-gpu-vsum-selector$ json-put-str
   s" chat_serializer" json-key chat-active-id json-put-str
@@ -1450,6 +1451,13 @@ Variable cfg-arg-pushed?
     ."  metal_q8_r4b4_calls=" fb-gpu-q8-r4b4-calls 0 .r
     ."  metal_q8_r4b8_calls=" fb-gpu-q8-r4b8-calls 0 .r
     ."  metal_q8_fallbacks=" fb-gpu-q8-fallbacks 0 .r
+    ."  metal_bf16_kernel=" fb-gpu-bf16-kernel$ type
+    ."  metal_bf16_a7_calls=" fb-gpu-bf16-a7-calls 0 .r
+    ."  metal_bf16_a7_fallbacks=" fb-gpu-bf16-a7-fallbacks 0 .r
+    ."  metal_bf16_l2_rows=" fb-gpu-bf16-l2-rows 0 .r
+    ."  metal_bf16_l3_rows=" fb-gpu-bf16-l3-rows 0 .r
+    ."  metal_bf16_req_l2_rows=" fb-last-gpu-bf16-l2-rows 0 .r
+    ."  metal_bf16_req_l3_rows=" fb-last-gpu-bf16-l3-rows 0 .r
     ."  metal_vsum=" fb-gpu-vsum$ type
     ."  metal_vsum_selector=" fb-gpu-vsum-selector$ type
     ."  batch_fb=" fb-last-batch-fallback$ type
@@ -1565,6 +1573,13 @@ Variable cfg-arg-pushed?
     s" gpu_q8_r4b4_calls" json-key fb-gpu-q8-r4b4-calls s>d json-put-int
     s" gpu_q8_r4b8_calls" json-key fb-gpu-q8-r4b8-calls s>d json-put-int
     s" gpu_q8_fallbacks" json-key fb-gpu-q8-fallbacks s>d json-put-int
+    s" metal_bf16_kernel" json-key fb-gpu-bf16-kernel$ json-put-str
+    s" gpu_bf16_a7_calls" json-key fb-gpu-bf16-a7-calls s>d json-put-int
+    s" gpu_bf16_a7_fallbacks" json-key fb-gpu-bf16-a7-fallbacks s>d json-put-int
+    s" gpu_bf16_l2_rows" json-key fb-gpu-bf16-l2-rows s>d json-put-int
+    s" gpu_bf16_l3_rows" json-key fb-gpu-bf16-l3-rows s>d json-put-int
+    s" gpu_bf16_req_l2_rows" json-key fb-last-gpu-bf16-l2-rows s>d json-put-int
+    s" gpu_bf16_req_l3_rows" json-key fb-last-gpu-bf16-l3-rows s>d json-put-int
     s" metal_vsum" json-key fb-gpu-vsum$ json-put-str
     s" metal_vsum_selector" json-key fb-gpu-vsum-selector$ json-put-str
     s" effective_graph" json-key fb-gpu-graph-mode$ json-put-str
@@ -2109,6 +2124,7 @@ Variable api-lfd
     ."   kernel: " fb-gpu-kernel$ type
     ."  q8_decode: " fb-gpu-q8-decode$ type
     ."  q8_gemm: " fb-gpu-q8-gemm$ type
+    ."  bf16_kernel: " fb-gpu-bf16-kernel$ type
     ."   vsum: " fb-gpu-vsum$ type ."  (" fb-gpu-vsum-selector$ type ." )"
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
     ."   effective graph: " fb-gpu-graph-mode$ type

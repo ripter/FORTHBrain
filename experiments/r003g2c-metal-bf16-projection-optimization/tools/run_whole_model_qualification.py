@@ -77,7 +77,9 @@ def parse_bf16_selectors(text: str, is27b: bool) -> dict:
         q8_same = all(u.get("ref_" + k, -1) == u.get("tst_" + k, -2) for k in q8_keys)
         fb_zero = u.get("ref_fb", 0) == 0 and u.get("tst_fb", 0) == 0
         inc_clean = u.get("ref_a7", -1) == 0 and u.get("ref_a7fb", -1) == 0 and u.get("tst_a7fb", 0) == 0
-        want = is27b and ("g4" in name or ("g2" in name and ("b32" in name or "long" in name)))
+        # 27B: every case except small-batch graph=2 (BF16 Q/K/V on CPU in
+        # bf16=auto) must dispatch a7; 0.8B has no BF16 tensors at all.
+        want = is27b and not ("g2" in name and not ("b32" in name or "long" in name))
         if not (q8_same and fb_zero and inc_clean):
             uses_ok = False
         if want:
@@ -121,7 +123,12 @@ def main() -> int:
     ap.add_argument("--only", nargs="*", default=None)
     ap.add_argument("--reuse-existing", action="store_true")
     ap.add_argument("--bf16-kernel", default="a7")
+    ap.add_argument("--outdir", default=None,
+                    help="evidence output directory (default evidence/whole-model; tests use a temp dir)")
     args = ap.parse_args()
+    global WMDIR
+    if args.outdir:
+        WMDIR = Path(args.outdir)
     WMDIR.mkdir(parents=True, exist_ok=True)
     PID_DIR.mkdir(parents=True, exist_ok=True)
     tracker = bench_pids.OwnedProcessTracker(PID_DIR, task="r003g2c-whole-model")

@@ -57,7 +57,7 @@ def rnd_x(rng, B, K, scale=0.5) -> np.ndarray:
     return (rng.standard_normal((B, K)).astype(np.float32) * f32(scale))
 
 
-def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
+def build_fixtures(t27, model_path, quick: bool, tiny: bool = False) -> list[dict]:
     rng = np.random.default_rng(20261224)
     F: list[dict] = []
 
@@ -82,15 +82,21 @@ def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
         for B in (1, 2, 7, 8, 16, 19, 31, 32):
             if quick and B not in (1, 7, 32):
                 continue
+            if tiny and not ((key == "q" and B == 7) or (key != "q" and B == 1)):
+                continue
             W = real(key)
             add(f"prod_{key}_b{B}", W, rnd_x(rng, B, W.shape[1]), ["production_shape", "real_weights"],
                 ldy_extra=3, off=True)
     # 2. Production K with small/odd M (single-row tail rule, trailing odd row).
     for M in (1, 2, 3, 5, 16, 17):
+        if tiny and M not in (1, 3):
+            continue
         W = real("k", rows=M)
         add(f"prodK_M{M}", W, rnd_x(rng, 1, 5120), ["odd_rows", "tail_rule"])
     # 3. Production K with odd/partial K.
     for K in (5119, 5121, 5136, 5152):
+        if tiny and K != 5121:
+            continue
         W = real("k", rows=6, K=min(K, 5120))
         if K > 5120:
             W = np.concatenate([W, rnd_w(rng, 6, K - 5120)], axis=1)
@@ -99,15 +105,20 @@ def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
     Ms = [1, 2, 3, 7, 8, 9, 15, 16, 17, 31, 33]
     Ks = [1, 2, 7, 8, 15, 16, 17, 24, 31, 32, 33, 40, 47, 48, 63, 64, 65, 96, 127, 128, 129, 255, 256, 257, 512]
     n = 0
+    tiny_small = {(1, 1), (2, 7), (3, 17), (8, 33), (7, 24), (16, 32), (9, 129)}
     for M in Ms:
         for K in Ks:
             if quick and (M + K) % 5:
+                continue
+            if tiny and (M, K) not in tiny_small:
                 continue
             B = 1 + (n % 3)
             add(f"small_M{M}_K{K}_B{B}", rnd_w(rng, M, K), rnd_x(rng, B, K), ["small_shape", "k_tail"])
             n += 1
     # 5. High dynamic range.
     for i in range(6):
+        if tiny and i > 1:
+            continue
         M, K, B = 12 + 4 * i, 512 + 96 * i, 1 + i % 3
         w = rng.integers(0x3000, 0x4c00, size=M * K, dtype=np.uint32)
         w ^= (rng.integers(0, 2, size=M * K, dtype=np.uint32) << 15)
@@ -118,6 +129,8 @@ def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
     # 6. Reduction-order cancellation (+-2^60): binary64 lane partials round.
     for K in (16, 24, 40, 72):
         for M in (2, 3):
+            if tiny and (K, M) != (16, 2):
+                continue
             W = np.full((M, K), bf16_bits(1.0), dtype=np.uint16)
             X = np.zeros((1, K), dtype=np.float32)
             for l in range(8):
@@ -135,6 +148,8 @@ def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
     for (p60, m60, three) in ((0, 1, 2), (0, 2, 4), (4, 0, 2), (0, 4, 1), (5, 3, 0), (7, 0, 4)):
         for K in (16, 24):
             for M in (2, 3):
+                if tiny and (p60, m60, three, K, M) not in {(0, 1, 2, 16, 2), (0, 2, 4, 16, 2), (7, 0, 4, 24, 3)}:
+                    continue
                 W = np.full((M, K), bf16_bits(1.0), dtype=np.uint16)
                 X = np.zeros((1, K), dtype=np.float32)
                 X[0, p60] = f32(2.0 ** 60)
@@ -146,6 +161,8 @@ def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
     # 6c. Lane-order fixture: within one lane, ascending vs descending k changes
     # the binary64 partial sums (2^60, 2^-30, -2^60, 2^-10 at k = 0, 8, 16, 24).
     for M in (2, 3):
+        if tiny and M != 2:
+            continue
         W = np.full((M, 32), bf16_bits(1.0), dtype=np.uint16)
         X = np.zeros((1, 32), dtype=np.float32)
         X[0, 0] = f32(2.0 ** 60); X[0, 8] = f32(2.0 ** -30); X[0, 16] = f32(-(2.0 ** 60)); X[0, 24] = f32(2.0 ** -10)
@@ -211,7 +228,11 @@ def build_fixtures(t27, model_path, quick: bool) -> list[dict]:
     patterns = np.arange(65536, dtype=np.uint16)
     xs = [1.0, -1.0, 0.5, 3.0, 1e-10, 1e10, 2.0 ** -60, 2.0 ** 60, 2.0 ** -100, 1.401298464e-45,
           0.0, -0.0, 2.0 ** 20 + 1.0, 2.0 ** 20 + 3.0, 3.4028235e38, -3.4028235e38]
-    if not quick:
+    if tiny:
+        for i, xv in ((0, 1.0), (9, 1.401298464e-45)):
+            add(f"exhaustive_k1_x{i}_tiny", patterns.reshape(-1, 1),
+                np.full((1, 1), np.float32(xv), dtype=np.float32), ["exhaustive_k1"], py=bool(np.isfinite(np.float32(xv))))
+    elif not quick:
         for i, xv in enumerate(xs):
             finite = np.isfinite(np.float32(xv))
             for blk in range(0, 65536, 8192):
@@ -341,6 +362,8 @@ def run_context(fixtures, variant_sources: dict[str, tuple[str, dict]]):
     # Negative controls: textual variants, detection on a reduced fixture set.
     neg = []
     subset = [fx for fx in fixtures if not fx["name"].startswith("prod_")]
+    if len(subset) > 400:
+        subset = subset[::max(1, len(subset) // 400)]
     for vname, (src, info) in variant_sources.items():
         vlib = cctx.library(src)
         det = {"variant": vname, "intent": info["intent"], "fixtures": 0, "detected": 0,
@@ -497,11 +520,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(EXP / "evidence/kernel-qualification.json"))
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--tiny", action="store_true", help="reduced durable-regression fixture set")
     ap.add_argument("--no-negatives", action="store_true")
     a = ap.parse_args()
     t0 = time.time()
     t27 = {t.name: t for t in parse_gguf_independent(H.MODEL_27B).tensors}
-    fixtures = build_fixtures(t27, H.MODEL_27B, a.quick)
+    fixtures = build_fixtures(t27, H.MODEL_27B, a.quick, a.tiny)
     srcs = {} if a.no_negatives else variant_sources()
     rows, neg = run_context(fixtures, srcs)
     doc = {"description": "R003.G.2C strict BF16 kernel qualification (a7 production entry / a8b2 / a9 vs CPU incumbent, "

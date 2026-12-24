@@ -838,30 +838,10 @@ Variable m4-newlen
   m4-blk @ q35-slot m4-slot ! ;
 
 \ R003.G.2C: graph=4 BF16 projection with the a7 kernel (4-bound-buffer
-\ form: weights, input slot, output slot, device cascade counters).
+\ form). The encoder lives in the backend module and is shared with the
+\ graph=2/3 pre-projection slots.
 : g4-rec-bf16-proj-a7 ( ctx pipe gx gy tx wbuf woff is os B M K -- )
-  gxq-k ! gxq-m ! gxq-b ! gxq-os ! gxq-is ! gxq-woff ! gxq-wb !
-  gxq-tx ! gxq-gy ! gxq-gx ! gxq-pipe ! gxq-ctx !
-  gxq-b @ 0= gxq-m @ 0= or if exit then
-  gxq-ctx @ gxq-is @ gx-check-slot  gxq-ctx @ gxq-os @ gx-check-slot
-  gxq-ctx @ gxq-is @ gx-bit gxq-os @ gx-bit gx-hazard-check
-  gxq-ctx @ GX-OP-BF16-PROJ gxq-is @ gx-bit gxq-os @ gx-bit
-  TIER-FUSED2 gxq-b @ gxq-m @ gxq-k @ gx-log-op
-  gxq-wb @                          gx-handles 0 cells + !
-  gxq-ctx @ gxq-is @ gx-slot-buf    gx-handles 1 cells + !
-  gxq-ctx @ gxq-os @ gx-slot-buf    gx-handles 2 cells + !
-  mt-bf16-stats                     gx-handles 3 cells + !
-  gxq-woff @                        gx-offsets 0 cells + !
-  0                                 gx-offsets 1 cells + !
-  0                                 gx-offsets 2 cells + !
-  0                                 gx-offsets 3 cells + !
-  gx-params 16 0 fill
-  gxq-b @ gx-params l!  gxq-m @ gx-params 4 + l!  gxq-k @ gx-params 8 + l!  gxq-m @ gx-params 12 + l!
-  gxq-ctx @ GX-OFF-GROUP + @ gxq-pipe @ gx-handles gx-offsets 4 gx-params 16
-  gxq-gx @ gxq-gy @ 1 gxq-tx @ 1 1 ['] metal-group-encode catch ?dup if
-    >r gxq-ctx @ gx-abort r> throw
-  then
-  1 gxq-ctx @ GX-OFF-DISPATCHES + +! ;
+  mt-gx-rec-bf16-proj-a7 ;
 
 : m4-proj ( ctx tid M K q8slot bf16slot oslot -- )
   { ctx tid M K q8s bs os | ty wb wo pipe gx gy tx B }

@@ -222,7 +222,56 @@ def build_backend() -> str:
                      ": metal-use-bf16-a7    ( -- ) MT-BF16K-A7    mt-bf16-kernel-id ! ;\n"
                      ": metal-use-bf16-a7all ( -- ) MT-BF16K-A7ALL mt-bf16-kernel-id ! ;\n", "metal-use-bf16 words")
 
-    s = replace_once(s, '  ."  fallbacks=" mt-q8opt-fallbacks @ . cr\n',
+    # graph=2/3 pre-projection slots encode BF16 projections into the per-context
+    # graph; the a7 kernel needs the 4-bound-buffer encoder there as well. (This
+    # defect caused wrong graph=2 B>=2 results in the first whole-model run.)
+    a7_gx_body = (
+        "\\ R003.G.2C: graph BF16 projection with the a7 kernel (4-bound-buffer\n"
+        "\\ form: weights, input slot, output slot, device cascade counters).\n"
+        ": mt-gx-rec-bf16-proj-a7 ( ctx pipe gx gy tx wbuf woff is os B M K -- )\n"
+        "  gxq-k ! gxq-m ! gxq-b ! gxq-os ! gxq-is ! gxq-woff ! gxq-wb !\n"
+        "  gxq-tx ! gxq-gy ! gxq-gx ! gxq-pipe ! gxq-ctx !\n"
+        "  gxq-b @ 0= gxq-m @ 0= or if exit then\n"
+        "  gxq-ctx @ gxq-is @ gx-check-slot  gxq-ctx @ gxq-os @ gx-check-slot\n"
+        "  gxq-ctx @ gxq-is @ gx-bit gxq-os @ gx-bit gx-hazard-check\n"
+        "  gxq-ctx @ GX-OP-BF16-PROJ gxq-is @ gx-bit gxq-os @ gx-bit\n"
+        "  TIER-FUSED2 gxq-b @ gxq-m @ gxq-k @ gx-log-op\n"
+        "  gxq-wb @                          gx-handles 0 cells + !\n"
+        "  gxq-ctx @ gxq-is @ gx-slot-buf    gx-handles 1 cells + !\n"
+        "  gxq-ctx @ gxq-os @ gx-slot-buf    gx-handles 2 cells + !\n"
+        "  mt-bf16-stats                     gx-handles 3 cells + !\n"
+        "  gxq-woff @                        gx-offsets 0 cells + !\n"
+        "  0                                 gx-offsets 1 cells + !\n"
+        "  0                                 gx-offsets 2 cells + !\n"
+        "  0                                 gx-offsets 3 cells + !\n"
+        "  gx-params 16 0 fill\n"
+        "  gxq-b @ gx-params l!  gxq-m @ gx-params 4 + l!  gxq-k @ gx-params 8 + l!  gxq-m @ gx-params 12 + l!\n"
+        "  gxq-ctx @ GX-OFF-GROUP + @ gxq-pipe @ gx-handles gx-offsets 4 gx-params 16\n"
+        "  gxq-gx @ gxq-gy @ 1 gxq-tx @ 1 1 ['] metal-group-encode catch ?dup if\n"
+        "    >r gxq-ctx @ gx-abort r> throw\n"
+        "  then\n"
+        "  1 gxq-ctx @ GX-OFF-DISPATCHES + +! ;\n"
+        "\n"
+        "\\ Encode one pre-projection slot j (0..3) onto open `ctx`.\n"
+        ": mt-encode-pre-slot ( ctx j -- )\n")
+    s = replace_once(s, "\\ Encode one pre-projection slot j (0..3) onto open `ctx`.\n"
+                        ": mt-encode-pre-slot ( ctx j -- )\n", a7_gx_body, "backend a7 gx encoder")
+    s = replace_once(s,
+                     "    mlp-b @ M mt-select-dispatch-bf16 mlp-tx ! mlp-gy ! mlp-gx ! to mlp-pipe\n"
+                     "    ctx mlp-pipe mlp-gx @ mlp-gy @ mlp-tx @\n"
+                     "    mlp-wb mlp-wo @ GX-SLOT-NORM oslot mlp-b @ M K gx-rec-bf16-proj\n"
+                     "    1 mt-bf16-gpu-calls +!\n",
+                     "    mlp-b @ M mt-select-dispatch-bf16 mlp-tx ! mlp-gy ! mlp-gx ! to mlp-pipe\n"
+                     "    mt-bf16-nbuf @ 4 = if\n"
+                     "      ctx mlp-pipe mlp-gx @ mlp-gy @ mlp-tx @\n"
+                     "      mlp-wb mlp-wo @ GX-SLOT-NORM oslot mlp-b @ M K mt-gx-rec-bf16-proj-a7\n"
+                     "    else\n"
+                     "      ctx mlp-pipe mlp-gx @ mlp-gy @ mlp-tx @\n"
+                     "      mlp-wb mlp-wo @ GX-SLOT-NORM oslot mlp-b @ M K gx-rec-bf16-proj\n"
+                     "    then\n"
+                     "    1 mt-bf16-gpu-calls +!\n", "pre-slot a7 branch")
+
+    s = replace_once(s, '  ."  fallbacks=" mt-q8opt-fallbacks @ . cr',
                      '  ."  fallbacks=" mt-q8opt-fallbacks @ . cr\n'
                      '  ."   BF16 kernel: " metal-bf16-kernel$ type\n'
                      '  ."  a7_calls=" mt-bf16-a7-calls @ .\n'
@@ -240,30 +289,10 @@ def build_g4() -> str:
                      f'  s" {SHADER_REL}" load-shader\n', "graph4 shader path")
     s = replace_once(s, ": m4-proj ( ctx tid M K q8slot bf16slot oslot -- )\n",
                      "\\ R003.G.2C: graph=4 BF16 projection with the a7 kernel (4-bound-buffer\n"
-                     "\\ form: weights, input slot, output slot, device cascade counters).\n"
+                     "\\ form). The encoder lives in the backend module and is shared with the\n"
+                     "\\ graph=2/3 pre-projection slots.\n"
                      ": g4-rec-bf16-proj-a7 ( ctx pipe gx gy tx wbuf woff is os B M K -- )\n"
-                     "  gxq-k ! gxq-m ! gxq-b ! gxq-os ! gxq-is ! gxq-woff ! gxq-wb !\n"
-                     "  gxq-tx ! gxq-gy ! gxq-gx ! gxq-pipe ! gxq-ctx !\n"
-                     "  gxq-b @ 0= gxq-m @ 0= or if exit then\n"
-                     "  gxq-ctx @ gxq-is @ gx-check-slot  gxq-ctx @ gxq-os @ gx-check-slot\n"
-                     "  gxq-ctx @ gxq-is @ gx-bit gxq-os @ gx-bit gx-hazard-check\n"
-                     "  gxq-ctx @ GX-OP-BF16-PROJ gxq-is @ gx-bit gxq-os @ gx-bit\n"
-                     "  TIER-FUSED2 gxq-b @ gxq-m @ gxq-k @ gx-log-op\n"
-                     "  gxq-wb @                          gx-handles 0 cells + !\n"
-                     "  gxq-ctx @ gxq-is @ gx-slot-buf    gx-handles 1 cells + !\n"
-                     "  gxq-ctx @ gxq-os @ gx-slot-buf    gx-handles 2 cells + !\n"
-                     "  mt-bf16-stats                     gx-handles 3 cells + !\n"
-                     "  gxq-woff @                        gx-offsets 0 cells + !\n"
-                     "  0                                 gx-offsets 1 cells + !\n"
-                     "  0                                 gx-offsets 2 cells + !\n"
-                     "  0                                 gx-offsets 3 cells + !\n"
-                     "  gx-params 16 0 fill\n"
-                     "  gxq-b @ gx-params l!  gxq-m @ gx-params 4 + l!  gxq-k @ gx-params 8 + l!  gxq-m @ gx-params 12 + l!\n"
-                     "  gxq-ctx @ GX-OFF-GROUP + @ gxq-pipe @ gx-handles gx-offsets 4 gx-params 16\n"
-                     "  gxq-gx @ gxq-gy @ 1 gxq-tx @ 1 1 ['] metal-group-encode catch ?dup if\n"
-                     "    >r gxq-ctx @ gx-abort r> throw\n"
-                     "  then\n"
-                     "  1 gxq-ctx @ GX-OFF-DISPATCHES + +! ;\n"
+                     "  mt-gx-rec-bf16-proj-a7 ;\n"
                      "\n"
                      ": m4-proj ( ctx tid M K q8slot bf16slot oslot -- )\n", "g4 a7 word")
     s = replace_once(s,

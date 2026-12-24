@@ -1,0 +1,34 @@
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/tools/bf16_harness.py:35: RuntimeWarning: invalid value encountered in cast
+  return f32.astype(np.float64)
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/tools/bf16_harness.py:61: RuntimeWarning: overflow encountered in cast
+  return np.float32(s)
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/tools/bf16_harness.py:48: RuntimeWarning: invalid value encountered in multiply
+  P = W * X  # exact in binary64 (<= 32 significant bits)
+{
+ "fixtures": 511,
+ "a7_outputs_compared_vs_cpu": 2719253,
+ "a7_finite_bit_diffs_vs_cpu": 0,
+ "a7_all_bit_diffs_vs_cpu_including_nan_payloads": 0,
+ "a7_bit_diffs_vs_python_ref": 0,
+ "a7_vs_metal_incumbent_bit_diffs": 0,
+ "a8b2_vs_a7_bit_diffs": 0,
+ "a9_vs_a7_bit_diffs": 0,
+ "nonfinite_fixtures": 44,
+ "nonfinite_words": 104197,
+ "nonfinite_class_diffs_vs_cpu": 0,
+ "nonfinite_payload_diffs_vs_cpu": 0,
+ "canary_violations": 0,
+ "repeat_mismatches": 0,
+ "counter_diag_mismatches": 0,
+ "device_l2_rows_total": 553617,
+ "device_l3_rows_total": 549369,
+ "negative_controls_all_detected": true,
+ "pass": true
+}
+  NC nc1_fp32_accumulate: detected 88/487 first=small_M17_K2_B1 classes={'small_shape': 1, 'k_tail': 1, 'tree_order': 16, 'cancellation': 18, 'reduction_order': 16, 'signed_zero': 3, 'subnormal': 3, 'nonfinite': 2, 'exhaustive_k1': 64}
+  NC nc2_unsound_certification: detected 22/487 first=treeorder_0_1_2_K16_M2 classes={'tree_order': 20, 'cancellation': 20, 'reduction_order': 22, 'lane_order': 2}
+  NC nc3_lost_subnormals: detected 37/487 first=subnormal_w classes={'subnormal': 3, 'signed_zero': 1, 'exhaustive_k1': 34}
+  NC nc4_wrong_rounding_order: detected 3/487 first=laneorder_K32_M2 classes={'lane_order': 2, 'reduction_order': 2, 'nonfinite': 1}
+  NC nc5_signed_zero: detected 59/487 first=treeorder_0_1_2_K16_M2 classes={'tree_order': 8, 'cancellation': 10, 'reduction_order': 8, 'signed_zero': 5, 'exhaustive_k1': 46}
+  NC nc6_out_of_bounds_write: detected 487/487 first=prodK_M1 classes={'odd_rows': 6, 'tail_rule': 6, 'k_tail': 279, 'small_shape': 275, 'high_dynamic_range': 6, 'cancellation': 34, 'reduction_order': 34, 'tree_order': 24, 'lane_order': 2, 'rounding_boundary': 20, 'signed_zero': 6, 'subnormal': 3, 'extreme_finite': 2, 'nonfinite': 3, 'stride_offset': 1, 'exhaustive_k1': 128}
+wall 1029.6s  wrote experiments/r003g2c-metal-bf16-projection-optimization/evidence/kernel-qualification.json

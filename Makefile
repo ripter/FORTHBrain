@@ -28,6 +28,13 @@ METAL_WEIGHT_MODE ?= nocopy
 METAL_KERNEL ?= q8opt
 METAL_BF16 ?= auto
 METAL_BF16_GROUP ?= 1
+# R003.G.2C strict BF16 kernel selector forwarded to the Metal backend
+# (inc | a7 | a7all). An explicit FORTHBRAIN_METAL_BF16_KERNEL in the
+# environment takes precedence.
+METAL_BF16_KERNEL ?= a7
+ifeq ($(origin FORTHBRAIN_METAL_BF16_KERNEL), undefined)
+export FORTHBRAIN_METAL_BF16_KERNEL := $(METAL_BF16_KERNEL)
+endif
 METAL_GRAPH ?= 2
 METAL_BATCH ?= 32
 METAL_WORKERS ?= 8
