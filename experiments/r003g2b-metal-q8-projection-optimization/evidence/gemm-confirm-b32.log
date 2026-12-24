@@ -1,0 +1,25 @@
+linear_attn_qkv    B=32 t8_r4_b8             base= 1415.19us cand= 1378.73us paired=1.015x [0.966,1.005] diff=0
+linear_attn_qkv    B=32 t8_r4_b8_p2x         base= 1415.19us cand= 1341.85us paired=1.047x [0.944,0.964] diff=0
+linear_attn_qkv    B=32 t8_r4_b4_p2x         base= 1415.19us cand= 1403.14us paired=1.007x [0.989,1.000] diff=0
+linear_ssm_alpha   B=32 t8_r4_b8             base=  213.74us cand=  352.82us paired=0.606x [1.580,1.680] diff=0
+linear_ssm_alpha   B=32 t8_r4_b8_p2x         base=  213.74us cand=  353.72us paired=0.603x [1.593,1.677] diff=0
+linear_ssm_alpha   B=32 t8_r4_b4_p2x         base=  213.74us cand=  215.03us paired=1.007x [0.979,1.016] diff=0
+linear_ssm_out     B=32 t8_r4_b8             base=  900.44us cand=  903.49us paired=0.995x [0.932,1.042] diff=0
+linear_ssm_out     B=32 t8_r4_b8_p2x         base=  900.44us cand=  902.54us paired=1.011x [0.960,1.002] diff=0
+linear_ssm_out     B=32 t8_r4_b4_p2x         base=  900.44us cand=  889.67us paired=1.020x [0.943,1.043] diff=0
+linear_ffn_up      B=32 t8_r4_b8             base= 2315.12us cand= 2252.59us paired=1.037x [0.957,0.990] diff=0
+linear_ffn_up      B=32 t8_r4_b8_p2x         base= 2315.12us cand= 2237.55us paired=1.035x [0.939,0.981] diff=0
+linear_ffn_up      B=32 t8_r4_b4_p2x         base= 2315.12us cand= 2319.10us paired=1.003x [0.987,1.037] diff=0
+linear_ffn_down    B=32 t8_r4_b8             base= 2329.42us cand= 2216.77us paired=1.047x [0.886,1.131] diff=0
+linear_ffn_down    B=32 t8_r4_b8_p2x         base= 2329.42us cand= 2184.85us paired=1.056x [0.880,1.063] diff=0
+linear_ffn_down    B=32 t8_r4_b4_p2x         base= 2329.42us cand= 2326.63us paired=1.007x [0.924,1.254] diff=0
+Traceback (most recent call last):
+  File "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/tools/run_gemm_confirm.py", line 208, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/tools/run_gemm_confirm.py", line 184, in main
+    wb = sum(r["weight_bytes"] * r["calls_per_forward"] for r in rs)
+  File "/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2b-metal-q8-projection-optimization/tools/run_gemm_confirm.py", line 184, in <genexpr>
+    wb = sum(r["weight_bytes"] * r["calls_per_forward"] for r in rs)
+             ~^^^^^^^^^^^^^^^^
+KeyError: 'weight_bytes'
