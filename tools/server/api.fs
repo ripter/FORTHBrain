@@ -1440,6 +1440,13 @@ Variable cfg-arg-pushed?
   cfg-backend @ 3 = if
     ."  metal_mode=" fb-gpu-mode$ type
     ."  metal_kernel=" fb-gpu-kernel$ type
+    ."  metal_q8_decode=" fb-gpu-q8-decode$ type
+    ."  metal_q8_gemm=" fb-gpu-q8-gemm$ type
+    ."  metal_q8_decode_calls=" fb-gpu-q8-decode-calls 0 .r
+    ."  metal_q8_r2b8_calls=" fb-gpu-q8-r2b8-calls 0 .r
+    ."  metal_q8_r4b4_calls=" fb-gpu-q8-r4b4-calls 0 .r
+    ."  metal_q8_r4b8_calls=" fb-gpu-q8-r4b8-calls 0 .r
+    ."  metal_q8_fallbacks=" fb-gpu-q8-fallbacks 0 .r
     ."  metal_vsum=" fb-gpu-vsum$ type
     ."  metal_vsum_selector=" fb-gpu-vsum-selector$ type
     ."  batch_fb=" fb-last-batch-fallback$ type
@@ -1548,6 +1555,13 @@ Variable cfg-arg-pushed?
   cfg-backend @ 3 = if
     s" metal_mode" json-key fb-gpu-mode$ json-put-str
     s" metal_kernel" json-key fb-gpu-kernel$ json-put-str
+    s" metal_q8_decode" json-key fb-gpu-q8-decode$ json-put-str
+    s" metal_q8_gemm" json-key fb-gpu-q8-gemm$ json-put-str
+    s" gpu_q8_decode_calls" json-key fb-gpu-q8-decode-calls s>d json-put-int
+    s" gpu_q8_r2b8_calls" json-key fb-gpu-q8-r2b8-calls s>d json-put-int
+    s" gpu_q8_r4b4_calls" json-key fb-gpu-q8-r4b4-calls s>d json-put-int
+    s" gpu_q8_r4b8_calls" json-key fb-gpu-q8-r4b8-calls s>d json-put-int
+    s" gpu_q8_fallbacks" json-key fb-gpu-q8-fallbacks s>d json-put-int
     s" metal_vsum" json-key fb-gpu-vsum$ json-put-str
     s" metal_vsum_selector" json-key fb-gpu-vsum-selector$ json-put-str
     s" effective_graph" json-key fb-gpu-graph-mode$ json-put-str
@@ -2090,6 +2104,8 @@ Variable api-lfd
   cfg-backend @ 3 = if
     ."   GPU device: " fb-gpu-device$ type ."   mode: " fb-gpu-mode$ type
     ."   kernel: " fb-gpu-kernel$ type
+    ."  q8_decode: " fb-gpu-q8-decode$ type
+    ."  q8_gemm: " fb-gpu-q8-gemm$ type
     ."   vsum: " fb-gpu-vsum$ type ."  (" fb-gpu-vsum-selector$ type ." )"
     ."   state reuse: " fb-state-reuse? if ." on" else ." off" then cr
     ."   effective graph: " fb-gpu-graph-mode$ type
