@@ -1,0 +1,80 @@
+{
+ "description": "R003.G.2D numerical bound verification (host libm non-correct rounding; DD sigmoid error)",
+ "host_libm": {
+  "exp": {
+   "samples": 19000,
+   "seed": 20261224,
+   "distribution": "uniform f32 in [-80, 80]",
+   "mismatch_count": 29,
+   "mismatch_pct": 0.15263157894736842,
+   "max_ulp_error_integer": 1,
+   "max_ulp_error_fractional": 0.5056779744767939,
+   "examples": [
+    {
+     "x_f32": 38.73897933959961,
+     "x_bits": "0x421af4b7",
+     "libm_bits": "0x436d9ee597d12ee5",
+     "exact_bits": "0x436d9ee597d12ee4"
+    },
+    {
+     "x_f32": -24.59747886657715,
+     "x_bits": "0xc1c4c7a3",
+     "libm_bits": "0x3db6d66d095584c2",
+     "exact_bits": "0x3db6d66d095584c3"
+    },
+    {
+     "x_f32": -38.9466667175293,
+     "x_bits": "0xc21bc963",
+     "libm_bits": "0x3c6c164dd7d0ffcf",
+     "exact_bits": "0x3c6c164dd7d0ffd0"
+    },
+    {
+     "x_f32": 73.89259338378906,
+     "x_bits": "0x4293c902",
+     "libm_bits": "0x469853ace69d3272",
+     "exact_bits": "0x469853ace69d3273"
+    },
+    {
+     "x_f32": -24.8137149810791,
+     "x_bits": "0xc1c6827d",
+     "libm_bits": "0x3db2658f43e759ea",
+     "exact_bits": "0x3db2658f43e759eb"
+    }
+   ]
+  },
+  "log": {
+   "samples": 12820,
+   "seed": 20261224,
+   "distribution": "positive normal f32 spanning 2^[-100,100]",
+   "mismatch_count": 2,
+   "mismatch_pct": 0.015600624024960999,
+   "max_ulp_error_integer": 1,
+   "max_ulp_error_fractional": 0.5002353678112674,
+   "examples": [
+    {
+     "x_f32": 9.21799373626709,
+     "x_bits": "0x41137ce7",
+     "libm_bits": "0x4001c4ee2dbe39c2",
+     "exact_bits": "0x4001c4ee2dbe39c1"
+    },
+    {
+     "x_f32": 0.06631387025117874,
+     "x_bits": "0x3d87cf91",
+     "libm_bits": "0xc005b4f4185267f0",
+     "exact_bits": "0xc005b4f4185267f1"
+    }
+   ]
+  }
+ },
+ "dd_sigmoid": {
+  "samples": 5000,
+  "seed": 20261224,
+  "domain": "|x| in [1e-12, 36] f32 (uniform mix + gaussian 0,5)",
+  "dd_max_relative_error": 7.353408953941176e-15,
+  "worst": {
+   "x_f32": -4.192089080810547,
+   "x_bits": "0xc0862598",
+   "dd_rel_error": 7.353408953941176e-15
+  }
+ }
+}

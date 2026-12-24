@@ -35,6 +35,12 @@ METAL_BF16_KERNEL ?= a7
 ifeq ($(origin FORTHBRAIN_METAL_BF16_KERNEL), undefined)
 export FORTHBRAIN_METAL_BF16_KERNEL := $(METAL_BF16_KERNEL)
 endif
+# R003.G.2D strict recurrent gating/decay/sigmoid kernel selector
+# (inc | opt). An explicit FORTHBRAIN_METAL_REC_KERNEL takes precedence.
+METAL_REC_KERNEL ?= opt
+ifeq ($(origin FORTHBRAIN_METAL_REC_KERNEL), undefined)
+export FORTHBRAIN_METAL_REC_KERNEL := $(METAL_REC_KERNEL)
+endif
 METAL_GRAPH ?= 2
 METAL_BATCH ?= 32
 METAL_WORKERS ?= 8
