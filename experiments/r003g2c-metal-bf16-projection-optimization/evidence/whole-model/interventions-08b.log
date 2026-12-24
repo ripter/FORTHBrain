@@ -1,0 +1,34 @@
+Metal arithmetic capability probe: ok (M3 Max DAZ/FTZ + contraction signature matched)
+
+INT_START model=/Users/chrisrichards/dev/localGGUF/Qwen3.5-0.8B-UD-Q8_K_XL.gguf qdim=2048  vsum=optimized
+
+INT_OBS name=attn_gated tap=16 nelem=2048 expected=2048 logit_diffs=0 
+
+INT_OP name=mul tap=16 elem=0 op=0  effect_diffs=248320 restore_diffs=0 
+
+INT_OP name=add tap=16 elem=0 op=1  effect_diffs=248320 restore_diffs=0 
+
+INT_OP name=set tap=16 elem=0 op=2  effect_diffs=248320 restore_diffs=0 
+INT_LIVE_BUFS_CLOSED=0 INT_LIVE_GRPS_CLOSED=0 INT_DEPTH=0 INT_FDEPTH=0 
+INT_DONE
+
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1164:73: warning: redefined metal-use-graph-off
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2925:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1165:73: warning: redefined metal-use-graph-ffn
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2926:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1166:75: warning: redefined metal-use-graph-layer
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2928:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1167:73: warning: redefined metal-use-graph-rec
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2929:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1168:52: warning: redefined metal-use-graph-on
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2927:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1172:31: warning: redefined metal-graph-mode$
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:464:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1189:8: warning: redefined mt-overlay-q8
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2952:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1202:8: warning: redefined forthbrain-use-metal
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-backend-bf16opt.fs:2967:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1206:32: warning: redefined forthbrain-use-portable
+/Users/chrisrichards/dev/FORTHBrain-public/src/qwen35-model.fs:1092:3: warning: original location
+/Users/chrisrichards/dev/FORTHBrain-public/experiments/r003g2c-metal-bf16-projection-optimization/forth/metal-full-attention-bf16opt.fs:1210:30: warning: redefined forthbrain-use-native
+/Users/chrisrichards/dev/FORTHBrain-public/backends/apple-arm64/backend.fs:132:3: warning: original location2026-12-24 03:14:58.933 gforth-fast[70054:974473] Metal API Validation Enabled

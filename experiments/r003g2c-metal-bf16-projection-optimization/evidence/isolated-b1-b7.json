@@ -1,0 +1,1390 @@
+{
+  "description": "R003.G.2C isolated BF16 candidate comparison (real GGUF tensors, identical activations, paired alternating A/B grouped GPU commands)",
+  "host_before": {
+    "date_utc": "2026-12-24T07:22:15Z",
+    "time_local": "2026-12-24 02:22:15 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1950417,
+      "pages_inactive": 1392240,
+      "pages_speculative": 991,
+      "available_bytes_est": 54782328832,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1950417.\nPages active:                                1393171.\nPages inactive:                              1392240.\nPages speculative:                               991.\nPages throttled:                                   0.\nPages wired down:                            3302994.\nPages purgeable:                                9462.\n\"Translation faults\":                      176194836.\nPages copy-on-write:                       175554959.\nPages zero filled:                         170623900.\nPages reactivated:                          14280780.\nPages purged:                                1092054.\nFile-backed pages:                           2128125.\nAnonymous pages:                              658277.\nPages stored in compressor:                   346442.\nPages occupied by compressor:                 272529.\nDecompressions:                             16027690.\nCompressions:                               53404695.\nPageins:                                    59252062.\nPageouts:                                       1732.\nSwapins:                                     1295119.\nSwapouts:                                    2143422."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 56%",
+      "free_percentage": 56
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 7168.00M  used = 5541.62M  free = 1626.38M  (encrypted)",
+      "total_mib": 7168.0,
+      "used_mib": 5541.62,
+      "free_mib": 1626.38
+    },
+    "loadavg": {
+      "raw": "{ 2.31 2.62 2.59 }",
+      "load1": 2.31,
+      "load5": 2.62,
+      "load15": 2.59
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t80%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 62,
+        "Tiler Utilization %": 62,
+        "In use system memory": 51005816832,
+        "Alloc system memory": 54564356096
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 64492,
+        "cpu_pct": 24.5,
+        "rss_kb": 35216,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 26541,
+        "cpu_pct": 20.2,
+        "rss_kb": 410576,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 19.7,
+        "rss_kb": 384960,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 16.8,
+        "rss_kb": 59824576,
+        "state": "R",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 14.8,
+        "rss_kb": 51200,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 2701,
+        "cpu_pct": 10.6,
+        "rss_kb": 294832,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3"
+      },
+      {
+        "pid": 12828,
+        "cpu_pct": 5.7,
+        "rss_kb": 496464,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 5.5,
+        "rss_kb": 149072,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      }
+    ]
+  },
+  "host_after": {
+    "date_utc": "2026-12-24T07:23:19Z",
+    "time_local": "2026-12-24 02:23:19 EST",
+    "memory": {
+      "total_bytes": 137438953472,
+      "page_size": 16384,
+      "pages_free": 1912881,
+      "pages_inactive": 822162,
+      "pages_speculative": 4457,
+      "available_bytes_est": 44883968000,
+      "vm_stat_raw": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                  1912881.\nPages active:                                 486720.\nPages inactive:                               822162.\nPages speculative:                              4457.\nPages throttled:                                   0.\nPages wired down:                            3312089.\nPages purgeable:                                 101.\n\"Translation faults\":                      176682452.\nPages copy-on-write:                       177492096.\nPages zero filled:                         170940776.\nPages reactivated:                          15522496.\nPages purged:                                1118923.\nFile-backed pages:                            739637.\nAnonymous pages:                              573702.\nPages stored in compressor:                  1885255.\nPages occupied by compressor:                1774033.\nDecompressions:                             16908880.\nCompressions:                               57458833.\nPageins:                                    59915602.\nPageouts:                                       1855.\nSwapins:                                     1295648.\nSwapouts:                                    2452238."
+    },
+    "memory_pressure": {
+      "raw": "The system has 137438953472 (8388608 pages with a page size of 16384).\nSystem-wide memory free percentage: 38%",
+      "free_percentage": 38
+    },
+    "swap": {
+      "raw": "vm.swapusage: total = 11264.00M  used = 10358.88M  free = 905.12M  (encrypted)",
+      "total_mib": 11264.0,
+      "used_mib": 10358.88,
+      "free_mib": 905.12
+    },
+    "loadavg": {
+      "raw": "{ 2.69 2.66 2.60 }",
+      "load1": 2.69,
+      "load5": 2.66,
+      "load15": 2.6
+    },
+    "power_thermal": {
+      "battery": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22806627)\t80%; AC attached; not charging present: true",
+      "pmset_g": "System-wide power settings:\nCurrently in use:\n standby              1\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             1\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by Hermes Agent)\n hibernatemode        3\n ttyskeepawake        1\n displaysleep         10\n tcpkeepalive         1\n powermode            0\n womp                 1",
+      "thermal": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded"
+    },
+    "gpu_activity": {
+      "performance_statistics": {
+        "Device Utilization %": 95,
+        "Renderer Utilization %": 58,
+        "Tiler Utilization %": 58,
+        "In use system memory": 51005538304,
+        "Alloc system memory": 85930147840
+      },
+      "gpu_core_count": 40,
+      "current_power_state": 1,
+      "note": "Non-privileged AGXAccelerator snapshot; utilization fields are coarse driver counters, not a per-kernel profiler."
+    },
+    "busy_processes": [
+      {
+        "pid": 64492,
+        "cpu_pct": 72.2,
+        "rss_kb": 26096,
+        "state": "S",
+        "comm": "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python"
+      },
+      {
+        "pid": 1348,
+        "cpu_pct": 57.4,
+        "rss_kb": 51312,
+        "state": "S",
+        "comm": "/Applications/Slate Terminal.app/Contents/MacOS/Slate Terminal"
+      },
+      {
+        "pid": 2675,
+        "cpu_pct": 27.3,
+        "rss_kb": 319728,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)"
+      },
+      {
+        "pid": 2550,
+        "cpu_pct": 15.3,
+        "rss_kb": 37440,
+        "state": "S",
+        "comm": "/Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper"
+      },
+      {
+        "pid": 5224,
+        "cpu_pct": 15.2,
+        "rss_kb": 54105456,
+        "state": "R",
+        "comm": "/Users/chrisrichards/dev/llama.cpp/build/bin/llama-server"
+      },
+      {
+        "pid": 26541,
+        "cpu_pct": 8.4,
+        "rss_kb": 268256,
+        "state": "Ss",
+        "comm": "/opt/homebrew/Cellar/opencode-v2/2.6.6/bin/opencode"
+      },
+      {
+        "pid": 888,
+        "cpu_pct": 5.5,
+        "rss_kb": 82912,
+        "state": "S",
+        "comm": "/Applications/iStatistica Pro.app/Contents/MacOS/iStatistica Pro"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 1,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            1,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 12288,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            1,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 12288,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.0707343749345455,
+        "a7": 1.1094427081843605
+      },
+      "group_gb_s": {
+        "a6": 117.51665300527219,
+        "a7": 113.41650999349348
+      },
+      "group_gflops": {
+        "a6": 117.51665300527219,
+        "a7": 113.41650999349348
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 0.9651101107211183
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.0729999994509853,
+          "command_ms": 1.324584
+        },
+        "a7": {
+          "gpu_ms": 1.0997500030498486,
+          "command_ms": 1.297958
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 8,
+          "a6": 1.0531718749007268,
+          "a7": 1.08430729187603
+        },
+        {
+          "round": 1,
+          "repeats": 8,
+          "a7": 1.1181406248397252,
+          "a6": 1.0707343749345455
+        },
+        {
+          "round": 2,
+          "repeats": 8,
+          "a6": 1.080875000297965,
+          "a7": 1.1094427081843605
+        }
+      ]
+    },
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 2,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 24576,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 24576,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 1.5647416665160563,
+        "a7": 1.0548666665272322
+      },
+      "group_gb_s": {
+        "a6": 80.41526770368571,
+        "a7": 119.28438350815176
+      },
+      "group_gflops": {
+        "a6": 160.83053540737143,
+        "a7": 238.56876701630352
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 1.4833549264262975
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 1.740333333145827,
+          "command_ms": 2.007709
+        },
+        "a7": {
+          "gpu_ms": 1.10862500150688,
+          "command_ms": 1.427584
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 5,
+          "a6": 1.5924250001262408,
+          "a7": 1.1176083331520204
+        },
+        {
+          "round": 1,
+          "repeats": 5,
+          "a7": 1.0548333331826143,
+          "a6": 1.5647416665160563
+        },
+        {
+          "round": 2,
+          "repeats": 5,
+          "a6": 1.5624499996192753,
+          "a7": 1.0548666665272322
+        }
+      ]
+    },
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 49152,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 49152,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 2.6376666658810186,
+        "a7": 1.303152777836658
+      },
+      "group_gb_s": {
+        "a6": 47.70470872139989,
+        "a7": 96.55745829655275
+      },
+      "group_gflops": {
+        "a6": 190.81883488559956,
+        "a7": 386.229833186211
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 2.0240655667862404
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 2.7814583336294163,
+          "command_ms": 2.963334
+        },
+        "a7": {
+          "gpu_ms": 1.368749999528518,
+          "command_ms": 1.681958
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 3,
+          "a6": 2.5693888892419636,
+          "a7": 1.303152777836658
+        },
+        {
+          "round": 1,
+          "repeats": 3,
+          "a7": 1.2986666661163326,
+          "a6": 2.717833333008457
+        },
+        {
+          "round": 2,
+          "repeats": 3,
+          "a6": 2.6376666658810186,
+          "a7": 1.3236388889102575
+        }
+      ]
+    },
+    {
+      "shape": "attn_q",
+      "tensor": "blk.3.attn_q.weight",
+      "M": 12288,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 125829120,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            98304,
+            7,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 86016,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            98304,
+            7,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 86016,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 4.088958334250492,
+        "a7": 2.0123125013924437
+      },
+      "group_gb_s": {
+        "a6": 30.772903442427598,
+        "a7": 62.52961203239111
+      },
+      "group_gflops": {
+        "a6": 215.4103240969932,
+        "a7": 437.7072842267378
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 2.0319698513133964
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 4.14341666692053,
+          "command_ms": 4.407875
+        },
+        "a7": {
+          "gpu_ms": 1.959499997610692,
+          "command_ms": 2.233417
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 2,
+          "a6": 3.9108125001803273,
+          "a7": 1.9698125015565893
+        },
+        {
+          "round": 1,
+          "repeats": 2,
+          "a7": 2.0231458329362795,
+          "a6": 4.311020833483781
+        },
+        {
+          "round": 2,
+          "repeats": 2,
+          "a6": 4.088958334250492,
+          "a7": 2.0123125013924437
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 1,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            1,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 1024,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            1,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 1024,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.8302462119900156,
+        "a7": 0.2095909089389765
+      },
+      "group_gb_s": {
+        "a6": 12.62969929711176,
+        "a7": 50.02965087122641
+      },
+      "group_gflops": {
+        "a6": 12.62969929711176,
+        "a7": 50.02965087122641
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 3.9612701533335404
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.7459999978891574,
+          "command_ms": 0.920792
+        },
+        "a7": {
+          "gpu_ms": 0.2447500010021031,
+          "command_ms": 0.463167
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 11,
+          "a6": 0.8302462119900156,
+          "a7": 0.18404924247244542
+        },
+        {
+          "round": 1,
+          "repeats": 11,
+          "a7": 0.2095909089389765,
+          "a6": 0.8259090910459318
+        },
+        {
+          "round": 2,
+          "repeats": 11,
+          "a6": 0.8464999998316423,
+          "a7": 0.22659090907175347
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 2,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 2048,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 2048,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.8019708333449671,
+        "a7": 0.19904166656488087
+      },
+      "group_gb_s": {
+        "a6": 13.074989219077446,
+        "a7": 52.681230924993265
+      },
+      "group_gflops": {
+        "a6": 26.149978438154893,
+        "a7": 105.36246184998653
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 4.02916056314044
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.8978750011010561,
+          "command_ms": 1.115375
+        },
+        "a7": {
+          "gpu_ms": 0.11041666948585771,
+          "command_ms": 0.310583
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 10,
+          "a6": 0.8199374999094289,
+          "a7": 0.195079166587675
+        },
+        {
+          "round": 1,
+          "repeats": 10,
+          "a7": 0.19904166656488087,
+          "a6": 0.8019708333449671
+        },
+        {
+          "round": 2,
+          "repeats": 10,
+          "a6": 0.7944124998175539,
+          "a7": 0.21303749999788124
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 4096,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 4096,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.7857592592901912,
+        "a7": 0.19639351861163354
+      },
+      "group_gb_s": {
+        "a6": 13.344748885902051,
+        "a7": 53.39157867391489
+      },
+      "group_gflops": {
+        "a6": 53.378995543608205,
+        "a7": 213.56631469565957
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 4.000942927470144
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.7863750033720862,
+          "command_ms": 1.015083
+        },
+        "a7": {
+          "gpu_ms": 0.18808333334163763,
+          "command_ms": 0.403583
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 9,
+          "a6": 0.7969027780442653,
+          "a7": 0.19639351861163354
+        },
+        {
+          "round": 1,
+          "repeats": 9,
+          "a7": 0.19258333324816906,
+          "a6": 0.784412036915051
+        },
+        {
+          "round": 2,
+          "repeats": 9,
+          "a6": 0.7857592592901912,
+          "a7": 0.1980787039630943
+        }
+      ]
+    },
+    {
+      "shape": "attn_k",
+      "tensor": "blk.3.attn_k.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            7,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 7168,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            7,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 7168,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.9654166666829648,
+        "a7": 0.25877314813745517
+      },
+      "group_gb_s": {
+        "a6": 10.86138282243209,
+        "a7": 40.52105125849523
+      },
+      "group_gflops": {
+        "a6": 76.02967975702464,
+        "a7": 283.6473588094666
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 3.7307451473680513
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.9616666648071259,
+          "command_ms": 1.208583
+        },
+        "a7": {
+          "gpu_ms": 0.2505416669009719,
+          "command_ms": 0.467333
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 9,
+          "a6": 0.9420787036004994,
+          "a7": 0.25877314813745517
+        },
+        {
+          "round": 1,
+          "repeats": 9,
+          "a7": 0.2605555556429964,
+          "a6": 0.9894166667234257
+        },
+        {
+          "round": 2,
+          "repeats": 9,
+          "a6": 0.9654166666829648,
+          "a7": 0.25042592581788387
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 1,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            1,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 1024,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            1,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 1024,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.8107500001311895,
+        "a7": 0.19375378807043572
+      },
+      "group_gb_s": {
+        "a6": 12.933407336790962,
+        "a7": 54.11899351453242
+      },
+      "group_gflops": {
+        "a6": 12.933407336790962,
+        "a7": 54.11899351453242
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 4.184434318447781
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.8275000000139698,
+          "command_ms": 1.015709
+        },
+        "a7": {
+          "gpu_ms": 0.20308333478169516,
+          "command_ms": 0.385834
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 11,
+          "a6": 0.825397727153772,
+          "a7": 0.19375378807043572
+        },
+        {
+          "round": 1,
+          "repeats": 11,
+          "a7": 0.1870492421651513,
+          "a6": 0.8033863635897763
+        },
+        {
+          "round": 2,
+          "repeats": 11,
+          "a6": 0.8107500001311895,
+          "a7": 0.20155681803854267
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 2,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 2048,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            2,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 2048,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.8249041664385004,
+        "a7": 0.1926916665979661
+      },
+      "group_gb_s": {
+        "a6": 12.71148871180026,
+        "a7": 54.417298812810614
+      },
+      "group_gflops": {
+        "a6": 25.42297742360052,
+        "a7": 108.83459762562123
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 4.280954028798708
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.784958330768859,
+          "command_ms": 1.004
+        },
+        "a7": {
+          "gpu_ms": 0.10887499956879765,
+          "command_ms": 0.327459
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 10,
+          "a6": 0.8180749999155523,
+          "a7": 0.1926916665979661
+        },
+        {
+          "round": 1,
+          "repeats": 10,
+          "a7": 0.18122500005119946,
+          "a6": 0.8249041664385004
+        },
+        {
+          "round": 2,
+          "repeats": 10,
+          "a6": 0.8275083335320232,
+          "a7": 0.19899583348887973
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 4,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 4096,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            4,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 4096,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.8745499999349704,
+        "a7": 0.20897083340969402
+      },
+      "group_gb_s": {
+        "a6": 11.989891945320105,
+        "a7": 50.17810298646956
+      },
+      "group_gflops": {
+        "a6": 47.95956778128042,
+        "a7": 200.71241194587824
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 4.185033794742002
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.8402499988733325,
+          "command_ms": 1.088292
+        },
+        "a7": {
+          "gpu_ms": 0.18475000251783058,
+          "command_ms": 0.379875
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 10,
+          "a6": 0.8848875000694534,
+          "a7": 0.2087000000756234
+        },
+        {
+          "round": 1,
+          "repeats": 10,
+          "a7": 0.20897083340969402,
+          "a6": 0.8562375001929468
+        },
+        {
+          "round": 2,
+          "repeats": 10,
+          "a6": 0.8745499999349704,
+          "a7": 0.21102083337609656
+        }
+      ]
+    },
+    {
+      "shape": "attn_v",
+      "tensor": "blk.3.attn_v.weight",
+      "M": 1024,
+      "K": 5120,
+      "B": 7,
+      "weight_bytes": 10485760,
+      "calls_per_forward": 16,
+      "kernels": {
+        "a6": {
+          "tag": "a6",
+          "entry": "bf16_a6_strict_dd_cert_s8",
+          "grid": [
+            8192,
+            7,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 7168,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0
+        },
+        "a7": {
+          "tag": "a7",
+          "entry": "bf16_a7_strict_dd_cert_s8_v4",
+          "grid": [
+            8192,
+            7,
+            1
+          ],
+          "threads": [
+            128,
+            1,
+            1
+          ],
+          "lanes_per_row": 8,
+          "n": 7168,
+          "bit_diffs": 0,
+          "first_index": -1,
+          "nonfinite_compared": 0,
+          "py_ref_bit_diffs": 0,
+          "cpu_vs_py_bit_diffs": 0,
+          "bit_diffs_vs_base": 0
+        }
+      },
+      "group_ms": {
+        "a6": 0.9944843745870457,
+        "a7": 0.2598749997559935
+      },
+      "group_gb_s": {
+        "a6": 10.543916292655835,
+        "a7": 40.34924486713027
+      },
+      "group_gflops": {
+        "a6": 73.80741404859084,
+        "a7": 282.4447140699119
+      },
+      "speedup_vs_base": {
+        "a6": 1.0,
+        "a7": 3.826779703783761
+      },
+      "sync": {
+        "a6": {
+          "gpu_ms": 0.985999999102205,
+          "command_ms": 1.197917
+        },
+        "a7": {
+          "gpu_ms": 0.257874999078922,
+          "command_ms": 0.447458
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "repeats": 8,
+          "a6": 0.9514218750155123,
+          "a7": 0.25779687484828173
+        },
+        {
+          "round": 1,
+          "repeats": 8,
+          "a7": 0.2598749997559935,
+          "a6": 0.9987656248995336
+        },
+        {
+          "round": 2,
+          "repeats": 8,
+          "a6": 0.9944843745870457,
+          "a7": 0.29860937502235174
+        }
+      ]
+    }
+  ]
+}
