@@ -1,0 +1,11 @@
+python3 "/Users/chrisrichards/dev/FORTHBrain/experiments/r003f4c3-metal-deltanet-integration/tools/assemble_kernels.py"
+wrote /Users/chrisrichards/dev/FORTHBrain/experiments/r003f4c3-metal-deltanet-integration/metal/kernels.metal bytes=340393 sha256=555894d8feea8ef7f8d3b70a7aee15966973833374b884dd0e0a1faab80a4585
+clang -dynamiclib -fobjc-arc -fmodules -fmodules-cache-path="/Users/chrisrichards/dev/FORTHBrain/build/cache/clang-modules" -Wall -Wextra -Werror \
+		-mmacosx-version-min=11.0 -framework Foundation -framework Metal \
+		-framework CoreFoundation -install_name "/Users/chrisrichards/dev/FORTHBrain/build/libforthbrain_metal.dylib" -o "/Users/chrisrichards/dev/FORTHBrain/build/libforthbrain_metal.dylib" "/Users/chrisrichards/dev/FORTHBrain/experiments/r003f4c3-metal-deltanet-integration/metal/bridge.m"
+clang -dynamiclib -fobjc-arc -fmodules -fmodules-cache-path="/Users/chrisrichards/dev/FORTHBrain/build/cache/clang-modules" -Wall -Wextra -Werror \
+		-mmacosx-version-min=11.0 -framework Foundation -framework Metal \
+		-framework CoreFoundation -install_name "/Users/chrisrichards/dev/FORTHBrain/build/tmp/r003f4c3/lib/libforthbrain_metal_r003f4c3.dylib" -o "/Users/chrisrichards/dev/FORTHBrain/build/tmp/r003f4c3/lib/libforthbrain_metal_r003f4c3.dylib" "/Users/chrisrichards/dev/FORTHBrain/experiments/r003f4c3-metal-deltanet-integration/metal/bridge.m"
+cd "/Users/chrisrichards/dev/FORTHBrain" && FORTHBRAIN_GFORTH="/Users/chrisrichards/local/gforth-1.0.2/bin/gforth-fast" sh bench/build-engine.sh
+Built 16 Forth-authored ARM64 engine libraries in build/.
+R003.F.4C.3 Metal and native CPU libraries are ready in /Users/chrisrichards/dev/FORTHBrain/build

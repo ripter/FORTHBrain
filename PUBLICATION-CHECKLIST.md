@@ -1,6 +1,6 @@
 # FORTHBrain `v0.1.0-alpha.2` Publication Checklist (Owner Action Guide)
 
-This checklist covers the owner actions for the prepared `~/dev/FORTHBrain-public`
+This checklist covers the owner actions for the prepared `~/dev/FORTHBrain`
 alpha.2 candidate using the permanent tag-based release process established by
 `012F`. **Nothing has been pushed, tagged, merged into `main`, published,
 deployed, or announced by the preparation agents.** `main`, `release/v0.1.0-alpha.1`,
@@ -96,7 +96,7 @@ Three states are distinct:
 ### 2. Confirm topology and run read-only preflight
 
 ```sh
-cd ~/dev/FORTHBrain-public
+cd ~/dev/FORTHBrain
 git status --short --branch
 test "$(git rev-parse --abbrev-ref HEAD)" = "release/v0.1.0-alpha.2"
 test "$(git rev-parse release/v0.1.0-alpha.2)" = "$(git rev-parse HEAD)"
@@ -125,7 +125,7 @@ results, and intended operations. **Preflight never publishes.**
 ### 3. Publish when ready (owner-authorized; no interactive prompt)
 
 ```sh
-cd ~/dev/FORTHBrain-public
+cd ~/dev/FORTHBrain
 make release VERSION=v0.1.0-alpha.2
 ```
 
