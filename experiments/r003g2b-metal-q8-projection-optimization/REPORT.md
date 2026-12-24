@@ -313,13 +313,16 @@ DRAM traffic.
     selector/q8opt/fallback/diagnostics; default safe during promotion gate),
     whole-model qualification (12 drivers both models, model identity/selector
     scripts).
-  - Final milestone commit (all remaining docs, performance evidence, paired
-    whole-engine supplement, charts, CLI/server demo, Makefile default switch,
-    archive integrity, tests): see merge metadata below / closeout.
-  - Merge commit: feature branch merged into local `main` via ordinary
-    **non-fast-forward** merge after gates passed. Post-merge `make metal-build`
-    and bounded 27B/0.8B real-model smoke logs archived under
-    `evidence/post-merge-build.log`, `evidence/post-merge-smoke.log`; final
+  - `813ccfd`: M7 final documentation, whole-engine/paired performance
+    evidence, profiles, charts A–D, CLI/server demo, Makefile default switch to
+    `q8opt`, focused regressions, archive integrity, model identity.
+  - Merge commit `e2092281d089cabaabb9ecc5f0882a77d6aaa44f` (`e209228`):
+    `feature/metal-q8-projection-optimization` merged into local `main` via
+    ordinary **non-fast-forward** merge after all gates passed. Post-merge
+    `make metal-build` (exit 0) and bounded 0.8B graph=4 real-model CLI smoke
+    (default `q8opt`, `q8_decode=s32_r1_u16`, `q8_fallbacks=0`,
+    `vsum=optimized`, clean `/quit`, exit 0) archived in
+    `evidence/post-merge-build.log` and `evidence/post-merge-smoke.log`. Final
     closeout commit on `main` is the HEAD reported in the completion response
     (no push/tag/publish/deploy).
 - **Deliverables** under `experiments/r003g2b-metal-q8-projection-optimization/`:
@@ -358,11 +361,11 @@ DRAM traffic.
   (session `ses_d59c3d2caffeC8uPaNP5jjimeH`); no Claude/Anthropic models,
   external subagents, or local model advisors used.
 - **Active and wall-clock duration / expiry:** session `time_created`
-  2026-12-23 23:08:11 EST → `time_updated` 2026-12-24 00:29:18 EST
-  (~81.1 min wall span including background benchmark waits; active-only
+  2026-12-23 23:08:11 EST → recorded `time_updated` 2026-12-24 00:30:48 EST
+  (~82.6 min wall span including background benchmark waits; active-only
   duration is not separately exposed by the session DB and is not invented).
-  Recorded OpenCode session cost at report writing: **$2.31727348**; tokens
-  input 1,785,937, output 214,406, reasoning 171,702, cache read 124,615,479,
+  Recorded OpenCode session cost at report writing: **$2.45033792**; tokens
+  input 1,817,631, output 224,301, reasoning 175,367, cache read 131,897,399,
   cache write 0 (recorded values only; provider billing may differ; totals
   increase slightly during closeout). No separate expenditure was incurred for
   external services; `llama-server` owner process was preserved untouched.
